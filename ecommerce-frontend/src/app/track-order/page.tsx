@@ -148,8 +148,8 @@ function TrackOrderContent() {
                         <h2 className="text-lg sm:text-xl font-bold font-mono !text-stone-800">
                           #{order.orderNo || order.id}
                         </h2>
-                        <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase bg-[#FFF1E0] border border-orange-200 text-orange-700">
-                          {order.status || "PROCESSING"}
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold capitalize bg-[#FFF1E0] border border-orange-200 text-orange-700">
+                          {(order.status || "processing").toLowerCase().replace(/_/g, " ")}
                         </span>
                       </div>
                       <p className="text-xs !text-stone-500 mt-1.5 flex items-center gap-1.5">
@@ -183,7 +183,7 @@ function TrackOrderContent() {
                   {/* 5-Step Progress Timeline */}
                   <div className="py-4">
                     <div className="relative">
-                      <div className="absolute top-5 left-4 right-4 h-1 bg-orange-100 rounded-full hidden sm:block">
+                      <div className="absolute top-5 -translate-y-1/2 left-[10%] right-[10%] h-1 bg-orange-100 rounded-full hidden sm:block">
                         <div
                           className="h-full bg-orange-600 rounded-full transition-all duration-500"
                           style={{
@@ -213,8 +213,8 @@ function TrackOrderContent() {
                               </div>
                               <div>
                                 <span
-                                  className={`block text-xs font-semibold ${
-                                    isDone ? "!text-stone-800" : "!text-stone-400"
+                                  className={`block text-xs font-semibold capitalize ${
+                                    isDone ? "!text-orange-700" : "!text-stone-500"
                                   }`}
                                 >
                                   {st.label}
@@ -231,10 +231,10 @@ function TrackOrderContent() {
                   {/* Customer & Payment Summary */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5 border-t border-orange-100 text-xs">
                     <div className="p-4 rounded-xl bg-[#FAF8F5] border border-orange-100 space-y-1.5">
-                      <span className="text-[11px] font-semibold !text-orange-700 uppercase tracking-wider block">
+                      <span className="text-xs font-semibold !text-orange-700 capitalize block">
                         Delivery Destination
                       </span>
-                      <p className="font-semibold !text-stone-800 flex items-center gap-1.5">
+                      <p className="font-semibold !text-stone-700 flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-orange-600" />
                         <span>{order.customerName || "Customer"}</span>
                       </p>
@@ -250,13 +250,13 @@ function TrackOrderContent() {
                     </div>
 
                     <div className="p-4 rounded-xl bg-[#FAF8F5] border border-orange-100 space-y-2">
-                      <span className="text-[11px] font-semibold !text-orange-700 uppercase tracking-wider block">
+                      <span className="text-xs font-semibold !text-orange-700 capitalize block">
                         Payment Summary
                       </span>
                       <div className="flex items-center justify-between !text-stone-600">
                         <span>Payment Method</span>
-                        <strong className="!text-stone-800 uppercase">
-                          {order.paymentMethod || "Cash on Delivery"}
+                        <strong className="!text-stone-700 capitalize">
+                          {(order.paymentMethod || "Cash on Delivery").toLowerCase()}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between !text-stone-600">
