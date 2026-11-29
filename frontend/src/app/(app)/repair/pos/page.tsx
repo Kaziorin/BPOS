@@ -158,8 +158,15 @@ export default function RepairPOSPage() {
 
   const customerSearchRef = useRef<HTMLInputElement>(null);
   const laborNameRef = useRef<HTMLInputElement>(null);
+  const [cartHydrated, setCartHydrated] = useState(false);
+  const cartInitRef = useRef(false);
 
   useEffect(() => {
+    if (cartInitRef.current) {
+      setCartHydrated(true);
+      return;
+    }
+    cartInitRef.current = true;
     try {
       const resumeHoldId = localStorage.getItem("bpos_resume_hold_id");
       const rawCart = localStorage.getItem("bpos_general_cart");
@@ -180,9 +187,73 @@ export default function RepairPOSPage() {
         }
         localStorage.removeItem("bpos_resume_hold_id");
         localStorage.removeItem("bpos_general_cart");
+      } else {
+        const savedCart = localStorage.getItem("bpos_repair_pos_cart");
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed)) {
+            setCart(parsed);
+          }
+        }
+      }
+      const savedDraft = localStorage.getItem("bpos_repair_pos_draft");
+      if (savedDraft) {
+        const d = JSON.parse(savedDraft);
+        if (d && typeof d === "object") {
+          if (typeof d.customerId === "string") setCustomerId(d.customerId);
+          if (typeof d.customerSearch === "string") setCustomerSearch(d.customerSearch);
+          if (typeof d.deviceModel === "string") setDeviceModel(d.deviceModel);
+          if (typeof d.imeiSerial === "string") setImeiSerial(d.imeiSerial);
+          if (typeof d.diagnosisProblem === "string") setDiagnosisProblem(d.diagnosisProblem);
+          if (typeof d.technicianId === "string") setTechnicianId(d.technicianId);
+          if (typeof d.priority === "string") setPriority(d.priority);
+          if (d.paymentMethod === "CASH" || d.paymentMethod === "CARD" || d.paymentMethod === "MOBILE" || d.paymentMethod === "BANK") {
+            setPaymentMethod(d.paymentMethod);
+          }
+          if (typeof d.notes === "string") setNotes(d.notes);
+        }
       }
     } catch {}
+    setCartHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("bpos_repair_pos_cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart, cartHydrated]);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem(
+        "bpos_repair_pos_draft",
+        JSON.stringify({
+          customerId,
+          customerSearch,
+          deviceModel,
+          imeiSerial,
+          diagnosisProblem,
+          technicianId,
+          priority,
+          paymentMethod,
+          notes,
+        })
+      );
+    } catch {}
+  }, [
+    cartHydrated,
+    customerId,
+    customerSearch,
+    deviceModel,
+    imeiSerial,
+    diagnosisProblem,
+    technicianId,
+    priority,
+    paymentMethod,
+    notes,
+  ]);
 
   // ── Load Data ────────────────────────────────────────────────────────
   const loadData = useCallback(async () => {

@@ -189,10 +189,17 @@ export default function BakeryTerminalPage() {
 
   // Toast System
   const [toast, setToast]                   = useState<{ msg: string; type?: "success"|"info" } | null>(null);
+  const [cartHydrated, setCartHydrated]     = useState(false);
+  const cartInitRef                         = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const catMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (cartInitRef.current) {
+      setCartHydrated(true);
+      return;
+    }
+    cartInitRef.current = true;
     try {
       const resumeHoldId = localStorage.getItem("bpos_resume_hold_id");
       const rawCart = localStorage.getItem("bpos_general_cart");
@@ -220,9 +227,43 @@ export default function BakeryTerminalPage() {
         }
         localStorage.removeItem("bpos_resume_hold_id");
         localStorage.removeItem("bpos_general_cart");
+      } else {
+        const savedCart = localStorage.getItem("bpos_bakery_pos_cart");
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed)) {
+            setCart(parsed);
+          }
+        }
       }
+      const savedCust = localStorage.getItem("bpos_bakery_pos_customer");
+      if (savedCust) setSelectedCust(savedCust);
+      const savedPay = localStorage.getItem("bpos_bakery_pos_pay_method");
+      if (savedPay) setPayMethod(savedPay);
     } catch {}
+    setCartHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("bpos_bakery_pos_cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart, cartHydrated]);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("bpos_bakery_pos_customer", selectedCust);
+    } catch {}
+  }, [selectedCust, cartHydrated]);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("bpos_bakery_pos_pay_method", payMethod);
+    } catch {}
+  }, [payMethod, cartHydrated]);
 
   // ─── FETCH BACKEND DATA ────────────────────────────────────────────────────
   const fetchProducts = useCallback(async () => {
