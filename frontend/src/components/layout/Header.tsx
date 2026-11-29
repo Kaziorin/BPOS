@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   LogOut,
   ChevronDown,
@@ -18,6 +18,8 @@ import {
   Menu,
   Sparkles,
   Crown,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
@@ -36,7 +38,43 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [posModalOpen, setPosModalOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    onFsChange();
+    const onKeyDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const isTyping =
+        t?.tagName === "INPUT" ||
+        t?.tagName === "TEXTAREA" ||
+        t?.tagName === "SELECT" ||
+        t?.isContentEditable;
+      if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === "Escape" && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [toggleFullscreen]);
   const desktopMenuRef = useRef<HTMLDivElement>(null);
   const entCtx = getTenantEntitlementContext(user, subscription);
   const accessibleTerminals = getAccessiblePosTerminals(user, subscription);
@@ -211,8 +249,17 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Mobile Right: Avatar Pill */}
-          <div className="relative" ref={mobileMenuRef}>
+          {/* Mobile Right: Fullscreen + Avatar Pill */}
+          <div className="relative flex items-center gap-2" ref={mobileMenuRef}>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? "Exit Fullscreen (F / Esc)" : "Fullscreen (F)"}
+              aria-label="Toggle Fullscreen"
+              className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-white/95 text-slate-700 border border-brand-border/70 shadow-xs cursor-pointer"
+            >
+              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            </button>
             <button
               onClick={() => setOpen((v) => !v)}
               className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-brand-primary shadow-xs border border-white/80 hover:ring-2 hover:ring-white transition cursor-pointer"
@@ -399,6 +446,17 @@ export function Header() {
               ) : (
                 <ChevronDown size={13} className="opacity-80 ml-0.5 shrink-0" />
               )}
+            </button>
+
+            {/* Fullscreen Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? "Exit Fullscreen (F / Esc)" : "Fullscreen Mode (F)"}
+              aria-label="Toggle Fullscreen"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-border/70 bg-white/95 text-slate-600 hover:text-brand-primary hover:bg-white shadow-xs transition hover:shadow-md cursor-pointer shrink-0 active:scale-95"
+            >
+              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
             </button>
 
             {/* User Profile Pill Card */}

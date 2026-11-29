@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
@@ -28,6 +29,8 @@ export interface Product {
   stock: number;
   maxStock: number;
   cat: string;
+  catName?: string;
+  taxRate?: number;
   badge: string;
   badgeColor: string;
   emoji: string;
@@ -53,14 +56,14 @@ export interface Customer {
 }
 
 const ACTION_BTNS = [
-  { id: "customer", label: "Add Customer", Icon: UserPlus,   color: "text-brand-primary" },
-  { id: "sale",     label: "New Sale",     Icon: Plus,       color: "text-[#15803d]" },
-  { id: "order",    label: "Sales Order",  Icon: FileText,   color: "text-[#15803d]" },
-  { id: "quote",    label: "Quotation",    Icon: Tag,        color: "text-[#15803d]" },
-  { id: "credit",   label: "Credit Sale",  Icon: CreditCard, color: "text-[#15803d]" },
+  { id: "customer", label: "Add Customer", Icon: UserPlus,   color: "text-amber-600" },
+  { id: "sale",     label: "New Sale",     Icon: Plus,       color: "text-amber-700" },
+  { id: "order",    label: "Sales Order",  Icon: FileText,   color: "text-amber-700" },
+  { id: "quote",    label: "Quotation",    Icon: Tag,        color: "text-amber-700" },
+  { id: "credit",   label: "Credit Sale",  Icon: CreditCard, color: "text-amber-700" },
   { id: "recall",   label: "Recall",       Icon: RotateCcw,  color: "text-amber-600" },
-  { id: "wh",       label: "Warehouse",    Icon: Landmark,   color: "text-[#15803d]" },
-  { id: "reports",  label: "Reports",      Icon: BarChart2,  color: "text-[#15803d]" },
+  { id: "wh",       label: "Warehouse",    Icon: Landmark,   color: "text-amber-700" },
+  { id: "reports",  label: "Reports",      Icon: BarChart2,  color: "text-amber-700" },
 ];
 
 const FOOTER_BTNS = [
@@ -87,15 +90,20 @@ type CartItem = Product & { qty: number; discount: number };
 type HeldSale = { id: string; holdNo?: string; time: string; note: string; items: CartItem[]; total: number };
 
 // ─── COMPONENT ────────────────────────────────────────────────────────────────
-export default function BakeryPOSPage() {
+export default function ManufacturingPOSPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const [activeCat, setActiveCat]           = useState("all");
   const [search, setSearch]                 = useState("");
+  const [sortBy, setSortBy]                 = useState<"popular" | "price_asc" | "price_desc" | "stock_desc" | "name_asc">("popular");
   const [cart, setCart]                     = useState<CartItem[]>([]);
   const [payMethod, setPayMethod]           = useState("cash");
   const [viewMode, setViewMode]             = useState<"grid"|"list">("grid");
   const [addedId, setAddedId]               = useState<string|null>(null);
   const [time, setTime]                     = useState(new Date());
+  const [isOnline, setIsOnline]             = useState(true);
+  const [showCatMoreMenu, setShowCatMoreMenu] = useState(false);
+  const [showMoreMenu, setShowMoreMenu]       = useState(false);
 
   // Backend Dynamic Data States
   const [products, setProducts]             = useState<Product[]>([]);
@@ -108,18 +116,26 @@ export default function BakeryPOSPage() {
   const [selectedCust, setSelectedCust]     = useState("walkin");
   const [heldSales, setHeldSales]           = useState<HeldSale[]>([]);
 
-  // System Stats
+  // System Stats & Dynamic Tax Rate
+  const [systemTaxRate, setSystemTaxRate]   = useState<number>(15);
   const [todaySales, setTodaySales]         = useState(0);
   const [todayOrders, setTodayOrders]       = useState(0);
   const [loading, setLoading]               = useState(true);
   const [submitting, setSubmitting]         = useState(false);
-  const [lastInvoiceNo, setLastInvoiceNo]   = useState("#POS-000101");
+  const [lastInvoiceNo, setLastInvoiceNo]   = useState("");
 
   // Cart Financial Calculations (declared early to prevent TDZ ReferenceError)
   const lineTotal  = (i: CartItem) => i.price * i.qty * (1 - (i.discount || 0) / 100);
   const subtotal   = cart.reduce((s, c) => s + c.price * c.qty, 0);
   const discAmt    = cart.reduce((s, c) => s + c.price * c.qty * ((c.discount || 0) / 100), 0);
-  const vatAmt     = (subtotal - discAmt) * 0.15;
+  const vatAmt     = cart.reduce((s, c) => {
+    const net = Math.max(lineTotal(c), 0);
+    const rate = c.taxRate !== undefined && c.taxRate !== null && !isNaN(Number(c.taxRate)) ? Number(c.taxRate) : systemTaxRate;
+    return s + (net * (rate / 100));
+  }, 0);
+  const effectiveVatPct = (subtotal - discAmt) > 0
+    ? Math.round((vatAmt / (subtotal - discAmt)) * 100 * 10) / 10
+    : systemTaxRate;
   const grandTotal = subtotal - discAmt + vatAmt;
 
   // Modals & Triggers
@@ -141,37 +157,96 @@ export default function BakeryPOSPage() {
   // Toast System
   const [toast, setToast]                   = useState<{ msg: string; type?: "success"|"info" } | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const catMoreRef = useRef<HTMLDivElement>(null);
+  const actionMoreRef = useRef<HTMLDivElement>(null);
 
-  // Fullscreen state & keyboard shortcut (F key)
+  // Fullscreen state
   const [isFullscreen, setIsFullscreen]     = useState(false);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
     };
+    handleFullscreenChange();
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch((e) => console.error(e));
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch((e) => console.error(e));
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
       }
-    }
-  };
+    } catch { /* ignore fullscreen block */ }
+  }, []);
 
-  // ─── LOCAL STORAGE PERSISTENCE ─────────────────────────────────────────────
-  // Load saved state on mount so data is NEVER lost on page refresh
+  // Online / Offline Connectivity Sync
+  useEffect(() => {
+    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+
+  // Close popovers on outside click
+  useEffect(() => {
+    const onDocMouseDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (showCatMoreMenu && catMoreRef.current && !catMoreRef.current.contains(t)) {
+        setShowCatMoreMenu(false);
+      }
+      if (showMoreMenu && actionMoreRef.current && !actionMoreRef.current.contains(t)) {
+        setShowMoreMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocMouseDown);
+    return () => document.removeEventListener("mousedown", onDocMouseDown);
+  }, [showCatMoreMenu, showMoreMenu]);
+
+  // ─── LOCAL STORAGE PERSISTENCE & HOLD QUEUE RESUME ─────────────────────────
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem("bpos_bakery_cart");
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart);
+      const resumeHoldId = localStorage.getItem("bpos_resume_hold_id");
+      const rawResumeCart = localStorage.getItem("bpos_general_cart");
+      if (resumeHoldId && rawResumeCart) {
+        const parsed = JSON.parse(rawResumeCart);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setCart(parsed);
+          setCart(parsed.map((it: any, idx: number) => ({
+            id: String(it.productId || it.id || `mfg-item-${idx}`),
+            name: String(it.name || "Product"),
+            sku: String(it.sku || ""),
+            price: Number(it.unitPrice || it.price || 0),
+            cost: Number(it.cost || 0),
+            unit: String(it.unit || "pcs"),
+            qty: Number(it.qty || 1),
+            discount: Number(it.discount || it.discountAmount || 0),
+            cat: String(it.cat || it.category || "general"),
+            catName: String(it.catName || it.category || "Manufacturing"),
+            badge: String(it.badge || ""),
+            badgeColor: String(it.badgeColor || ""),
+            emoji: String(it.emoji || "🧁"),
+            bgGradient: String(it.bgGradient || "from-amber-100/80 via-orange-50/60 to-yellow-100/40"),
+            stock: Number(it.stock || 99),
+            maxStock: Number(it.maxStock || 100),
+          })));
+          setToast({ msg: "Held order resumed!", type: "info" });
+        }
+        localStorage.removeItem("bpos_resume_hold_id");
+        localStorage.removeItem("bpos_general_cart");
+      } else {
+        const savedCart = localStorage.getItem("bpos_bakery_cart");
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setCart(parsed);
+          }
         }
       }
       const savedCust = localStorage.getItem("bpos_bakery_customer");
@@ -190,7 +265,7 @@ export default function BakeryPOSPage() {
         }
       }
     } catch (e) {
-      console.warn("Failed to restore bakery POS state from localStorage:", e);
+      console.warn("Failed to restore manufacturing POS state from localStorage:", e);
     }
   }, []);
 
@@ -198,34 +273,22 @@ export default function BakeryPOSPage() {
   useEffect(() => {
     try {
       localStorage.setItem("bpos_bakery_cart", JSON.stringify(cart));
-    } catch (e) {}
+    } catch {}
   }, [cart]);
 
   // Sync held sales to localStorage whenever it changes
   useEffect(() => {
     try {
       localStorage.setItem("bpos_bakery_held_sales", JSON.stringify(heldSales));
-    } catch (e) {}
+    } catch {}
   }, [heldSales]);
 
   // Sync customer to localStorage whenever it changes
   useEffect(() => {
     try {
       localStorage.setItem("bpos_bakery_customer", selectedCust);
-    } catch (e) {}
+    } catch {}
   }, [selectedCust]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        toggleFullscreen();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   // ─── FETCH BACKEND DATA ────────────────────────────────────────────────────
   const fetchProducts = useCallback(async () => {
@@ -248,6 +311,7 @@ export default function BakeryPOSPage() {
             attr.imageUrl ||
             attr.image ||
             "";
+          const rawTax = p.taxRate ?? p.taxRule?.rate;
           return {
             id: String(p.id),
             name: p.name || "Product",
@@ -256,7 +320,9 @@ export default function BakeryPOSPage() {
             cost: Number(p.costPrice || 0),
             stock: stockVal,
             maxStock: Math.max(stockVal, 150),
-            cat: p.category?.id || (p.category?.name ? p.category.name.toLowerCase() : "bread"),
+            cat: p.category?.id ? String(p.category.id) : (p.category?.name ? p.category.name.toLowerCase() : "general"),
+            catName: p.category?.name || attr.category || "Manufacturing",
+            taxRate: rawTax !== undefined && rawTax !== null && !isNaN(Number(rawTax)) ? Number(rawTax) : undefined,
             badge: attr.badge || "",
             badgeColor: attr.badgeColor || "bg-amber-100 text-amber-800 border-amber-200",
             emoji: attr.emoji || "🧁",
@@ -279,15 +345,46 @@ export default function BakeryPOSPage() {
       const res: any = await api.get("/api/v1/products/categories");
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
       if (Array.isArray(list)) {
-        const mapped: Category[] = list.map((c: any) => ({
-          id: String(c.id),
-          label: c.name || "Category",
-          emoji: c.icon || "🧁",
-        }));
+        const mapped: Category[] = list
+          .filter((c: any) => {
+            const cid = String(c.id || "").trim().toLowerCase();
+            const cname = String(c.name || "").trim().toLowerCase();
+            return cid !== "all" && cname !== "all" && cname !== "all products";
+          })
+          .map((c: any) => ({
+            id: String(c.id),
+            label: c.name || "Category",
+            emoji: c.icon || "🧁",
+          }));
         setCategories([{ id: "all", label: "All Products", emoji: "🧁" }, ...mapped]);
       }
     } catch (err) {
       console.error("Failed to fetch categories:", err);
+    }
+  }, []);
+
+  const fetchTaxRate = useCallback(async () => {
+    try {
+      const taxRes: any = await api.get("/api/v1/tax/rates");
+      const taxRows = Array.isArray(taxRes?.data?.data)
+        ? taxRes.data.data
+        : Array.isArray(taxRes?.data)
+        ? taxRes.data
+        : Array.isArray(taxRes)
+        ? taxRes
+        : [];
+      const activeRates = taxRows.filter(
+        (r: any) => r && (r.status === "ACTIVE" || r.isActive === 1 || r.isActive === true || r.status == null)
+      );
+      const defaultRate = activeRates.find((r: any) => r.isDefault) || activeRates[0];
+      if (defaultRate && defaultRate.rate !== undefined && defaultRate.rate !== null) {
+        const parsed = parseFloat(defaultRate.rate);
+        if (!isNaN(parsed) && parsed >= 0) {
+          setSystemTaxRate(parsed);
+        }
+      }
+    } catch {
+      // Keep default tax rate when backend rate table is unavailable
     }
   }, []);
 
@@ -371,6 +468,7 @@ export default function BakeryPOSPage() {
       await Promise.allSettled([
         fetchProducts(),
         fetchCategories(),
+        fetchTaxRate(),
         fetchCustomers(),
         fetchHeldSales(),
         fetchTodayStats(),
@@ -378,37 +476,88 @@ export default function BakeryPOSPage() {
       if (active) setLoading(false);
     })();
     return () => { active = false; };
-  }, [fetchProducts, fetchCategories, fetchCustomers, fetchHeldSales, fetchTodayStats]);
+  }, [fetchProducts, fetchCategories, fetchTaxRate, fetchCustomers, fetchHeldSales, fetchTodayStats]);
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
 
-  // Keyboard shortcut listener
+  // Consolidated keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
 
-      if (e.key.toLowerCase() === "f") {
+      if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
         e.preventDefault();
-        toggleFullscreen();
+        void toggleFullscreen();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (showCatMoreMenu || showMoreMenu) {
+          setShowCatMoreMenu(false);
+          setShowMoreMenu(false);
+          return;
+        }
+        if (showCheckoutModal && !submitting) {
+          e.preventDefault();
+          setShowCheckoutModal(false);
+          return;
+        }
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+          return;
+        }
+      }
+
+      if (e.key === "F1" && saleResult) {
+        e.preventDefault();
+        setSaleResult(null);
+        setCompletedSnapshot([]);
+        return;
+      }
+
+      if (showCheckoutModal || showHoldModal || showCustModal || saleResult) return;
+
+      if (e.key === "F2") {
+        e.preventDefault();
+        setCustModalTab("view");
+        setShowCustModal(true);
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        router.push("/warehouses");
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        router.push("/credit");
+      } else if (e.key === "F5") {
+        e.preventDefault();
+        router.push("/sales/orders");
+      } else if (e.key === "F6") {
+        e.preventDefault();
+        router.push("/sales/quotations");
+      } else if (e.key === "F7") {
+        e.preventDefault();
+        if (cart.length > 0) void handleQuickHold();
+        else setShowHoldModal(true);
+      } else if (e.key === "F8") {
+        e.preventDefault();
+        router.push("/commission");
       } else if (e.key === "F9") {
         e.preventDefault();
         if (cart.length > 0) setShowCheckoutModal(true);
-        else triggerToast("Cart is empty! Add products to process sale.", "info");
-      } else if (e.key === "F7") {
-        e.preventDefault();
-        handleQuickHold();
-      } else if (e.key === "F8") {
-        e.preventDefault();
-        if (cart.length > 0) {
-          setCart([]);
-          triggerToast("Cart cleared!", "info");
+        else {
+          searchInputRef.current?.focus();
+          triggerToast("Cart is empty! Add products to process sale.", "info");
         }
-      } else if (e.key === "F2") {
+      } else if (e.key === "F10") {
         e.preventDefault();
-        setShowCustModal(true);
+        router.push("/delivery");
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -416,17 +565,40 @@ export default function BakeryPOSPage() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [cart]);
+  }, [
+    cart,
+    router,
+    toggleFullscreen,
+    showCatMoreMenu,
+    showMoreMenu,
+    showCheckoutModal,
+    showHoldModal,
+    showCustModal,
+    saleResult,
+    submitting,
+  ]);
 
   function triggerToast(msg: string, type: "success"|"info" = "success") {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 2500);
   }
 
-  const filtered = products.filter(p =>
-    (activeCat === "all" || p.cat === activeCat || p.cat.toLowerCase() === activeCat.toLowerCase()) &&
-    (p.name.toLowerCase().includes(search.toLowerCase()) || p.cat.toLowerCase().includes(search.toLowerCase()) || p.sku.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter(p =>
+      (activeCat === "all" || p.cat === activeCat || (p.catName || "").toLowerCase() === activeCat.toLowerCase()) &&
+      (!q ||
+        p.name.toLowerCase().includes(q) ||
+        (p.catName || p.cat).toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (p.barcode || "").toLowerCase().includes(q))
+    );
+    if (sortBy === "price_asc") return [...list].sort((a, b) => a.price - b.price);
+    if (sortBy === "price_desc") return [...list].sort((a, b) => b.price - a.price);
+    if (sortBy === "stock_desc") return [...list].sort((a, b) => b.stock - a.stock);
+    if (sortBy === "name_asc") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }, [products, activeCat, search, sortBy]);
 
   function addToCart(p: Product) {
     setAddedId(p.id);
@@ -464,6 +636,7 @@ export default function BakeryPOSPage() {
             item.image ||
             (Array.isArray(item.images) && item.images.length > 0 ? (item.images[0]?.url || item.images[0]) : "") ||
             "";
+          const rawTax = item.taxRate ?? item.taxRule?.rate;
           const mapped: Product = {
             id: String(item.id),
             name: item.name || "Product",
@@ -472,7 +645,9 @@ export default function BakeryPOSPage() {
             cost: Number(item.costPrice || item.cost_price || 0),
             stock: stockVal,
             maxStock: Math.max(stockVal, 150),
-            cat: item.category?.id || (item.category?.name ? item.category.name.toLowerCase() : "general"),
+            cat: item.category?.id ? String(item.category.id) : (item.category?.name ? item.category.name.toLowerCase() : "general"),
+            catName: item.category?.name || "Manufacturing",
+            taxRate: rawTax !== undefined && rawTax !== null && !isNaN(Number(rawTax)) ? Number(rawTax) : undefined,
             badge: "",
             badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
             emoji: "📦",
@@ -490,7 +665,7 @@ export default function BakeryPOSPage() {
       playScanErrorBeep();
       triggerToast(`Product not found for barcode: ${code}`);
     },
-    enabled: true,
+    enabled: !showHoldModal && !showCustModal && !showCheckoutModal && !saleResult,
   });
 
   function updQty(id: string, d: number) {
@@ -614,31 +789,40 @@ export default function BakeryPOSPage() {
     }
   }
 
-  // Confirm & Complete Sale (invoked from Pharmacy-style PaymentCheckoutModal)
+  // Confirm & Complete Sale (invoked from PaymentCheckoutModal)
   async function handleConfirmSale(cashTendered?: number, printReceipt: boolean = true) {
     if (cart.length === 0 || submitting) return;
     setSubmitting(true);
     const snapCart = [...cart];
-    const tenderAmt = cashTendered !== undefined ? cashTendered : grandTotal;
-    const changeAmt = Math.max(0, tenderAmt - grandTotal);
-    const fallbackInv = `#INV-${Math.floor(100000 + Math.random() * 900000)}`;
+    const resolvedMethod =
+      payMethod === "due" ? "CREDIT" : payMethod === "other" ? "BANK" : payMethod.toUpperCase();
+    const tenderAmt =
+      cashTendered !== undefined
+        ? cashTendered
+        : resolvedMethod === "CREDIT"
+          ? 0
+          : grandTotal;
+    const changeAmt = resolvedMethod === "CASH" ? Math.max(0, tenderAmt - grandTotal) : 0;
+    const customerNameSnapshot = activeCustomerObj?.name || "Walk-in Customer";
 
     try {
       const res: any = await api.post("/api/v1/pos/confirm", {
         customerId: selectedCust === "walkin" ? null : selectedCust,
-        customerName: activeCustomerObj?.name,
-        customerPhone: activeCustomerObj?.phone,
+        customerName: selectedCust === "walkin" ? undefined : activeCustomerObj?.name,
+        customerPhone: activeCustomerObj?.phone || undefined,
         items: snapCart.map((i) => ({
           productId: i.id,
+          variantId: null,
           name: i.name,
           qty: i.qty,
           unitPrice: i.price,
-          discountAmount: i.price * i.qty * (i.discount / 100),
+          discountAmount: i.price * i.qty * ((i.discount || 0) / 100),
+          lineTotal: lineTotal(i),
         })),
-        paymentMethod: payMethod.toUpperCase(),
+        paymentMethod: resolvedMethod,
         payments: [
           {
-            method: payMethod.toUpperCase(),
+            method: resolvedMethod,
             amount: tenderAmt,
           },
         ],
@@ -648,26 +832,45 @@ export default function BakeryPOSPage() {
         grandTotal,
         total: grandTotal,
         paidTotal: tenderAmt,
+        source: "MANUFACTURING",
+        note: `Manufacturing POS · ${resolvedMethod}`,
       });
 
-      const invNo = res?.data?.invoiceNo || res?.invoiceNo || fallbackInv;
+      const serverData = res?.data ?? res ?? {};
+      const invNo = serverData.invoiceNo || `INV-${Math.floor(100000 + Math.random() * 900000)}`;
+      const completedTotal = Number(serverData.total ?? grandTotal);
+      const completedDue = Number(
+        serverData.dueTotal ?? (resolvedMethod === "CREDIT" ? completedTotal : 0)
+      );
+      const completedPaid = Number(
+        serverData.paidTotal ?? (resolvedMethod === "CASH" ? completedTotal : tenderAmt)
+      );
+
       setLastInvoiceNo(invNo);
 
       const resultObj = {
+        saleId: serverData.saleId || `mfg-${Date.now()}`,
         invoiceNo: invNo,
-        total: grandTotal,
-        paidTotal: tenderAmt,
-        change: changeAmt,
-        changeReturn: changeAmt,
-        returnAmount: changeAmt,
+        invoiceId: serverData.invoiceId || serverData.saleId || `inv-${Date.now()}`,
+        total: completedTotal,
+        paidTotal: completedPaid,
+        dueTotal: completedDue,
+        discountTotal: Number(serverData.discountTotal ?? discAmt),
+        taxTotal: Number(serverData.taxTotal ?? vatAmt),
+        tenderedAmount: tenderAmt,
+        change: Number(serverData.changeReturn ?? serverData.change ?? changeAmt),
+        changeReturn: Number(serverData.changeReturn ?? serverData.change ?? changeAmt),
+        returnAmount: Number(serverData.changeReturn ?? serverData.change ?? changeAmt),
+        paymentIds: serverData.paymentIds || [],
         itemsCount: snapCart.reduce((s, i) => s + i.qty, 0),
-        customerName: activeCustomerObj?.name || "Walk-in Retail Customer",
+        customerName: customerNameSnapshot,
       };
 
       setCompletedSnapshot(snapCart);
       setSaleResult(resultObj);
+      setShowCheckoutModal(false);
       setCart([]);
-      triggerToast(`Sale ${invNo} Completed Successfully! 🎉`, "success");
+      triggerToast(`Sale ${invNo} completed & stock updated!`, "success");
 
       if (printReceipt) {
         setTimeout(() => window.print(), 350);
@@ -677,22 +880,8 @@ export default function BakeryPOSPage() {
       fetchTodayStats();
     } catch (err: any) {
       console.error("Sale confirmation API error:", err);
-      // Fallback offline confirmation so flow continues seamlessly
-      const resultObj = {
-        invoiceNo: fallbackInv,
-        total: grandTotal,
-        paidTotal: tenderAmt,
-        change: changeAmt,
-        itemsCount: snapCart.reduce((s, i) => s + i.qty, 0),
-        customerName: activeCustomerObj?.name || "Walk-in Retail Customer",
-      };
-      setCompletedSnapshot(snapCart);
-      setSaleResult(resultObj);
-      setCart([]);
-      triggerToast(`Sale completed locally as ${fallbackInv}`, "success");
-      if (printReceipt) {
-        setTimeout(() => window.print(), 350);
-      }
+      const msg = err?.response?.data?.error || err?.message || "Checkout failed. Please try again.";
+      triggerToast(`Checkout Error: ${msg}`, "info");
     } finally {
       setSubmitting(false);
     }
@@ -841,33 +1030,103 @@ export default function BakeryPOSPage() {
         <div className="w-[70%] min-w-0 flex flex-col bg-white rounded-sm border border-slate-200 overflow-hidden shadow-2xs">
 
           {/* Category Bar */}
-          <div className="flex-none flex items-center gap-2 px-3.5 pt-2.5 pb-2 overflow-x-auto border-b border-slate-100"
-               style={{ scrollbarWidth: "none" }}>
-            {categories.map(c => {
-              const active = activeCat === c.id;
-              return (
-                <button key={c.id} onClick={() => setActiveCat(c.id)}
-                  className={`flex-1 min-w-[82px] flex flex-col items-center justify-center gap-1 rounded-sm border px-2 py-1.5 h-[62px] transition-all duration-150 active:scale-95 ${
-                    active
-                      ? "bg-amber-700 border-amber-700 text-white shadow-2xs"
-                      : "bg-white border-slate-200 text-gray-600 hover:border-amber-300 hover:bg-amber-50/60"
-                  }`}>
-                  {c.id === "all" ? (
-                    <LayoutGrid size={20} className={active ? "text-white" : "text-amber-700"} />
-                  ) : (
-                    <span className="text-xl leading-none">{c.emoji}</span>
-                  )}
-                  <span className={`text-[10px] font-bold text-center leading-tight whitespace-nowrap truncate max-w-full ${active ? "text-white" : "text-gray-600"}`}>
-                    {c.label}
-                  </span>
-                </button>
-              );
-            })}
-            <button className="flex-none sm:flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 rounded-sm border border-slate-200 bg-white text-amber-700 hover:bg-amber-50 px-2 py-1.5 h-[62px] transition-all">
-              <MoreHorizontal size={20} className="text-amber-700" />
-              <span className="text-[9.5px] font-bold text-slate-600">More</span>
-            </button>
-          </div>
+          {(() => {
+            const VISIBLE_CAT_LIMIT = 9;
+            const visibleCategories = categories.slice(0, VISIBLE_CAT_LIMIT);
+            const overflowCategories = categories.slice(VISIBLE_CAT_LIMIT);
+            const isOverflowActive = overflowCategories.some(c => c.id === activeCat);
+            return (
+              <div className="relative flex-none flex items-center gap-2 px-3.5 pt-2.5 pb-2 border-b border-slate-100">
+                <div
+                  className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto"
+                  style={{ scrollbarWidth: "none" }}
+                >
+                  {visibleCategories.map(c => {
+                    const active = activeCat === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveCat(c.id);
+                          setShowCatMoreMenu(false);
+                        }}
+                        className={`flex-1 min-w-[82px] flex flex-col items-center justify-center gap-1 rounded-sm border px-2 py-1.5 h-[62px] transition-all duration-150 active:scale-95 cursor-pointer ${
+                          active
+                            ? "bg-amber-700 border-amber-700 text-white shadow-2xs"
+                            : "bg-white border-slate-200 text-gray-600 hover:border-amber-300 hover:bg-amber-50/60"
+                        }`}
+                      >
+                        {c.id === "all" ? (
+                          <LayoutGrid size={20} className={active ? "text-white" : "text-amber-700"} />
+                        ) : (
+                          <span className="text-xl leading-none">{c.emoji}</span>
+                        )}
+                        <span className={`text-[10px] font-bold text-center leading-tight whitespace-nowrap truncate max-w-full ${active ? "text-white" : "text-gray-600"}`}>
+                          {c.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {overflowCategories.length > 0 && (
+                  <div ref={catMoreRef} className="relative flex-none">
+                    <button
+                      type="button"
+                      onClick={() => setShowCatMoreMenu(prev => !prev)}
+                      className={`min-w-[66px] flex flex-col items-center justify-center gap-1 rounded-sm border px-2.5 py-1.5 h-[62px] transition-all cursor-pointer ${
+                        isOverflowActive || showCatMoreMenu
+                          ? "bg-amber-700 border-amber-700 text-white shadow-2xs"
+                          : "border-slate-200 bg-white text-amber-700 hover:bg-amber-50 hover:border-amber-300"
+                      }`}
+                    >
+                      <MoreHorizontal size={20} className={isOverflowActive || showCatMoreMenu ? "text-white" : "text-amber-700"} />
+                      <span className={`text-[9.5px] font-bold ${isOverflowActive || showCatMoreMenu ? "text-white" : "text-slate-600"}`}>
+                        More ({overflowCategories.length})
+                      </span>
+                    </button>
+
+                    {showCatMoreMenu && (
+                      <div className="absolute right-0 top-[66px] z-40 w-56 rounded-sm border border-amber-200 bg-white shadow-xl p-1.5 space-y-0.5">
+                        {overflowCategories.map(c => {
+                          const catCount = products.filter(
+                            p => p.cat === c.id || (p.catName || "").toLowerCase() === c.label.toLowerCase()
+                          ).length;
+                          const isSelected = activeCat === c.id;
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveCat(c.id);
+                                setShowCatMoreMenu(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-sm text-xs font-bold transition-colors cursor-pointer ${
+                                isSelected
+                                  ? "bg-amber-700 text-white"
+                                  : "text-slate-700 hover:bg-amber-50 hover:text-amber-900"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <span className="text-base leading-none">{c.emoji}</span>
+                                <span className="truncate">{c.label}</span>
+                              </span>
+                              <span className={`text-[10px] px-1.5 py-0.5 rounded-sm font-bold tabular-nums ${
+                                isSelected ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"
+                              }`}>
+                                {catCount}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Products Header */}
           <div className="flex-none flex items-center justify-between px-4 py-2">
@@ -880,16 +1139,27 @@ export default function BakeryPOSPage() {
               </h2>
               {activeCat !== "all" && (
                 <button onClick={() => setActiveCat("all")}
-                  className="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-[11px] px-3 py-0.5 rounded-sm transition-colors ml-1 shadow-2xs">
+                  className="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-[11px] px-3 py-0.5 rounded-sm transition-colors ml-1 shadow-2xs cursor-pointer">
                   View All <ArrowRight size={12} />
                 </button>
               )}
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-sm px-3 py-1 text-[11.5px] font-semibold text-slate-600 cursor-pointer hover:border-amber-400 shadow-2xs transition-all">
-                <span>Sort by: <strong className="text-gray-600 font-bold ml-1">Popular</strong></span>
-                <ChevronDown size={13} className="text-slate-400" />
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-sm px-2.5 py-1 text-[11.5px] font-semibold text-slate-600 hover:border-amber-400 shadow-2xs transition-all">
+                <span className="text-slate-500">Sort by:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  aria-label="Sort products"
+                  className="bg-transparent font-bold text-gray-700 focus:outline-none cursor-pointer pr-1"
+                >
+                  <option value="popular">Popular</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="stock_desc">Stock: High to Low</option>
+                  <option value="name_asc">Name: A to Z</option>
+                </select>
               </div>
               <div className="flex items-center gap-0.5 bg-slate-100 p-1 rounded-sm border border-slate-200">
                 <button onClick={() => setViewMode("grid")}
@@ -910,7 +1180,7 @@ export default function BakeryPOSPage() {
 
           {/* Product Grid */}
           <div className="flex-1 min-h-0 overflow-y-auto px-3.5 pb-2"
-               style={{ scrollbarWidth: "thin", scrollbarColor: "#bbf7d0 transparent" }}>
+               style={{ scrollbarWidth: "thin", scrollbarColor: "#fcd34d transparent" }}>
             <div className={`${viewMode === "grid"
               ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5"
               : "flex flex-col gap-2"} pb-1`}>
@@ -942,8 +1212,8 @@ export default function BakeryPOSPage() {
                     {viewMode === "grid" ? (
                       <div className="w-full h-[104px] bg-amber-50/30 flex items-center justify-center relative overflow-hidden group-hover:brightness-105 transition-all">
                         {/* Category Tag Top Right */}
-                        <div className="absolute top-2 right-2 z-10 text-[8px] font-bold uppercase tracking-wider text-amber-800 bg-white/95 border border-amber-200/80 px-1.5 py-0.5 rounded-sm shadow-2xs">
-                          {p.cat}
+                        <div className="absolute top-2 right-2 z-10 max-w-[100px] truncate text-[8px] font-bold uppercase tracking-wider text-amber-800 bg-white/95 border border-amber-200/80 px-1.5 py-0.5 rounded-sm shadow-2xs">
+                          {p.catName || p.cat}
                         </div>
                         {p.imageUrl || p.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -1035,58 +1305,147 @@ export default function BakeryPOSPage() {
             </div>
           </div>
 
-          {/* Action Buttons (Recall button with dynamic held counter) */}
-          <div className="flex-none flex items-center gap-2 px-3.5 py-2 bg-[#f4fbf6] border-t border-amber-100 overflow-x-auto"
-               style={{ scrollbarWidth: "none" }}>
-            {ACTION_BTNS.map(btn => {
-              const isRecall = btn.id === "recall" || btn.id === "hold";
-              const isFilled = btn.label === "New Sale" || isRecall;
-              return (
-                <button key={btn.id}
-                  onClick={() => {
-                    if (btn.id === "customer") setShowCustModal(true);
-                    else if (isRecall) setShowHoldModal(true);
-                    else triggerToast(`Triggered ${btn.label}`, "info");
-                  }}
-                  className={`flex-1 min-w-[98px] h-[36px] flex items-center justify-center gap-1.5 px-2.5 active:scale-[0.98] border rounded-sm text-[11.5px] font-bold transition-all whitespace-nowrap shadow-2xs ${
-                    isRecall && heldSales.length > 0
-                      ? "bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950 font-bold"
-                      : "bg-[#eef8f2] hover:bg-[#e2f3e8] border-amber-200 text-amber-950"
-                  }`}>
-                  {isFilled ? (
-                    <span className={`w-5 h-5 rounded-sm flex items-center justify-center flex-none text-white ${
-                      isRecall ? "bg-amber-600" : "bg-amber-700"
-                    }`}>
-                      <btn.Icon size={11} strokeWidth={2.5} />
-                    </span>
-                  ) : (
-                    <btn.Icon size={14} className="text-amber-700 flex-none" />
-                  )}
-                  <span>{btn.label}</span>
-                  {isRecall && heldSales.length > 0 && (
-                    <span className="ml-1 bg-amber-600 text-white rounded-sm px-1.5 py-0.2 text-[9.5px] font-bold">
-                      {heldSales.length}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <button className="flex-none h-[36px] px-3 bg-[#eef8f2] hover:bg-[#e2f3e8] border border-amber-200 rounded-sm text-amber-700 transition-all flex items-center justify-center shadow-2xs">
-              <MoreHorizontal size={16} />
-            </button>
+          {/* Action Buttons (Wired to real system routes & actions) */}
+          <div className="relative flex-none flex items-center gap-2 px-3.5 py-2 bg-[#fffbf2] border-t border-amber-100">
+            <div className="flex-1 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
+              {ACTION_BTNS.map(btn => {
+                const isRecall = btn.id === "recall" || btn.id === "hold";
+                const isCreditActive = btn.id === "credit" && payMethod === "credit";
+                const isFilled = btn.label === "New Sale" || isRecall;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => {
+                      if (btn.id === "customer") {
+                        setCustModalTab("add");
+                        setShowCustModal(true);
+                      } else if (btn.id === "sale") {
+                        setCart([]);
+                        setPayMethod("cash");
+                        setSelectedCust("walkin");
+                        setSearch("");
+                        searchInputRef.current?.focus();
+                        triggerToast("Ready for a new sale", "info");
+                      } else if (btn.id === "order") {
+                        router.push("/sales/orders");
+                      } else if (btn.id === "quote") {
+                        router.push("/sales/quotations");
+                      } else if (btn.id === "credit") {
+                        setPayMethod("credit");
+                        if (cart.length > 0) {
+                          setShowCheckoutModal(true);
+                        } else {
+                          triggerToast("Payment mode set to Credit Sale", "info");
+                        }
+                      } else if (isRecall) {
+                        setShowHoldModal(true);
+                      } else if (btn.id === "wh") {
+                        router.push("/warehouses");
+                      } else if (btn.id === "reports") {
+                        router.push("/reports");
+                      }
+                    }}
+                    className={`flex-1 min-w-[92px] h-[36px] flex items-center justify-center gap-1.5 px-2.5 active:scale-[0.98] border rounded-sm text-[11.5px] font-bold transition-all whitespace-nowrap shadow-2xs cursor-pointer ${
+                      isCreditActive
+                        ? "bg-amber-700 border-amber-700 text-white"
+                        : isRecall && heldSales.length > 0
+                          ? "bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950"
+                          : "bg-white hover:bg-amber-50 border-amber-200/80 text-amber-950"
+                    }`}
+                  >
+                    {isFilled ? (
+                      <span className={`w-5 h-5 rounded-sm flex items-center justify-center flex-none text-white ${
+                        isRecall ? "bg-amber-600" : "bg-amber-700"
+                      }`}>
+                        <btn.Icon size={11} strokeWidth={2.5} />
+                      </span>
+                    ) : (
+                      <btn.Icon size={14} className={isCreditActive ? "text-white flex-none" : "text-amber-700 flex-none"} />
+                    )}
+                    <span>{btn.label}</span>
+                    {isRecall && heldSales.length > 0 && (
+                      <span className="ml-0.5 bg-amber-600 text-white rounded-sm px-1.5 py-0.2 text-[9.5px] font-bold">
+                        {heldSales.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div ref={actionMoreRef} className="relative flex-none">
+              <button
+                type="button"
+                onClick={() => setShowMoreMenu(prev => !prev)}
+                title="More POS & System Modules"
+                className={`h-[36px] px-3 border rounded-sm transition-all flex items-center justify-center shadow-2xs cursor-pointer ${
+                  showMoreMenu
+                    ? "bg-amber-700 border-amber-700 text-white"
+                    : "bg-white hover:bg-amber-50 border-amber-200/80 text-amber-700"
+                }`}
+              >
+                <MoreHorizontal size={16} />
+              </button>
+
+              {showMoreMenu && (
+                <div className="absolute right-0 bottom-11 z-40 w-52 rounded-sm border border-amber-200 bg-white shadow-xl p-1.5 space-y-0.5 text-xs font-semibold text-slate-700">
+                  {[
+                    { label: "Held Orders Queue", href: "/pos/holds" },
+                    { label: "Invoices & Receipts", href: "/invoices" },
+                    { label: "Product Catalog", href: "/products" },
+                    { label: "Manufacturing Hub", href: "/manufacturing" },
+                    { label: "Customer Display", href: "/customer-display" },
+                    { label: "Printers & Hardware", href: "/hardware" },
+                  ].map(item => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setShowMoreMenu(false)}
+                      className="flex items-center justify-between px-3 py-2 rounded-sm hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight size={13} className="text-slate-400" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* ── LEFT PANEL FOOTER ───────────────────────────────────────────── */}
-          <div className="flex-none p-2 bg-[#e8f7ee] border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto"
+          <div className="flex-none p-2 bg-[#fffbeb] border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto"
                style={{ scrollbarWidth: "none" }}>
             {FOOTER_BTNS.map(btn => (
-              <button key={btn.id}
+              <button
+                key={btn.id}
+                type="button"
                 onClick={() => {
-                  if (btn.id === "quick_sale" && cart.length > 0) setShowCheckoutModal(true);
-                  else if (btn.id === "customer_modal") setShowCustModal(true);
-                  else triggerToast(`Shortcut (${btn.key}): ${btn.label}`, "info");
+                  if (btn.id === "quick_sale") {
+                    if (cart.length > 0) setShowCheckoutModal(true);
+                    else {
+                      searchInputRef.current?.focus();
+                      triggerToast("Add products first for Quick Sale (F9)", "info");
+                    }
+                  } else if (btn.id === "sales_order") {
+                    router.push("/sales/orders");
+                  } else if (btn.id === "quotation") {
+                    router.push("/sales/quotations");
+                  } else if (btn.id === "customer_modal") {
+                    setCustModalTab("view");
+                    setShowCustModal(true);
+                  } else if (btn.id === "warehouse") {
+                    router.push("/warehouses");
+                  } else if (btn.id === "credit") {
+                    router.push("/credit");
+                  } else if (btn.id === "commission") {
+                    router.push("/commission");
+                  } else if (btn.id === "delivery") {
+                    router.push("/delivery");
+                  }
                 }}
-                className="flex-1 min-w-[95px] h-[36px] flex items-center gap-1.5 px-2.5 bg-[#d9f2e3] hover:bg-[#cbebd7] active:scale-[0.98] text-amber-950 rounded-sm transition-all border border-amber-200 whitespace-nowrap shadow-2xs">
+                className="flex-1 min-w-[88px] h-[36px] flex items-center gap-1.5 px-2.5 bg-[#fef3c7]/80 hover:bg-[#fde68a] active:scale-[0.98] text-amber-950 rounded-sm transition-all border border-amber-200/70 whitespace-nowrap shadow-2xs cursor-pointer"
+              >
                 <btn.Icon size={14} className="text-amber-700 flex-none" />
                 <div className="text-left leading-none">
                   <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">{btn.label}</div>
@@ -1095,12 +1454,20 @@ export default function BakeryPOSPage() {
               </button>
             ))}
 
-            {/* Online Status Pill */}
-            <div className="flex-none h-[36px] flex items-center gap-2 px-3 bg-[#d9f2e3] rounded-sm border border-amber-200 whitespace-nowrap ml-auto shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-amber-600 flex-none" />
+            {/* Live Connectivity Status Pill */}
+            <div className="flex-none h-[36px] flex items-center gap-2 px-3 bg-[#fef3c7]/80 rounded-sm border border-amber-200/70 whitespace-nowrap ml-auto shadow-2xs">
+              <span
+                className={`w-2 h-2 rounded-full flex-none ${
+                  isOnline ? "bg-emerald-500 shadow-[0_0_6px_#10b981]" : "bg-rose-500"
+                }`}
+              />
               <div className="text-left leading-none">
-                <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">Online</div>
-                <div className="text-[9px] font-semibold text-amber-700/85">v2.0.0</div>
+                <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">
+                  {isOnline ? "Online" : "Offline"}
+                </div>
+                <div className="text-[9px] font-semibold text-amber-700/85">
+                  {isOnline ? "Synced" : "Local"}
+                </div>
               </div>
             </div>
           </div>
@@ -1121,13 +1488,15 @@ export default function BakeryPOSPage() {
                   Current Sale
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-600 inline-block" />
                 </div>
-                <div className="text-[10px] font-mono font-bold text-slate-400">#POS-000124</div>
+                <div className="text-[10px] font-mono font-bold text-slate-400">
+                  {lastInvoiceNo ? `Last: ${lastInvoiceNo}` : `Order #${String(todayOrders + 1).padStart(4, "0")}`}
+                </div>
               </div>
             </div>
             <div className="flex gap-1.5">
               <button onClick={() => setShowHoldModal(true)}
-                title="Recall held bills"
-                className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold rounded-sm hover:bg-amber-100 transition-all shadow-2xs">
+                title="Recall held bills (F7)"
+                className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-bold rounded-sm hover:bg-amber-100 transition-all shadow-2xs cursor-pointer">
                 <RotateCcw size={11} className="text-amber-700" /> Recall
                 {heldSales.length > 0 && (
                   <span className="ml-1 bg-amber-600 text-white rounded-sm px-1.5 py-0.2 text-[9px] font-bold">
@@ -1136,10 +1505,10 @@ export default function BakeryPOSPage() {
                 )}
               </button>
               <button onClick={() => {
-                  if (cart.length > 0) { setCart([]); triggerToast("Cart Cleared", "info"); }
+                  if (cart.length > 0) { setCart([]); triggerToast("Cart cleared", "info"); }
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold rounded-sm hover:bg-rose-100 transition-all shadow-2xs">
-                <X size={11} /> Clear <span className="opacity-60">(F8)</span>
+                className="flex items-center gap-1 px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold rounded-sm hover:bg-rose-100 transition-all shadow-2xs cursor-pointer">
+                <X size={11} /> Clear
               </button>
             </div>
           </div>
@@ -1154,7 +1523,7 @@ export default function BakeryPOSPage() {
 
           {/* Cart Items */}
           <div className="flex-1 min-h-0 overflow-y-auto"
-               style={{ scrollbarWidth: "thin", scrollbarColor: "#bbf7d0 transparent" }}>
+               style={{ scrollbarWidth: "thin", scrollbarColor: "#fcd34d transparent" }}>
             {cart.map(item => {
               const total = lineTotal(item);
               return (
@@ -1238,7 +1607,7 @@ export default function BakeryPOSPage() {
                 <span className="font-bold text-rose-500">- {fmt(discAmt)}</span>
               </div>
               <div className="flex justify-between text-[12px]">
-                <span className="text-slate-500 font-medium">VAT (15%)</span>
+                <span className="text-slate-500 font-medium">VAT ({effectiveVatPct}%)</span>
                 <span className="font-bold text-gray-600">{fmt(vatAmt)}</span>
               </div>
             </div>
@@ -1262,8 +1631,8 @@ export default function BakeryPOSPage() {
                 </option>
               ))}
             </select>
-            <button onClick={() => setShowCustModal(true)}
-              className="flex-none flex items-center gap-1 border border-amber-200 rounded-sm px-3 py-1.5 text-[11px] font-bold text-amber-700 hover:bg-amber-50 transition-colors shadow-2xs bg-white whitespace-nowrap">
+            <button onClick={() => { setCustModalTab("add"); setShowCustModal(true); }}
+              className="flex-none flex items-center gap-1 border border-amber-200 rounded-sm px-3 py-1.5 text-[11px] font-bold text-amber-700 hover:bg-amber-50 transition-colors shadow-2xs bg-white whitespace-nowrap cursor-pointer">
               <UserPlus size={12} /> Add
             </button>
           </div>
@@ -1341,7 +1710,7 @@ export default function BakeryPOSPage() {
                 placeholder="Enter order note (e.g. Table 4, Phone Order)..."
                 className="flex-1 px-3 py-2 text-xs border border-amber-200 rounded-sm outline-none focus:border-amber-500 bg-white"
               />
-              <CustomButton themeColor="emerald" onClick={handleHoldSale} disabled={cart.length === 0}>
+              <CustomButton themeColor="amber" onClick={handleHoldSale} disabled={cart.length === 0}>
                 Hold Cart
               </CustomButton>
             </div>
@@ -1552,11 +1921,11 @@ export default function BakeryPOSPage() {
                 onChange={e => setNewCustAddress(e.target.value)}
               />
 
-              <div className="flex gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2 pt-2">
                 <CustomButton variant="outline" fullWidth onClick={() => setShowCustModal(false)} type="button">
                   Cancel
                 </CustomButton>
-                <CustomButton themeColor="emerald" fullWidth type="submit">
+                <CustomButton themeColor="amber" fullWidth type="submit">
                   Save Customer
                 </CustomButton>
               </div>
@@ -1567,10 +1936,10 @@ export default function BakeryPOSPage() {
       </CustomModal>
 
 
-      {/* ═══ PHARMACY-STYLE PAYMENT CHECKOUT MODAL ═════════════════════════ */}
+      {/* ═══ PAYMENT CHECKOUT MODAL ══════════════════════════════════════════ */}
       <PaymentCheckoutModal
         open={showCheckoutModal}
-        onClose={() => setShowCheckoutModal(false)}
+        onClose={() => !submitting && setShowCheckoutModal(false)}
         total={grandTotal}
         subtotal={subtotal}
         totalDiscount={discAmt}
@@ -1578,43 +1947,54 @@ export default function BakeryPOSPage() {
         itemCount={cart.reduce((s, i) => s + i.qty, 0)}
         customerName={activeCustomerObj?.name || "Walk-in Customer"}
         cashierName={user?.name || "Admin"}
-        payMethod={payMethod.toUpperCase() as CheckoutPayMethod}
-        onChangePayMethod={(m) => setPayMethod(m.toLowerCase())}
+        payMethod={(payMethod === "due" ? "CREDIT" : payMethod === "other" ? "BANK" : payMethod.toUpperCase()) as CheckoutPayMethod}
+        onChangePayMethod={(m) => setPayMethod(m === "BANK" ? "other" : m.toLowerCase())}
         onConfirm={(cashTendered, printReceipt) => {
-          setShowCheckoutModal(false);
           void handleConfirmSale(cashTendered, printReceipt);
         }}
         submitting={submitting}
       />
 
-      {/* ═══ PHARMACY / RETAIL THERMAL RECEIPT & INVOICE MODAL ═══════════════ */}
+      {/* ═══ THERMAL RECEIPT & INVOICE MODAL ═════════════════════════════════ */}
       {saleResult && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="relative w-full max-w-[440px] my-auto animate-in zoom-in-95 duration-200">
-            <ReceiptModal
-              result={saleResult}
-              cart={completedSnapshot.map((i) => ({
-                id: i.id,
-                name: i.name,
-                qty: i.qty,
-                unitPrice: i.price,
-                lineTotal: i.price * i.qty * (1 - (i.discount || 0) / 100),
-              }))}
-              payments={[
-                {
-                  method: payMethod.toUpperCase(),
-                  amount: saleResult.paidTotal || saleResult.total,
-                },
-              ]}
-              cashierName={user?.name || "Admin"}
-              customerName={activeCustomerObj?.name || "Walk-in Retail Customer"}
-              onNewSale={() => {
-                setSaleResult(null);
-                setCompletedSnapshot([]);
-              }}
-            />
-          </div>
-        </div>
+        <CustomModal
+          open={!!saleResult}
+          onClose={() => {
+            setSaleResult(null);
+            setCompletedSnapshot([]);
+          }}
+          title="Sale Invoice & Receipt"
+          subtitle={`Invoice ${saleResult.invoiceNo}`}
+          icon={<Receipt size={18} />}
+          size="md"
+          themeColor="amber"
+        >
+          <ReceiptModal
+            result={saleResult}
+            cart={completedSnapshot.map((i) => ({
+              id: i.id,
+              sku: i.sku,
+              productId: i.id,
+              name: i.name,
+              qty: i.qty,
+              unitPrice: i.price,
+              lineTotal: i.price * i.qty * (1 - (i.discount || 0) / 100),
+              taxRate: i.taxRate ?? systemTaxRate,
+            }))}
+            payments={[
+              {
+                method: payMethod === "due" ? "CREDIT" : payMethod === "other" ? "BANK" : payMethod.toUpperCase(),
+                amount: saleResult.tenderedAmount || saleResult.paidTotal || saleResult.total,
+              },
+            ]}
+            cashierName={user?.name || "Admin"}
+            customerName={saleResult.customerName || activeCustomerObj?.name || "Walk-in Customer"}
+            onNewSale={() => {
+              setSaleResult(null);
+              setCompletedSnapshot([]);
+            }}
+          />
+        </CustomModal>
       )}
 
     </div>

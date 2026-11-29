@@ -169,6 +169,8 @@ export default function FranchisePOSPage() {
 
   // Search input ref
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [cartHydrated, setCartHydrated] = useState(false);
+  const cartInitRef = useRef(false);
 
   // ── Toast Helper ────────────────────────────────────────────────
   const addToast = (type: "success" | "error" | "info", text: string) => {
@@ -189,6 +191,11 @@ export default function FranchisePOSPage() {
   };
 
   useEffect(() => {
+    if (cartInitRef.current) {
+      setCartHydrated(true);
+      return;
+    }
+    cartInitRef.current = true;
     try {
       const resumeHoldId = localStorage.getItem("bpos_resume_hold_id");
       const rawCart = localStorage.getItem("bpos_general_cart");
@@ -215,9 +222,50 @@ export default function FranchisePOSPage() {
         }
         localStorage.removeItem("bpos_resume_hold_id");
         localStorage.removeItem("bpos_general_cart");
+      } else {
+        const savedCart = localStorage.getItem("bpos_franchise_pos_cart");
+        if (savedCart) {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed)) {
+            setCart(parsed);
+          }
+        }
+      }
+      const savedCust = localStorage.getItem("bpos_franchise_pos_customer");
+      if (savedCust) {
+        const parsedCust = JSON.parse(savedCust);
+        if (parsedCust && parsedCust.id) {
+          setSelectedCustomer(parsedCust);
+        }
       }
     } catch {}
+    setCartHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      localStorage.setItem("bpos_franchise_pos_cart", JSON.stringify(cart));
+    } catch {}
+  }, [cart, cartHydrated]);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      if (selectedCustomer) {
+        localStorage.setItem("bpos_franchise_pos_customer", JSON.stringify(selectedCustomer));
+      } else {
+        localStorage.removeItem("bpos_franchise_pos_customer");
+      }
+    } catch {}
+  }, [selectedCustomer, cartHydrated]);
+
+  useEffect(() => {
+    if (!cartHydrated || !selectedOutlet.id) return;
+    try {
+      localStorage.setItem("bpos_franchise_pos_outlet_id", selectedOutlet.id);
+    } catch {}
+  }, [selectedOutlet.id, cartHydrated]);
 
   // ── Load Holds ──────────────────────────────────────────────────
   const loadHolds = useCallback(async () => {
@@ -280,7 +328,13 @@ export default function FranchisePOSPage() {
             outstandingBalance: Number(f.outstandingBalance || 0),
           }));
           setOutlets(mappedOutlets);
-          setSelectedOutlet(mappedOutlets[0]);
+          let restoredOutlet = mappedOutlets[0];
+          try {
+            const savedOutletId = localStorage.getItem("bpos_franchise_pos_outlet_id");
+            const found = savedOutletId ? mappedOutlets.find((o) => o.id === savedOutletId) : undefined;
+            if (found) restoredOutlet = found;
+          } catch {}
+          setSelectedOutlet(restoredOutlet);
         }
       } catch (err) {
         console.warn("Using default franchise outlets fallback:", err);
