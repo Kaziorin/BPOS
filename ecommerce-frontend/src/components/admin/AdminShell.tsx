@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   RefreshCw,
+  Loader2,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -54,6 +55,18 @@ export default function AdminShell({
   const { storeName } = useStoreConfig();
   const { theme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNavigatingTo(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const routes = ["/admin", "/admin/orders", "/admin/customers", "/admin/inquiries", "/admin/settings", "/setup"];
+    routes.forEach((r) => {
+      if (r !== pathname) router.prefetch(r);
+    });
+  }, [pathname, router]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -123,13 +136,17 @@ export default function AdminShell({
         </p>
         {navLinks.map((item) => {
           const active = pathname === item.href;
+          const isPending = navigatingTo === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setSidebarOpen(false)}
+              onClick={() => {
+                setSidebarOpen(false);
+                if (item.href !== pathname) setNavigatingTo(item.href);
+              }}
               className={`w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between transition-colors ${
-                active
+                active || isPending
                   ? "bg-orange-600 text-white shadow-sm"
                   : "text-stone-300 hover:bg-stone-800/80 hover:text-white"
               }`}
@@ -138,6 +155,7 @@ export default function AdminShell({
                 {item.icon}
                 <span>{item.label}</span>
               </span>
+              {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin opacity-90" />}
             </Link>
           );
         })}
@@ -148,13 +166,21 @@ export default function AdminShell({
           </p>
           <Link
             href="/setup"
+            onClick={() => {
+              setSidebarOpen(false);
+              if (pathname !== "/setup") setNavigatingTo("/setup");
+            }}
             className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between text-orange-300 bg-orange-600/10 border border-orange-500/20 hover:bg-orange-600 hover:text-white transition-colors"
           >
             <span className="inline-flex items-center gap-2.5">
               <Sliders className="w-4 h-4" />
               <span>Visual Builder</span>
             </span>
-            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            {navigatingTo === "/setup" ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            )}
           </Link>
 
           <a
