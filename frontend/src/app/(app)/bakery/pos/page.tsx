@@ -1,19 +1,23 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
   Smartphone, Receipt, Clock, LayoutGrid, List,
   UserPlus, ShoppingBag, FileText, Tag, Landmark,
   BarChart2, Truck, Star, ShoppingCart, ArrowRight, ArrowLeft,
-  User, Check, Sparkles, RefreshCw, Zap, ShieldCheck,
+  User, Check, Sparkles, RefreshCw, Zap, ShieldCheck, Maximize, Minimize,
+  Banknote, CheckCircle2, Building2,
 } from "lucide-react";
-import { CustomModal, CustomButton, CustomInput, CustomSelect } from "@/components/custom";
+import { CustomModal, CustomButton, CustomInput, CustomSelect, CustomSwitch } from "@/components/custom";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { ReceiptModal } from "../../retail-pos/ReceiptModal";
+import type { SaleResult, PaymentLine } from "../../retail-pos/pos-types";
 
 // ─── DATA TYPES & SCHEMAS ──────────────────────────────────────────────────
 export interface Product {
@@ -25,6 +29,7 @@ export interface Product {
   stock: number;
   maxStock: number;
   cat: string;
+  catName?: string;
   badge: string;
   badgeColor: string;
   emoji: string;
@@ -80,17 +85,51 @@ const PAYMENT_METHODS = [
 
 type CartItem = Product & { qty: number; discount: number };
 type HeldSale = { id: string; holdNo?: string; time: string; note: string; items: CartItem[]; total: number };
+type BakeryCheckoutMethod = "CASH" | "CARD" | "MFS" | "BANK" | "CREDIT" | "DUE";
+
+const BAKERY_CHECKOUT_METHODS: { id: BakeryCheckoutMethod; label: string; Icon: React.ElementType }[] = [
+  { id: "CASH", label: "Cash", Icon: Banknote },
+  { id: "CARD", label: "Card / POS", Icon: CreditCard },
+  { id: "MFS", label: "Mobile Banking", Icon: Smartphone },
+  { id: "CREDIT", label: "Credit Sale", Icon: Receipt },
+  { id: "DUE", label: "Partial Due", Icon: Clock },
+  { id: "BANK", label: "Bank / Other", Icon: Building2 },
+];
+
+const mapPanelMethodToModal = (m: string): BakeryCheckoutMethod => {
+  if (m === "card") return "CARD";
+  if (m === "mobile") return "MFS";
+  if (m === "credit") return "CREDIT";
+  if (m === "due") return "DUE";
+  if (m === "other") return "BANK";
+  return "CASH";
+};
+
+const mapModalMethodToPanel = (m: BakeryCheckoutMethod): string => {
+  if (m === "CARD") return "card";
+  if (m === "MFS") return "mobile";
+  if (m === "CREDIT") return "credit";
+  if (m === "DUE") return "due";
+  if (m === "BANK") return "other";
+  return "cash";
+};
 
 // ─── COMPONENT ────────────────────────────────────────────────────────────────
 export default function BakeryTerminalPage() {
+  const router = useRouter();
   const { user } = useAuth();
   const [activeCat, setActiveCat]           = useState("all");
   const [search, setSearch]                 = useState("");
+  const [sortBy, setSortBy]                 = useState<"popular"|"price_asc"|"price_desc"|"stock_desc"|"name_asc">("popular");
   const [cart, setCart]                     = useState<CartItem[]>([]);
   const [payMethod, setPayMethod]           = useState("cash");
   const [viewMode, setViewMode]             = useState<"grid"|"list">("grid");
   const [addedId, setAddedId]               = useState<string|null>(null);
   const [time, setTime]                     = useState(new Date());
+  const [isOnline, setIsOnline]             = useState(true);
+  const [isFullscreen, setIsFullscreen]     = useState(false);
+  const [showCatMoreMenu, setShowCatMoreMenu] = useState(false);
+  const [showMoreMenu, setShowMoreMenu]     = useState(false);
 
   // Backend Dynamic Data States
   const [products, setProducts]             = useState<Product[]>([]);
@@ -111,10 +150,34 @@ export default function BakeryTerminalPage() {
   const [lastInvoiceNo, setLastInvoiceNo]   = useState("#BKR-000101");
 
   // Modals & Triggers
-  const [showHoldModal, setShowHoldModal]   = useState(false);
-  const [showCustModal, setShowCustModal]   = useState(false);
-  const [showReceiptModal, setShowReceiptModal] = useState(false);
-  const [holdNote, setHoldNote]             = useState("");
+  const [showHoldModal, setShowHoldModal]         = useState(false);
+  const [showCustModal, setShowCustModal]         = useState(false);
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [checkoutPayMethod, setCheckoutPayMethod] = useState<BakeryCheckoutMethod>("CASH");
+  const [cashTenderedInput, setCashTenderedInput] = useState("0");
+  const [partialPaidInput, setPartialPaidInput]   = useState("0");
+  const [cardReference, setCardReference]         = useState("");
+  const [mfsProvider, setMfsProvider]             = useState<"bKash" | "Nagad" | "Rocket" | "Upay">("bKash");
+  const [mfsTrxId, setMfsTrxId]                   = useState("");
+  const [bankReference, setBankReference]         = useState("");
+  const [autoPrintReceipt, setAutoPrintReceipt]   = useState(false);
+  const [saleResult, setSaleResult]               = useState<SaleResult | null>(null);
+  const [saleSnapshot, setSaleSnapshot]           = useState<{
+    cart: {
+      id: string;
+      sku?: string;
+      productId: string;
+      name: string;
+      qty: number;
+      unitPrice: number;
+      discountAmount: number;
+      lineTotal: number;
+      taxRate: number;
+    }[];
+    payments: PaymentLine[];
+    customerName: string;
+  } | null>(null);
+  const [holdNote, setHoldNote]                   = useState("");
 
   // Customer form & tab inputs
   const [custModalTab, setCustModalTab]     = useState<"view"|"add">("view");
@@ -127,6 +190,7 @@ export default function BakeryTerminalPage() {
   // Toast System
   const [toast, setToast]                   = useState<{ msg: string; type?: "success"|"info" } | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const catMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -182,7 +246,8 @@ export default function BakeryTerminalPage() {
             cost: Number(p.costPrice || 0),
             stock: stockVal,
             maxStock: Math.max(stockVal, 150),
-            cat: p.category?.id || (p.category?.name ? p.category.name.toLowerCase() : "bread"),
+            cat: p.category?.id ? String(p.category.id) : (p.category?.name ? String(p.category.name).toLowerCase() : "uncategorized"),
+            catName: p.category?.name || attr.category || "Bakery",
             badge: attr.badge || "",
             badgeColor: attr.badgeColor || "bg-amber-100 text-amber-800 border-amber-200",
             emoji: attr.emoji || "🧁",
@@ -203,11 +268,17 @@ export default function BakeryTerminalPage() {
       const res: any = await api.get("/api/v1/products/categories");
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
       if (Array.isArray(list)) {
-        const mapped: Category[] = list.map((c: any) => ({
-          id: String(c.id),
-          label: c.name || "Category",
-          emoji: c.icon || "🧁",
-        }));
+        const mapped: Category[] = list
+          .filter((c: any) => {
+            const cid = String(c.id || "").trim().toLowerCase();
+            const cname = String(c.name || "").trim().toLowerCase();
+            return cid !== "all" && cname !== "all" && cname !== "all products";
+          })
+          .map((c: any) => ({
+            id: String(c.id),
+            label: c.name || "Category",
+            emoji: c.icon || "🧁",
+          }));
         setCategories([{ id: "all", label: "All Products", emoji: "🧁" }, ...mapped]);
       }
     } catch (err) {
@@ -309,25 +380,115 @@ export default function BakeryTerminalPage() {
     return () => clearInterval(t);
   }, []);
 
-  // Keyboard shortcut listener
+  useEffect(() => {
+    setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    const goOnline = () => setIsOnline(true);
+    const goOffline = () => setIsOnline(false);
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
+    return () => {
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
+    };
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch { /* ignore fullscreen block */ }
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    onFsChange();
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  useEffect(() => {
+    if (!showCatMoreMenu) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (catMoreRef.current && !catMoreRef.current.contains(e.target as Node)) {
+        setShowCatMoreMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, [showCatMoreMenu]);
+
+  // Keyboard shortcut listener (matches Header & Footer hotkeys)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "F9") {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
+
+      if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
         e.preventDefault();
-        if (cart.length > 0) setShowReceiptModal(true);
-        else triggerToast("Cart is empty! Add products to process sale.", "info");
+        toggleFullscreen();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (showCatMoreMenu || showMoreMenu) {
+          setShowCatMoreMenu(false);
+          setShowMoreMenu(false);
+          return;
+        }
+        if (showCheckoutModal && !submitting) {
+          e.preventDefault();
+          setShowCheckoutModal(false);
+          return;
+        }
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+          return;
+        }
+      }
+
+      if (e.key === "F1" && saleResult) {
+        e.preventDefault();
+        setSaleResult(null);
+        setSaleSnapshot(null);
+        return;
+      }
+
+      if (showCheckoutModal || showHoldModal || showCustModal || saleResult) return;
+
+      if (e.key === "F2") {
+        e.preventDefault();
+        setCustModalTab("view");
+        setShowCustModal(true);
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        router.push("/warehouses");
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        router.push("/credit");
+      } else if (e.key === "F5") {
+        e.preventDefault();
+        router.push("/sales/orders");
+      } else if (e.key === "F6") {
+        e.preventDefault();
+        router.push("/sales/quotations");
       } else if (e.key === "F7") {
         e.preventDefault();
         setShowHoldModal(true);
       } else if (e.key === "F8") {
         e.preventDefault();
-        if (cart.length > 0) {
-          setCart([]);
-          triggerToast("Cart cleared!", "info");
-        }
-      } else if (e.key === "F2") {
+        router.push("/commission");
+      } else if (e.key === "F9") {
         e.preventDefault();
-        setShowCustModal(true);
+        openCheckoutModal();
+      } else if (e.key === "F10") {
+        e.preventDefault();
+        router.push("/delivery");
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -335,17 +496,25 @@ export default function BakeryTerminalPage() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [cart]);
+  }, [cart, router, toggleFullscreen, showCatMoreMenu, showMoreMenu, showCheckoutModal, showHoldModal, showCustModal, saleResult, submitting, payMethod]);
 
   function triggerToast(msg: string, type: "success"|"info" = "success") {
     setToast({ msg, type });
     setTimeout(() => setToast(null), 2500);
   }
 
-  const filtered = products.filter(p =>
-    (activeCat === "all" || p.cat === activeCat || p.cat.toLowerCase() === activeCat.toLowerCase()) &&
-    (p.name.toLowerCase().includes(search.toLowerCase()) || p.cat.toLowerCase().includes(search.toLowerCase()) || p.sku.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = products.filter(p =>
+      (activeCat === "all" || p.cat === activeCat || (p.catName || "").toLowerCase() === activeCat.toLowerCase()) &&
+      (!q || p.name.toLowerCase().includes(q) || (p.catName || p.cat).toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q))
+    );
+    if (sortBy === "price_asc") return [...list].sort((a, b) => a.price - b.price);
+    if (sortBy === "price_desc") return [...list].sort((a, b) => b.price - a.price);
+    if (sortBy === "stock_desc") return [...list].sort((a, b) => b.stock - a.stock);
+    if (sortBy === "name_asc") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  }, [products, activeCat, search, sortBy]);
 
   function addToCart(p: Product) {
     setAddedId(p.id);
@@ -359,7 +528,7 @@ export default function BakeryTerminalPage() {
   }
 
   useBarcodeScanner({
-    enabled: !showHoldModal && !showCustModal && !showReceiptModal,
+    enabled: !showHoldModal && !showCustModal && !showCheckoutModal && !saleResult,
     onScan: async (code) => {
       const norm = code.trim().toLowerCase();
       const match = products.find(
@@ -505,47 +674,6 @@ export default function BakeryTerminalPage() {
     }
   }
 
-  async function handleCompleteCheckout() {
-    if (cart.length === 0 || submitting) return;
-    setSubmitting(true);
-    try {
-      const res: any = await api.post("/api/v1/pos/confirm", {
-        customerId: selectedCust === "walkin" ? null : selectedCust,
-        customerName: activeCustomerObj?.name,
-        customerPhone: activeCustomerObj?.phone,
-        items: cart.map(i => ({
-          productId: i.id,
-          name: i.name,
-          qty: i.qty,
-          unitPrice: i.price,
-          discountAmount: i.price * i.qty * (i.discount / 100),
-        })),
-        paymentMethod: payMethod.toUpperCase(),
-        subtotal,
-        discountTotal: discAmt,
-        taxTotal: vatAmt,
-        grandTotal,
-        total: grandTotal,
-      });
-
-      const invNo = res?.data?.invoiceNo || res?.invoiceNo || `#INV-${Math.floor(100000 + Math.random() * 900000)}`;
-      setLastInvoiceNo(invNo);
-      setShowReceiptModal(false);
-      setCart([]);
-      triggerToast(`Sale ${invNo} Completed & Stock Updated! 🎉`, "success");
-      
-      // Refresh stock levels and today stats from backend
-      fetchProducts();
-      fetchTodayStats();
-    } catch (err: any) {
-      console.error("Complete checkout error:", err);
-      const msg = err?.message || "Checkout failed";
-      triggerToast(`Checkout Error: ${msg}`, "info");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   const lineTotal  = (i: CartItem) => i.price * i.qty * (1 - i.discount / 100);
   const subtotal   = cart.reduce((s, c) => s + c.price * c.qty, 0);
   const discAmt    = cart.reduce((s, c) => s + c.price * c.qty * (c.discount / 100), 0);
@@ -557,6 +685,160 @@ export default function BakeryTerminalPage() {
   const dateStr = time.toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" });
 
   const activeCustomerObj = customers.find(c => c.id === selectedCust);
+
+  function openCheckoutModal() {
+    if (cart.length === 0) {
+      searchInputRef.current?.focus();
+      triggerToast("Please add items to cart first!", "info");
+      return;
+    }
+    setCheckoutPayMethod(mapPanelMethodToModal(payMethod));
+    setCashTenderedInput("0");
+    setPartialPaidInput("0");
+    setCardReference("");
+    setMfsTrxId("");
+    setBankReference("");
+    setShowCheckoutModal(true);
+  }
+
+  async function handleCompleteCheckout(methodOverride?: BakeryCheckoutMethod, cashTenderedArg?: number) {
+    if (cart.length === 0 || submitting) return;
+    setSubmitting(true);
+    try {
+      const cartSnapshot = [...cart];
+      const method = methodOverride || checkoutPayMethod;
+      const normalizedMethod =
+        method === "MFS"
+          ? (mfsProvider === "Upay" ? "GATEWAY" : mfsProvider.toUpperCase())
+          : method === "DUE"
+            ? "CASH"
+            : method;
+
+      const parsedCash = cashTenderedArg ?? (parseFloat(cashTenderedInput) || 0);
+      const parsedPartial = parseFloat(partialPaidInput) || 0;
+      const finalTendered =
+        method === "CASH"
+          ? parsedCash
+          : method === "CREDIT"
+            ? 0
+            : method === "DUE"
+              ? Math.min(Math.max(parsedPartial, 0), grandTotal)
+              : grandTotal;
+
+      const changeAmount = method === "CASH" ? Math.max(finalTendered - grandTotal, 0) : 0;
+      const refValue =
+        method === "CARD"
+          ? cardReference.trim() || undefined
+          : method === "MFS"
+            ? (mfsTrxId.trim() ? `${mfsProvider}:${mfsTrxId.trim()}` : mfsProvider)
+            : method === "BANK"
+              ? bankReference.trim() || undefined
+              : undefined;
+
+      const paymentsSnapshot: PaymentLine[] = [
+        { method: normalizedMethod, amount: finalTendered, reference: refValue },
+      ];
+      const customerNameSnapshot = activeCustomerObj?.name || "Walk-in Customer";
+
+      const res: any = await api.post("/api/v1/pos/confirm", {
+        customerId: selectedCust === "walkin" ? null : selectedCust,
+        customerName: selectedCust === "walkin" ? undefined : activeCustomerObj?.name,
+        customerPhone: activeCustomerObj?.phone || undefined,
+        items: cartSnapshot.map(i => ({
+          productId: i.id,
+          variantId: null,
+          name: i.name,
+          qty: i.qty,
+          unitPrice: i.price,
+          discountAmount: i.price * i.qty * (i.discount / 100),
+          lineTotal: lineTotal(i),
+        })),
+        payments: paymentsSnapshot,
+        paymentMethod: normalizedMethod,
+        subtotal,
+        discountTotal: discAmt,
+        taxTotal: vatAmt,
+        grandTotal,
+        total: grandTotal,
+        paidTotal: finalTendered,
+        source: "BAKERY",
+        note: refValue ? `Bakery POS · ${normalizedMethod} (${refValue})` : `Bakery POS · ${normalizedMethod}`,
+      });
+
+      const serverData = res?.data ?? res ?? {};
+      const invNo = serverData.invoiceNo || `#INV-${Math.floor(100000 + Math.random() * 900000)}`;
+      const completedTotal = Number(serverData.total ?? grandTotal);
+      const completedDue = Number(
+        serverData.dueTotal ?? (
+          method === "CREDIT"
+            ? completedTotal
+            : method === "DUE"
+              ? Math.max(completedTotal - finalTendered, 0)
+              : 0
+        )
+      );
+      const completedPaid = Number(
+        serverData.paidTotal ?? (method === "CASH" ? completedTotal : finalTendered)
+      );
+
+      const receiptData: SaleResult & { tenderedAmount?: number; discountTotal?: number } = {
+        saleId: serverData.saleId || `bakery-${Date.now()}`,
+        invoiceNo: invNo,
+        invoiceId: serverData.invoiceId || serverData.saleId || `inv-${Date.now()}`,
+        total: completedTotal,
+        paidTotal: completedPaid,
+        dueTotal: completedDue,
+        discountTotal: Number(serverData.discountTotal ?? discAmt),
+        taxTotal: Number(serverData.taxTotal ?? vatAmt),
+        change: Number(serverData.changeReturn ?? serverData.change ?? changeAmount),
+        changeReturn: Number(serverData.changeReturn ?? serverData.change ?? changeAmount),
+        returnAmount: Number(serverData.changeReturn ?? serverData.change ?? changeAmount),
+        tenderedAmount: finalTendered,
+        paymentIds: serverData.paymentIds || [],
+      };
+
+      setLastInvoiceNo(invNo);
+      setSaleSnapshot({
+        cart: cartSnapshot.map(i => ({
+          id: i.id,
+          sku: i.sku,
+          productId: i.id,
+          name: i.name,
+          qty: i.qty,
+          unitPrice: i.price,
+          discountAmount: i.price * i.qty * (i.discount / 100),
+          lineTotal: lineTotal(i),
+          taxRate: 5,
+        })),
+        payments: [
+          {
+            method: method === "MFS" ? mfsProvider.toUpperCase() : method === "DUE" ? "PARTIAL CASH" : normalizedMethod,
+            amount: finalTendered,
+            reference: refValue,
+          },
+        ],
+        customerName: customerNameSnapshot,
+      });
+      setSaleResult(receiptData);
+      setShowCheckoutModal(false);
+      setCart([]);
+      triggerToast(`Sale ${invNo} Completed & Stock Updated!`, "success");
+
+      if (autoPrintReceipt) {
+        setTimeout(() => window.print(), 350);
+      }
+
+      // Refresh stock levels and today stats from backend
+      fetchProducts();
+      fetchTodayStats();
+    } catch (err: any) {
+      console.error("Complete checkout error:", err);
+      const msg = err?.response?.data?.error || err?.message || "Checkout failed";
+      triggerToast(`Checkout Error: ${msg}`, "info");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div data-theme="manufacturing" className="theme-manufacturing fixed inset-0 flex flex-col bg-[#fffbeb] select-none overflow-hidden"
@@ -708,6 +990,21 @@ export default function BakeryTerminalPage() {
             </div>
             <ChevronDown size={13} className="text-slate-400" />
           </div>
+
+          {/* Fullscreen Toggle Button */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title={isFullscreen ? "Exit Fullscreen (F / Esc)" : "Toggle Fullscreen (F)"}
+            aria-label="Toggle Fullscreen"
+            className={`w-[38px] h-[38px] rounded-sm border flex items-center justify-center shadow-2xs transition-all cursor-pointer active:scale-95 ${
+              isFullscreen
+                ? "bg-amber-700 border-amber-700 text-white"
+                : "bg-white border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50/50 hover:text-amber-700"
+            }`}
+          >
+            {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
+          </button>
         </div>
       </header>
 
@@ -718,33 +1015,134 @@ export default function BakeryTerminalPage() {
         <div className="w-[70%] min-w-0 flex flex-col bg-white/90 backdrop-blur-xl rounded-sm border border-amber-200/80 overflow-hidden shadow-[0_4px_25px_rgba(0,0,0,0.03)]">
 
           {/* Category Bar */}
-          <div className="flex-none flex items-center gap-2 px-3.5 pt-2.5 pb-2 overflow-x-auto border-b border-slate-100"
-               style={{ scrollbarWidth: "none" }}>
-            {categories.map(c => {
-              const active = activeCat === c.id;
-              return (
-                <button key={c.id} onClick={() => setActiveCat(c.id)}
-                  className={`flex-1 min-w-[82px] flex flex-col items-center justify-center gap-1 rounded-sm border px-2 py-1.5 h-[62px] transition-all duration-200 active:scale-95 ${
-                    active
-                      ? "bg-amber-700 border-amber-700 text-white shadow-xs"
-                      : "bg-white border-slate-100 text-slate-700 hover:border-amber-300 hover:bg-amber-50/60 hover:scale-[1.02] hover:shadow-sm"
-                  }`}>
-                  {c.id === "all" ? (
-                    <LayoutGrid size={20} className={active ? "text-white" : "text-amber-600"} />
-                  ) : (
-                    <span className="text-xl leading-none transform group-hover:scale-110 transition-transform">{c.emoji}</span>
+          {(() => {
+            const VISIBLE_CAT_LIMIT = 6;
+            const visibleCategories = categories.slice(0, VISIBLE_CAT_LIMIT);
+            const overflowCategories = categories.slice(VISIBLE_CAT_LIMIT);
+            const isOverflowActive = overflowCategories.some(c => c.id === activeCat);
+            const getCategoryCount = (c: Category) =>
+              c.id === "all"
+                ? products.length
+                : products.filter(
+                    (p) =>
+                      p.cat === c.id ||
+                      p.cat.toLowerCase() === c.id.toLowerCase() ||
+                      p.cat.toLowerCase() === c.label.toLowerCase() ||
+                      (p.catName || "").toLowerCase() === c.label.toLowerCase()
+                  ).length;
+
+            return (
+              <div className="relative flex-none flex items-center justify-between gap-2.5 px-4 py-2.5 bg-amber-50/40 border-b border-amber-100/80">
+                <div
+                  className="flex items-center gap-2 overflow-x-auto flex-1 min-w-0"
+                  style={{ scrollbarWidth: "none" }}
+                >
+                  {visibleCategories.map((c) => {
+                    const active = activeCat === c.id;
+                    const count = getCategoryCount(c);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveCat(c.id);
+                          setShowCatMoreMenu(false);
+                        }}
+                        className={`shrink-0 inline-flex items-center gap-2 rounded-lg border px-3.5 h-9 text-xs font-bold transition-colors cursor-pointer ${
+                          active
+                            ? "bg-amber-700 border-amber-700 text-white shadow-xs"
+                            : "bg-white border-amber-200/70 text-slate-700 hover:border-amber-400 hover:bg-amber-50"
+                        }`}
+                      >
+                        {c.id === "all" ? (
+                          <LayoutGrid size={15} className={active ? "text-white" : "text-amber-600"} />
+                        ) : (
+                          <span className="text-sm leading-none">{c.emoji}</span>
+                        )}
+                        <span className="whitespace-nowrap">{c.label}</span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                            active ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {overflowCategories.length > 0 && (
+                    <div ref={catMoreRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setShowCatMoreMenu(prev => !prev)}
+                        className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
+                          isOverflowActive || showCatMoreMenu
+                            ? "bg-amber-700 border-amber-700 text-white shadow-xs"
+                            : "border-amber-200/80 bg-white hover:bg-amber-50 text-amber-800"
+                        }`}
+                      >
+                        <MoreHorizontal size={14} />
+                        <span>More ({overflowCategories.length})</span>
+                      </button>
+
+                      {showCatMoreMenu && (
+                        <div className="absolute right-0 top-11 z-40 w-56 rounded-lg border border-amber-200 bg-white shadow-xl p-1.5 space-y-0.5">
+                          {overflowCategories.map((c) => {
+                            const count = getCategoryCount(c);
+                            const isSelected = activeCat === c.id;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => {
+                                  setActiveCat(c.id);
+                                  setShowCatMoreMenu(false);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? "bg-amber-700 text-white"
+                                    : "text-slate-700 hover:bg-amber-50 hover:text-amber-900"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <span className="text-sm leading-none">{c.emoji}</span>
+                                  <span className="truncate">{c.label}</span>
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                                    isSelected ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
+                                  {count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   )}
-                  <span className={`text-[10px] font-bold text-center leading-tight whitespace-nowrap truncate max-w-full ${active ? "text-white" : "text-gray-600"}`}>
-                    {c.label}
-                  </span>
-                </button>
-              );
-            })}
-            <button className="flex-none sm:flex-1 min-w-[54px] flex flex-col items-center justify-center gap-1 rounded-sm border border-slate-100 bg-white text-amber-600 hover:bg-amber-50 px-2 py-1.5 h-[62px] transition-all hover:scale-105">
-              <MoreHorizontal size={20} className="text-amber-600" />
-              <span className="text-[9.5px] font-bold text-slate-600">More</span>
-            </button>
-          </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      fetchProducts();
+                      fetchCategories();
+                      triggerToast("Menu & stock refreshed", "info");
+                    }}
+                    title="Refresh Menu & Categories"
+                    className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-amber-200/80 bg-white hover:bg-amber-50 text-xs font-bold text-amber-800 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw size={13} />
+                    <span className="hidden sm:inline">Refresh</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Products Header */}
           <div className="flex-none flex items-center justify-between px-4 py-2">
@@ -764,9 +1162,20 @@ export default function BakeryTerminalPage() {
             </div>
 
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-sm px-3 py-1 text-[11.5px] font-semibold text-slate-600 cursor-pointer hover:border-amber-400 shadow-sm transition-all">
-                <span>Sort by: <strong className="text-gray-600 font-bold ml-1">Popular</strong></span>
-                <ChevronDown size={13} className="text-slate-400" />
+              <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-sm px-2.5 py-1 text-[11.5px] font-semibold text-slate-600 hover:border-amber-400 shadow-sm transition-all">
+                <span className="text-slate-500">Sort by:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  aria-label="Sort products"
+                  className="bg-transparent font-bold text-gray-700 focus:outline-none cursor-pointer pr-1"
+                >
+                  <option value="popular">Popular</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="stock_desc">Stock: High to Low</option>
+                  <option value="name_asc">Name: A – Z</option>
+                </select>
               </div>
               <div className="flex items-center gap-0.5 bg-slate-100/80 p-1 rounded-sm border border-slate-200/60">
                 <button onClick={() => setViewMode("grid")}
@@ -820,7 +1229,7 @@ export default function BakeryTerminalPage() {
                       <div className={`w-full h-[96px] bg-gradient-to-br ${p.bgGradient || "from-amber-50 via-amber-50/40 to-yellow-50/70"} flex items-center justify-center relative overflow-hidden group-hover:brightness-105 transition-all`}>
                         {/* Category Tag Top Right */}
                         <div className="absolute top-2 right-2 z-10 text-[8px] font-black uppercase tracking-wider text-amber-800 bg-white/85 backdrop-blur-sm border border-amber-200/60 px-1.5 py-0.5 rounded-full shadow-2xs">
-                          {p.cat}
+                          {p.catName || p.cat}
                         </div>
                         {/* Circular Spotlight Disc */}
                         <div className="w-13 h-13 rounded-full bg-white/70 backdrop-blur-md border border-white/80 shadow-[0_4px_14px_rgba(0,0,0,0.06)] flex items-center justify-center group-hover:scale-115 group-hover:bg-white group-hover:rotate-6 transition-all duration-300">
@@ -882,46 +1291,123 @@ export default function BakeryTerminalPage() {
             </div>
           </div>
 
-          {/* Action Buttons (Moved above Footer) */}
-          <div className="flex-none flex items-center gap-2 px-3.5 py-2 bg-[#fffbeb] border-t border-amber-100/70 overflow-x-auto"
-               style={{ scrollbarWidth: "none" }}>
-            {ACTION_BTNS.map(btn => {
-              const isFilled = btn.label === "New Sale" || btn.label === "Hold Bill";
-              return (
-                <button key={btn.id}
-                  onClick={() => {
-                    if (btn.id === "customer") setShowCustModal(true);
-                    else if (btn.id === "hold") setShowHoldModal(true);
-                    else triggerToast(`Triggered ${btn.label}`, "info");
-                  }}
-                  className="flex-1 min-w-[84px] h-[36px] flex items-center justify-center gap-1.5 px-2.5 bg-[#fffbeb] hover:bg-[#fef3c7] hover:scale-[1.02] active:scale-[0.98] border border-amber-100/60 rounded-sm text-[11.5px] font-bold text-amber-950 transition-all whitespace-nowrap shadow-2xs">
-                  {isFilled ? (
-                    <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center flex-none shadow-xs">
-                      <btn.Icon size={11} strokeWidth={2.5} />
-                    </span>
-                  ) : (
-                    <btn.Icon size={14} className="text-amber-700 flex-none" />
-                  )}
-                  {btn.label}
-                </button>
-              );
-            })}
-            <button className="flex-none h-[36px] px-3 bg-[#fffbeb] hover:bg-[#fef3c7] hover:scale-105 border border-amber-100/60 rounded-sm text-amber-700 transition-all flex items-center justify-center shadow-2xs">
-              <MoreHorizontal size={16} />
-            </button>
+          {/* Action Buttons (Wired to real system routes & actions) */}
+          <div className="relative flex-none flex items-center gap-2 px-3.5 py-2 bg-[#fffbeb] border-t border-amber-100/70">
+            <div className="flex-1 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
+              {ACTION_BTNS.map(btn => {
+                const isFilled = btn.label === "New Sale" || btn.label === "Hold Bill";
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => {
+                      if (btn.id === "customer") {
+                        setCustModalTab("add");
+                        setShowCustModal(true);
+                      } else if (btn.id === "sale") {
+                        setCart([]);
+                        setPayMethod("cash");
+                        setSelectedCust("walkin");
+                        setSearch("");
+                        searchInputRef.current?.focus();
+                        triggerToast("Ready for a new sale", "info");
+                      } else if (btn.id === "order") {
+                        router.push("/sales/orders");
+                      } else if (btn.id === "quote") {
+                        router.push("/sales/quotations");
+                      } else if (btn.id === "credit") {
+                        setPayMethod("credit");
+                        triggerToast("Payment mode set to Credit Sale");
+                      } else if (btn.id === "hold") {
+                        setShowHoldModal(true);
+                      } else if (btn.id === "wh") {
+                        router.push("/warehouses");
+                      } else if (btn.id === "reports") {
+                        router.push("/reports");
+                      }
+                    }}
+                    className={`flex-1 min-w-[84px] h-[36px] flex items-center justify-center gap-1.5 px-2.5 border rounded-sm text-[11.5px] font-bold transition-colors whitespace-nowrap shadow-2xs cursor-pointer ${
+                      btn.id === "credit" && payMethod === "credit"
+                        ? "bg-amber-700 border-amber-700 text-white"
+                        : "bg-[#fffbeb] hover:bg-[#fef3c7] border-amber-100/60 text-amber-950"
+                    }`}
+                  >
+                    {isFilled ? (
+                      <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center flex-none shadow-xs">
+                        <btn.Icon size={11} strokeWidth={2.5} />
+                      </span>
+                    ) : (
+                      <btn.Icon size={14} className={btn.id === "credit" && payMethod === "credit" ? "text-white flex-none" : "text-amber-700 flex-none"} />
+                    )}
+                    {btn.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative flex-none">
+              <button
+                type="button"
+                onClick={() => setShowMoreMenu(prev => !prev)}
+                title="More POS & System Modules"
+                className="h-[36px] px-3 bg-[#fffbeb] hover:bg-[#fef3c7] border border-amber-100/60 rounded-sm text-amber-700 transition-colors flex items-center justify-center shadow-2xs cursor-pointer"
+              >
+                <MoreHorizontal size={16} />
+              </button>
+              {showMoreMenu && (
+                <div className="absolute right-0 bottom-11 z-40 w-52 rounded-lg border border-amber-200 bg-white shadow-xl p-1.5 space-y-0.5 text-xs font-semibold text-slate-700">
+                  {[
+                    { label: "Held Orders Queue", href: "/pos/holds" },
+                    { label: "Invoices & Receipts", href: "/invoices" },
+                    { label: "Product Catalog", href: "/products" },
+                    { label: "Bakery Production", href: "/bakery" },
+                    { label: "Customer Display", href: "/customer-display" },
+                    { label: "Printers & Hardware", href: "/hardware" },
+                  ].map(item => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setShowMoreMenu(false)}
+                      className="flex items-center justify-between px-3 py-2 rounded-md hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight size={13} className="text-slate-400" />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* ── LEFT PANEL FOOTER ───────────────────────────────────────────── */}
           <div className="flex-none p-2 bg-[#fffbeb] border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto"
                style={{ scrollbarWidth: "none" }}>
             {FOOTER_BTNS.map(btn => (
-              <button key={btn.id}
+              <button
+                key={btn.id}
+                type="button"
                 onClick={() => {
-                  if (btn.id === "quick_sale" && cart.length > 0) setShowReceiptModal(true);
-                  else if (btn.id === "customer_modal") setShowCustModal(true);
-                  else triggerToast(`Shortcut (${btn.key}): ${btn.label}`, "info");
+                  if (btn.id === "quick_sale") {
+                    openCheckoutModal();
+                  } else if (btn.id === "sales_order") {
+                    router.push("/sales/orders");
+                  } else if (btn.id === "quotation") {
+                    router.push("/sales/quotations");
+                  } else if (btn.id === "customer_modal") {
+                    setCustModalTab("view");
+                    setShowCustModal(true);
+                  } else if (btn.id === "warehouse") {
+                    router.push("/warehouses");
+                  } else if (btn.id === "credit") {
+                    router.push("/credit");
+                  } else if (btn.id === "commission") {
+                    router.push("/commission");
+                  } else if (btn.id === "delivery") {
+                    router.push("/delivery");
+                  }
                 }}
-                className="flex-1 min-w-[82px] h-[36px] flex items-center gap-1.5 px-2.5 bg-[#fef3c7] hover:bg-[#fde68a] hover:scale-[1.02] active:scale-[0.98] text-amber-950 rounded-sm transition-all border border-amber-200/50 whitespace-nowrap shadow-2xs">
+                className="flex-1 min-w-[82px] h-[36px] flex items-center gap-1.5 px-2.5 bg-[#fef3c7] hover:bg-[#fde68a] active:scale-[0.98] text-amber-950 rounded-sm transition-colors border border-amber-200/50 whitespace-nowrap shadow-2xs cursor-pointer"
+              >
                 <btn.Icon size={14} className="text-amber-700 flex-none" />
                 <div className="text-left leading-none">
                   <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">{btn.label}</div>
@@ -930,12 +1416,20 @@ export default function BakeryTerminalPage() {
               </button>
             ))}
 
-            {/* Online Status Pill */}
+            {/* Live Connectivity Status Pill */}
             <div className="flex-none h-[36px] flex items-center gap-2 px-3 bg-[#fef3c7] rounded-sm border border-amber-200/50 whitespace-nowrap ml-auto shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-amber-500 flex-none shadow-[0_0_8px_#f59e0b]" />
+              <span
+                className={`w-2 h-2 rounded-full flex-none ${
+                  isOnline ? "bg-emerald-500 shadow-[0_0_6px_#10b981]" : "bg-rose-500"
+                }`}
+              />
               <div className="text-left leading-none">
-                <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">Online</div>
-                <div className="text-[9px] font-semibold text-amber-700/85">v2.0.0</div>
+                <div className="text-[10.5px] font-bold text-amber-950 mb-0.5">
+                  {isOnline ? "Online" : "Offline"}
+                </div>
+                <div className="text-[9px] font-semibold text-amber-700/85">
+                  {loading ? "Syncing..." : "Synced"}
+                </div>
               </div>
             </div>
           </div>
@@ -956,7 +1450,9 @@ export default function BakeryTerminalPage() {
                   Current Sale
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block shadow-[0_0_6px_#f59e0b]" />
                 </div>
-                <div className="text-[10px] font-mono font-bold text-slate-400">#POS-000124</div>
+                <div className="text-[10px] font-mono font-bold text-slate-400">
+                  Order #{String(todayOrders + 1).padStart(4, "0")}
+                </div>
               </div>
             </div>
             <div className="flex gap-1.5">
@@ -968,7 +1464,7 @@ export default function BakeryTerminalPage() {
                   if (cart.length > 0) { setCart([]); triggerToast("Cart Cleared", "info"); }
                 }}
                 className="flex items-center gap-1 px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold rounded-sm hover:bg-rose-100 transition-all shadow-2xs">
-                <X size={11} /> Clear <span className="opacity-60">(F8)</span>
+                <X size={11} /> Clear
               </button>
             </div>
           </div>
@@ -1102,13 +1598,13 @@ export default function BakeryTerminalPage() {
             })}
           </div>
 
-          {/* ── RIGHT PANEL FOOTER (PROCESS SALE BUTTON WITH SHIMMER VFX) ────── */}
+          {/* ── RIGHT PANEL FOOTER (PROCESS SALE BUTTON) ─────────────────────── */}
           <div className="flex-none p-3 bg-slate-50/90 border-t border-slate-100">
-            <button onClick={() => {
-                if (cart.length > 0) setShowReceiptModal(true);
-                else triggerToast("Please add items to cart first!", "info");
-              }}
-              className="w-full flex items-center justify-between bg-amber-700 hover:bg-amber-800 text-white rounded-sm px-4 py-3 transition-all active:scale-[0.98] group relative overflow-hidden shadow-xs cursor-pointer">
+            <button
+              type="button"
+              onClick={openCheckoutModal}
+              className="w-full flex items-center justify-between bg-amber-700 hover:bg-amber-800 text-white rounded-sm px-4 py-3 transition-all active:scale-[0.98] group relative overflow-hidden shadow-xs cursor-pointer"
+            >
               <div className="flex items-center gap-2.5 relative z-10">
                 <div className="w-8.5 h-8.5 rounded-sm bg-white/20 backdrop-blur-md flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:rotate-6 transition-transform">
                   <Printer size={16} />
@@ -1118,7 +1614,10 @@ export default function BakeryTerminalPage() {
                   <div className="text-[10px] font-semibold opacity-90">Shortcut Key (F9)</div>
                 </div>
               </div>
-              <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform relative z-10" />
+              <div className="flex items-center gap-2 relative z-10">
+                <span className="text-[14px] font-black tabular-nums">৳{grandTotal.toFixed(2)}</span>
+                <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
+              </div>
             </button>
           </div>
 
@@ -1309,7 +1808,7 @@ export default function BakeryTerminalPage() {
                 onChange={e => setNewCustAddress(e.target.value)}
               />
 
-              <div className="flex gap-2 pt-2">
+              <div className="grid grid-cols-2 gap-2 pt-2">
                 <CustomButton variant="outline" fullWidth onClick={() => setShowCustModal(false)} type="button">
                   Cancel
                 </CustomButton>
@@ -1323,61 +1822,383 @@ export default function BakeryTerminalPage() {
         </div>
       </CustomModal>
 
-      {/* ═══ RECEIPT / CHECKOUT CONFIRMATION MODAL ═══════════════════════════ */}
-      <CustomModal open={showReceiptModal} onClose={() => setShowReceiptModal(false)} title="Sale Invoice & Receipt" size="md">
+      {/* ═══ BAKERY CHECKOUT & PAYMENT MODAL ═══════════════════════════════════ */}
+      <CustomModal
+        open={showCheckoutModal}
+        onClose={() => !submitting && setShowCheckoutModal(false)}
+        title="Checkout & Payment"
+        subtitle={`${cart.length} item${cart.length !== 1 ? "s" : ""} · ${activeCustomerObj?.name || "Walk-in Customer"} · Cashier: ${user?.name || "Admin"}`}
+        icon={<ShoppingBag size={18} />}
+        size="lg"
+        maxWidth="max-w-xl"
+        themeColor="amber"
+      >
         <div className="space-y-4">
-          {/* Printable Receipt Box */}
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-sm font-mono text-xs text-gray-600 shadow-inner">
-            <div className="text-center border-b border-dashed border-slate-300 pb-3">
-              <h3 className="font-black text-sm uppercase tracking-wider text-gray-600">SalePay Bakery &amp; Manufacturing</h3>
-              <p className="text-[10px] text-slate-500">Dhanmondi, Dhaka, Bangladesh</p>
-              <p className="text-[10px] text-slate-500">Phone: +880 1700-000000</p>
-              <div className="mt-2 text-[10px] font-bold text-amber-800 bg-amber-100 inline-block px-2 py-0.5 rounded">
-                TAX INVOICE {lastInvoiceNo}
+          {/* ── Total Payable Strip ── */}
+          <div className="rounded-sm border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/50 px-5 py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800/80 mb-0.5">
+                  Total Payable
+                </p>
+                <p className="text-2xl sm:text-3xl font-black tabular-nums text-amber-800 leading-none">
+                  {fmt(grandTotal)}
+                </p>
               </div>
-            </div>
-
-            <div className="py-2 border-b border-dashed border-slate-300 space-y-1 text-[11px]">
-              <div className="flex justify-between"><span>Customer:</span><span className="font-bold">{activeCustomerObj?.name}</span></div>
-              <div className="flex justify-between"><span>Date/Time:</span><span>{dateStr} {timeStr}</span></div>
-              <div className="flex justify-between"><span>Payment Method:</span><span className="font-bold uppercase text-amber-700">{payMethod}</span></div>
-            </div>
-
-            {/* Items */}
-            <div className="py-3 border-b border-dashed border-slate-300 space-y-2">
-              {cart.map(item => (
-                <div key={item.id} className="flex justify-between items-center text-[11px]">
-                  <div>
-                    <div className="font-bold">{item.name}</div>
-                    <div className="text-[9.5px] text-slate-500">{item.qty} x ৳ {item.price.toFixed(2)}</div>
-                  </div>
-                  <div className="font-bold">৳ {lineTotal(item).toFixed(2)}</div>
+              <div className="text-xs font-bold text-slate-600 space-y-1 text-right shrink-0">
+                <div className="flex justify-between gap-5">
+                  <span className="text-slate-400">Subtotal:</span>
+                  <span>{fmt(subtotal)}</span>
                 </div>
-              ))}
-            </div>
-
-            {/* Financial Summary */}
-            <div className="pt-2 space-y-1 text-[11px]">
-              <div className="flex justify-between"><span>Subtotal:</span><span>{fmt(subtotal)}</span></div>
-              <div className="flex justify-between text-rose-600"><span>Discount:</span><span>- {fmt(discAmt)}</span></div>
-              <div className="flex justify-between"><span>VAT (5%):</span><span>{fmt(vatAmt)}</span></div>
-              <div className="flex justify-between text-sm font-black text-amber-900 pt-1 border-t border-slate-300">
-                <span>GRAND TOTAL:</span>
-                <span>{fmt(grandTotal)}</span>
+                {discAmt > 0 && (
+                  <div className="flex justify-between gap-5 text-emerald-600">
+                    <span>Discount:</span>
+                    <span>−{fmt(discAmt)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-5">
+                  <span className="text-slate-400">VAT (5%):</span>
+                  <span>{fmt(vatAmt)}</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <CustomButton variant="outline" fullWidth onClick={() => setShowReceiptModal(false)}>
+          {/* ── Payment Method Selector ── */}
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Payment Method
+            </label>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {BAKERY_CHECKOUT_METHODS.map(({ id, label, Icon }) => {
+                const active = checkoutPayMethod === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setCheckoutPayMethod(id);
+                      setPayMethod(mapModalMethodToPanel(id));
+                    }}
+                    className={`flex flex-col items-center justify-center gap-1.5 rounded-sm border-2 py-3 px-1.5 text-center transition cursor-pointer ${
+                      active
+                        ? "border-amber-600 bg-amber-700 text-white shadow-md shadow-amber-500/20 scale-[1.02]"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50/50"
+                    }`}
+                  >
+                    <Icon size={18} />
+                    <span className="text-[10.5px] font-black leading-tight">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ── CASH TENDERING INPUT & DENOMINATIONS ── */}
+          {checkoutPayMethod === "CASH" && (
+            <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Cash Tendered (৳)
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCashTenderedInput(
+                      grandTotal % 1 === 0 ? grandTotal.toFixed(0) : grandTotal.toFixed(2)
+                    )
+                  }
+                  className="px-2.5 py-1 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-sm border border-amber-200 transition cursor-pointer"
+                >
+                  Exact Amount ({fmt(grandTotal)})
+                </button>
+              </div>
+
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">৳</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  autoFocus
+                  value={cashTenderedInput}
+                  onChange={(e) => setCashTenderedInput(e.target.value)}
+                  onFocus={(e) => {
+                    if (e.target.value === "0") setCashTenderedInput("");
+                    else e.target.select();
+                  }}
+                  onBlur={(e) => {
+                    if (!e.target.value) setCashTenderedInput("0");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const val = parseFloat(cashTenderedInput) || 0;
+                      if (val >= grandTotal && !submitting) {
+                        void handleCompleteCheckout("CASH", val);
+                      }
+                    }
+                  }}
+                  placeholder="0.00"
+                  className="w-full rounded-sm border border-slate-300 bg-white py-2.5 pl-9 pr-4 text-2xl font-black text-right tabular-nums text-gray-600 focus:border-amber-600 focus:ring-2 focus:ring-amber-200 focus:outline-none transition"
+                />
+              </div>
+
+              {/* Quick Denomination Presets */}
+              <div className="grid grid-cols-4 gap-2 pt-0.5">
+                {[10, 20, 50, 100, 200, 500, 1000, 2000].map((denom) => (
+                  <button
+                    key={denom}
+                    type="button"
+                    onClick={() => {
+                      const cur = parseFloat(cashTenderedInput) || 0;
+                      const next = Math.round((cur + denom) * 100) / 100;
+                      setCashTenderedInput(next % 1 === 0 ? next.toFixed(0) : next.toFixed(2));
+                    }}
+                    className="rounded-sm border border-slate-200 bg-white py-1.5 text-xs font-bold text-gray-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition cursor-pointer"
+                  >
+                    +৳{denom >= 1000 ? `${denom / 1000}k` : denom}
+                  </button>
+                ))}
+              </div>
+
+              {/* Live Return Change / Remaining Due */}
+              {(parseFloat(cashTenderedInput) || 0) >= grandTotal ? (
+                <div className="flex items-center justify-between rounded-sm bg-emerald-50 border border-emerald-200 p-3 text-emerald-800">
+                  <span className="text-xs font-bold">Change to Return</span>
+                  <span className="text-lg font-black tabular-nums">
+                    {fmt(Math.max((parseFloat(cashTenderedInput) || 0) - grandTotal, 0))}
+                  </span>
+                </div>
+              ) : (parseFloat(cashTenderedInput) || 0) > 0 ? (
+                <div className="flex items-center justify-between rounded-sm bg-amber-50 border border-amber-200 p-3 text-amber-800">
+                  <span className="text-xs font-bold">Remaining Due</span>
+                  <span className="text-lg font-black tabular-nums">
+                    {fmt(grandTotal - (parseFloat(cashTenderedInput) || 0))}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between rounded-sm bg-slate-100 border border-slate-200 p-3 text-slate-500">
+                  <span className="text-xs font-medium">Enter cash amount received from customer</span>
+                  <span className="text-xs font-bold tabular-nums">Total: {fmt(grandTotal)}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── CARD REFERENCE INPUT ── */}
+          {checkoutPayMethod === "CARD" && (
+            <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Card / POS Transaction Reference
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={cardReference}
+                onChange={(e) => setCardReference(e.target.value)}
+                placeholder="Card authorization code or last 4 digits..."
+                className="w-full rounded-sm border border-slate-300 bg-white py-2.5 px-3 text-xs font-semibold text-gray-600 focus:border-amber-600 focus:ring-2 focus:ring-amber-200 focus:outline-none transition"
+              />
+            </div>
+          )}
+
+          {/* ── MOBILE BANKING INPUT ── */}
+          {checkoutPayMethod === "MFS" && (
+            <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Mobile Banking Provider
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {(["bKash", "Nagad", "Rocket", "Upay"] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setMfsProvider(p)}
+                      className={`py-2 px-2 rounded-sm border text-xs font-bold transition cursor-pointer ${
+                        mfsProvider === p
+                          ? "border-amber-600 bg-amber-700 text-white shadow-xs"
+                          : "border-slate-200 bg-white text-slate-600 hover:bg-amber-50 hover:border-amber-300"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Transaction ID (TrxID)
+                </label>
+                <input
+                  type="text"
+                  value={mfsTrxId}
+                  onChange={(e) => setMfsTrxId(e.target.value)}
+                  placeholder="Enter TrxID (e.g. 9J4K2L8X)..."
+                  className="w-full rounded-sm border border-slate-300 bg-white py-2.5 px-3 text-xs font-semibold text-gray-600 focus:border-amber-600 focus:ring-2 focus:ring-amber-200 focus:outline-none transition"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* ── BANK / OTHER INPUT ── */}
+          {checkoutPayMethod === "BANK" && (
+            <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Bank Transfer / Voucher Reference
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={bankReference}
+                onChange={(e) => setBankReference(e.target.value)}
+                placeholder="Enter bank slip / reference number..."
+                className="w-full rounded-sm border border-slate-300 bg-white py-2.5 px-3 text-xs font-semibold text-gray-600 focus:border-amber-600 focus:ring-2 focus:ring-amber-200 focus:outline-none transition"
+              />
+            </div>
+          )}
+
+          {/* ── FULL CREDIT SALE NOTICE ── */}
+          {checkoutPayMethod === "CREDIT" && (
+            <div className="rounded-sm border border-amber-200 bg-amber-50/80 p-4 space-y-1">
+              <p className="text-xs font-bold text-amber-900">Customer Credit Sale</p>
+              <p className="text-[11px] text-amber-800">
+                Total amount ({fmt(grandTotal)}) will be recorded as receivable against{" "}
+                <span className="font-bold">{activeCustomerObj?.name || "Walk-in Customer"}</span>.
+              </p>
+            </div>
+          )}
+
+          {/* ── PARTIAL DUE INPUT ── */}
+          {checkoutPayMethod === "DUE" && (
+            <div className="rounded-sm border border-amber-200 bg-amber-50/60 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                  Paid Now / Advance (৳)
+                </label>
+                <span className="text-[11px] font-semibold text-amber-700">
+                  Customer: {activeCustomerObj?.name || "Walk-in Customer"}
+                </span>
+              </div>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">৳</span>
+                <input
+                  type="number"
+                  min="0"
+                  max={grandTotal}
+                  step="any"
+                  autoFocus
+                  value={partialPaidInput}
+                  onChange={(e) => setPartialPaidInput(e.target.value)}
+                  onFocus={(e) => {
+                    if (e.target.value === "0") setPartialPaidInput("");
+                    else e.target.select();
+                  }}
+                  onBlur={(e) => {
+                    if (!e.target.value) setPartialPaidInput("0");
+                  }}
+                  placeholder="0.00"
+                  className="w-full rounded-sm border border-amber-300 bg-white py-2.5 pl-9 pr-4 text-xl font-black text-right tabular-nums text-gray-600 focus:border-amber-600 focus:ring-2 focus:ring-amber-200 focus:outline-none transition"
+                />
+              </div>
+              <div className="flex items-center justify-between rounded-sm bg-white border border-amber-200 px-3 py-2.5 text-amber-900">
+                <span className="text-xs font-bold">Remaining Due on Account</span>
+                <span className="text-base font-black tabular-nums">
+                  {fmt(Math.max(grandTotal - (parseFloat(partialPaidInput) || 0), 0))}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* ── PRINT TOGGLE ── */}
+          <div className="flex items-center justify-between rounded-sm border border-slate-200 bg-white px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-amber-50 text-amber-700 border border-amber-100">
+                <Printer size={15} />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-gray-600">Auto-Print Thermal Receipt</p>
+                <p className="text-[10px] font-medium text-slate-400">Open print dialog after payment</p>
+              </div>
+            </div>
+            <CustomSwitch
+              checked={autoPrintReceipt}
+              onChange={setAutoPrintReceipt}
+              themeColor="amber"
+              size="sm"
+              aria-label="Auto print receipt toggle"
+            />
+          </div>
+
+          {/* ── MODAL FOOTER ACTIONS ── */}
+          <div className="flex items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setShowCheckoutModal(false)}
+              className="px-5 py-3 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition cursor-pointer disabled:opacity-50"
+            >
               Cancel
-            </CustomButton>
-            <CustomButton themeColor="orange" fullWidth onClick={handleCompleteCheckout}>
-              <Printer size={16} className="mr-1.5" /> Print &amp; Complete (F9)
-            </CustomButton>
+            </button>
+            <button
+              type="button"
+              disabled={
+                submitting ||
+                (checkoutPayMethod === "CASH" && (parseFloat(cashTenderedInput) || 0) < grandTotal) ||
+                (checkoutPayMethod === "DUE" && ((parseFloat(partialPaidInput) || 0) < 0 || (parseFloat(partialPaidInput) || 0) >= grandTotal))
+              }
+              onClick={() => void handleCompleteCheckout()}
+              className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-sm bg-gradient-to-r from-amber-700 via-amber-600 to-orange-600 hover:from-amber-800 hover:to-orange-700 text-white font-black text-sm shadow-md shadow-amber-500/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {submitting ? (
+                <>
+                  <RefreshCw size={17} className="animate-spin" /> Processing Payment...
+                </>
+              ) : checkoutPayMethod === "CASH" && (parseFloat(cashTenderedInput) || 0) < grandTotal ? (
+                <>
+                  <Banknote size={17} /> Enter Tendered Cash ({fmt(grandTotal)})
+                </>
+              ) : checkoutPayMethod === "DUE" && (parseFloat(partialPaidInput) || 0) >= grandTotal ? (
+                <>
+                  <Clock size={17} /> Use Cash for Full Payment
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={17} /> Complete Sale ({fmt(grandTotal)})
+                </>
+              )}
+            </button>
           </div>
         </div>
       </CustomModal>
+
+      {/* ═══ THERMAL RECEIPT MODAL (SHOWN AFTER PAYMENT COMPLETION) ═══════════ */}
+      {saleResult && (
+        <CustomModal
+          open={!!saleResult}
+          onClose={() => {
+            setSaleResult(null);
+            setSaleSnapshot(null);
+          }}
+          title="Sale Invoice & Receipt"
+          subtitle={`Invoice ${saleResult.invoiceNo}`}
+          icon={<Receipt size={18} />}
+          size="md"
+          themeColor="amber"
+        >
+          <ReceiptModal
+            result={saleResult}
+            cart={saleSnapshot?.cart || []}
+            payments={saleSnapshot?.payments || []}
+            customerName={saleSnapshot?.customerName}
+            cashierName={user?.name || "Admin"}
+            onNewSale={() => {
+              setSaleResult(null);
+              setSaleSnapshot(null);
+            }}
+          />
+        </CustomModal>
+      )}
 
     </div>
   );

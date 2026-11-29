@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
+  AlertCircle,
   ArrowRight,
   Building,
   Check,
@@ -13,6 +14,7 @@ import {
   CreditCard,
   Eye,
   EyeOff,
+  Globe,
   Lock,
   Mail,
   Phone,
@@ -32,6 +34,7 @@ import { ApiError, useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
 import {
   BUSINESS_CATEGORIES,
+  formatPlanQuota,
   resolveAddonIcon,
   type AddonItem,
   type PlanItem,
@@ -396,11 +399,10 @@ export function SubscriptionCheckoutModal({
                         setWorkspaceAction("upgrade");
                         setError(null);
                       }}
-                      className={`px-3 py-1.5 rounded-xs transition cursor-pointer ${
-                        workspaceAction === "upgrade"
+                      className={`px-3 py-1.5 rounded-xs transition cursor-pointer ${workspaceAction === "upgrade"
                           ? "bg-sky-600 text-white"
                           : "text-slate-600 hover:text-slate-900"
-                      }`}
+                        }`}
                     >
                       Upgrade Current Store
                     </button>
@@ -410,11 +412,10 @@ export function SubscriptionCheckoutModal({
                         setWorkspaceAction("new");
                         setError(null);
                       }}
-                      className={`px-3 py-1.5 rounded-xs transition cursor-pointer ${
-                        workspaceAction === "new"
+                      className={`px-3 py-1.5 rounded-xs transition cursor-pointer ${workspaceAction === "new"
                           ? "bg-sky-600 text-white"
                           : "text-slate-600 hover:text-slate-900"
-                      }`}
+                        }`}
                     >
                       Provision New Store
                     </button>
@@ -423,34 +424,37 @@ export function SubscriptionCheckoutModal({
               )}
 
               {/* 1. Plan Tier & Billing Cycle */}
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    1. Subscription Tier & Cycle
-                  </label>
-                  <div className="inline-flex items-center rounded-sm border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white">
+                      1
+                    </span>
+                    <label className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                      Subscription Tier &amp; Cycle
+                    </label>
+                  </div>
+                  <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
                     <button
                       type="button"
                       onClick={() => setBillingCycle("MONTHLY")}
-                      className={`px-2.5 py-1 rounded-xs transition cursor-pointer ${
-                        billingCycle === "MONTHLY"
+                      className={`px-3 py-1 rounded-md transition cursor-pointer ${billingCycle === "MONTHLY"
                           ? "bg-white text-slate-900 shadow-2xs"
                           : "text-slate-500 hover:text-slate-800"
-                      }`}
+                        }`}
                     >
                       Monthly
                     </button>
                     <button
                       type="button"
                       onClick={() => setBillingCycle("YEARLY")}
-                      className={`px-2.5 py-1 rounded-xs transition cursor-pointer flex items-center gap-1 ${
-                        billingCycle === "YEARLY"
+                      className={`px-3 py-1 rounded-md transition cursor-pointer flex items-center gap-1.5 ${billingCycle === "YEARLY"
                           ? "bg-white text-slate-900 shadow-2xs"
                           : "text-slate-500 hover:text-slate-800"
-                      }`}
+                        }`}
                     >
                       <span>Yearly</span>
-                      <span className="rounded bg-emerald-100 px-1 py-0.2 text-[9px] font-bold text-emerald-700">
+                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">
                         2 Mo Free
                       </span>
                     </button>
@@ -466,31 +470,30 @@ export function SubscriptionCheckoutModal({
                         key={plan.code}
                         type="button"
                         onClick={() => setSelectedPlanCode(plan.code)}
-                        className={`relative rounded-md border p-3 text-left transition cursor-pointer ${
-                          isSelected
-                            ? "border-sky-600 bg-sky-50/70 ring-1 ring-sky-600/30 shadow-2xs"
+                        className={`relative rounded-xl border p-3.5 text-left transition cursor-pointer ${isSelected
+                            ? "border-sky-600 bg-sky-50/80 ring-1 ring-sky-600/30 shadow-xs"
                             : "border-slate-200 bg-white hover:border-slate-300"
-                        }`}
+                          }`}
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-1">
                           <span className="text-xs font-extrabold text-slate-900">
                             {plan.name}
                           </span>
                           {isSelected ? (
-                            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white">
+                            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white shrink-0">
                               <Check size={10} strokeWidth={3} />
                             </span>
                           ) : plan.popular ? (
-                            <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-700">
+                            <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-700 shrink-0">
                               Popular
                             </span>
                           ) : null}
                         </div>
-                        <div className="mt-1.5 flex items-baseline gap-1">
-                          <span className="text-base font-black text-slate-900 tabular-nums">
+                        <div className="mt-2 flex items-baseline gap-1">
+                          <span className="text-lg font-black text-slate-900 tabular-nums">
                             ৳{price.toLocaleString()}
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[11px] text-slate-500">
                             /{isYearly ? "yr" : "mo"}
                           </span>
                         </div>
@@ -503,12 +506,17 @@ export function SubscriptionCheckoutModal({
               {workspaceAction === "new" && (
                 <>
                   {/* 2. Business Category */}
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        2. Industry Vertical
-                      </label>
-                      <span className="text-[11px] font-semibold text-sky-700">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white">
+                          2
+                        </span>
+                        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                          Industry Vertical
+                        </label>
+                      </div>
+                      <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
                         {selectedCategory.name}
                       </span>
                     </div>
@@ -521,22 +529,20 @@ export function SubscriptionCheckoutModal({
                             key={cat.id}
                             type="button"
                             onClick={() => handleBusinessTypeChange(cat.id)}
-                            className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-left transition cursor-pointer ${
-                              active
-                                ? "border-sky-600 bg-sky-50/70 text-slate-900 ring-1 ring-sky-600/20"
+                            className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${active
+                                ? "border-sky-600 bg-sky-50/80 text-slate-900 ring-1 ring-sky-600/20 shadow-2xs"
                                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                            }`}
+                              }`}
                           >
                             <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded ${
-                                active
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${active
                                   ? "bg-sky-600 text-white"
                                   : "bg-slate-100 text-slate-500"
-                              }`}
+                                }`}
                             >
                               <Icon size={14} />
                             </span>
-                            <span className="text-[11px] font-bold leading-tight truncate">
+                            <span className="text-xs font-bold leading-tight truncate">
                               {cat.shortName}
                             </span>
                           </button>
@@ -547,16 +553,21 @@ export function SubscriptionCheckoutModal({
 
                   {/* 3. Industry & Universal Add-ons */}
                   {(industryAddons.length > 0 || universalAddons.length > 0) && (
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                          3. Optional Add-on Modules
-                        </label>
-                        <span className="text-[11px] text-slate-500">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white">
+                            3
+                          </span>
+                          <label className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                            Optional Add-On Modules
+                          </label>
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-500">
                           {selectedAddons.length} selected
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1 custom-scrollbar">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {[...industryAddons, ...universalAddons].map((addon) => {
                           const checked = selectedAddons.includes(addon.code);
                           const Icon = resolveAddonIcon(addon.icon);
@@ -568,37 +579,34 @@ export function SubscriptionCheckoutModal({
                               key={addon.code}
                               type="button"
                               onClick={() => toggleAddon(addon.code)}
-                              className={`flex items-center justify-between gap-2 rounded-md border p-2.5 text-left transition cursor-pointer ${
-                                checked
-                                  ? "border-sky-600 bg-sky-50/60"
+                              className={`flex items-start justify-between gap-2.5 rounded-xl border p-3 text-left transition cursor-pointer ${checked
+                                  ? "border-sky-600 bg-sky-50/70 shadow-2xs"
                                   : "border-slate-200 bg-white hover:border-slate-300"
-                              }`}
+                                }`}
                             >
-                              <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="flex items-start gap-2.5 min-w-0">
                                 <span
-                                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded ${
-                                    checked
+                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg mt-0.5 ${checked
                                       ? "bg-sky-600 text-white"
                                       : "bg-slate-100 text-slate-500"
-                                  }`}
+                                    }`}
                                 >
-                                  <Icon size={14} />
+                                  <Icon size={15} />
                                 </span>
                                 <div className="min-w-0">
-                                  <p className="text-[11px] font-bold text-slate-800 truncate">
+                                  <p className="text-xs font-bold text-slate-800 leading-snug">
                                     {addon.name}
                                   </p>
-                                  <p className="text-[10px] text-slate-500 truncate">
+                                  <p className="text-[11px] font-semibold text-sky-700 mt-0.5 tabular-nums">
                                     +৳{price.toLocaleString()}/{isYearly ? "yr" : "mo"}
                                   </p>
                                 </div>
                               </div>
                               <span
-                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                                  checked
+                                className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border mt-0.5 ${checked
                                     ? "border-sky-600 bg-sky-600 text-white"
                                     : "border-slate-300 bg-white"
-                                }`}
+                                  }`}
                               >
                                 {checked && <Check size={10} strokeWidth={3} />}
                               </span>
@@ -610,12 +618,18 @@ export function SubscriptionCheckoutModal({
                   )}
 
                   {/* 4. Store & Owner Credentials */}
-                  <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50/60 p-4">
-                    <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        4. Store & Administrator Account
-                      </label>
-                      <span className="text-[10px] font-mono text-sky-700 truncate max-w-[200px]">
+                  <div className="space-y-3.5 rounded-xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white">
+                          4
+                        </span>
+                        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                          Store &amp; Administrator Account
+                        </label>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-mono font-bold text-sky-700 truncate max-w-[240px]">
+                        <Globe size={11} />
                         {storeSlug}.salepay.io
                       </span>
                     </div>
@@ -626,6 +640,7 @@ export function SubscriptionCheckoutModal({
                         name="businessName"
                         required
                         darkMode={false}
+                        autoComplete="organization"
                         value={formik.values.businessName}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -643,6 +658,7 @@ export function SubscriptionCheckoutModal({
                         name="name"
                         required
                         darkMode={false}
+                        autoComplete="name"
                         value={formik.values.name}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -657,6 +673,7 @@ export function SubscriptionCheckoutModal({
                         type="email"
                         required
                         darkMode={false}
+                        autoComplete="off"
                         value={formik.values.email}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
@@ -670,14 +687,16 @@ export function SubscriptionCheckoutModal({
                       <CustomInput
                         label="Phone Number"
                         name="phone"
+                        type="tel"
                         darkMode={false}
+                        autoComplete="off"
                         value={formik.values.phone}
                         onChange={formik.handleChange}
                         onBlur={formik.handleBlur}
                         error={
                           formik.touched.phone ? formik.errors.phone : undefined
                         }
-                        placeholder="+8801700000000"
+                        placeholder="+880 1700-000000"
                         leftIcon={<Phone size={14} />}
                       />
                     </div>
@@ -688,6 +707,7 @@ export function SubscriptionCheckoutModal({
                       type={showPassword ? "text" : "password"}
                       required
                       darkMode={false}
+                      autoComplete="new-password"
                       value={formik.values.password}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -713,30 +733,60 @@ export function SubscriptionCheckoutModal({
             </div>
 
             {/* ── RIGHT COLUMN: Order Summary & Payment Processing ── */}
-            <div className="lg:col-span-5 space-y-4 rounded-md border border-slate-200 bg-white p-5 shadow-2xs lg:sticky lg:top-0">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="lg:col-span-5 space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm lg:sticky lg:top-0">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck size={18} className="text-sky-600" />
                   <h4 className="text-sm font-extrabold text-slate-900">
                     Order Summary
                   </h4>
                 </div>
-                <span className="rounded bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+                <span className="rounded-md bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
                   {isYearly ? "Annual Billing" : "Monthly Billing"}
                 </span>
               </div>
 
+              {/* Plan Quotas Included */}
+              {currentPlan && (
+                <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 border border-slate-200/80 p-3 text-[11px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Branches</span>
+                    <span className="font-bold text-slate-900 tabular-nums">{formatPlanQuota(currentPlan.maxBranches)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">POS Counters</span>
+                    <span className="font-bold text-slate-900 tabular-nums">{formatPlanQuota(currentPlan.maxPOS)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Staff Users</span>
+                    <span className="font-bold text-slate-900 tabular-nums">{formatPlanQuota(currentPlan.maxUsers)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">Products</span>
+                    <span className="font-bold text-slate-900 tabular-nums">{formatPlanQuota(currentPlan.maxProducts, 100000)}</span>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2 text-xs">
                 {workspaceAction === "new" && (
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>Business Vertical</span>
-                    <span className="font-bold text-slate-900">
-                      {selectedCategory.name}
-                    </span>
-                  </div>
+                  <>
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>Business Vertical</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedCategory.name}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-600">
+                      <span>Cloud Subdomain</span>
+                      <span className="font-mono font-bold text-sky-700 truncate max-w-[180px]">
+                        {storeSlug}.salepay.io
+                      </span>
+                    </div>
+                  </>
                 )}
 
-                <div className="flex items-center justify-between text-slate-700 font-medium pt-1">
+                <div className="flex items-center justify-between text-slate-700 font-semibold pt-2 border-t border-slate-100">
                   <span>
                     {currentPlan?.name} Plan ({isYearly ? "Yearly" : "Monthly"})
                   </span>
@@ -753,10 +803,10 @@ export function SubscriptionCheckoutModal({
                     return (
                       <div
                         key={addon.code}
-                        className="flex items-center justify-between text-slate-500 pl-2"
+                        className="flex items-center justify-between text-slate-600 pl-2"
                       >
                         <span className="truncate pr-2">+ {addon.name}</span>
-                        <span className="tabular-nums font-semibold text-slate-700 shrink-0">
+                        <span className="tabular-nums font-semibold text-slate-800 shrink-0">
                           ৳{price.toLocaleString()}
                         </span>
                       </div>
@@ -764,7 +814,7 @@ export function SubscriptionCheckoutModal({
                   })}
               </div>
 
-              <div className="border-t border-slate-200 pt-3 flex items-baseline justify-between">
+              <div className="border-t border-slate-200 pt-3.5 flex items-baseline justify-between">
                 <div>
                   <span className="text-[11px] font-semibold text-slate-500 block">
                     Total Subscription
@@ -780,9 +830,14 @@ export function SubscriptionCheckoutModal({
                   <span className="text-[11px] font-semibold text-slate-500 block">
                     {activationMode === "trial" && workspaceAction === "new"
                       ? "Due Today"
-                      : "Instant Checkout"}
+                      : "Due Now"}
                   </span>
-                  <span className="text-base font-extrabold text-[#e92929] font-mono">
+                  <span
+                    className={`text-lg font-extrabold tabular-nums ${activationMode === "trial" && workspaceAction === "new"
+                        ? "text-emerald-600"
+                        : "text-sky-700"
+                      }`}
+                  >
                     ৳
                     {activationMode === "trial" && workspaceAction === "new"
                       ? "0"
@@ -791,22 +846,30 @@ export function SubscriptionCheckoutModal({
                 </div>
               </div>
 
+              {isYearly && currentPlan && currentPlan.monthlyPrice * 12 > currentPlan.yearlyPrice && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] font-bold text-emerald-700 flex items-center justify-between">
+                  <span>Annual Billing Savings</span>
+                  <span className="tabular-nums">
+                    Save ৳{(currentPlan.monthlyPrice * 12 - currentPlan.yearlyPrice).toLocaleString()}
+                  </span>
+                </div>
+              )}
+
               {workspaceAction === "new" && (
-                <div className="grid grid-cols-2 gap-2 rounded-md bg-slate-100 p-1 text-[11px] font-bold">
+                <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-slate-100 p-1 text-[11px] font-bold">
                   <button
                     type="button"
                     onClick={() => {
                       setActivationMode("pay");
                       setError(null);
                     }}
-                    className={`rounded py-2 transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                      activationMode === "pay"
+                    className={`rounded-md py-2 transition cursor-pointer flex items-center justify-center gap-1.5 ${activationMode === "pay"
                         ? "bg-white text-sky-700 shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
-                    }`}
+                      }`}
                   >
                     <CreditCard size={13} />
-                    <span>Pay & Activate</span>
+                    <span>Pay &amp; Activate</span>
                   </button>
                   <button
                     type="button"
@@ -814,11 +877,10 @@ export function SubscriptionCheckoutModal({
                       setActivationMode("trial");
                       setError(null);
                     }}
-                    className={`rounded py-2 transition cursor-pointer flex items-center justify-center gap-1.5 ${
-                      activationMode === "trial"
+                    className={`rounded-md py-2 transition cursor-pointer flex items-center justify-center gap-1.5 ${activationMode === "trial"
                         ? "bg-white text-sky-700 shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
-                    }`}
+                      }`}
                   >
                     <Clock size={13} />
                     <span>Request Free Trial</span>
@@ -827,7 +889,7 @@ export function SubscriptionCheckoutModal({
               )}
 
               {workspaceAction === "new" && activationMode === "trial" && (
-                <div className="space-y-3 rounded-md border border-sky-200 bg-sky-50/60 p-3">
+                <div className="space-y-3 rounded-lg border border-sky-200 bg-sky-50/60 p-3">
                   <div>
                     <label className="text-[11px] font-bold text-slate-700 block mb-1.5">
                       Requested Evaluation Period
@@ -838,11 +900,10 @@ export function SubscriptionCheckoutModal({
                           key={days}
                           type="button"
                           onClick={() => setTrialDays(days)}
-                          className={`rounded border py-1.5 text-xs font-bold transition cursor-pointer ${
-                            trialDays === days
+                          className={`rounded-md border py-1.5 text-xs font-bold transition cursor-pointer ${trialDays === days
                               ? "border-sky-600 bg-white text-sky-800 shadow-2xs"
                               : "border-slate-200 bg-white/60 text-slate-600"
-                          }`}
+                            }`}
                         >
                           {days} Days
                         </button>
@@ -858,19 +919,22 @@ export function SubscriptionCheckoutModal({
                       value={trialNote}
                       onChange={(e) => setTrialNote(e.target.value)}
                       placeholder="Tell us about your outlets or hardware needs..."
-                      className="w-full rounded-sm border border-slate-300 bg-white p-2 text-xs text-slate-700 focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-700 focus:border-sky-500 focus:outline-none"
                     />
                   </div>
                 </div>
               )}
 
               {error && (
-                <div className="rounded-sm border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 space-y-1">
-                  <p>{error}</p>
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 space-y-1.5">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600" />
+                    <p>{error}</p>
+                  </div>
                   {error.toLowerCase().includes("already exists") && (
                     <Link
                       href="/login"
-                      className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline pl-5"
                     >
                       <span>Sign in to your existing account</span>
                       <ArrowRight size={12} />
@@ -913,17 +977,25 @@ export function SubscriptionCheckoutModal({
                 )}
               </CustomButton>
 
-              <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
-                <span className="flex items-center gap-1">
-                  <Lock size={11} className="text-slate-400" />
-                  SSLCommerz Secured
-                </span>
-                <Link
-                  href="/login"
-                  className="font-semibold text-sky-700 hover:underline"
-                >
-                  Already subscribed? Sign In
-                </Link>
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-slate-500">
+                  <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5">Visa / Mastercard</span>
+                  <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5">bKash</span>
+                  <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5">Nagad</span>
+                  <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5">Rocket</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span className="flex items-center gap-1">
+                    <Lock size={11} className="text-slate-400" />
+                    SSLCommerz Secured
+                  </span>
+                  <Link
+                    href="/login"
+                    className="font-semibold text-sky-700 hover:underline"
+                  >
+                    Already subscribed? Sign In
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
