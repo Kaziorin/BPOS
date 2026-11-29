@@ -32,7 +32,7 @@ function resolveFallbackImage(product: ProductItem): string {
   return CURATED_FALLBACKS[seed % CURATED_FALLBACKS.length];
 }
 
-function resolveProductImage(product: ProductItem, imgFailed: boolean): string {
+export function resolveProductImage(product: ProductItem, imgFailed: boolean): string {
   const raw = (product.imageUrl || "").trim();
   if (!imgFailed && raw && !raw.includes("photo-1523275335684-37898b6baf30")) {
     return raw.startsWith("/") ? `${MEDIA_BASE_URL}${raw}` : raw;
