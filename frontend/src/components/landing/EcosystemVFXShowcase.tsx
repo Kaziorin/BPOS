@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
+  Coffee,
   CreditCard,
   Flame,
   IceCream,
@@ -34,15 +35,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-const POS_MARQUEE_FEATURES: { icon: LucideIcon; label: string; tone: string }[] = [
-  { icon: Barcode, label: "1D / 2D Barcode & Scale Scanning", tone: "text-sky-600" },
-  { icon: WifiOff, label: "Offline IndexedDB Queue & Auto Sync", tone: "text-emerald-600" },
-  { icon: Printer, label: "80mm / 58mm ESC/POS Thermal Receipt", tone: "text-cyan-600" },
-  { icon: CreditCard, label: "Split Cash • Card • bKash • Nagad", tone: "text-pink-600" },
-  { icon: PauseCircle, label: "Multi-Cart Hold & Recall (F8)", tone: "text-amber-600" },
-  { icon: ChefHat, label: "Instant Kitchen KOT & Station Routing", tone: "text-orange-600" },
-  { icon: Monitor, label: "Dual Customer Display + Dynamic QR", tone: "text-sky-600" },
-  { icon: ShieldCheck, label: "RBAC Permissions & NBR Mushak 6.3", tone: "text-violet-600" },
+const POS_MARQUEE_FEATURES: { icon: LucideIcon; label: string; meta: string }[] = [
+  { icon: Barcode, label: "1D / 2D Barcode & Scale", meta: "HID · Serial · Weight" },
+  { icon: WifiOff, label: "Offline IndexedDB Queue", meta: "Zero-drop auto sync" },
+  { icon: Printer, label: "80mm / 58mm Thermal Print", meta: "ESC/POS USB & LAN" },
+  { icon: CreditCard, label: "Split Tender Checkout", meta: "Cash · Card · bKash · Nagad" },
+  { icon: PauseCircle, label: "Multi-Cart Hold & Recall", meta: "Shortcut F8 instant" },
+  { icon: ChefHat, label: "Kitchen KOT Routing", meta: "Grill · Bar · Kitchen" },
+  { icon: Monitor, label: "Customer Facing Display", meta: "Dynamic Pay QR mirror" },
+  { icon: ShieldCheck, label: "RBAC & NBR Mushak 6.3", meta: "Audit-ready ledger" },
 ];
 
 const POS_SPOTLIGHT_FEATURES = [
@@ -120,10 +121,10 @@ const SYNC_STAGES: {
   },
 ];
 
-const CUSTOMER_LINES = [
-  { name: "Smoked Chicken Platter", qty: "2×", price: "৳2,140", emoji: "🍗" },
-  { name: "Beef Tehari Royal", qty: "1×", price: "৳550", emoji: "🍛" },
-  { name: "Iced Caramel Latte", qty: "2×", price: "৳680", emoji: "🥤" },
+const CUSTOMER_LINES: { name: string; qty: string; price: string; icon: LucideIcon }[] = [
+  { name: "Smoked Chicken Platter", qty: "2×", price: "৳2,140", icon: UtensilsCrossed },
+  { name: "Beef Tehari Royal", qty: "1×", price: "৳550", icon: ChefHat },
+  { name: "Iced Caramel Latte", qty: "2×", price: "৳680", icon: Coffee },
 ];
 
 interface MobilePosSpec {
@@ -378,22 +379,35 @@ export function EcosystemVFXShowcase() {
         id="features"
         className="relative overflow-hidden bg-gradient-to-b from-[#ffffff] via-[#f3f9ff] to-[#e9f4ff] py-16 sm:py-24 text-slate-900 border-t border-sky-100"
       >
-        {/* Continuous Kinetic Light-Glass Marquee Ribbon */}
-        <div className="mb-14 overflow-hidden border-y border-sky-200/70 bg-white/75 backdrop-blur-md py-3.5 shadow-2xs">
+        {/* Hardware & Capabilities Strip with Edge Fade Mask */}
+        <div
+          className="mb-14 overflow-hidden border-y border-sky-200/70 bg-white/80 backdrop-blur-md py-4 shadow-2xs"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%)",
+            maskImage:
+              "linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%)",
+          }}
+        >
           <motion.div
             animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-            className="flex w-max items-center gap-5 px-4"
+            transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
+            className="flex w-max items-center gap-3.5 px-4 hover:[animation-play-state:paused]"
           >
             {[...POS_MARQUEE_FEATURES, ...POS_MARQUEE_FEATURES].map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={`${item.label}-${idx}`}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-sky-200/80 bg-[#f6fbff] px-4 py-1.5 text-xs font-bold text-slate-700 whitespace-nowrap shadow-2xs"
+                  className="inline-flex items-center gap-3 rounded-xl border border-sky-200/80 bg-white px-4 py-2.5 whitespace-nowrap shadow-[0_2px_10px_-4px_rgba(2,132,199,0.12)]"
                 >
-                  <Icon size={14} className={item.tone} />
-                  <span>{item.label}</span>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 border border-sky-100 text-sky-700 shrink-0">
+                    <Icon size={16} strokeWidth={1.75} />
+                  </div>
+                  <div className="leading-tight">
+                    <div className="text-xs font-bold text-slate-900">{item.label}</div>
+                    <div className="text-[10px] font-mono text-sky-700/80 mt-0.5">{item.meta}</div>
+                  </div>
                 </div>
               );
             })}
@@ -705,27 +719,32 @@ export function EcosystemVFXShowcase() {
                   </div>
 
                   <div className="rounded-xl border border-sky-100 bg-white divide-y divide-slate-100 shadow-2xs">
-                    {CUSTOMER_LINES.map((line) => (
-                      <div
-                        key={line.name}
-                        className="px-3.5 py-2.5 flex items-center justify-between text-xs"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-lg">{line.emoji}</span>
-                          <div className="min-w-0">
-                            <p className="font-bold text-slate-800 truncate">
-                              {line.name}
-                            </p>
-                            <p className="text-[10px] text-slate-400">
-                              Qty {line.qty}
-                            </p>
+                    {CUSTOMER_LINES.map((line) => {
+                      const LineIcon = line.icon;
+                      return (
+                        <div
+                          key={line.name}
+                          className="px-3.5 py-2.5 flex items-center justify-between text-xs"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 border border-sky-100 text-sky-700 shrink-0">
+                              <LineIcon size={15} strokeWidth={1.75} />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-800 truncate">
+                                {line.name}
+                              </p>
+                              <p className="text-[10px] text-slate-400">
+                                Qty {line.qty}
+                              </p>
+                            </div>
                           </div>
+                          <span className="font-extrabold text-slate-900 tabular-nums">
+                            {line.price}
+                          </span>
                         </div>
-                        <span className="font-extrabold text-slate-900 tabular-nums">
-                          {line.price}
-                        </span>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -898,10 +917,13 @@ export function EcosystemVFXShowcase() {
 
               <div className="flex items-center gap-2">
                 {MOBILE_POS_SCREENS.map((s, idx) => (
-                  <span
+                  <button
                     key={s.id}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      idx === mobileIdx ? "w-7 bg-sky-600" : "w-1.5 bg-sky-200"
+                    type="button"
+                    onClick={() => setMobileIdx(idx)}
+                    aria-label={s.title}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      idx === mobileIdx ? "w-8 bg-sky-600" : "w-2 bg-sky-200 hover:bg-sky-300"
                     }`}
                   />
                 ))}

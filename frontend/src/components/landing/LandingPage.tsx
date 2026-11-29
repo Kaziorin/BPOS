@@ -139,7 +139,7 @@ export function LandingPage() {
             {user && (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100 transition"
               >
                 <span>Dashboard</span>
                 <ArrowRight size={13} />
@@ -148,7 +148,7 @@ export function LandingPage() {
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-sm border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:border-sky-400 hover:text-sky-700 shadow-2xs transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:border-sky-400 hover:text-sky-700 shadow-2xs transition"
             >
               <LogIn size={14} />
               <span>Sign In</span>
@@ -156,7 +156,7 @@ export function LandingPage() {
 
             <a
               href="#subscriptions"
-              className="inline-flex items-center gap-1.5 rounded-sm bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-sky-500/25 hover:brightness-110 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] px-4 py-2 text-xs font-extrabold text-white shadow-md shadow-sky-500/25 hover:brightness-110 transition"
             >
               <span>Subscribe</span>
               <ArrowRight size={14} />
@@ -308,7 +308,7 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <a
                 href="#subscriptions"
-                className="inline-flex items-center gap-2 rounded-sm bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] px-6 py-3.5 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-sky-500/25 hover:brightness-110 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] px-6 py-3.5 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-sky-500/25 hover:brightness-110 transition"
               >
                 <span>Choose Subscription</span>
                 <ArrowRight size={15} />
@@ -316,7 +316,7 @@ export function LandingPage() {
 
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-sm border border-sky-200 bg-white/95 px-6 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:border-sky-400 hover:text-sky-700 shadow-sm transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-white/95 px-6 py-3.5 text-xs sm:text-sm font-bold text-slate-800 hover:border-sky-400 hover:text-sky-700 shadow-sm transition"
               >
                 <LogIn size={15} />
                 <span>Sign In</span>
@@ -533,7 +533,7 @@ export function LandingPage() {
                           mode: "pay",
                         })
                       }
-                      className={`w-full flex items-center justify-center gap-2 rounded-sm py-3.5 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                      className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
                         isHighlighted
                           ? "bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] text-white shadow-md shadow-sky-500/25 hover:brightness-110"
                           : "bg-sky-900 text-white hover:bg-sky-800"
@@ -551,7 +551,7 @@ export function LandingPage() {
                           mode: "trial",
                         })
                       }
-                      className="w-full flex items-center justify-center gap-1.5 rounded-sm border border-sky-200 bg-[#f6faff] py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-50 hover:border-sky-300 transition cursor-pointer"
+                      className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-[#f6faff] py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-50 hover:border-sky-300 transition cursor-pointer"
                     >
                       <Clock size={13} />
                       <span>Request Free Trial</span>
