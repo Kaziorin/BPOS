@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  basePath: "/enterprice-pos/website",
+  ...(process.env.NODE_ENV === "production" ? { basePath: "/enterprice-pos/website" } : {}),
   images: {
     remotePatterns: [
       { protocol: "http", hostname: "localhost" },
