@@ -3,6 +3,9 @@ const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig = {
   ...(isProd ? { basePath: "/enterprice-pos/store" } : {}),
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
     remotePatterns: [
       {

@@ -14,8 +14,11 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import toast from "react-hot-toast";
 
+type SettingsTab = "store" | "delivery" | "cancellation";
+
 export default function AdminSettingsPage() {
   const { refreshTheme } = useTheme();
+  const [activeTab, setActiveTab] = useState<SettingsTab>("store");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -102,10 +105,39 @@ export default function AdminSettingsPage() {
     }
   };
 
+  const tabs: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
+    { id: "store", label: "Store & Logo", icon: <Store className="w-4 h-4" /> },
+    { id: "delivery", label: "Delivery & Pricing", icon: <Truck className="w-4 h-4" /> },
+    { id: "cancellation", label: "Order Cancellation", icon: <Clock className="w-4 h-4" /> },
+  ];
+
   return (
     <AdminShell title="Store Settings" loading={loading} onRefresh={load}>
-      <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
+      <form onSubmit={handleSave} className="space-y-6 w-full">
+        {/* Tabs Bar */}
+        <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs p-1.5 flex flex-wrap gap-1.5">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex-1 min-w-[160px] h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  active
+                    ? "bg-orange-600 !text-white shadow-xs"
+                    : "!text-stone-600 hover:bg-[#FAF5EE] hover:!text-stone-900"
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* 1. Store Branding & Logo */}
+        {activeTab === "store" && (
         <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs p-5 sm:p-7 space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-orange-100">
             <Store className="w-4 h-4 text-orange-600" />
@@ -145,8 +177,10 @@ export default function AdminSettingsPage() {
             />
           </div>
         </div>
+        )}
 
         {/* 2. Delivery Types & Pricing */}
+        {activeTab === "delivery" && (
         <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs p-5 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-orange-100">
             <div className="flex items-center gap-2.5">
@@ -234,8 +268,10 @@ export default function AdminSettingsPage() {
             ))}
           </div>
         </div>
+        )}
 
         {/* 3. Order Cancellation Timer */}
+        {activeTab === "cancellation" && (
         <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs p-5 sm:p-7 space-y-4">
           <div className="flex items-center gap-2.5 pb-3 border-b border-orange-100">
             <Clock className="w-4 h-4 text-orange-600" />
@@ -257,6 +293,7 @@ export default function AdminSettingsPage() {
             <strong>{cancelWindowMinutes || 0} minutes</strong> of placing the order. Once moved past Pending, only Admin can cancel.
           </p>
         </div>
+        )}
 
         <div className="flex justify-end">
           <ActionButton type="submit" disabled={saving}>
