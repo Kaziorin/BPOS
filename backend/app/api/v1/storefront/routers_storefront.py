@@ -1156,20 +1156,44 @@ async def get_admin_overview(
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
-    """Returns storefront dashboard stats, orders, products, and customers for logged-in admin."""
+    """Returns POS-synced storefront dashboard stats, website orders, synced products, customers, and inquiries."""
     active_tenant = user.tenantId or tenantId
+
+    t_row = (await db.execute(
+        text("SELECT id, name, slug, businessType, contactPhone, contactEmail FROM tenants WHERE id=:t LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    tenant_info = {
+        "id": t_row[0],
+        "name": t_row[1],
+        "slug": t_row[2],
+        "businessType": t_row[3] or "RETAIL",
+        "contactPhone": t_row[4] or "",
+        "contactEmail": t_row[5] or "",
+    } if t_row else {"id": active_tenant, "name": "Store", "slug": "demo-shop", "businessType": "RETAIL", "contactPhone": "", "contactEmail": ""}
 
     stats_row = (await db.execute(
         text(
             "SELECT "
-            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t) AS totalOrders, "
-            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND status IN ('PENDING','CONFIRMED','PROCESSING')) AS activeOrders, "
-            "(SELECT COALESCE(SUM(total), 0) FROM sales_orders WHERE tenantId=:t AND status != 'CANCELLED') AS totalRevenue, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE') AS totalOrders, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE' AND status IN ('PENDING','CONFIRMED','PROCESSING')) AS activeOrders, "
+            "(SELECT COALESCE(SUM(total), 0) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE' AND status != 'CANCELLED') AS totalRevenue, "
             "(SELECT COUNT(*) FROM products WHERE tenantId=:t AND status='ACTIVE') AS totalProducts, "
             "(SELECT COUNT(*) FROM customers WHERE tenantId=:t) AS totalCustomers"
         ),
         {"t": active_tenant},
     )).first()
+
+    inq_row = (await db.execute(
+        text("SELECT value FROM tenant_settings WHERE tenantId=:t AND settingKey='website_inquiries' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    inquiries = []
+    if inq_row and inq_row[0]:
+        try:
+            inquiries = json.loads(inq_row[0]) if isinstance(inq_row[0], str) else []
+        except Exception:
+            inquiries = []
 
     stats = {
         "totalOrders": int(stats_row[0] or 0) if stats_row else 0,
@@ -1177,18 +1201,33 @@ async def get_admin_overview(
         "totalRevenue": float(stats_row[2] or 0) if stats_row else 0.0,
         "totalProducts": int(stats_row[3] or 0) if stats_row else 0,
         "totalCustomers": int(stats_row[4] or 0) if stats_row else 0,
+        "totalInquiries": len(inquiries),
     }
 
     orders = rows_to_dicts((await db.execute(
         text(
-            "SELECT o.id, o.orderNo, o.status, o.total, o.source, o.note, o.createdAt, "
-            "c.name AS customerName, c.phone AS customerPhone "
+            "SELECT o.id, o.orderNo, o.status, o.subtotal, o.discountTotal, o.taxTotal, o.total, o.source, o.note, o.createdAt, "
+            "c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail "
             "FROM sales_orders o "
             "LEFT JOIN customers c ON c.id = o.customerId "
-            "WHERE o.tenantId=:t ORDER BY o.createdAt DESC LIMIT 40"
+            "WHERE o.tenantId=:t AND o.source='WEBSITE' ORDER BY o.createdAt DESC LIMIT 50"
         ),
         {"t": active_tenant},
     )).fetchall())
+
+    for o in orders:
+        items = rows_to_dicts((await db.execute(
+            text(
+                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
+                "p.name AS productName, p.sku AS productSku "
+                "FROM sales_order_items oi "
+                "LEFT JOIN products p ON p.id = oi.productId "
+                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
+            ),
+            {"oid": o["id"], "t": active_tenant},
+        )).fetchall())
+        o["items"] = items
+        o["totalQty"] = sum(float(it.get("qtyOrdered") or 0) for it in items)
 
     products = rows_to_dicts((await db.execute(
         text(
@@ -1196,7 +1235,7 @@ async def get_admin_overview(
             "COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
             "FROM products p "
             "LEFT JOIN categories c ON c.id = p.categoryId "
-            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 30"
+            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 40"
         ),
         {"t": active_tenant},
     )).fetchall())
@@ -1204,18 +1243,43 @@ async def get_admin_overview(
     customers = rows_to_dicts((await db.execute(
         text(
             "SELECT c.id, c.name, c.phone, c.email, c.createdAt, "
-            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId) AS orderCount "
+            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId AND source='WEBSITE') AS orderCount "
             "FROM customers c WHERE c.tenantId=:t ORDER BY c.createdAt DESC LIMIT 40"
         ),
         {"t": active_tenant},
     )).fetchall())
 
     return ok({
+        "tenant": tenant_info,
         "stats": stats,
         "orders": orders,
         "products": products,
         "customers": customers,
+        "inquiries": inquiries,
     })
+
+
+@router.put("/admin/store-settings")
+async def update_admin_store_settings(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Updates storefront business name and contact details for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    contact_phone = str(body.get("contactPhone") or "").strip() or None
+    contact_email = str(body.get("contactEmail") or "").strip() or None
+    if not name:
+        return err("Store name is required", 400)
+
+    await db.execute(
+        text("UPDATE tenants SET name=:n, contactPhone=:p, contactEmail=:e, updatedAt=:now WHERE id=:t"),
+        {"n": name, "p": contact_phone, "e": contact_email, "now": datetime.utcnow(), "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"name": name, "contactPhone": contact_phone or "", "contactEmail": contact_email or ""})
 
 
 @router.put("/admin/orders/{orderId}/status")
@@ -1239,6 +1303,589 @@ async def update_admin_order_status(
     )
     await db.commit()
     return ok({"id": orderId, "status": next_status})
+
+
+@router.get("/admin/orders")
+async def list_admin_orders(
+    search: str = "",
+    status: str = "",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable website orders for admin."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["o.tenantId = :t", "o.source = 'WEBSITE'"]
+    params: dict = {"t": active_tenant}
+
+    if status and status.upper() != "ALL":
+        where_clauses.append("UPPER(o.status) = :st")
+        params["st"] = status.strip().upper()
+
+    if search and search.strip():
+        where_clauses.append(
+            "(LOWER(o.orderNo) LIKE :q OR LOWER(COALESCE(c.name, '')) LIKE :q "
+            "OR LOWER(COALESCE(c.phone, '')) LIKE :q OR LOWER(COALESCE(c.email, '')) LIKE :q "
+            "OR LOWER(COALESCE(o.note, '')) LIKE :q "
+            "OR EXISTS (SELECT 1 FROM sales_order_items oi2 LEFT JOIN products p2 ON p2.id = oi2.productId "
+            "WHERE oi2.salesOrderId = o.id AND LOWER(COALESCE(p2.name, '')) LIKE :q))"
+        )
+        params["q"] = f"%{search.strip().lower()}%"
+
+    where_sql = " AND ".join(where_clauses)
+
+    sort_map = {
+        "newest": "o.createdAt DESC",
+        "oldest": "o.createdAt ASC",
+        "total_desc": "o.total DESC",
+        "total_asc": "o.total ASC",
+    }
+    order_by = sort_map.get(sort, "o.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM sales_orders o LEFT JOIN customers c ON c.id = o.customerId WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    orders = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT o.id, o.orderNo, o.status, o.subtotal, o.discountTotal, o.taxTotal, o.total, o.source, o.note, o.createdAt, "
+            f"c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail "
+            f"FROM sales_orders o "
+            f"LEFT JOIN customers c ON c.id = o.customerId "
+            f"WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    for o in orders:
+        items = rows_to_dicts((await db.execute(
+            text(
+                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
+                "p.name AS productName, p.sku AS productSku "
+                "FROM sales_order_items oi "
+                "LEFT JOIN products p ON p.id = oi.productId "
+                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
+            ),
+            {"oid": o["id"], "t": active_tenant},
+        )).fetchall())
+        o["items"] = items
+        o["totalQty"] = sum(float(it.get("qtyOrdered") or 0) for it in items)
+
+    return ok({
+        "items": orders,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.delete("/admin/orders/{orderId}")
+async def delete_admin_order(
+    orderId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Deletes a website order and its line items for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    existing = (await db.execute(
+        text("SELECT id FROM sales_orders WHERE id=:oid AND tenantId=:t LIMIT 1"),
+        {"oid": orderId, "t": active_tenant},
+    )).first()
+    if not existing:
+        return err("Order not found", 404)
+
+    await db.execute(
+        text("DELETE FROM sales_order_items WHERE salesOrderId=:oid AND tenantId=:t"),
+        {"oid": orderId, "t": active_tenant},
+    )
+    await db.execute(
+        text("DELETE FROM sales_orders WHERE id=:oid AND tenantId=:t"),
+        {"oid": orderId, "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"deleted": True, "id": orderId})
+
+
+@router.get("/admin/products")
+async def list_admin_products(
+    search: str = "",
+    categoryId: str = "",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable products for admin."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["p.tenantId = :t", "p.status != 'DELETED'"]
+    params: dict = {"t": active_tenant}
+
+    if categoryId and categoryId != "ALL":
+        where_clauses.append("p.categoryId = :cid")
+        params["cid"] = categoryId
+
+    if search and search.strip():
+        where_clauses.append("(LOWER(p.name) LIKE :q OR LOWER(COALESCE(p.sku, '')) LIKE :q)")
+        params["q"] = f"%{search.strip().lower()}%"
+
+    where_sql = " AND ".join(where_clauses)
+    sort_map = {
+        "newest": "p.createdAt DESC",
+        "name_asc": "p.name ASC",
+        "price_asc": "p.sellingPrice ASC",
+        "price_desc": "p.sellingPrice DESC",
+    }
+    order_by = sort_map.get(sort, "p.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM products p WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    items = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT p.id, p.name, p.sku, p.barcode, p.productType, p.costPrice, p.sellingPrice, p.wholesalePrice, "
+            f"p.imageUrl, p.description, p.status, p.categoryId, p.brandId, p.unitId, p.manufacturer, p.taxRate, p.warrantyDays, p.reorderPoint, "
+            f"c.name AS categoryName, b.name AS brandName, u.name AS unitName, "
+            f"COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
+            f"FROM products p "
+            f"LEFT JOIN categories c ON c.id = p.categoryId "
+            f"LEFT JOIN brands b ON b.id = p.brandId "
+            f"LEFT JOIN units u ON u.id = p.unitId "
+            f"WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    cats = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM categories WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+    brands = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM brands WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+    units = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM units WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+
+    return ok({
+        "items": items,
+        "categories": cats,
+        "brands": brands,
+        "units": units,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.post("/admin/products")
+async def create_admin_product(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a product directly from the admin panel (synced with POS)."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    if not name:
+        return err("Product name is required", 400)
+
+    pid = _uid()
+    sku = str(body.get("sku") or "").strip() or f"SKU-{pid[:6].upper()}"
+    barcode = str(body.get("barcode") or "").strip() or None
+    product_type = str(body.get("productType") or "RETAIL").strip().upper()
+    cost_price = float(body.get("costPrice") or 0)
+    selling_price = float(body.get("sellingPrice") or 0)
+    wholesale_price = float(body.get("wholesalePrice")) if body.get("wholesalePrice") not in (None, "") else None
+    category_id = str(body.get("categoryId") or "").strip() or None
+    brand_id = str(body.get("brandId") or "").strip() or None
+    unit_id = str(body.get("unitId") or "").strip() or None
+    manufacturer = str(body.get("manufacturer") or "").strip() or None
+    tax_rate = float(body.get("taxRate") or 0)
+    warranty_days = int(body.get("warrantyDays")) if body.get("warrantyDays") not in (None, "") else None
+    reorder_point = int(body.get("reorderPoint")) if body.get("reorderPoint") not in (None, "") else None
+    image_url = str(body.get("imageUrl") or "").strip() or None
+    description = str(body.get("description") or "").strip() or None
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    now = datetime.utcnow()
+    await db.execute(
+        text(
+            "INSERT INTO products (id, tenantId, name, sku, barcode, productType, costPrice, sellingPrice, wholesalePrice, "
+            "categoryId, brandId, unitId, manufacturer, taxRate, warrantyDays, reorderPoint, imageUrl, description, status, createdAt, updatedAt) "
+            "VALUES (:id, :t, :name, :sku, :barcode, :ptype, :cost, :price, :wprice, :cid, :bid, :uid, :mfg, :tax, :war, :reorder, :img, :desc, :st, :now, :now)"
+        ),
+        {
+            "id": pid,
+            "t": active_tenant,
+            "name": name,
+            "sku": sku,
+            "barcode": barcode,
+            "ptype": product_type,
+            "cost": cost_price,
+            "price": selling_price,
+            "wprice": wholesale_price,
+            "cid": category_id,
+            "bid": brand_id,
+            "uid": unit_id,
+            "mfg": manufacturer,
+            "tax": tax_rate,
+            "war": warranty_days,
+            "reorder": reorder_point,
+            "img": image_url,
+            "desc": description,
+            "st": status,
+            "now": now,
+        },
+    )
+
+    initial_stock = float(body.get("initialStock") or 0)
+    if initial_stock > 0:
+        wh_row = (await db.execute(
+            text("SELECT id, branchId FROM warehouses WHERE tenantId=:t LIMIT 1"),
+            {"t": active_tenant},
+        )).first()
+        if wh_row:
+            await db.execute(
+                text(
+                    "INSERT INTO stock (id, tenantId, warehouseId, productId, qtyOnHand, qtyReserved, createdAt, updatedAt) "
+                    "VALUES (:id, :t, :wh, :pid, :qty, 0, :now, :now)"
+                ),
+                {"id": _uid(), "t": active_tenant, "wh": wh_row[0], "pid": pid, "qty": initial_stock, "now": now},
+            )
+
+    await db.commit()
+    return ok({"id": pid, "name": name, "sku": sku}, 201)
+
+
+@router.put("/admin/products/{productId}")
+async def update_admin_product(
+    productId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a product from the admin panel."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    if not name:
+        return err("Product name is required", 400)
+
+    sku = str(body.get("sku") or "").strip() or None
+    barcode = str(body.get("barcode") or "").strip() or None
+    product_type = str(body.get("productType") or "RETAIL").strip().upper()
+    cost_price = float(body.get("costPrice") or 0)
+    selling_price = float(body.get("sellingPrice") or 0)
+    wholesale_price = float(body.get("wholesalePrice")) if body.get("wholesalePrice") not in (None, "") else None
+    category_id = str(body.get("categoryId") or "").strip() or None
+    brand_id = str(body.get("brandId") or "").strip() or None
+    unit_id = str(body.get("unitId") or "").strip() or None
+    manufacturer = str(body.get("manufacturer") or "").strip() or None
+    tax_rate = float(body.get("taxRate") or 0)
+    warranty_days = int(body.get("warrantyDays")) if body.get("warrantyDays") not in (None, "") else None
+    reorder_point = int(body.get("reorderPoint")) if body.get("reorderPoint") not in (None, "") else None
+    image_url = str(body.get("imageUrl") or "").strip() or None
+    description = str(body.get("description") or "").strip() or None
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    await db.execute(
+        text(
+            "UPDATE products SET name=:name, sku=:sku, barcode=:barcode, productType=:ptype, costPrice=:cost, "
+            "sellingPrice=:price, wholesalePrice=:wprice, categoryId=:cid, brandId=:bid, unitId=:uid, "
+            "manufacturer=:mfg, taxRate=:tax, warrantyDays=:war, reorderPoint=:reorder, "
+            "imageUrl=:img, description=:desc, status=:st, updatedAt=:now "
+            "WHERE id=:pid AND tenantId=:t"
+        ),
+        {
+            "name": name,
+            "sku": sku,
+            "barcode": barcode,
+            "ptype": product_type,
+            "cost": cost_price,
+            "price": selling_price,
+            "wprice": wholesale_price,
+            "cid": category_id,
+            "bid": brand_id,
+            "uid": unit_id,
+            "mfg": manufacturer,
+            "tax": tax_rate,
+            "war": warranty_days,
+            "reorder": reorder_point,
+            "img": image_url,
+            "desc": description,
+            "st": status,
+            "now": datetime.utcnow(),
+            "pid": productId,
+            "t": active_tenant,
+        },
+    )
+    await db.commit()
+    return ok({"id": productId, "name": name})
+
+
+@router.delete("/admin/products/{productId}")
+async def delete_admin_product(
+    productId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete or archive a product safely."""
+    active_tenant = user.tenantId or tenantId
+    ref_row = (await db.execute(
+        text("SELECT COUNT(*) FROM sales_order_items WHERE productId=:pid AND tenantId=:t"),
+        {"pid": productId, "t": active_tenant},
+    )).first()
+    has_orders = int(ref_row[0] or 0) > 0 if ref_row else False
+
+    if has_orders:
+        await db.execute(
+            text("UPDATE products SET status='DELETED', updatedAt=:now WHERE id=:pid AND tenantId=:t"),
+            {"now": datetime.utcnow(), "pid": productId, "t": active_tenant},
+        )
+    else:
+        await db.execute(
+            text("DELETE FROM stock WHERE productId=:pid AND tenantId=:t"),
+            {"pid": productId, "t": active_tenant},
+        )
+        await db.execute(
+            text("DELETE FROM products WHERE id=:pid AND tenantId=:t"),
+            {"pid": productId, "t": active_tenant},
+        )
+    await db.commit()
+    return ok({"deleted": True, "id": productId})
+
+
+@router.get("/admin/customers")
+async def list_admin_customers(
+    search: str = "",
+    filter: str = "ALL",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable customers/users strictly scoped to active tenant."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["c.tenantId = :t"]
+    params: dict = {"t": active_tenant}
+
+    if search and search.strip():
+        where_clauses.append(
+            "(LOWER(COALESCE(c.name, '')) LIKE :q OR LOWER(COALESCE(c.phone, '')) LIKE :q "
+            "OR LOWER(COALESCE(c.email, '')) LIKE :q)"
+        )
+        params["q"] = f"%{search.strip().lower()}%"
+
+    flt = (filter or "ALL").upper()
+    if flt == "WITH_ORDERS":
+        where_clauses.append(
+            "EXISTS (SELECT 1 FROM sales_orders o2 WHERE o2.customerId = c.id AND o2.tenantId = c.tenantId AND o2.source = 'WEBSITE')"
+        )
+    elif flt == "REGISTERED":
+        where_clauses.append("COALESCE(c.notes, '') LIKE '%\"pw\"%'")
+
+    where_sql = " AND ".join(where_clauses)
+    sort_map = {
+        "newest": "c.createdAt DESC",
+        "oldest": "c.createdAt ASC",
+        "name_asc": "c.name ASC",
+        "orders_desc": "orderCount DESC, c.createdAt DESC",
+    }
+    order_by = sort_map.get(sort, "c.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM customers c WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    items = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT c.id, c.name, c.phone, c.email, c.address, c.city, COALESCE(c.status, 'ACTIVE') AS status, c.createdAt, "
+            f"(SELECT COUNT(*) FROM sales_orders o WHERE o.customerId = c.id AND o.tenantId = c.tenantId AND o.source = 'WEBSITE') AS orderCount "
+            f"FROM customers c WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    return ok({
+        "items": items,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.post("/admin/customers")
+async def create_admin_customer(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new customer/user for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    phone = str(body.get("phone") or "").strip()
+    email = str(body.get("email") or "").strip() or None
+    address = str(body.get("address") or "").strip() or None
+    city = str(body.get("city") or "").strip() or None
+    password = str(body.get("password") or "")
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    if not name or not phone:
+        return err("Name and phone number are required", 400)
+
+    dup = (await db.execute(
+        text("SELECT id FROM customers WHERE phone=:p AND tenantId=:t LIMIT 1"),
+        {"p": phone, "t": active_tenant},
+    )).first()
+    if dup:
+        return err("Phone number already exists for this store", 409)
+
+    notes_obj = {}
+    if password:
+        notes_obj["pw"] = hash_password(password)
+
+    cid = _uid()
+    now = datetime.utcnow()
+    await db.execute(
+        text(
+            "INSERT INTO customers (id, tenantId, name, phone, email, address, city, status, notes, createdAt, updatedAt) "
+            "VALUES (:id, :t, :name, :phone, :email, :addr, :city, :st, :notes, :now, :now)"
+        ),
+        {
+            "id": cid,
+            "t": active_tenant,
+            "name": name,
+            "phone": phone,
+            "email": email,
+            "addr": address,
+            "city": city,
+            "st": status,
+            "notes": json.dumps(notes_obj) if notes_obj else None,
+            "now": now,
+        },
+    )
+    await db.commit()
+    return ok({"id": cid, "name": name, "phone": phone, "status": status}, 201)
+
+
+@router.put("/admin/customers/{customerId}")
+async def update_admin_customer(
+    customerId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a customer/user for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    phone = str(body.get("phone") or "").strip()
+    email = str(body.get("email") or "").strip() or None
+    address = str(body.get("address") or "").strip() or None
+    city = str(body.get("city") or "").strip() or None
+    password = str(body.get("password") or "")
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    if not name or not phone:
+        return err("Name and phone number are required", 400)
+
+    row = (await db.execute(
+        text("SELECT notes FROM customers WHERE id=:cid AND tenantId=:t LIMIT 1"),
+        {"cid": customerId, "t": active_tenant},
+    )).first()
+    if not row:
+        return err("User not found", 404)
+
+    dup = (await db.execute(
+        text("SELECT id FROM customers WHERE phone=:p AND tenantId=:t AND id!=:cid LIMIT 1"),
+        {"p": phone, "t": active_tenant, "cid": customerId},
+    )).first()
+    if dup:
+        return err("Phone number is already used by another user", 409)
+
+    notes_obj = _parse_customer_notes(row[0])
+    if password:
+        notes_obj["pw"] = hash_password(password)
+
+    await db.execute(
+        text(
+            "UPDATE customers SET name=:name, phone=:phone, email=:email, address=:addr, city=:city, "
+            "status=:st, notes=:notes, updatedAt=:now WHERE id=:cid AND tenantId=:t"
+        ),
+        {
+            "name": name,
+            "phone": phone,
+            "email": email,
+            "addr": address,
+            "city": city,
+            "st": status,
+            "notes": json.dumps(notes_obj) if notes_obj else None,
+            "now": datetime.utcnow(),
+            "cid": customerId,
+            "t": active_tenant,
+        },
+    )
+    await db.commit()
+    return ok({"id": customerId, "name": name, "phone": phone, "status": status})
+
+
+@router.patch("/admin/customers/{customerId}/status")
+async def update_admin_customer_status(
+    customerId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Activate or deactivate a customer/user."""
+    active_tenant = user.tenantId or tenantId
+    next_status = str(body.get("status") or "").strip().upper()
+    if next_status not in {"ACTIVE", "INACTIVE"}:
+        return err("Status must be ACTIVE or INACTIVE", 400)
+
+    await db.execute(
+        text("UPDATE customers SET status=:st, updatedAt=:now WHERE id=:cid AND tenantId=:t"),
+        {"st": next_status, "now": datetime.utcnow(), "cid": customerId, "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"id": customerId, "status": next_status})
 
 
 
