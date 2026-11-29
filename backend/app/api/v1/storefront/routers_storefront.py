@@ -259,6 +259,12 @@ async def list_storefront_products(
         where += " AND p.sellingPrice <= :maxp"
         params["maxp"] = maxPrice
 
+    if inStock:
+        where += (
+            " AND COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock "
+            "WHERE productId = p.id AND tenantId = p.tenantId), 0) > 0"
+        )
+
     # Sorting
     order_by = "p.createdAt DESC"
     if sort == "popular":

@@ -264,6 +264,7 @@ export const StorefrontAPI = {
     businessType?: string;
     minPrice?: number;
     maxPrice?: number;
+    inStock?: boolean;
     sort?: string;
     page?: number;
     limit?: number;
