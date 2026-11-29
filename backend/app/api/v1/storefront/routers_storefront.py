@@ -746,6 +746,179 @@ async def customer_login(
     })
 
 
+def _get_customer_id_from_request(request: Request, tenantId: str) -> Optional[str]:
+    auth = request.headers.get("authorization") or ""
+    if not auth.lower().startswith("bearer "):
+        return None
+    raw_token = auth.split(" ", 1)[1].strip()
+    try:
+        payload = jwt.decode(raw_token, JWT_SECRET, algorithms=["HS256"])
+        if payload.get("role") != "CUSTOMER":
+            return None
+        if payload.get("tenantId") and payload.get("tenantId") != tenantId:
+            return None
+        return payload.get("id")
+    except Exception:
+        return None
+
+
+def _parse_customer_notes(notes_raw: Optional[str]) -> dict:
+    if not notes_raw:
+        return {}
+    try:
+        parsed = json.loads(notes_raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+@router.get("/account")
+async def get_customer_account(
+    request: Request,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    cust_id = _get_customer_id_from_request(request, tenantId)
+    if not cust_id:
+        return err("Authentication required", 401)
+
+    row = (await db.execute(
+        text("SELECT id, name, phone, email, notes FROM customers WHERE id=:cid AND tenantId=:t LIMIT 1"),
+        {"cid": cust_id, "t": tenantId},
+    )).first()
+    if not row:
+        return err("Customer not found", 404)
+
+    notes_obj = _parse_customer_notes(row[4])
+    addresses = notes_obj.get("addresses") if isinstance(notes_obj.get("addresses"), list) else []
+
+    orders = rows_to_dicts((await db.execute(
+        text(
+            "SELECT id, orderNo, status, subtotal, discountTotal, taxTotal, total, note, createdAt "
+            "FROM sales_orders WHERE customerId=:cid AND tenantId=:t ORDER BY createdAt DESC LIMIT 30"
+        ),
+        {"cid": cust_id, "t": tenantId},
+    )).fetchall())
+
+    for o in orders:
+        o["items"] = rows_to_dicts((await db.execute(
+            text(
+                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
+                "p.name AS productName, p.imageUrl "
+                "FROM sales_order_items oi "
+                "LEFT JOIN products p ON p.id = oi.productId "
+                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
+            ),
+            {"oid": o["id"], "t": tenantId},
+        )).fetchall())
+
+    return ok({
+        "profile": {
+            "id": row[0],
+            "name": row[1],
+            "phone": row[2],
+            "email": row[3] or "",
+        },
+        "addresses": addresses,
+        "orders": orders,
+    })
+
+
+@router.put("/account/profile")
+async def update_customer_profile(
+    body: dict,
+    request: Request,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    cust_id = _get_customer_id_from_request(request, tenantId)
+    if not cust_id:
+        return err("Authentication required", 401)
+
+    name = (body.get("name") or "").strip()
+    phone = (body.get("phone") or "").strip()
+    email = (body.get("email") or "").strip() or None
+    current_password = body.get("currentPassword") or ""
+    new_password = body.get("newPassword") or ""
+
+    if not name or not phone:
+        return err("Name and phone number are required", 400)
+
+    row = (await db.execute(
+        text("SELECT notes FROM customers WHERE id=:cid AND tenantId=:t LIMIT 1"),
+        {"cid": cust_id, "t": tenantId},
+    )).first()
+    if not row:
+        return err("Customer not found", 404)
+
+    # Check if phone belongs to another customer in same tenant
+    dup = (await db.execute(
+        text("SELECT id FROM customers WHERE phone=:p AND tenantId=:t AND id!=:cid LIMIT 1"),
+        {"p": phone, "t": tenantId, "cid": cust_id},
+    )).first()
+    if dup:
+        return err("Phone number is already used by another account", 409)
+
+    notes_obj = _parse_customer_notes(row[0])
+    if new_password:
+        if len(new_password) < 6:
+            return err("New password must be at least 6 characters", 400)
+        stored_pw = notes_obj.get("pw")
+        if stored_pw and not verify_password(current_password, stored_pw):
+            return err("Current password is incorrect", 400)
+        notes_obj["pw"] = hash_password(new_password)
+
+    await db.execute(
+        text(
+            "UPDATE customers SET name=:n, phone=:p, email=:e, notes=:notes, updatedAt=:now "
+            "WHERE id=:cid AND tenantId=:t"
+        ),
+        {
+            "n": name,
+            "p": phone,
+            "e": email,
+            "notes": json.dumps(notes_obj),
+            "now": datetime.utcnow(),
+            "cid": cust_id,
+            "t": tenantId,
+        },
+    )
+    await db.commit()
+    return ok({"id": cust_id, "name": name, "phone": phone, "email": email or ""})
+
+
+@router.put("/account/addresses")
+async def update_customer_addresses(
+    body: dict,
+    request: Request,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    cust_id = _get_customer_id_from_request(request, tenantId)
+    if not cust_id:
+        return err("Authentication required", 401)
+
+    addresses = body.get("addresses")
+    if not isinstance(addresses, list):
+        return err("Addresses list is required", 400)
+
+    row = (await db.execute(
+        text("SELECT notes FROM customers WHERE id=:cid AND tenantId=:t LIMIT 1"),
+        {"cid": cust_id, "t": tenantId},
+    )).first()
+    if not row:
+        return err("Customer not found", 404)
+
+    notes_obj = _parse_customer_notes(row[0])
+    notes_obj["addresses"] = addresses
+    await db.execute(
+        text("UPDATE customers SET notes=:notes, updatedAt=:now WHERE id=:cid AND tenantId=:t"),
+        {"notes": json.dumps(notes_obj), "now": datetime.utcnow(), "cid": cust_id, "t": tenantId},
+    )
+    await db.commit()
+    return ok({"addresses": addresses})
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 7. PAGE BUILDER & THEME CUSTOMIZER CONFIG
 # ─────────────────────────────────────────────────────────────────────────────

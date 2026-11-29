@@ -349,6 +349,35 @@ export const StorefrontAPI = {
     const res = await api.post("/auth/register", data);
     return res.data?.data || res.data;
   },
+
+  async getAccount() {
+    const res = await api.get("/account");
+    return res.data?.data || res.data;
+  },
+
+  async updateProfile(data: {
+    name: string;
+    phone: string;
+    email?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) {
+    const res = await api.put("/account/profile", data);
+    return res.data?.data || res.data;
+  },
+
+  async updateAddresses(addresses: Array<{
+    id: string;
+    label: string;
+    recipientName: string;
+    phone: string;
+    district: string;
+    street: string;
+    isDefault?: boolean;
+  }>) {
+    const res = await api.put("/account/addresses", { addresses });
+    return res.data?.data || res.data;
+  },
 };
 
 export default api;

@@ -24,6 +24,7 @@ import {
   Tag,
   ArrowRight,
   Check,
+  ClipboardList,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -478,13 +479,46 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                     )}
 
                     <Link
+                      href="/account?tab=profile"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className={`flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors ${
+                        isDark ? "text-zinc-300 hover:bg-zinc-800" : "text-stone-700 hover:bg-orange-50/70"
+                      }`}
+                    >
+                      <User className="w-3.5 h-3.5 text-orange-600" />
+                      <span>Profile</span>
+                    </Link>
+
+                    <Link
+                      href="/account?tab=address"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className={`flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors ${
+                        isDark ? "text-zinc-300 hover:bg-zinc-800" : "text-stone-700 hover:bg-orange-50/70"
+                      }`}
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-orange-600" />
+                      <span>Address</span>
+                    </Link>
+
+                    <Link
+                      href="/account?tab=orders"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className={`flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors ${
+                        isDark ? "text-zinc-300 hover:bg-zinc-800" : "text-stone-700 hover:bg-orange-50/70"
+                      }`}
+                    >
+                      <ClipboardList className="w-3.5 h-3.5 text-orange-600" />
+                      <span>Order History</span>
+                    </Link>
+
+                    <Link
                       href="/track-order"
                       onClick={() => setIsUserMenuOpen(false)}
                       className={`flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors ${
-                        isDark ? "text-zinc-300 hover:bg-zinc-800" : "text-stone-700 hover:bg-stone-50"
+                        isDark ? "text-zinc-300 hover:bg-zinc-800" : "text-stone-700 hover:bg-orange-50/70"
                       }`}
                     >
-                      <Truck className="w-3.5 h-3.5" />
+                      <Truck className="w-3.5 h-3.5 text-orange-600" />
                       <span>Track Orders</span>
                     </Link>
 
