@@ -1146,5 +1146,100 @@ async def list_website_inquiries(
     return ok({"inquiries": inquiries})
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 8. STOREFRONT ADMIN DASHBOARD ENDPOINTS
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/admin/overview")
+async def get_admin_overview(
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Returns storefront dashboard stats, orders, products, and customers for logged-in admin."""
+    active_tenant = user.tenantId or tenantId
+
+    stats_row = (await db.execute(
+        text(
+            "SELECT "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t) AS totalOrders, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND status IN ('PENDING','CONFIRMED','PROCESSING')) AS activeOrders, "
+            "(SELECT COALESCE(SUM(total), 0) FROM sales_orders WHERE tenantId=:t AND status != 'CANCELLED') AS totalRevenue, "
+            "(SELECT COUNT(*) FROM products WHERE tenantId=:t AND status='ACTIVE') AS totalProducts, "
+            "(SELECT COUNT(*) FROM customers WHERE tenantId=:t) AS totalCustomers"
+        ),
+        {"t": active_tenant},
+    )).first()
+
+    stats = {
+        "totalOrders": int(stats_row[0] or 0) if stats_row else 0,
+        "activeOrders": int(stats_row[1] or 0) if stats_row else 0,
+        "totalRevenue": float(stats_row[2] or 0) if stats_row else 0.0,
+        "totalProducts": int(stats_row[3] or 0) if stats_row else 0,
+        "totalCustomers": int(stats_row[4] or 0) if stats_row else 0,
+    }
+
+    orders = rows_to_dicts((await db.execute(
+        text(
+            "SELECT o.id, o.orderNo, o.status, o.total, o.source, o.note, o.createdAt, "
+            "c.name AS customerName, c.phone AS customerPhone "
+            "FROM sales_orders o "
+            "LEFT JOIN customers c ON c.id = o.customerId "
+            "WHERE o.tenantId=:t ORDER BY o.createdAt DESC LIMIT 40"
+        ),
+        {"t": active_tenant},
+    )).fetchall())
+
+    products = rows_to_dicts((await db.execute(
+        text(
+            "SELECT p.id, p.name, p.sku, p.sellingPrice, p.imageUrl, c.name AS categoryName, "
+            "COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
+            "FROM products p "
+            "LEFT JOIN categories c ON c.id = p.categoryId "
+            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 30"
+        ),
+        {"t": active_tenant},
+    )).fetchall())
+
+    customers = rows_to_dicts((await db.execute(
+        text(
+            "SELECT c.id, c.name, c.phone, c.email, c.createdAt, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId) AS orderCount "
+            "FROM customers c WHERE c.tenantId=:t ORDER BY c.createdAt DESC LIMIT 40"
+        ),
+        {"t": active_tenant},
+    )).fetchall())
+
+    return ok({
+        "stats": stats,
+        "orders": orders,
+        "products": products,
+        "customers": customers,
+    })
+
+
+@router.put("/admin/orders/{orderId}/status")
+async def update_admin_order_status(
+    orderId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Updates an order's fulfillment status from the storefront admin panel."""
+    active_tenant = user.tenantId or tenantId
+    next_status = str(body.get("status") or "").strip().upper()
+    allowed = {"PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"}
+    if next_status not in allowed:
+        return err(f"Invalid status. Allowed: {', '.join(sorted(allowed))}", 400)
+
+    await db.execute(
+        text("UPDATE sales_orders SET status=:s, updatedAt=:now WHERE id=:oid AND tenantId=:t"),
+        {"s": next_status, "now": datetime.utcnow(), "oid": orderId, "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"id": orderId, "status": next_status})
+
+
 
 

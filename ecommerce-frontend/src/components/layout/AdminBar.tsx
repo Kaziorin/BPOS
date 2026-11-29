@@ -10,7 +10,7 @@ export default function AdminBar() {
   const { isAdmin, adminUser, logout } = useAuth();
   const pathname = usePathname();
 
-  if (!isAdmin || pathname === "/setup") return null;
+  if (!isAdmin || pathname === "/setup" || pathname.startsWith("/admin")) return null;
 
   return (
     <>

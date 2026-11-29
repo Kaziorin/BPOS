@@ -468,14 +468,24 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                     </div>
 
                     {isAdmin && (
-                      <Link
-                        href="/setup"
-                        onClick={() => setIsUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-orange-600 hover:bg-orange-50 transition-colors"
-                      >
-                        <Sliders className="w-3.5 h-3.5" />
-                        <span>Page Builder &amp; Setup</span>
-                      </Link>
+                      <>
+                        <Link
+                          href="/admin"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-orange-600 hover:bg-orange-50 transition-colors"
+                        >
+                          <Sliders className="w-3.5 h-3.5" />
+                          <span>Admin Panel</span>
+                        </Link>
+                        <Link
+                          href="/setup"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-orange-50 transition-colors"
+                        >
+                          <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+                          <span>Visual Builder</span>
+                        </Link>
+                      </>
                     )}
 
                     <Link

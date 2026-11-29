@@ -100,7 +100,7 @@ function AccountContent() {
   useEffect(() => {
     if (authLoading) return;
     if (!customer) {
-      router.replace(adminUser ? "/setup" : "/login?redirect=/account");
+      router.replace(adminUser ? "/admin" : "/login?redirect=/account");
       return;
     }
 

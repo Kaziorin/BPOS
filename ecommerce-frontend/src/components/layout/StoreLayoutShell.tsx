@@ -10,7 +10,7 @@ import WhatsAppFloatingWidget from "@/components/common/WhatsAppFloatingWidget";
 
 export default function StoreLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const hideChrome = pathname === "/setup" || pathname === "/login";
+  const hideChrome = pathname === "/setup" || pathname === "/login" || pathname.startsWith("/admin");
 
   if (hideChrome) {
     return (

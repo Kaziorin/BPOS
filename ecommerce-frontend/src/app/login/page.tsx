@@ -46,7 +46,7 @@ function LoginContent() {
       const adminTarget =
         explicitRedirect && !explicitRedirect.startsWith("/account")
           ? explicitRedirect
-          : "/setup";
+          : "/admin";
       router.replace(adminTarget);
     } else if (customer) {
       router.replace(explicitRedirect || "/");

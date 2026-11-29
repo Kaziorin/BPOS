@@ -826,6 +826,13 @@ export default function SetupPage() {
       <header className="h-16 bg-slate-900/90 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-40 shrink-0">
         <div className="flex items-center gap-3">
           <Link
+            href="/admin"
+            className="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Admin</span>
+          </Link>
+          <Link
             href="/"
             className="flex items-center gap-2.5 font-black text-white hover:text-sky-400 transition-colors"
           >
