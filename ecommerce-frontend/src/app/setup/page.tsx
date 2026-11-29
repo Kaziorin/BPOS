@@ -1244,6 +1244,194 @@ export default function SetupPage() {
                           </div>
 
                           <div className="pt-2 border-t border-slate-800/60 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-black uppercase text-sky-400">
+                                Slider Cards ({Array.isArray(selectedSection.settings?.slides) && selectedSection.settings.slides.length > 0 ? selectedSection.settings.slides.length : 3})
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const existing =
+                                    Array.isArray(selectedSection.settings?.slides) &&
+                                    selectedSection.settings.slides.length > 0
+                                      ? selectedSection.settings.slides
+                                      : [
+                                          {
+                                            badge: selectedSection.badge || "New Arrival",
+                                            title: selectedSection.title || "Upgrade Your Everyday Style",
+                                            subtitle:
+                                              selectedSection.subtitle ||
+                                              "Authentic collections and live store inventory delivered to your door.",
+                                            ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                            ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                            image:
+                                              selectedSection.settings?.heroImage ||
+                                              "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=80",
+                                          },
+                                          {
+                                            badge: "Trending",
+                                            title: "Curated Audio & Lifestyle",
+                                            subtitle: "Top-rated essentials synced directly with real-time store stock.",
+                                            ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                            ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                            image:
+                                              "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&auto=format&fit=crop&q=80",
+                                          },
+                                          {
+                                            badge: "Fresh Drops",
+                                            title: "Everyday Living Made Better",
+                                            subtitle: "New arrivals across every category with fast dispatch and COD checkout.",
+                                            ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                            ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                            image:
+                                              "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop&q=80",
+                                          },
+                                        ];
+                                  handleUpdateSelected("settings.slides", [
+                                    ...existing,
+                                    {
+                                      badge: "Special Offer",
+                                      title: `New Banner Slide ${existing.length + 1}`,
+                                      subtitle: "Limited time deals on selected items.",
+                                      ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                      ctaLink: "/products",
+                                      image:
+                                        "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&auto=format&fit=crop&q=80",
+                                    },
+                                  ]);
+                                }}
+                                className="px-2 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Plus className="w-3 h-3" /> Add Card
+                              </button>
+                            </div>
+
+                            {(() => {
+                              const slidesList =
+                                Array.isArray(selectedSection.settings?.slides) &&
+                                selectedSection.settings.slides.length > 0
+                                  ? selectedSection.settings.slides
+                                  : [
+                                      {
+                                        badge: selectedSection.badge || "New Arrival",
+                                        title: selectedSection.title || "Upgrade Your Everyday Style",
+                                        subtitle:
+                                          selectedSection.subtitle ||
+                                          "Authentic collections and live store inventory delivered to your door.",
+                                        ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                        ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                        image:
+                                          selectedSection.settings?.heroImage ||
+                                          "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=80",
+                                      },
+                                      {
+                                        badge: "Trending",
+                                        title: "Curated Audio & Lifestyle",
+                                        subtitle: "Top-rated essentials synced directly with real-time store stock.",
+                                        ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                        ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                        image:
+                                          "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&auto=format&fit=crop&q=80",
+                                      },
+                                      {
+                                        badge: "Fresh Drops",
+                                        title: "Everyday Living Made Better",
+                                        subtitle: "New arrivals across every category with fast dispatch and COD checkout.",
+                                        ctaText: selectedSection.settings?.ctaText || "Shop Now",
+                                        ctaLink: selectedSection.settings?.ctaLink || "/products?sort=newest",
+                                        image:
+                                          "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop&q=80",
+                                      },
+                                    ];
+                              const updateSlide = (idx: number, field: string, value: string) => {
+                                const next = slidesList.map((s: any, i: number) =>
+                                  i === idx ? { ...s, [field]: value } : s
+                                );
+                                handleUpdateSelected("settings.slides", next);
+                              };
+                              const removeSlide = (idx: number) => {
+                                if (slidesList.length <= 1) return;
+                                handleUpdateSelected(
+                                  "settings.slides",
+                                  slidesList.filter((_: any, i: number) => i !== idx)
+                                );
+                              };
+                              return (
+                                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                                  {slidesList.map((slide: any, idx: number) => (
+                                    <div
+                                      key={idx}
+                                      className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5"
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-[10px] font-bold text-slate-300">
+                                          Card #{idx + 1}
+                                        </span>
+                                        {slidesList.length > 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => removeSlide(idx)}
+                                            className="text-rose-400 hover:text-rose-300 p-0.5 cursor-pointer"
+                                            title="Remove Card"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                          </button>
+                                        )}
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-1.5">
+                                        <input
+                                          type="text"
+                                          placeholder="Badge"
+                                          value={slide.badge || ""}
+                                          onChange={(e) => updateSlide(idx, "badge", e.target.value)}
+                                          className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white"
+                                        />
+                                        <input
+                                          type="text"
+                                          placeholder="Button Text"
+                                          value={slide.ctaText || ""}
+                                          onChange={(e) => updateSlide(idx, "ctaText", e.target.value)}
+                                          className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white"
+                                        />
+                                      </div>
+                                      <input
+                                        type="text"
+                                        placeholder="Slide Title"
+                                        value={slide.title || ""}
+                                        onChange={(e) => updateSlide(idx, "title", e.target.value)}
+                                        className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white font-semibold"
+                                      />
+                                      <input
+                                        type="text"
+                                        placeholder="Subtitle"
+                                        value={slide.subtitle || ""}
+                                        onChange={(e) => updateSlide(idx, "subtitle", e.target.value)}
+                                        className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-white"
+                                      />
+                                      <div className="grid grid-cols-2 gap-1.5">
+                                        <input
+                                          type="text"
+                                          placeholder="Image URL"
+                                          value={slide.image || ""}
+                                          onChange={(e) => updateSlide(idx, "image", e.target.value)}
+                                          className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-white font-mono"
+                                        />
+                                        <input
+                                          type="text"
+                                          placeholder="Link (/products)"
+                                          value={slide.ctaLink || ""}
+                                          onChange={(e) => updateSlide(idx, "ctaLink", e.target.value)}
+                                          className="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-white font-mono"
+                                        />
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              );
+                            })()}
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-800/60 space-y-2">
                             <span className="text-[10px] font-black uppercase text-amber-400 block">
                               Side Deal Card
                             </span>

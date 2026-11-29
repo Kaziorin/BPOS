@@ -23,8 +23,8 @@ interface HeroSlide {
 
 export default function HeroSliderSection({ section, noticeSection, flashSaleSection, isDarkMode }: HeroSliderProps) {
   const { title, subtitle, badge, settings } = section;
-  const ctaText = "Shop Now";
-  const ctaLink = "/products?sort=newest";
+  const ctaText = settings?.ctaText || "Shop Now";
+  const ctaLink = settings?.ctaLink || "/products?sort=newest";
   const heroImage =
     settings?.heroImage ||
     "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=80";
@@ -35,7 +35,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
       ? settings.sideDealImage
       : "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&auto=format&fit=crop&q=80";
 
-  const slides: HeroSlide[] = [
+  const defaultSlides: HeroSlide[] = [
     {
       badge: badge || "New Arrival",
       title: title || "Upgrade Your Everyday Style",
@@ -68,7 +68,21 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
     },
   ];
 
+  const customSlides = Array.isArray(settings?.slides) ? settings.slides : [];
+  const slides: HeroSlide[] =
+    customSlides.length > 0
+      ? customSlides.map((s: any, idx: number) => ({
+          badge: s?.badge || (idx === 0 ? badge || "New Arrival" : "Featured"),
+          title: s?.title || title || "Featured Collection",
+          subtitle: s?.subtitle || subtitle || "Explore our latest products.",
+          ctaText: s?.ctaText || ctaText,
+          ctaLink: s?.ctaLink || ctaLink,
+          image: s?.image || heroImage,
+        }))
+      : defaultSlides;
+
   const [activeIndex, setActiveIndex] = useState(0);
+  const safeIndex = activeIndex >= slides.length ? 0 : activeIndex;
   const [isPaused, setIsPaused] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -107,7 +121,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
     return () => clearInterval(timer);
   }, [isPaused, slides.length]);
 
-  const currentSlide = slides[activeIndex];
+  const currentSlide = slides[safeIndex];
 
   const renderTwoToneTitle = (heading: string, accentWords = 2, accentClass = "text-orange-600") => {
     const words = heading.trim().split(/\s+/);
@@ -145,7 +159,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
               <div
                 key={idx}
                 className={`absolute inset-y-0 right-0 w-full sm:w-[64%] bg-cover bg-center pointer-events-none transition-opacity duration-700 ${
-                  idx === activeIndex ? "opacity-55 sm:opacity-100" : "opacity-0"
+                  idx === safeIndex ? "opacity-55 sm:opacity-100" : "opacity-0"
                 }`}
                 style={{
                   backgroundImage: `url('${s.image}')`,
@@ -242,7 +256,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                   aria-label={`Go to slide ${idx + 1}`}
                   onClick={() => setActiveIndex(idx)}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === activeIndex
+                    idx === safeIndex
                       ? "w-6 bg-orange-600"
                       : "w-1.5 bg-stone-400/60 hover:bg-stone-600"
                   }`}
