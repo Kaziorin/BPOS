@@ -1,8 +1,20 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Trash2, X, MapPin, Phone, Mail, Package, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import {
+  Plus,
+  Trash2,
+  X,
+  ShoppingBag,
+  Search,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+} from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
+import DataTable, { TableColumn } from "@/components/ui/DataTable";
 import FormInput from "@/components/ui/FormInput";
 import FormSelect from "@/components/ui/FormSelect";
 import ActionButton from "@/components/ui/ActionButton";
@@ -11,9 +23,13 @@ import {
   AdminOverviewData,
   ORDER_STATUSES,
   fetchAdminOverview,
+  fetchAdminOrders,
   updateAdminOrderStatus,
+  deleteAdminOrder,
 } from "@/lib/adminApi";
 import toast from "react-hot-toast";
+
+const PAGE_LIMIT = 10;
 
 const STATUS_BADGE_STYLES: Record<string, string> = {
   DELIVERED: "bg-emerald-50 border-emerald-200 text-emerald-700",
@@ -25,25 +41,33 @@ const STATUS_BADGE_STYLES: Record<string, string> = {
   PENDING: "bg-[#FFF1E0] border-orange-200 text-orange-700",
 };
 
-function parseShippingAndPayment(note?: string) {
-  if (!note) return { address: "-", payment: "COD" };
+function parseShippingAddress(note?: string) {
+  if (!note) return "-";
   const parts = note.split("|").map((p) => p.trim());
-  let address = note;
-  let payment = "COD";
   for (const part of parts) {
     if (part.toLowerCase().startsWith("shipping:")) {
-      address = part.slice("shipping:".length).trim();
-    } else if (part.toLowerCase().startsWith("payment:")) {
-      payment = part.slice("payment:".length).trim();
+      return part.slice("shipping:".length).trim() || "-";
     }
   }
-  return { address, payment };
+  return note;
 }
 
 export default function AdminOrdersPage() {
-  const [data, setData] = useState<AdminOverviewData | null>(null);
+  const [meta, setMeta] = useState<AdminOverviewData | null>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Server-side Search, Filter, Sort, Pagination
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [sortOrder, setSortOrder] = useState("newest");
+  const [page, setPage] = useState(1);
 
   // Manual Order Modal State
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -57,14 +81,39 @@ export default function AdminOrdersPage() {
   const [notes, setNotes] = useState("");
   const [manualItems, setManualItems] = useState<Array<{ productId: string; qty: number }>>([]);
 
-  const load = async () => {
-    setLoading(true);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const loadMeta = async () => {
     try {
       const res = await fetchAdminOverview();
-      setData(res);
+      setMeta(res);
       if (res.products?.length > 0 && manualItems.length === 0) {
         setManualItems([{ productId: res.products[0].id, qty: 1 }]);
       }
+    } catch {
+      // ignore meta error
+    }
+  };
+
+  const loadOrders = async () => {
+    setLoading(true);
+    try {
+      const res = await fetchAdminOrders({
+        search: debouncedSearch,
+        status: statusFilter,
+        sort: sortOrder,
+        page,
+        limit: PAGE_LIMIT,
+      });
+      setOrders(res.items || []);
+      setTotalCount(res.total || 0);
+      setTotalPages(res.totalPages || 1);
     } catch {
       toast.error("Failed to load orders");
     } finally {
@@ -73,20 +122,19 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    load();
+    loadMeta();
   }, []);
+
+  useEffect(() => {
+    loadOrders();
+  }, [debouncedSearch, statusFilter, sortOrder, page]);
 
   const handleStatusChange = async (orderId: string, nextStatus: string) => {
     setUpdatingId(orderId);
     try {
       await updateAdminOrderStatus(orderId, nextStatus);
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              orders: prev.orders.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)),
-            }
-          : prev
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
       );
       toast.success(`Order status updated to ${nextStatus.toLowerCase()}`);
     } catch {
@@ -96,9 +144,21 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const products = data?.products || [];
-  const orders = data?.orders || [];
-  const stats = data?.stats;
+  const handleDeleteOrder = async (orderId: string, orderNo: string) => {
+    setDeletingId(orderId);
+    try {
+      await deleteAdminOrder(orderId);
+      toast.success(`Order #${orderNo} deleted`);
+      await Promise.all([loadOrders(), loadMeta()]);
+    } catch {
+      toast.error("Failed to delete order");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const products = meta?.products || [];
+  const stats = meta?.stats;
 
   const manualSubtotal = manualItems.reduce((sum, item) => {
     const prod = products.find((p) => p.id === item.productId);
@@ -138,7 +198,7 @@ export default function AdminOrdersPage() {
           qty: Math.max(1, it.qty),
         })),
       });
-      toast.success(`Manual order #${res.orderNo || ""} created!`);
+      toast.success(`Order #${res.orderNo || ""} created!`);
       setIsManualOpen(false);
       setCustName("");
       setCustPhone("");
@@ -146,7 +206,8 @@ export default function AdminOrdersPage() {
       setShippingAddress("");
       setNotes("");
       if (products.length > 0) setManualItems([{ productId: products[0].id, qty: 1 }]);
-      await load();
+      setPage(1);
+      await Promise.all([loadOrders(), loadMeta()]);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to create manual order");
     } finally {
@@ -154,11 +215,144 @@ export default function AdminOrdersPage() {
     }
   };
 
+  const columns: TableColumn<any>[] = [
+    {
+      key: "orderNo",
+      header: "Order ID",
+      className: "font-mono font-bold !text-stone-800 whitespace-nowrap",
+      render: (ord) => `#${ord.orderNo}`,
+    },
+    {
+      key: "customerName",
+      header: "Customer Name",
+      align: "center",
+      className: "font-semibold !text-stone-800 whitespace-nowrap",
+      render: (ord) => ord.customerName || "Customer",
+    },
+    {
+      key: "contact",
+      header: "Phone & Email",
+      align: "center",
+      className: "!text-stone-600 whitespace-nowrap",
+      render: (ord) => (
+        <div className="space-y-0.5">
+          <div className="font-medium !text-stone-700">{ord.customerPhone || "-"}</div>
+          {ord.customerEmail && <div className="text-[11px] !text-stone-500">{ord.customerEmail}</div>}
+        </div>
+      ),
+    },
+    {
+      key: "address",
+      header: "Delivery Address",
+      align: "center",
+      className: "!text-stone-600 max-w-[200px]",
+      render: (ord) => (
+        <span className="line-clamp-2 leading-relaxed mx-auto">{parseShippingAddress(ord.note)}</span>
+      ),
+    },
+    {
+      key: "product",
+      header: "Product",
+      align: "center",
+      className: "!text-stone-700 max-w-[200px]",
+      render: (ord) =>
+        ord.items && ord.items.length > 0 ? (
+          <div className="space-y-0.5">
+            {ord.items.map((it: any) => (
+              <div key={it.id} className="truncate font-medium">
+                {it.productName || "Item"}
+              </div>
+            ))}
+          </div>
+        ) : (
+          "-"
+        ),
+    },
+    {
+      key: "quantity",
+      header: "Quantity",
+      align: "center",
+      className: "font-semibold !text-stone-700 tabular-nums whitespace-nowrap",
+      render: (ord) =>
+        ord.items && ord.items.length > 0 ? (
+          <div className="space-y-0.5">
+            {ord.items.map((it: any) => (
+              <div key={it.id}>{Number(it.qtyOrdered || 1)}</div>
+            ))}
+          </div>
+        ) : (
+          Number(ord.totalQty || 0)
+        ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      align: "center",
+      className: "whitespace-nowrap",
+      render: (ord) => {
+        const statusKey = (ord.status || "PENDING").toUpperCase();
+        const statusStyle =
+          STATUS_BADGE_STYLES[statusKey] || "bg-[#FFF1E0] border-orange-200 text-orange-700";
+        return (
+          <FormSelect
+            variant="pill"
+            ariaLabel={`Change status for order ${ord.orderNo}`}
+            value={statusKey}
+            disabled={updatingId === ord.id}
+            onChange={(val) => handleStatusChange(ord.id, val)}
+            pillClassName={statusStyle}
+            options={ORDER_STATUSES.map((st) => ({
+              value: st,
+              label: st.charAt(0) + st.slice(1).toLowerCase(),
+            }))}
+          />
+        );
+      },
+    },
+    {
+      key: "total",
+      header: "Total",
+      align: "center",
+      className: "font-bold text-orange-600 tabular-nums whitespace-nowrap text-sm",
+      render: (ord) => `৳${(ord.total || 0).toLocaleString()}`,
+    },
+    {
+      key: "action",
+      header: "Action",
+      align: "center",
+      className: "whitespace-nowrap",
+      render: (ord) => (
+        <div className="inline-flex items-center gap-1.5">
+          <Link
+            href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
+            target="_blank"
+            title="View Order Tracking"
+            className="p-1.5 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            disabled={deletingId === ord.id}
+            onClick={() => handleDeleteOrder(ord.id, ord.orderNo)}
+            title="Delete Order"
+            className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-40 cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_LIMIT + 1;
+  const endItem = Math.min(totalCount, (page - 1) * PAGE_LIMIT + orders.length);
+
   return (
     <AdminShell
-      title="Online Orders"
-      tenantName={data?.tenant?.name}
-      tenantSlug={data?.tenant?.slug}
+      title="Order List"
+      tenantName={meta?.tenant?.name}
+      tenantSlug={meta?.tenant?.slug}
       counts={{
         orders: stats?.totalOrders,
         products: stats?.totalProducts,
@@ -166,18 +360,11 @@ export default function AdminOrdersPage() {
         inquiries: stats?.totalInquiries,
       }}
       loading={loading}
-      onRefresh={load}
+      onRefresh={loadOrders}
     >
       <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs overflow-hidden">
         <div className="px-5 py-4 border-b border-orange-100 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm sm:text-base font-bold !text-stone-800">
-              Online Orders ({orders.length})
-            </h2>
-            <p className="text-xs !text-stone-500">
-              Click any order status pill directly to update fulfillment status.
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-bold !text-stone-800">Order List</h2>
           <ActionButton
             type="button"
             onClick={() => setIsManualOpen(true)}
@@ -188,129 +375,127 @@ export default function AdminOrdersPage() {
           </ActionButton>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-[#FAF5EE] border-b border-orange-100 text-[11px] font-semibold !text-stone-600">
-                <th className="py-3 pl-5 pr-4">Order ID &amp; Date</th>
-                <th className="py-3 px-4">Customer &amp; Contact</th>
-                <th className="py-3 px-4">Delivery Address</th>
-                <th className="py-3 px-4">Items &amp; Qty</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 pl-4 pr-5 text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-orange-100">
-              {orders.map((ord) => {
-                const { address, payment } = parseShippingAndPayment(ord.note);
-                const statusKey = (ord.status || "PENDING").toUpperCase();
-                const statusStyle =
-                  STATUS_BADGE_STYLES[statusKey] || "bg-[#FFF1E0] border-orange-200 text-orange-700";
+        {/* Uniform Height API Search, Status Filter & Sort Bar */}
+        <div className="px-5 py-3.5 border-b border-orange-100 bg-[#FAF8F5]/60 flex flex-wrap items-center gap-3">
+          <div className="flex-1 min-w-[220px] max-w-md">
+            <FormInput
+              id="orderSearch"
+              type="text"
+              placeholder="Search Order ID, name, phone, product..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              leftIcon={<Search className="w-4 h-4" />}
+              className="!h-10 bg-white"
+            />
+          </div>
 
-                return (
-                  <tr key={ord.id} className="hover:bg-[#FAF8F5] align-top">
-                    <td className="py-4 pl-5 pr-4 whitespace-nowrap">
-                      <span className="font-mono font-bold !text-stone-800 block">
-                        #{ord.orderNo}
-                      </span>
-                      <span className="text-[11px] !text-stone-400 block mt-0.5">
-                        {ord.createdAt
-                          ? new Date(ord.createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
-                          : "Recent"}
-                      </span>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded bg-stone-100 text-[10px] font-semibold text-stone-600">
-                        {payment}
-                      </span>
-                    </td>
+          <div className="w-44">
+            <FormSelect
+              ariaLabel="Filter by status"
+              value={statusFilter}
+              onChange={(val) => {
+                setStatusFilter(val);
+                setPage(1);
+              }}
+              triggerClassName="!h-10 !bg-white"
+              options={[
+                { value: "ALL", label: "All Statuses" },
+                ...ORDER_STATUSES.map((st) => ({
+                  value: st,
+                  label: st.charAt(0) + st.slice(1).toLowerCase(),
+                })),
+              ]}
+            />
+          </div>
 
-                    <td className="py-4 px-4 space-y-1 min-w-[160px]">
-                      <p className="font-semibold !text-stone-800">
-                        {ord.customerName || "Customer"}
-                      </p>
-                      {ord.customerPhone && (
-                        <p className="text-[11px] !text-stone-500 flex items-center gap-1">
-                          <Phone className="w-3 h-3 text-orange-600" />
-                          <span>{ord.customerPhone}</span>
-                        </p>
-                      )}
-                      {ord.customerEmail && (
-                        <p className="text-[11px] !text-stone-500 flex items-center gap-1">
-                          <Mail className="w-3 h-3 text-orange-600" />
-                          <span className="truncate max-w-[160px]">{ord.customerEmail}</span>
-                        </p>
-                      )}
-                    </td>
+          <div className="w-44">
+            <FormSelect
+              ariaLabel="Sort orders"
+              value={sortOrder}
+              onChange={(val) => {
+                setSortOrder(val);
+                setPage(1);
+              }}
+              triggerClassName="!h-10 !bg-white"
+              options={[
+                { value: "newest", label: "Newest First" },
+                { value: "oldest", label: "Oldest First" },
+                { value: "total_desc", label: "Total: High → Low" },
+                { value: "total_asc", label: "Total: Low → High" },
+              ]}
+            />
+          </div>
 
-                    <td className="py-4 px-4 max-w-[220px]">
-                      <p className="!text-stone-600 leading-relaxed flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-orange-600 shrink-0 mt-0.5" />
-                        <span>{address}</span>
-                      </p>
-                    </td>
-
-                    <td className="py-4 px-4 min-w-[200px]">
-                      {ord.items && ord.items.length > 0 ? (
-                        <div className="space-y-1">
-                          {ord.items.map((it: any) => (
-                            <div
-                              key={it.id}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-orange-100"
-                            >
-                              <span className="!text-stone-700 truncate max-w-[150px]">
-                                {it.productName || "Item"}
-                              </span>
-                              <span className="font-semibold text-orange-700 shrink-0 tabular-nums">
-                                &times;{Number(it.qtyOrdered || 1)}
-                              </span>
-                            </div>
-                          ))}
-                          <p className="text-[11px] !text-stone-400 pt-0.5">
-                            Total Qty: <strong className="!text-stone-700">{ord.totalQty || 0}</strong>
-                          </p>
-                        </div>
-                      ) : (
-                        <span className="!text-stone-400 inline-flex items-center gap-1">
-                          <Package className="w-3.5 h-3.5" /> No items
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="py-4 px-4 whitespace-nowrap">
-                      <FormSelect
-                        variant="pill"
-                        ariaLabel={`Change status for order ${ord.orderNo}`}
-                        value={statusKey}
-                        disabled={updatingId === ord.id}
-                        onChange={(val) => handleStatusChange(ord.id, val)}
-                        pillClassName={statusStyle}
-                        options={ORDER_STATUSES.map((st) => ({
-                          value: st,
-                          label: st.charAt(0) + st.slice(1).toLowerCase(),
-                        }))}
-                      />
-                    </td>
-
-                    <td className="py-4 pl-4 pr-5 text-right font-bold text-orange-600 tabular-nums whitespace-nowrap text-sm">
-                      ৳{(ord.total || 0).toLocaleString()}
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {orders.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center !text-stone-500">
-                    No website orders found yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {(searchQuery || statusFilter !== "ALL" || sortOrder !== "newest") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setDebouncedSearch("");
+                setStatusFilter("ALL");
+                setSortOrder("newest");
+                setPage(1);
+              }}
+              className="h-10 px-3.5 rounded-xl bg-white hover:bg-[#FFF1E0] border border-orange-200 text-xs font-semibold text-orange-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
         </div>
+
+        <DataTable
+          columns={columns}
+          data={orders}
+          rowKey={(ord) => ord.id}
+          emptyMessage="No orders match your search or filter."
+        />
+
+        {/* Server-Side Numbered Pagination */}
+        {totalCount > 0 && (
+          <div className="px-5 py-3.5 border-t border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAF8F5]/50">
+            <p className="text-xs !text-stone-500 tabular-nums">
+              Showing <strong className="!text-stone-800">{startItem}–{endItem}</strong> of{" "}
+              <strong className="!text-stone-800">{totalCount}</strong> orders
+            </p>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Prev</span>
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+                  <button
+                    key={pNum}
+                    type="button"
+                    onClick={() => setPage(pNum)}
+                    className={`w-8 h-8 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      pNum === page
+                        ? "bg-orange-600 border-orange-600 !text-white"
+                        : "bg-white border-stone-200 !text-stone-700 hover:border-orange-400"
+                    }`}
+                  >
+                    {pNum}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Create Manual Order Modal */}

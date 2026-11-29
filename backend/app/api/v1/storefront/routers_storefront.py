@@ -1305,5 +1305,115 @@ async def update_admin_order_status(
     return ok({"id": orderId, "status": next_status})
 
 
+@router.get("/admin/orders")
+async def list_admin_orders(
+    search: str = "",
+    status: str = "",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable website orders for admin."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["o.tenantId = :t", "o.source = 'WEBSITE'"]
+    params: dict = {"t": active_tenant}
+
+    if status and status.upper() != "ALL":
+        where_clauses.append("UPPER(o.status) = :st")
+        params["st"] = status.strip().upper()
+
+    if search and search.strip():
+        where_clauses.append(
+            "(LOWER(o.orderNo) LIKE :q OR LOWER(COALESCE(c.name, '')) LIKE :q "
+            "OR LOWER(COALESCE(c.phone, '')) LIKE :q OR LOWER(COALESCE(c.email, '')) LIKE :q "
+            "OR LOWER(COALESCE(o.note, '')) LIKE :q "
+            "OR EXISTS (SELECT 1 FROM sales_order_items oi2 LEFT JOIN products p2 ON p2.id = oi2.productId "
+            "WHERE oi2.salesOrderId = o.id AND LOWER(COALESCE(p2.name, '')) LIKE :q))"
+        )
+        params["q"] = f"%{search.strip().lower()}%"
+
+    where_sql = " AND ".join(where_clauses)
+
+    sort_map = {
+        "newest": "o.createdAt DESC",
+        "oldest": "o.createdAt ASC",
+        "total_desc": "o.total DESC",
+        "total_asc": "o.total ASC",
+    }
+    order_by = sort_map.get(sort, "o.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM sales_orders o LEFT JOIN customers c ON c.id = o.customerId WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    orders = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT o.id, o.orderNo, o.status, o.subtotal, o.discountTotal, o.taxTotal, o.total, o.source, o.note, o.createdAt, "
+            f"c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail "
+            f"FROM sales_orders o "
+            f"LEFT JOIN customers c ON c.id = o.customerId "
+            f"WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    for o in orders:
+        items = rows_to_dicts((await db.execute(
+            text(
+                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
+                "p.name AS productName, p.sku AS productSku "
+                "FROM sales_order_items oi "
+                "LEFT JOIN products p ON p.id = oi.productId "
+                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
+            ),
+            {"oid": o["id"], "t": active_tenant},
+        )).fetchall())
+        o["items"] = items
+        o["totalQty"] = sum(float(it.get("qtyOrdered") or 0) for it in items)
+
+    return ok({
+        "items": orders,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.delete("/admin/orders/{orderId}")
+async def delete_admin_order(
+    orderId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Deletes a website order and its line items for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    existing = (await db.execute(
+        text("SELECT id FROM sales_orders WHERE id=:oid AND tenantId=:t LIMIT 1"),
+        {"oid": orderId, "t": active_tenant},
+    )).first()
+    if not existing:
+        return err("Order not found", 404)
+
+    await db.execute(
+        text("DELETE FROM sales_order_items WHERE salesOrderId=:oid AND tenantId=:t"),
+        {"oid": orderId, "t": active_tenant},
+    )
+    await db.execute(
+        text("DELETE FROM sales_orders WHERE id=:oid AND tenantId=:t"),
+        {"oid": orderId, "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"deleted": True, "id": orderId})
+
+
 
 

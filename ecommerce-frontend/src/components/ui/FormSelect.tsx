@@ -18,6 +18,7 @@ interface FormSelectProps {
   searchable?: boolean;
   searchPlaceholder?: string;
   variant?: "field" | "pill";
+  triggerClassName?: string;
   pillClassName?: string;
   className?: string;
   ariaLabel?: string;
@@ -32,6 +33,7 @@ export default function FormSelect({
   searchable = false,
   searchPlaceholder = "Search...",
   variant = "field",
+  triggerClassName = "",
   pillClassName = "",
   className = "",
   ariaLabel,
@@ -100,7 +102,7 @@ export default function FormSelect({
         className={
           variant === "pill"
             ? `h-8 px-3 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${pillClassName}`
-            : "w-full h-11 px-3.5 rounded-xl bg-[#FAF8F5] border border-orange-200/80 hover:border-orange-300 text-xs sm:text-sm !text-stone-800 flex items-center justify-between gap-2 focus:bg-white focus:outline-hidden focus:border-orange-500 transition-colors cursor-pointer disabled:opacity-50"
+            : `w-full h-11 px-3.5 rounded-xl bg-[#FAF8F5] border border-orange-200/80 hover:border-orange-300 text-xs sm:text-sm !text-stone-800 flex items-center justify-between gap-2 focus:bg-white focus:outline-hidden focus:border-orange-500 transition-colors cursor-pointer disabled:opacity-50 ${triggerClassName}`
         }
       >
         <span className="truncate">{selected?.label || value}</span>
