@@ -198,6 +198,14 @@ export function getAccessiblePosTerminals(
   }
 
   const filtered = ALL_POS_TERMINALS.filter((term) => {
+    if (
+      term.id === "manufacturing" &&
+      (ctx.businessType === "MANUFACTURING" ||
+        ctx.businessType === "BAKERY" ||
+        ctx.enabledModules.has("bakery"))
+    ) {
+      return false;
+    }
     const matchesPrimaryVertical = term.businessTypes.includes(ctx.businessType);
     const hasAddon = term.requiredAddon
       ? ctx.enabledModules.has(term.requiredAddon.toLowerCase())

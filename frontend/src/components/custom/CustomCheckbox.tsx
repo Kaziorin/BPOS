@@ -9,6 +9,7 @@ export interface CustomCheckboxProps extends Omit<InputHTMLAttributes<HTMLInputE
   description?: string;
   containerClassName?: string;
   themeColor?: "primary" | "teal" | "orange" | "indigo" | "emerald" | "amber" | "rose" | "purple" | "blue";
+  darkMode?: boolean;
 }
 
 const CHECKBOX_THEME_MAP: Record<string, { hover: string; focus: string; checked: string }> = {
@@ -50,7 +51,7 @@ const CHECKBOX_THEME_MAP: Record<string, { hover: string; focus: string; checked
 };
 
 export const CustomCheckbox = forwardRef<HTMLInputElement, CustomCheckboxProps>(
-  ({ label, description, checked, disabled, className, containerClassName, themeColor = "primary", onChange, id, ...props }, ref) => {
+  ({ label, description, checked, disabled, className, containerClassName, themeColor = "primary", darkMode = false, onChange, id, ...props }, ref) => {
     const autoId = useId();
     const checkboxId = id ?? autoId;
     const themeStyles = CHECKBOX_THEME_MAP[themeColor] || CHECKBOX_THEME_MAP.primary;
@@ -89,7 +90,8 @@ export const CustomCheckbox = forwardRef<HTMLInputElement, CustomCheckboxProps>(
           {/* Custom Checkbox Box */}
           <div
             className={cn(
-              "h-4 w-4 rounded-sm border border-slate-300 bg-white transition-all shadow-2xs flex items-center justify-center peer-checked:text-white peer-checked:[&>svg]:opacity-100",
+              "h-4 w-4 rounded-sm border transition-all shadow-2xs flex items-center justify-center peer-checked:text-white peer-checked:[&>svg]:opacity-100",
+              darkMode ? "border-slate-600 bg-slate-900" : "border-slate-300 bg-white",
               themeStyles.hover,
               themeStyles.focus,
               themeStyles.checked
@@ -107,7 +109,12 @@ export const CustomCheckbox = forwardRef<HTMLInputElement, CustomCheckboxProps>(
         {(label || description) && (
           <div className="flex flex-col">
             {label && (
-              <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-600 transition">
+              <span
+                className={cn(
+                  "text-xs font-semibold transition",
+                  darkMode ? "text-slate-200 group-hover:text-white" : "text-gray-600 group-hover:text-gray-600"
+                )}
+              >
                 {label}
               </span>
             )}

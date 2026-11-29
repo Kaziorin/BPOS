@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CustomBadge, CustomButton, CustomStatCard } from "@/components/custom";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import type { StatTone } from "@/components/custom/CustomStatCard";
 import type { WsCustomerProfile, WsStats } from "./wholesale-pos-types";
 
@@ -110,33 +111,23 @@ export function WholesalePOSHeader({
           >
             <ArrowLeft size={16} strokeWidth={2.4} className="transition-transform group-hover:-translate-x-0.5" />
           </div>
-          <div>
-            <h1
-              className={cn(
-                "text-[20px] font-extrabold leading-tight tracking-tight sm:text-[22px]",
-                darkMode ? "text-slate-50" : "",
-              )}
-              style={darkMode ? undefined : { color: darkText }}
-            >
-              SalePay
-            </h1>
-            <p className={cn("mt-0.5 text-[11px] font-black tracking-wide uppercase", darkMode ? "text-blue-400" : "")}
-              style={darkMode ? undefined : { color: iceBlue }}
-            >
-              Wholesale & B2B
-            </p>
-          </div>
+          <PosBrandLogo
+            label="Wholesale POS"
+            variant={darkMode ? "white" : "blue"}
+            subTextClassName={darkMode ? "text-blue-400" : "text-[#146EF5]"}
+          />
         </Link>
 
         <div className="hidden flex-1 md:block" />
 
         <CustomButton
           variant="outline"
+          darkMode={darkMode}
           onClick={onSelectCustomer}
           className={cn(
             "flex min-w-0 max-w-full flex-1 items-center gap-0 overflow-hidden rounded-sm px-4 py-2 text-left transition-all md:flex-none md:max-w-none h-auto",
             darkMode
-              ? "border-slate-700 bg-slate-800/90 shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:border-slate-600"
+              ? "!border-slate-700 !bg-slate-800/90 !text-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:!border-slate-600 hover:!bg-slate-800"
               : "hover:shadow-md",
           )}
           style={darkMode ? undefined : { background: "#F5FAFE", border: `1px solid ${iceBorder}` }}
@@ -153,7 +144,7 @@ export function WholesalePOSHeader({
                 tone="primary"
                 className={cn(
                   "!shrink-0 !px-2 !py-0.5 !text-[10px] !font-black uppercase tracking-tighter",
-                  darkMode ? "!bg-primary-500/15 !text-primary-300" : "",
+                  darkMode ? "!bg-blue-500/20 !text-blue-300 !border !border-blue-400/30" : "",
                 )}
                 style={darkMode ? undefined : { background: "#EBF3FE", color: iceBlue, border: `1px solid #BEDCFD` }}
               >
@@ -172,9 +163,9 @@ export function WholesalePOSHeader({
           <Divider darkMode={darkMode} />
           <Metric label="Credit Limit" value={fmt(customer.creditLimit)} valueClass={darkMode ? "text-slate-100" : "text-gray-600"} darkMode={darkMode} />
           <Divider darkMode={darkMode} />
-          <Metric label="Available Credit" value={fmt(customer.availableCredit)} valueClass="text-emerald-600 font-black" darkMode={darkMode} />
+          <Metric label="Available Credit" value={fmt(customer.availableCredit)} valueClass={darkMode ? "text-emerald-400 font-black" : "text-emerald-600 font-black"} darkMode={darkMode} />
           <Divider darkMode={darkMode} />
-          <Metric label="Outstanding" value={fmt(customer.outstanding)} valueClass="text-rose-600 font-black" darkMode={darkMode} />
+          <Metric label="Outstanding" value={fmt(customer.outstanding)} valueClass={darkMode ? "text-rose-400 font-black" : "text-rose-600 font-black"} darkMode={darkMode} />
         </CustomButton>
 
         <div className="flex shrink-0 items-center gap-2.5 pl-1">
@@ -224,13 +215,14 @@ export function WholesalePOSHeader({
             <CustomButton
               variant="outline"
               size="xs"
+              darkMode={darkMode}
               onClick={onToggleFullscreen}
               title={isFullscreen ? "Exit Fullscreen (F)" : "Full Screen (F)"}
               className={cn(
                 "h-9 w-9 !p-0 rounded-sm border flex items-center justify-center shrink-0 shadow-sm",
                 darkMode
-                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600 hover:bg-slate-700 hover:text-white"
-                  : "border-slate-300 bg-slate-100 text-gray-600 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600",
+                  ? "!border-slate-700 !bg-slate-800 !text-slate-200 hover:!border-slate-600 hover:!bg-slate-700 hover:!text-white"
+                  : "!border-slate-300 !bg-slate-100 !text-gray-600 hover:!border-blue-400 hover:!bg-blue-50 hover:!text-blue-600",
               )}
             >
               {isFullscreen ? <Minimize size={16} strokeWidth={2.2} /> : <Maximize size={16} strokeWidth={2.2} />}
@@ -304,7 +296,7 @@ function Metric({
 }) {
   return (
     <div className="hidden min-w-[108px] shrink-0 px-3 sm:block lg:px-4">
-      <p className={cn("text-[10px] font-medium leading-none", darkMode ? "text-slate-500" : "text-slate-400")}>
+      <p className={cn("text-[10px] font-semibold leading-none", darkMode ? "text-slate-400" : "text-slate-400")}>
         {label}
       </p>
       <p className={`mt-1.5 text-[14px] font-bold leading-none tabular-nums ${valueClass}`}>{value}</p>

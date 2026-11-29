@@ -370,14 +370,27 @@ async def tenant_info(
             )
         ).fetchall()
     )
+    default_wh_row = (
+        await db.execute(
+            text("SELECT value FROM tenant_settings WHERE tenantId = :t AND settingKey = 'pos_default_warehouse_id' LIMIT 1"),
+            {"t": tenantId},
+        )
+    ).first()
+    default_wh_id = str(default_wh_row[0]) if default_wh_row and default_wh_row[0] else ""
+
     warehouses = rows_to_dicts(
         (
             await db.execute(
                 text(
-                    "SELECT w.id, w.name, w.code, w.branchId FROM warehouses w "
-                    "JOIN branches b ON b.id = w.branchId WHERE b.tenantId = :t LIMIT 20"
+                    "SELECT w.id, w.name, w.code, w.branchId, "
+                    "(SELECT COUNT(*) FROM stock s WHERE s.warehouseId = w.id AND s.tenantId = :t AND s.qtyOnHand > 0) AS stockedItems "
+                    "FROM warehouses w "
+                    "JOIN branches b ON b.id = w.branchId "
+                    "WHERE b.tenantId = :t AND (w.status IS NULL OR w.status != 'INACTIVE') "
+                    "ORDER BY (w.id = :defWh) DESC, stockedItems DESC, w.createdAt ASC "
+                    "LIMIT 20"
                 ),
-                {"t": tenantId},
+                {"t": tenantId, "defWh": default_wh_id},
             )
         ).fetchall()
     )

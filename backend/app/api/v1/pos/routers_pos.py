@@ -981,8 +981,33 @@ async def pos_stats_today(
         WHERE tenantId = :t AND DATE(createdAt) = CURDATE() AND status != 'CANCELLED'
     """), {"t": tenantId})).first()
 
-    branches_count = (await db.execute(text("SELECT COUNT(*) FROM branches WHERE tenantId = :t"), {"t": tenantId})).scalar() or 0
-    employees_count = (await db.execute(text("SELECT COUNT(*) FROM users WHERE tenantId = :t"), {"t": tenantId})).scalar() or 0
+    items_sold = (await db.execute(text("""
+        SELECT COALESCE(SUM(si.qty), 0)
+        FROM sale_items si
+        JOIN sales s ON s.id = si.saleId
+        WHERE s.tenantId = :t AND DATE(s.createdAt) = CURDATE() AND s.status != 'CANCELLED'
+    """), {"t": tenantId})).scalar() or 0
+
+    branches_count = (await db.execute(
+        text("SELECT COUNT(*) FROM branches WHERE tenantId = :t AND (status IS NULL OR status != 'INACTIVE')"),
+        {"t": tenantId}
+    )).scalar() or 0
+
+    hrm_emp_count = 0
+    try:
+        hrm_emp_count = (await db.execute(
+            text("SELECT COUNT(*) FROM hrm_employees WHERE tenantId = :t AND (status IS NULL OR status != 'INACTIVE')"),
+            {"t": tenantId}
+        )).scalar() or 0
+    except Exception:
+        hrm_emp_count = 0
+    user_emp_count = (await db.execute(text("SELECT COUNT(*) FROM users WHERE tenantId = :t"), {"t": tenantId})).scalar() or 0
+    employees_count = hrm_emp_count if hrm_emp_count > 0 else user_emp_count
+
+    warehouses_count = (await db.execute(
+        text("SELECT COUNT(*) FROM warehouses WHERE tenantId = :t AND (status IS NULL OR status != 'INACTIVE')"),
+        {"t": tenantId}
+    )).scalar() or 0
 
     total_sales = float(row[0]) if row and row[0] is not None else 0.0
     tx_count = int(row[1]) if row and row[1] is not None else 0
@@ -994,10 +1019,12 @@ async def pos_stats_today(
         "revenue": round(total_sales, 2),
         "transactionCount": tx_count,
         "count": tx_count,
+        "itemsSold": int(float(items_sold or 0)),
         "paidTotal": round(paid_tot, 2),
         "dueTotal": round(due_tot, 2),
-        "branchesCount": branches_count,
-        "employeesCount": employees_count
+        "branchesCount": int(branches_count),
+        "warehousesCount": int(warehouses_count),
+        "employeesCount": int(employees_count),
     })
 
 

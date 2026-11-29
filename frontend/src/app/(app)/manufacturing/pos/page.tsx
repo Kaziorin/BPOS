@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { PaymentCheckoutModal, type CheckoutPayMethod } from "@/components/pharmacy/PharmacyPOSModals";
 import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 // ─── DATA TYPES & SCHEMAS ──────────────────────────────────────────────────
 export interface Product {
@@ -924,24 +925,13 @@ export default function ManufacturingPOSPage() {
         </Link>
 
         {/* Logo */}
-        <div className="flex items-center gap-2.5 flex-none group cursor-pointer">
-          <div className="w-10 h-10 rounded-sm bg-amber-700 flex items-center justify-center shadow-2xs flex-none transition-transform">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"
-                 strokeLinecap="round" strokeLinejoin="round" className="relative z-10">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-          </div>
-          <div>
-            <div className="text-[14px] font-bold text-amber-950 leading-tight tracking-tight flex items-center gap-1.5">
-              Manufacturing &amp; Bakery
-              <span className="w-2 h-2 rounded-full bg-amber-600 inline-block" />
-            </div>
-            <div className="text-[9.5px] font-bold text-amber-700 tracking-[0.12em] uppercase">Enterprise POS v2.0</div>
-          </div>
-        </div>
+        <PosBrandLogo
+          label="Manufacturing POS"
+          variant="blue"
+          subTextClassName="text-amber-700"
+          size="sm"
+          className="mr-1"
+        />
 
         {/* Search */}
         <div className="flex-1 relative max-w-[450px] mx-2">

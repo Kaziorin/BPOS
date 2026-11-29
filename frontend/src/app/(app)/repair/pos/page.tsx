@@ -50,6 +50,7 @@ import { cn } from "@/lib/cn";
 import { toast } from "react-toastify";
 import { CustomModal, CustomInput, CustomButton } from "@/components/custom";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -68,7 +69,21 @@ interface SparePart {
   sellingPrice: number;
   stockQty?: number;
   categoryName?: string;
+  imageUrl?: string;
+  unit?: string;
 }
+
+const mapSparePart = (p: any): SparePart => ({
+  id: p.id,
+  name: p.name,
+  sku: p.sku || "PART",
+  barcode: p.barcode || "",
+  sellingPrice: Number(p.sellingPrice || 0),
+  stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 0),
+  categoryName: p.category?.name || p.categoryName || "",
+  imageUrl: p.imageUrl || p.images?.[0]?.url || "",
+  unit: p.unit?.name || "pcs",
+});
 
 interface RepairLineItem {
   id: string;
@@ -114,6 +129,17 @@ const PRIORITIES = [
   { id: "URGENT", label: "Urgent", color: "text-red-600 bg-red-50" },
 ];
 
+const LABOR_PRESETS = [
+  { name: "Screen Replace", price: 500, warranty: 3, icon: Smartphone, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
+  { name: "Battery Replace", price: 300, warranty: 3, icon: Zap, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
+  { name: "IC Reballing", price: 800, warranty: 1, icon: Cpu, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100" },
+  { name: "Water Wash", price: 400, warranty: 0, icon: Activity, color: "text-cyan-600", bg: "bg-cyan-50", border: "border-cyan-100" },
+  { name: "Charging Port", price: 350, warranty: 3, icon: Settings2, color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-100" },
+  { name: "Software Flash", price: 250, warranty: 1, icon: Monitor, color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-100" },
+  { name: "Housing Change", price: 600, warranty: 0, icon: Hammer, color: "text-rose-600", bg: "bg-rose-50", border: "border-rose-100" },
+  { name: "Diagnostic Fee", price: 200, warranty: 0, icon: Search, color: "text-slate-600", bg: "bg-slate-100", border: "border-slate-200" },
+];
+
 // ── Main Component ─────────────────────────────────────────────────────────
 
 export default function RepairPOSPage() {
@@ -145,7 +171,7 @@ export default function RepairPOSPage() {
 
   // Search
   const [searchFilter, setSearchFilter] = useState("");
-  const [partsViewMode, setPartsViewMode] = useState<"grid" | "list">("list");
+  const [partsViewMode, setPartsViewMode] = useState<"grid" | "list">("grid");
 
   // UI state
   const [submitting, setSubmitting] = useState(false);
@@ -267,19 +293,7 @@ export default function RepairPOSPage() {
 
       if (partsRes.status === "fulfilled") {
         const pData = ((partsRes as any).value.data as any)?.data ?? ((partsRes as any).value.data as any) ?? [];
-        setParts(
-          Array.isArray(pData)
-            ? pData.map((p: any) => ({
-                id: p.id,
-                name: p.name,
-                sku: p.sku || "PART",
-                barcode: p.barcode || "",
-                sellingPrice: Number(p.sellingPrice || 0),
-                stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 0),
-                categoryName: p.category?.name || p.categoryName || "",
-              }))
-            : []
-        );
+        setParts(Array.isArray(pData) ? pData.map(mapSparePart) : []);
       }
 
       if (cusRes.status === "fulfilled") {
@@ -369,7 +383,33 @@ export default function RepairPOSPage() {
   const fmt = (n: number) =>
     `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
+  const cartQtyByPartId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of cart) {
+      if (item.type === "PART" && item.productId) {
+        map.set(item.productId, (map.get(item.productId) ?? 0) + item.qty);
+      }
+    }
+    return map;
+  }, [cart]);
+
   const addPart = (part: SparePart) => {
+    if (part.stockQty !== undefined && part.stockQty <= 0) {
+      playScanErrorBeep();
+      toast.warning(`"${part.name}" is out of stock`, { autoClose: 1800, position: "bottom-right" });
+      return;
+    }
+
+    const currentInCart = cartQtyByPartId.get(part.id) ?? 0;
+    if (part.stockQty !== undefined && currentInCart + 1 > part.stockQty) {
+      playScanErrorBeep();
+      toast.warning(`Only ${part.stockQty} in stock for "${part.name}"`, {
+        autoClose: 1800,
+        position: "bottom-right",
+      });
+      return;
+    }
+
     setCart((prev) => {
       const existing = prev.find((i) => i.productId === part.id && i.type === "PART");
       if (existing) {
@@ -415,16 +455,7 @@ export default function RepairPOSPage() {
         const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1`);
         const p = res?.data?.data?.[0] || res?.data?.[0];
         if (p) {
-          const mapped: SparePart = {
-            id: p.id,
-            name: p.name,
-            sku: p.sku || "PART",
-            barcode: p.barcode || "",
-            sellingPrice: Number(p.sellingPrice || 0),
-            stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 0),
-            categoryName: p.category?.name || p.categoryName || "",
-          };
-          addPart(mapped);
+          addPart(mapSparePart(p));
           return;
         }
       } catch {}
@@ -435,34 +466,79 @@ export default function RepairPOSPage() {
     enabled: true,
   });
 
-  const addLabor = () => {
-    if (!laborName.trim() || !laborPrice) return;
-    const price = parseFloat(laborPrice) || 0;
-    const months = parseInt(laborWarranty) || 1;
-    setCart((prev) => [
-      ...prev,
-      {
-        id: `labor-${Date.now()}`,
-        type: "LABOR",
-        name: laborName.trim(),
-        qty: 1,
-        unitPrice: price,
-        warrantyMonths: months,
-        lineTotal: price,
-      },
-    ]);
-    setLaborName("");
-    setLaborPrice("");
-    setLaborWarranty("1");
-    laborNameRef.current?.focus();
+  const addLabor = (preset?: { name: string; price: number; warranty: number }) => {
+    const rawName = preset ? preset.name : laborName.trim();
+    const price = preset ? preset.price : parseFloat(laborPrice);
+    if (!rawName || (!preset && !laborPrice.trim()) || Number.isNaN(price) || price < 0) return;
+
+    const parsedWarranty = preset ? preset.warranty : parseInt(laborWarranty, 10);
+    const months = Number.isNaN(parsedWarranty) ? 0 : Math.max(0, parsedWarranty);
+
+    setCart((prev) => {
+      const existing = prev.find(
+        (i) => i.type === "LABOR" && i.name === rawName && i.unitPrice === price && i.warrantyMonths === months
+      );
+      if (existing) {
+        return prev.map((i) =>
+          i.id === existing.id ? { ...i, qty: i.qty + 1, lineTotal: (i.qty + 1) * i.unitPrice } : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `labor-${Date.now()}`,
+          type: "LABOR",
+          name: rawName,
+          qty: 1,
+          unitPrice: price,
+          warrantyMonths: months,
+          lineTotal: price,
+        },
+      ];
+    });
+
+    toast.success(`${rawName} added`, { autoClose: 1200, position: "bottom-right" });
+    if (!preset) {
+      setLaborName("");
+      setLaborPrice("");
+      setLaborWarranty("1");
+      laborNameRef.current?.focus();
+    }
   };
 
   const updateQty = (id: string, delta: number) => {
+    const target = cart.find((i) => i.id === id);
+    if (!target) return;
+
+    if (delta > 0 && target.type === "PART" && target.productId) {
+      const part = parts.find((p) => p.id === target.productId);
+      if (part?.stockQty !== undefined && target.qty + delta > part.stockQty) {
+        playScanErrorBeep();
+        toast.warning(`Only ${part.stockQty} in stock for "${target.name}"`, {
+          autoClose: 1800,
+          position: "bottom-right",
+        });
+        return;
+      }
+    }
+
     setCart((prev) =>
       prev.map((i) => {
         if (i.id !== id) return i;
         const newQty = Math.max(1, i.qty + delta);
         return { ...i, qty: newQty, lineTotal: newQty * i.unitPrice };
+      })
+    );
+  };
+
+  const cycleWarranty = (id: string) => {
+    const options = [0, 1, 3, 6, 12];
+    setCart((prev) =>
+      prev.map((i) => {
+        if (i.id !== id) return i;
+        const idx = options.indexOf(i.warrantyMonths);
+        const nextMonths = options[(idx + 1) % options.length];
+        return { ...i, warrantyMonths: nextMonths };
       })
     );
   };
@@ -491,7 +567,6 @@ export default function RepairPOSPage() {
   };
 
   const handleCompleteTicket = async () => {
-    if (!customerId) { toast.error("Please select a customer"); return; }
     if (!deviceModel.trim()) { toast.error("Please enter device model"); return; }
     if (cart.length === 0) { toast.error("Add at least one part or labor item"); return; }
 
@@ -499,7 +574,7 @@ export default function RepairPOSPage() {
     try {
       // Step 1: Create the repair ticket
       const ticketRes = await api.post("/v1/repair/tickets", {
-        customerId,
+        customerId: customerId || undefined,
         deviceInfo: deviceModel,
         serialNo: imeiSerial || undefined,
         reportedProblem: diagnosisProblem || undefined,
@@ -535,7 +610,7 @@ export default function RepairPOSPage() {
            deliverData = ((sRes as any).data as any)?.data ?? ((sRes as any).data as any);
         }
       }
-      const custName = selectedCustomer?.name || "Customer";
+      const custName = selectedCustomer?.name || "Walk-in Customer";
       const techName = selectedTechnician?.name || "Technician";
 
       setCompletedTicket({
@@ -767,15 +842,11 @@ export default function RepairPOSPage() {
 
             <div className="w-px h-6 bg-slate-200" />
 
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-200">
-                <Wrench size={18} className="text-white" />
-              </div>
-              <div>
-                <h1 className="text-sm font-extrabold text-gray-600 leading-tight">Repair & Service POS</h1>
-                <p className="text-[10px] text-slate-400 font-medium">Device Diagnostics & Job Card Manager</p>
-              </div>
-            </div>
+            <PosBrandLogo
+              label="Repair POS"
+              variant="blue"
+              subTextClassName="text-indigo-600"
+            />
 
             <div className="flex items-center gap-1.5 ml-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -912,100 +983,205 @@ export default function RepairPOSPage() {
                 )}>
                   {loadingParts ? (
                     Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="h-16 rounded-sm shimmer" />
+                      <div key={i} className="h-28 rounded-lg shimmer col-span-1" />
                     ))
                   ) : filteredParts.length === 0 ? (
-                    <div className="py-16 text-center col-span-2">
-                      <Package size={40} className="mx-auto text-slate-200 mb-3" />
-                      <p className="text-sm font-bold text-slate-400">No parts found</p>
-                      <p className="text-xs text-slate-300 mt-1">Try a different search term</p>
+                    <div className="py-16 text-center col-span-full">
+                      <Package size={40} className="mx-auto text-slate-300 mb-3" />
+                      <p className="text-sm font-bold text-slate-500">No parts found</p>
+                      <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
                     </div>
-                  ) : partsViewMode === "list" ? (
-                    filteredParts.map((part) => (
-                      <div
-                        key={part.id}
-                        className="group card-3d flex items-center p-3 rounded-sm bg-gradient-to-r from-white/80 to-white/50 backdrop-blur-xl border border-white hover:bg-white hover:shadow-[0_12px_40px_-10px_rgba(99,102,241,0.2)] cursor-pointer transition-all duration-300 relative overflow-hidden"
-                        onClick={() => addPart(part)}
-                      >
-                        {/* Hover Glow */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-indigo-50/0 via-indigo-50/0 to-indigo-50/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                        {/* Premium Icon Block */}
-                        <div className="relative w-12 h-12 rounded-sm bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 flex-shrink-0 group-hover:scale-105 transition-transform duration-300 z-10">
-                          <Package size={20} className="drop-shadow-sm" />
-                        </div>
-                        
-                        {/* Content Area */}
-                        <div className="ml-4 flex-1 min-w-0 z-10">
-                          <div className="flex justify-between items-start mb-1.5">
-                             <p className="text-[14px] font-black text-gray-600 truncate group-hover:text-indigo-700 transition-colors">{part.name}</p>
-                             <span className="text-[15px] font-black text-indigo-700 ml-4 flex-shrink-0 group-hover:scale-105 transition-transform origin-right">{fmt(part.sellingPrice)}</span>
-                          </div>
-                          
-                          <div className="flex flex-wrap items-center gap-2">
-                             <span className="text-[10px] text-slate-500 font-mono bg-white/80 px-2 py-0.5 rounded-sm border border-slate-200/60 shadow-sm">{part.sku}</span>
-                             {part.categoryName && (
-                               <span className="text-[10px] text-indigo-700 bg-indigo-50/80 px-2 py-0.5 rounded-sm font-bold shadow-sm">{part.categoryName}</span>
-                             )}
-                             {part.stockQty !== undefined && (
-                                <span className={cn(
-                                  "text-[10px] rounded-sm px-2 py-0.5 font-extrabold flex items-center gap-1.5 shadow-sm", 
-                                  part.stockQty > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-100/50" : "bg-red-50 text-red-700 border border-red-100/50"
-                                )}>
-                                  <span className={cn("w-1.5 h-1.5 rounded-full shadow-sm", part.stockQty > 0 ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
-                                  {part.stockQty > 0 ? `${part.stockQty} in stock` : "Out of stock"}
-                                </span>
-                             )}
-                          </div>
-                        </div>
-
-                        {/* Add Button Action Area */}
-                        <div className="ml-3 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-4 group-hover:translate-x-0 z-10">
-                          <div className="w-10 h-10 rounded-sm bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/40 group-active:scale-95 transition-all">
-                            <Plus size={20} strokeWidth={3} />
-                          </div>
-                        </div>
-                      </div>
-                    ))
                   ) : (
-                    filteredParts.map((part) => (
-                      <div
-                        key={part.id}
-                        className="group card-3d w-full text-left p-3 rounded-sm bg-gradient-to-br from-white/90 to-white/60 backdrop-blur-xl border border-white hover:bg-white hover:shadow-[0_8px_30px_-10px_rgba(99,102,241,0.2)] cursor-pointer transition-all duration-300 relative overflow-hidden flex flex-col gap-2"
-                        onClick={() => addPart(part)}
-                      >
-                        {/* Hover Background Glow */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/0 via-indigo-50/0 to-indigo-100/60 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                    filteredParts.map((part) => {
+                      const inCartQty = cartQtyByPartId.get(part.id) ?? 0;
+                      const isOutOfStock = part.stockQty !== undefined && part.stockQty <= 0;
+                      const isLowStock = !isOutOfStock && part.stockQty !== undefined && part.stockQty <= 5;
+                      const stockLabel =
+                        part.stockQty === undefined
+                          ? "In stock"
+                          : isOutOfStock
+                          ? "Out of Stock"
+                          : isLowStock
+                          ? `Low · ${part.stockQty}`
+                          : `${part.stockQty} in stock`;
 
-                        <div className="flex items-center justify-between z-10 relative">
-                          <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/30 group-hover:scale-110 transition-transform duration-300">
-                            <Package size={14} className="drop-shadow-sm" />
-                          </div>
-                          
-                          <div className="opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
-                             <div className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/40">
-                                <Plus size={14} strokeWidth={3} />
-                             </div>
-                          </div>
-                        </div>
+                      const cardClass = cn(
+                        "group relative w-full text-left rounded-lg border transition-all duration-200 overflow-hidden",
+                        isOutOfStock
+                          ? "bg-slate-50/90 border-slate-200/80 opacity-70 cursor-not-allowed"
+                          : inCartQty > 0
+                          ? "bg-white border-indigo-500 ring-2 ring-indigo-500/15 shadow-sm hover:shadow-md cursor-pointer"
+                          : "bg-white border-slate-200/90 shadow-sm hover:border-indigo-300 hover:shadow-md cursor-pointer"
+                      );
+                      const iconBoxClass = cn(
+                        "rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden border transition-transform duration-200",
+                        !isOutOfStock && "group-hover:scale-105",
+                        isOutOfStock
+                          ? "bg-slate-100 border-slate-200 text-slate-400"
+                          : inCartQty > 0
+                          ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
+                          : "bg-indigo-50 border-indigo-100 text-indigo-600"
+                      );
+                      const stockPillClass = cn(
+                        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-bold border",
+                        isOutOfStock
+                          ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                          : isLowStock
+                          ? "bg-amber-50 text-amber-700 border-amber-200/80"
+                          : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                      );
+                      const stockDotClass = cn(
+                        "w-1.5 h-1.5 rounded-full flex-shrink-0",
+                        isOutOfStock ? "bg-rose-500" : isLowStock ? "bg-amber-500" : "bg-emerald-500"
+                      );
+                      const addBtnClass = cn(
+                        "rounded-md flex items-center justify-center flex-shrink-0 transition-all",
+                        isOutOfStock
+                          ? "bg-slate-200 text-slate-400"
+                          : "bg-indigo-600 text-white shadow-sm group-hover:bg-indigo-700 group-active:scale-95"
+                      );
 
-                        <div className="z-10 relative">
-                          <p className="text-xs font-black text-gray-600 leading-snug line-clamp-2 group-hover:text-indigo-700 transition-colors">{part.name}</p>
-                          <div className="flex items-end justify-between mt-1.5">
-                             {part.stockQty !== undefined && (
-                                <span className={cn(
-                                  "text-[9px] rounded-sm px-1.5 py-0.5 font-extrabold flex items-center gap-1 shadow-sm", 
-                                  part.stockQty > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-100/50" : "bg-red-50 text-red-700 border border-red-100/50"
-                                )}>
-                                  <span className={cn("w-1 h-1 rounded-full shadow-sm", part.stockQty > 0 ? "bg-emerald-500 animate-pulse" : "bg-red-500")} />
-                                  {part.stockQty > 0 ? part.stockQty : "Out"}
+                      return partsViewMode === "list" ? (
+                        <button
+                          type="button"
+                          key={part.id}
+                          disabled={isOutOfStock}
+                          onClick={() => addPart(part)}
+                          className={cn(cardClass, "flex items-center p-3")}
+                        >
+                          <div className={cn(iconBoxClass, "w-11 h-11")}>
+                            {part.imageUrl ? (
+                              <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <Package size={19} />
+                            )}
+                          </div>
+
+                          <div className="ml-3.5 flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-3 mb-1">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <p
+                                  className={cn(
+                                    "text-[13.5px] font-bold truncate transition-colors",
+                                    isOutOfStock ? "text-slate-500" : "text-slate-800 group-hover:text-indigo-700"
+                                  )}
+                                >
+                                  {part.name}
+                                </p>
+                                {inCartQty > 0 && (
+                                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold tabular-nums flex-shrink-0">
+                                    {inCartQty} in ticket
+                                  </span>
+                                )}
+                              </div>
+                              <span
+                                className={cn(
+                                  "text-[14.5px] font-black tabular-nums flex-shrink-0",
+                                  isOutOfStock ? "text-slate-400" : "text-indigo-700"
+                                )}
+                              >
+                                {fmt(part.sellingPrice)}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/70">
+                                {part.sku}
+                              </span>
+                              {part.categoryName && (
+                                <span className="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-semibold">
+                                  {part.categoryName}
                                 </span>
-                             )}
-                             <p className="text-sm font-black text-indigo-700">{fmt(part.sellingPrice)}</p>
+                              )}
+                              <span className={stockPillClass}>
+                                <span className={stockDotClass} />
+                                {stockLabel}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    ))
+
+                          <span className={cn(addBtnClass, "ml-3 w-8 h-8")}>
+                            <Plus size={16} strokeWidth={2.75} />
+                          </span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          key={part.id}
+                          disabled={isOutOfStock}
+                          onClick={() => addPart(part)}
+                          className={cn(
+                            cardClass,
+                            !isOutOfStock && "hover:-translate-y-0.5",
+                            "p-3.5 flex flex-col justify-between gap-3"
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2.5 w-full">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className={cn(iconBoxClass, "w-10 h-10")}>
+                                {part.imageUrl ? (
+                                  <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <Package size={18} />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex flex-col gap-0.5">
+                                <span className="text-[10px] font-mono font-semibold text-slate-400 truncate uppercase tracking-wide">
+                                  {part.sku}
+                                </span>
+                                {part.categoryName ? (
+                                  <span className="inline-flex w-fit max-w-full truncate items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                                    {part.categoryName}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] font-medium text-slate-400 capitalize">
+                                    {part.unit || "pcs"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {inCartQty > 0 && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold tabular-nums flex-shrink-0 shadow-sm">
+                                {inCartQty} added
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="min-h-[36px] flex items-start">
+                            <p
+                              className={cn(
+                                "text-[13px] font-bold leading-snug line-clamp-2 transition-colors",
+                                isOutOfStock ? "text-slate-500" : "text-slate-800 group-hover:text-indigo-700"
+                              )}
+                            >
+                              {part.name}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 w-full">
+                            <span className={stockPillClass}>
+                              <span className={stockDotClass} />
+                              {stockLabel}
+                            </span>
+
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <span
+                                className={cn(
+                                  "text-[14px] font-black tabular-nums",
+                                  isOutOfStock ? "text-slate-400" : "text-indigo-700"
+                                )}
+                              >
+                                {fmt(part.sellingPrice)}
+                              </span>
+                              <span className={cn(addBtnClass, "w-7 h-7")}>
+                                <Plus size={14} strokeWidth={2.75} />
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -1064,7 +1240,8 @@ export default function RepairPOSPage() {
                   </div>
 
                   <button
-                    onClick={addLabor}
+                    type="button"
+                    onClick={() => addLabor()}
                     disabled={!laborName.trim() || !laborPrice}
                     className="btn-glow w-full py-3 rounded-sm bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-extrabold shadow-md shadow-amber-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:from-amber-400 hover:to-orange-400 flex items-center justify-center gap-2"
                   >
@@ -1075,46 +1252,78 @@ export default function RepairPOSPage() {
                 {/* Common labor presets */}
                 <div className="flex-1 min-h-0 glass-panel rounded-sm p-4 flex flex-col">
                   <div className="flex-none flex items-center justify-between mb-3">
-                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quick Labor Presets</p>
-                    <span className="text-[10px] text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-100">Most Used</span>
+                    <div className="flex items-center gap-2">
+                      <p className="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Quick Labor Presets</p>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 rounded px-1.5 py-0.5 tabular-nums">
+                        {LABOR_PRESETS.length}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100/80 px-2 py-0.5 rounded-md border border-slate-200/70">
+                      1-Click Add
+                    </span>
                   </div>
                   
                   <div className="flex-1 min-h-0 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-2 gap-2 content-start pb-2">
-                      {[
-                        { name: "Screen Replace", price: 500, warranty: 3, icon: Smartphone, color: "text-blue-500", bg: "bg-blue-50", border: "border-blue-100" },
-                        { name: "Battery Replace", price: 300, warranty: 3, icon: Zap, color: "text-emerald-500", bg: "bg-emerald-50", border: "border-emerald-100" },
-                        { name: "IC Reballing", price: 800, warranty: 1, icon: Cpu, color: "text-purple-500", bg: "bg-purple-50", border: "border-purple-100" },
-                        { name: "Water Wash", price: 400, warranty: 0, icon: Activity, color: "text-cyan-500", bg: "bg-cyan-50", border: "border-cyan-100" },
-                        { name: "Charging Port", price: 350, warranty: 3, icon: Settings2, color: "text-orange-500", bg: "bg-orange-50", border: "border-orange-100" },
-                        { name: "Software Flash", price: 250, warranty: 1, icon: Monitor, color: "text-indigo-500", bg: "bg-indigo-50", border: "border-indigo-100" },
-                        { name: "Housing Change", price: 600, warranty: 0, icon: Hammer, color: "text-rose-500", bg: "bg-rose-50", border: "border-rose-100" },
-                        { name: "Diagnostic Fee", price: 200, warranty: 0, icon: Search, color: "text-slate-500", bg: "bg-slate-100", border: "border-slate-200" },
-                      ].map((preset) => (
-                        <button
-                          key={preset.name}
-                          onClick={() => {
-                            setLaborName(preset.name);
-                            setLaborPrice(String(preset.price));
-                            setLaborWarranty(String(preset.warranty));
-                            addLabor();
-                            toast.info(`Added ${preset.name}`, { autoClose: 1000, position: "bottom-right" });
-                          }}
-                          className="group text-left p-3 rounded-sm bg-white/60 border border-white/60 card-3d flex flex-col gap-2 relative overflow-hidden"
-                        >
-                          <div className="absolute -right-4 -top-4 w-12 h-12 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-500" style={{ backgroundColor: "currentColor" }} />
-                          <div className={`w-8 h-8 rounded-sm ${preset.bg} ${preset.border} border flex items-center justify-center`}>
-                            <preset.icon size={14} className={preset.color} />
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-gray-600 leading-tight">{preset.name}</p>
-                            <div className="flex items-center justify-between mt-1">
-                              <p className="text-[11px] font-extrabold text-gray-600">{fmt(preset.price)}</p>
-                              {preset.warranty > 0 && <span className="text-[9px] text-slate-400 bg-slate-100 px-1 rounded-sm">{preset.warranty}m</span>}
+                    <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 content-start pb-2">
+                      {LABOR_PRESETS.map((preset) => {
+                        const inCartQty = cart
+                          .filter((i) => i.type === "LABOR" && i.name === preset.name)
+                          .reduce((sum, i) => sum + i.qty, 0);
+
+                        return (
+                          <button
+                            type="button"
+                            key={preset.name}
+                            onClick={() => addLabor(preset)}
+                            className={cn(
+                              "group w-full text-left p-3.5 rounded-lg border transition-all duration-200 flex flex-col justify-between gap-2.5 hover:-translate-y-0.5 cursor-pointer",
+                              inCartQty > 0
+                                ? "bg-white border-amber-500 ring-2 ring-amber-500/15 shadow-sm hover:shadow-md"
+                                : "bg-white border-slate-200/90 shadow-sm hover:border-amber-300 hover:shadow-md"
+                            )}
+                          >
+                            <div className="flex items-start justify-between gap-2 w-full">
+                              <div
+                                className={cn(
+                                  "w-9 h-9 rounded-lg border flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105",
+                                  preset.bg,
+                                  preset.border
+                                )}
+                              >
+                                <preset.icon size={16} className={preset.color} />
+                              </div>
+
+                              {inCartQty > 0 ? (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold tabular-nums shadow-sm">
+                                  {inCartQty} added
+                                </span>
+                              ) : preset.warranty > 0 ? (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-bold">
+                                  <ShieldCheck size={10} />
+                                  {preset.warranty}m
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
+                                  Service
+                                </span>
+                              )}
                             </div>
-                          </div>
-                        </button>
-                      ))}
+
+                            <p className="text-[13px] font-bold text-slate-800 group-hover:text-amber-700 transition-colors leading-snug truncate w-full">
+                              {preset.name}
+                            </p>
+
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 w-full">
+                              <span className="text-[14px] font-black text-slate-800 tabular-nums">
+                                {fmt(preset.price)}
+                              </span>
+                              <span className="w-7 h-7 rounded-md bg-amber-500 text-white group-hover:bg-amber-600 shadow-sm flex items-center justify-center transition-all group-active:scale-95">
+                                <Plus size={14} strokeWidth={2.75} />
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -1140,24 +1349,49 @@ export default function RepairPOSPage() {
               </div>
 
               <div className="relative">
-                {selectedCustomer && (
-                  <div className="flex items-center gap-3 p-3 rounded-sm bg-indigo-50 border border-indigo-200 cursor-pointer" onClick={() => { setCustomerModalTab("view"); setCustomerOpen(true); }}>
-                    <div className="w-9 h-9 rounded-sm bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm flex-shrink-0">
+                {selectedCustomer ? (
+                  <div
+                    className="flex items-center gap-3 p-2.5 rounded-lg bg-indigo-50/90 border border-indigo-200 cursor-pointer hover:border-indigo-300 transition"
+                    onClick={() => { setCustomerModalTab("view"); setCustomerOpen(true); }}
+                  >
+                    <div className="w-8 h-8 rounded-md bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm flex-shrink-0">
                       {selectedCustomer.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-extrabold text-indigo-900 truncate">{selectedCustomer.name}</p>
+                      <p className="text-[13px] font-bold text-indigo-950 truncate">{selectedCustomer.name}</p>
                       {selectedCustomer.phone && (
-                        <p className="text-[11px] text-indigo-500 font-medium">{selectedCustomer.phone}</p>
+                        <p className="text-[11px] text-indigo-600 font-medium">{selectedCustomer.phone}</p>
                       )}
                     </div>
                     <button
+                      type="button"
+                      title="Switch back to Walk-in Customer"
                       onClick={(e) => { e.stopPropagation(); setCustomerId(""); setCustomerSearch(""); }}
-                      className="text-indigo-300 hover:text-indigo-500 p-1 transition"
+                      className="w-6 h-6 rounded-md text-indigo-400 hover:text-indigo-700 hover:bg-indigo-100 flex items-center justify-center transition"
                     >
                       <X size={14} />
                     </button>
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { setCustomerModalTab("view"); setCustomerOpen(true); }}
+                    className="w-full text-left flex items-center gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200/90 hover:border-indigo-300 hover:bg-white transition group"
+                  >
+                    <div className="w-8 h-8 rounded-md bg-slate-200/80 text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-600 flex items-center justify-center flex-shrink-0 transition">
+                      <User size={15} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-[13px] font-bold text-slate-700 truncate">Walk-in Customer</p>
+                        <span className="text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">
+                          Default
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-400">Click to select or add customer</p>
+                    </div>
+                    <ChevronRight size={15} className="text-slate-400 group-hover:text-indigo-500 transition flex-shrink-0" />
+                  </button>
                 )}
               </div>
             </div>
@@ -1234,47 +1468,97 @@ export default function RepairPOSPage() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {cart.map((item) => (
-                      <div key={item.id} className={cn(
-                        "cart-item-enter p-3 rounded-sm bg-slate-50 border border-slate-100",
-                        item.type === "PART" ? "border-l-2 border-l-indigo-400" : "border-l-2 border-l-amber-400"
-                      )}>
-                        <div className="flex items-start justify-between gap-2">
+                    {cart.map((item) => {
+                      const matchedPart =
+                        item.type === "PART" && item.productId
+                          ? parts.find((p) => p.id === item.productId)
+                          : undefined;
+                      const maxStock = matchedPart?.stockQty;
+                      const atStockLimit = maxStock !== undefined && item.qty >= maxStock;
+
+                      return (
+                        <div
+                          key={item.id}
+                          className={cn(
+                            "cart-item-enter group px-3 py-2.5 rounded-lg bg-white border border-slate-200/90 shadow-sm hover:border-indigo-200 transition-all border-l-[3px] flex items-center justify-between gap-3",
+                            item.type === "PART" ? "border-l-indigo-500" : "border-l-amber-500"
+                          )}
+                        >
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 mb-0.5">
-                              <span className={cn(
-                                "text-[9px] font-extrabold rounded-sm px-1.5 py-0.5 uppercase tracking-wider",
-                                item.type === "PART" ? "bg-indigo-100 text-indigo-600" : "bg-amber-100 text-amber-700"
-                              )}>
+                            <p className="text-[13px] font-bold text-slate-800 leading-snug truncate">
+                              {item.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                              <span
+                                className={cn(
+                                  "text-[9.5px] font-extrabold rounded px-1.5 py-0.5 uppercase tracking-wider",
+                                  item.type === "PART"
+                                    ? "bg-indigo-50 text-indigo-700 border border-indigo-100"
+                                    : "bg-amber-50 text-amber-700 border border-amber-100"
+                                )}
+                              >
                                 {item.type}
                               </span>
-                              {item.warrantyMonths > 0 && (
-                                <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 rounded-sm px-1.5 py-0.5 flex items-center gap-0.5">
-                                  <ShieldCheck size={8} /> {item.warrantyMonths}m
-                                </span>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => cycleWarranty(item.id)}
+                                title="Click to cycle warranty duration"
+                                className={cn(
+                                  "text-[10px] font-bold rounded px-1.5 py-0.5 inline-flex items-center gap-1 border transition-colors cursor-pointer",
+                                  item.warrantyMonths > 0
+                                    ? "text-emerald-700 bg-emerald-50 border-emerald-200/70 hover:bg-emerald-100"
+                                    : "text-slate-500 bg-slate-50 border-slate-200/70 hover:bg-slate-100"
+                                )}
+                              >
+                                <ShieldCheck size={10} />
+                                {item.warrantyMonths > 0 ? `${item.warrantyMonths}m warranty` : "No warranty"}
+                              </button>
+                              <span className="text-[11px] font-medium text-slate-500 tabular-nums">
+                                @ {fmt(item.unitPrice)}
+                              </span>
                             </div>
-                            <p className="text-xs font-bold text-gray-600 truncate">{item.name}</p>
                           </div>
-                          <button onClick={() => removeLine(item.id)} className="text-slate-300 hover:text-red-400 transition p-0.5 flex-shrink-0">
-                            <X size={13} />
-                          </button>
-                        </div>
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-1.5">
-                            <button onClick={() => updateQty(item.id, -1)} className="w-5 h-5 rounded-sm bg-slate-200 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 flex items-center justify-center transition">
-                              <span className="text-xs font-bold leading-none">−</span>
+
+                          <div className="flex items-center gap-2.5 flex-shrink-0">
+                            <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50/80 p-0.5">
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, -1)}
+                                disabled={item.qty <= 1}
+                                className="w-6 h-6 rounded text-slate-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center justify-center transition"
+                              >
+                                <span className="text-xs font-bold leading-none">−</span>
+                              </button>
+                              <span className="text-xs font-extrabold text-slate-800 min-w-[24px] text-center tabular-nums">
+                                {item.qty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, 1)}
+                                disabled={atStockLimit}
+                                title={atStockLimit ? `Max stock reached (${maxStock})` : "Increase quantity"}
+                                className="w-6 h-6 rounded text-slate-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed flex items-center justify-center transition"
+                              >
+                                <span className="text-xs font-bold leading-none">+</span>
+                              </button>
+                            </div>
+
+                            <span className="text-[14px] font-black text-indigo-700 tabular-nums min-w-[60px] text-right">
+                              {fmt(item.lineTotal)}
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={() => removeLine(item.id)}
+                              title="Remove item"
+                              className="w-6 h-6 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"
+                            >
+                              <X size={14} />
                             </button>
-                            <span className="text-xs font-extrabold text-gray-600 w-5 text-center tabular-nums">{item.qty}</span>
-                            <button onClick={() => updateQty(item.id, 1)} className="w-5 h-5 rounded-sm bg-slate-200 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 flex items-center justify-center transition">
-                              <span className="text-xs font-bold leading-none">+</span>
-                            </button>
-                            <span className="text-[10px] text-slate-400 ml-1">× {fmt(item.unitPrice)}</span>
                           </div>
-                          <span className="text-sm font-extrabold text-indigo-700 tabular-nums">{fmt(item.lineTotal)}</span>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1323,15 +1607,13 @@ export default function RepairPOSPage() {
 
               <button
                 onClick={handleCompleteTicket}
-                disabled={cart.length === 0 || !customerId || !deviceModel.trim() || submitting}
+                disabled={cart.length === 0 || !deviceModel.trim() || submitting}
                 className="btn-glow btn-sweep w-full py-3.5 rounded-sm bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-sm shadow-[0_10px_25px_-5px_rgba(99,102,241,0.5)] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 transition-all flex items-center justify-center gap-2.5"
               >
                 {submitting ? (
                   <><div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Processing...</>
                 ) : cart.length === 0 ? (
                   <><AlertTriangle size={17} /> Add Items First</>
-                ) : !customerId ? (
-                  <><User size={17} /> Select a Customer</>
                 ) : !deviceModel.trim() ? (
                   <><Smartphone size={17} /> Enter Device Model</>
                 ) : (
@@ -1383,7 +1665,27 @@ export default function RepairPOSPage() {
                 className="!h-14 !rounded-[1.5rem] !text-base"
               />
               <div className="max-h-96 overflow-y-auto space-y-3 pr-2 no-scrollbar">
-                {filteredCustomers.length === 0 ? (
+                {(!customerSearch.trim() || "walk-in customer".includes(customerSearch.toLowerCase().trim())) && (
+                  <button
+                    onClick={() => { setCustomerId(""); setCustomerSearch(""); setCustomerOpen(false); }}
+                    className={cn(
+                      "w-full flex items-center justify-between p-5 rounded-[2rem] border transition-all duration-500 shadow-sm",
+                      !customerId ? "bg-indigo-50 border-indigo-300 shadow-indigo-100" : "bg-white border-slate-50 hover:border-indigo-100 hover:shadow-xl"
+                    )}
+                  >
+                    <div className="flex items-center gap-5">
+                      <div className="w-14 h-14 rounded-sm bg-slate-100 flex items-center justify-center text-slate-600 border-2 border-white shadow-md">
+                        <User size={22} />
+                      </div>
+                      <div className="text-left">
+                        <p className="text-base font-black text-gray-600 uppercase tracking-tight">Walk-in Customer</p>
+                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Default Guest Checkout</p>
+                      </div>
+                    </div>
+                    {!customerId ? <CheckCircle2 size={24} strokeWidth={3.5} className="text-indigo-600" /> : <ChevronRight size={20} className="text-slate-200" />}
+                  </button>
+                )}
+                {filteredCustomers.length === 0 && customerSearch.trim() && !"walk-in customer".includes(customerSearch.toLowerCase().trim()) ? (
                   <div className="py-20 text-center opacity-40">
                      <User size={48} className="mx-auto mb-4 text-slate-300" />
                      <p className="text-xs font-black uppercase tracking-[0.3em] text-slate-400">No Match Found</p>

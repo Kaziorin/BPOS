@@ -98,13 +98,14 @@ export function WholesalePOSRightPanel({
             <CustomButton
               variant="outline"
               size="xs"
+              darkMode={darkMode}
               onClick={onClearCart}
               title="Clear entire cart"
               className={cn(
                 "rounded-sm px-2.5 py-1.5 text-[11.5px] font-extrabold h-auto shadow-2xs gap-1.5",
                 darkMode
-                  ? "border-rose-500/30 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
-                  : "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700",
+                  ? "!border-rose-500/40 !bg-rose-500/15 !text-rose-300 hover:!bg-rose-500/25 hover:!text-rose-200"
+                  : "!border-rose-200 !bg-rose-50 !text-rose-600 hover:!bg-rose-100 hover:!text-rose-700",
               )}
             >
               <Trash2 size={13} strokeWidth={2.2} />
@@ -116,6 +117,7 @@ export function WholesalePOSRightPanel({
             size="sm"
             variant="secondary"
             themeColor="blue"
+            darkMode={darkMode}
             onClick={onScanItem}
             leftIcon={<ScanLine size={13} />}
             className={cn(
@@ -211,8 +213,12 @@ export function WholesalePOSRightPanel({
                   <CustomButton
                     variant="ghost"
                     size="xs"
+                    darkMode={darkMode}
                     onClick={() => onRemove(idx)}
-                    className="h-6 w-6 !p-0 text-slate-400 hover:text-rose-600 rounded-sm flex items-center justify-center"
+                    className={cn(
+                      "h-6 w-6 !p-0 rounded-sm flex items-center justify-center",
+                      darkMode ? "text-slate-400 hover:!text-rose-400 hover:!bg-rose-500/10" : "text-slate-400 hover:text-rose-600"
+                    )}
                     title="Remove item"
                   >
                     <X size={15} />
@@ -230,17 +236,25 @@ export function WholesalePOSRightPanel({
                     <CustomButton
                       variant="ghost"
                       size="xs"
+                      darkMode={darkMode}
                       onClick={() => onQty(idx, item.qty - 1)}
-                      className="h-6 w-6 !p-0 rounded-none text-slate-600 hover:bg-slate-100 flex items-center justify-center"
+                      className={cn(
+                        "h-6 w-6 !p-0 rounded-none flex items-center justify-center",
+                        darkMode ? "!text-slate-300 hover:!bg-slate-800 hover:!text-white" : "text-slate-600 hover:bg-slate-100"
+                      )}
                     >
                       <Minus size={12} />
                     </CustomButton>
-                    <span className="px-2 text-[12px] font-extrabold text-blue-600">{item.qty}</span>
+                    <span className={cn("px-2 text-[12px] font-extrabold tabular-nums", darkMode ? "text-blue-400" : "text-blue-600")}>{item.qty}</span>
                     <CustomButton
                       variant="ghost"
                       size="xs"
+                      darkMode={darkMode}
                       onClick={() => onQty(idx, item.qty + 1)}
-                      className="h-6 w-6 !p-0 rounded-none text-slate-600 hover:bg-slate-100 flex items-center justify-center"
+                      className={cn(
+                        "h-6 w-6 !p-0 rounded-none flex items-center justify-center",
+                        darkMode ? "!text-slate-300 hover:!bg-slate-800 hover:!text-white" : "text-slate-600 hover:bg-slate-100"
+                      )}
                     >
                       <Plus size={12} />
                     </CustomButton>
@@ -303,6 +317,7 @@ export function WholesalePOSRightPanel({
             type="button"
             variant="outline"
             size="lg"
+            darkMode={darkMode}
             onClick={onHold}
             disabled={cart.length === 0}
             className={cn(
@@ -324,6 +339,7 @@ export function WholesalePOSRightPanel({
             type="button"
             size="lg"
             themeColor="blue"
+            darkMode={darkMode}
             disabled={cart.length === 0 || submitting}
             onClick={onProceed}
             className="!h-11 !rounded-sm !px-4 !text-[13px] !font-black uppercase tracking-wide shadow-md shadow-blue-600/20 cursor-pointer"

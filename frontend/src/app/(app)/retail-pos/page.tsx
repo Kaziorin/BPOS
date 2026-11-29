@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "./ReceiptModal";
 import type { CartItem, PaymentLine, HeldSale, SaleResult } from "./pos-types";
 import { syncManager } from "@/lib/offline/sync";
@@ -181,6 +182,7 @@ export default function PosPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
   const isRemoteCartUpdate = useRef(false);
+  const subtotalRef = useRef(0);
 
   // AI POS Voice-Based Product Search
   const [isListening, setIsListening] = useState(false);
@@ -209,7 +211,8 @@ export default function PosPage() {
           api.post<any>("/api/v1/ai/pos/nl-checkout", { command: text }).then((res) => {
             const data = res?.data || res;
             if (data?.action === "APPLY_DISCOUNT" && data.discountPct) {
-              setDiscountPercent(data.discountPct);
+              const discAmt = Math.round((subtotalRef.current * (Number(data.discountPct) / 100)) * 100) / 100;
+              setDiscountTotal(discAmt);
               toast.success(`AI applied ${data.discountPct}% discount!`);
             }
           }).catch(() => {});
@@ -365,13 +368,24 @@ export default function PosPage() {
     }
   };
 
-  // Stats matching reference screenshot
+  // Stats matching reference screenshot & real enterprise modules
   const [todaySales, setTodaySales] = useState(0);
   const [todayTxCount, setTodayTxCount] = useState(0);
   const [todayCollection, setTodayCollection] = useState(0);
+  const [todayDue, setTodayDue] = useState(0);
   const [branchesCount, setBranchesCount] = useState(1);
   const [employeesCount, setEmployeesCount] = useState(1);
   const [todayItemsSold, setTodayItemsSold] = useState(0);
+  const [branchesList, setBranchesList] = useState<any[]>([]);
+  const [warehousesList, setWarehousesList] = useState<any[]>([]);
+  const [employeesList, setEmployeesList] = useState<any[]>([]);
+  const [franchisesList, setFranchisesList] = useState<any[]>([]);
+  const [biTargetData, setBiTargetData] = useState<any | null>(null);
+  const [activeEnterpriseModal, setActiveEnterpriseModal] = useState<
+    "branch" | "warehouse" | "accounting" | "hr" | "bi" | "franchise" | null
+  >(null);
+  const [aiBackendRecs, setAiBackendRecs] = useState<any[]>([]);
+  const [aiDiscountSugg, setAiDiscountSugg] = useState<any | null>(null);
 
   const [saleSnapshot, setSaleSnapshot] = useState<{
     cart: CartItem[];
@@ -633,15 +647,67 @@ export default function PosPage() {
       }
 
       try {
-        const statsRes: any = await api.get("/api/v1/pos/stats/today").catch(() => null);
-        const stats = statsRes?.data || statsRes;
-        if (stats) {
-          setTodaySales(Number(stats.totalSales || stats.revenue || 0));
-          setTodayTxCount(Number(stats.transactionCount || stats.count || 0));
-          setTodayCollection(Number(stats.paidTotal || 0));
-          if (stats.itemsSold !== undefined) setTodayItemsSold(Number(stats.itemsSold));
-          if (stats.branchesCount) setBranchesCount(stats.branchesCount);
-          if (stats.employeesCount) setEmployeesCount(stats.employeesCount);
+        const [statsRes, branchesRes, whRes, empRes, frRes, biRes] = await Promise.allSettled([
+          api.get<any>("/api/v1/pos/stats/today"),
+          api.get<any>("/api/v1/branches"),
+          api.get<any>("/api/v1/warehouses"),
+          api.get<any>("/api/v1/hrm/employees?limit=100"),
+          api.get<any>("/api/v1/franchise/franchisees"),
+          api.get<any>("/api/v1/ai/sales/targets"),
+        ]);
+
+        if (statsRes.status === "fulfilled") {
+          const stats = statsRes.value?.data || statsRes.value;
+          if (stats) {
+            setTodaySales(Number(stats.totalSales || stats.revenue || 0));
+            setTodayTxCount(Number(stats.transactionCount || stats.count || 0));
+            setTodayCollection(Number(stats.paidTotal || 0));
+            setTodayDue(Number(stats.dueTotal || 0));
+            if (stats.itemsSold !== undefined) setTodayItemsSold(Number(stats.itemsSold));
+            if (stats.branchesCount !== undefined) setBranchesCount(Number(stats.branchesCount));
+            if (stats.employeesCount !== undefined) setEmployeesCount(Number(stats.employeesCount));
+          }
+        }
+
+        if (branchesRes.status === "fulfilled") {
+          const bRows = branchesRes.value?.data?.data ?? branchesRes.value?.data ?? branchesRes.value;
+          if (Array.isArray(bRows)) {
+            setBranchesList(bRows);
+            setBranchesCount(bRows.length);
+          }
+        }
+
+        if (whRes.status === "fulfilled") {
+          const wRows = whRes.value?.data?.data ?? whRes.value?.data ?? whRes.value;
+          if (Array.isArray(wRows)) {
+            setWarehousesList(wRows);
+          }
+        }
+
+        if (empRes.status === "fulfilled") {
+          const empPayload = empRes.value;
+          const eRows = empPayload?.data?.data ?? empPayload?.data ?? empPayload;
+          const totalEmps = empPayload?.pagination?.total ?? empPayload?.data?.pagination?.total;
+          if (Array.isArray(eRows)) {
+            setEmployeesList(eRows);
+            if (Number(totalEmps || eRows.length) > 0) {
+              setEmployeesCount(Number(totalEmps || eRows.length));
+            }
+          }
+        }
+
+        if (frRes.status === "fulfilled") {
+          const fRows = frRes.value?.data?.data ?? frRes.value?.data ?? frRes.value;
+          if (Array.isArray(fRows)) {
+            setFranchisesList(fRows);
+          }
+        }
+
+        if (biRes.status === "fulfilled") {
+          const tData = biRes.value?.data || biRes.value;
+          if (tData && typeof tData === "object") {
+            setBiTargetData(tData);
+          }
         }
       } catch {}
     } else {
@@ -724,6 +790,34 @@ export default function PosPage() {
 
   // ── Totals ──
   const subtotal = useMemo(() => cart.reduce((s, i) => s + i.lineTotal, 0), [cart]);
+  subtotalRef.current = subtotal;
+
+  useEffect(() => {
+    if (!showAiModal || !online) return;
+    let active = true;
+    const cartProductIds = cart.map((c) => c.productId).filter(Boolean);
+    const itemCount = cart.reduce((s, c) => s + c.qty, 0);
+
+    Promise.allSettled([
+      api.post<any>("/api/v1/ai/pos/smart-recommendations", { cartProductIds, limit: 6 }),
+      cart.length > 0
+        ? api.post<any>("/api/v1/ai/pos/discount-suggestion", { subtotal, itemCount, customerId: customerId || undefined })
+        : Promise.resolve(null),
+    ]).then(([recRes, discRes]) => {
+      if (!active) return;
+      if (recRes.status === "fulfilled") {
+        const recs = recRes.value?.data?.recommendations ?? recRes.value?.recommendations;
+        if (Array.isArray(recs)) setAiBackendRecs(recs);
+      }
+      if (discRes.status === "fulfilled" && discRes.value) {
+        const sugList = discRes.value?.data?.suggestions ?? discRes.value?.suggestions;
+        setAiDiscountSugg(Array.isArray(sugList) && sugList.length > 0 ? sugList[0] : null);
+      } else {
+        setAiDiscountSugg(null);
+      }
+    });
+    return () => { active = false; };
+  }, [showAiModal, online, cart, subtotal, customerId]);
   
   // Dynamic VAT/Tax calculation per product or system default rate
   const taxTotal = useMemo(() => {
@@ -1491,18 +1585,18 @@ export default function PosPage() {
             <ArrowLeft size={17} />
           </button>
 
-          <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-violet-500 to-indigo-400 flex items-center justify-center text-white shrink-0 shadow-sm shadow-violet-200 vfx-float">
-            <ShoppingBag size={18} />
-          </div>
-          <div className="flex flex-col justify-center leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-gray-600 tracking-tight">Enterprise POS</span>
-              <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 shadow-2xs">
-                Premium
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium">
-              Terminal ID: T-01 &nbsp;•&nbsp; Outlet: {tenantInfo?.branch?.name || "Main Branch"}
+          <PosBrandLogo
+            label="Retail POS"
+            variant="blue"
+            subTextClassName="text-violet-700"
+            size="sm"
+          />
+          <div className="hidden xl:flex flex-col justify-center pl-2 ml-1 border-l border-slate-200 leading-tight">
+            <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 w-fit">
+              Premium
+            </span>
+            <p className="text-[10.5px] text-slate-500 font-medium mt-0.5 whitespace-nowrap">
+              T-01 &nbsp;•&nbsp; {tenantInfo?.branch?.name || "Main Branch"}
             </p>
           </div>
         </div>
@@ -1678,7 +1772,11 @@ export default function PosPage() {
         </div>
 
         {/* 5. Stock Alerts */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-rose-200 bg-rose-50/50 flex-1 min-w-[115px] hover:border-rose-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+        <div
+          onClick={() => setActiveEnterpriseModal("warehouse")}
+          title="Click to inspect low-stock & warehouse inventory"
+          className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-rose-200 bg-rose-50/50 flex-1 min-w-[115px] hover:border-rose-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+        >
           <div className="p-1.5 rounded-sm bg-rose-100 text-rose-500 border border-rose-200 shrink-0 shadow-2xs"><Bell size={15} /></div>
           <div className="leading-tight min-w-0">
             <p className="text-[10px] font-semibold uppercase text-rose-600 tracking-wide truncate">Stock Alerts</p>
@@ -1701,9 +1799,13 @@ export default function PosPage() {
           <div className="leading-tight min-w-0 flex-1 truncate">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-extrabold uppercase text-violet-600 tracking-wide">AI Insights</span>
-              <span className="text-[8px] bg-violet-100 text-violet-700 px-1.5 py-0.2 rounded-full font-bold border border-violet-200">Interactive</span>
+              <span className="text-[8px] bg-violet-100 text-violet-700 px-1.5 py-0.2 rounded-full font-bold border border-violet-200">Live</span>
             </div>
-            <p className="text-xs font-bold text-gray-600 truncate">High demand for Beverages</p>
+            <p className="text-xs font-bold text-gray-600 truncate">
+              {biTargetData?.targetRevenue > 0
+                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of Monthly Target`
+                : `${products.length} Active SKUs Analyzed`}
+            </p>
             <p className="text-[10px] text-violet-500 font-medium truncate">Click to view smart suggestions</p>
           </div>
         </div>
@@ -2297,38 +2399,122 @@ export default function PosPage() {
       <div className="px-3 py-2 bg-white border-t border-slate-200 shrink-0 flex items-stretch gap-2.5">
         {/* Left Column: Modules & Action Buttons (Aligned with Product Catalog) */}
         <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
-          {/* Module Cards Row */}
-          <div className="grid grid-cols-7 gap-1.5">
-            {[
-              { icon: Building2, title: "Multi-Branch", sub: `${branchesCount} Branches`, sub2: "Sync Enabled", color: "from-violet-400 to-indigo-400" },
-              { icon: Package, title: "Central Warehouse", sub: tenantInfo?.warehouse?.name || "Main Warehouse", sub2: "Stock: 85%", color: "from-blue-500 to-blue-600" },
-              { icon: Briefcase, title: "Accounting", sub: "Today's Collection", sub2: fmt(todayCollection), color: "from-emerald-500 to-emerald-600" },
-              { icon: Users, title: "HR", sub: "Total Employees", sub2: String(employeesCount), color: "from-amber-500 to-amber-600" },
-              { icon: PieChart, title: "BI Dashboard", sub: "Sales vs Target", sub2: "Analyzing...", color: "from-cyan-500 to-cyan-600" },
-              { icon: Bot, title: "AI Assistant", sub: "Smart Suggestion", sub2: "Active", color: "from-rose-500 to-rose-600" },
-              { icon: Network, title: "Franchise", sub: "Active Outlets", sub2: "Active", color: "from-indigo-400 to-violet-400" },
-            ].map((mod, i) => (
-              <div
-                key={i}
-                onClick={() => {
-                  if (mod.title === "AI Assistant") setShowAiModal(true);
-                }}
-                className={cn(
-                  "flex items-center gap-1.5 p-1.5 rounded-sm bg-slate-50/70 border border-slate-200/80 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer min-w-0 group",
-                  mod.title === "AI Assistant" && "ring-1 ring-violet-300/50 bg-violet-50/30"
-                )}
-              >
-                <div className={cn("p-1.5 rounded-sm bg-gradient-to-br text-white shrink-0 shadow-2xs group-hover:scale-110 transition-transform duration-200", mod.color)}>
-                  <mod.icon size={13} />
-                </div>
-                <div className="leading-tight min-w-0 flex-1 truncate">
-                  <span className="text-[10px] font-bold text-gray-600 block truncate">{mod.title}</span>
-                  <span className="text-[9px] font-medium text-slate-500 block truncate">{mod.sub}</span>
-                  <span className="text-[9px] font-bold text-violet-500 block truncate">{mod.sub2}</span>
-                </div>
+          {/* Module Cards Row (Live Enterprise Telemetry & Interactive Drill-down) */}
+          {(() => {
+            const totalBranchCount = branchesList.length || branchesCount;
+            const activeWarehouseName = tenantInfo?.warehouse?.name || warehousesList[0]?.name || "Main Warehouse";
+            const inStockSkus = products.filter((p) => Number(p.stockQty ?? 0) > 0).length;
+            const lowStockSkus = products.filter((p) => Number(p.stockQty ?? 0) <= 5).length;
+            const stockHealthPct = products.length > 0 ? Math.round((inStockSkus / products.length) * 100) : 0;
+            const biPct =
+              biTargetData?.targetRevenue > 0
+                ? Math.min(999, Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100))
+                : null;
+            const biStatusText = biTargetData?.status
+              ? String(biTargetData.status).replace(/_/g, " ")
+              : "";
+            const activeFranchisesCount = franchisesList.filter(
+              (f) => String(f?.status || "ACTIVE").toUpperCase() === "ACTIVE"
+            ).length;
+
+            const enterpriseModules: {
+              key: "branch" | "warehouse" | "accounting" | "hr" | "bi" | "ai" | "franchise";
+              icon: any;
+              title: string;
+              sub: string;
+              sub2: string;
+              color: string;
+            }[] = [
+              {
+                key: "branch",
+                icon: Building2,
+                title: "Multi-Branch",
+                sub: `${totalBranchCount} ${totalBranchCount === 1 ? "Branch" : "Branches"}`,
+                sub2: tenantInfo?.branch?.name || branchesList[0]?.name || (online ? "Sync Active" : "Offline"),
+                color: "from-violet-400 to-indigo-400",
+              },
+              {
+                key: "warehouse",
+                icon: Package,
+                title: "Central Warehouse",
+                sub: activeWarehouseName,
+                sub2: products.length > 0 ? `Stock: ${stockHealthPct}% (${inStockSkus}/${products.length})` : `${warehousesList.length || 1} Warehouse`,
+                color: "from-blue-500 to-blue-600",
+              },
+              {
+                key: "accounting",
+                icon: Briefcase,
+                title: "Accounting",
+                sub: todayDue > 0 ? `Due: ${fmt(todayDue)}` : "Today's Collection",
+                sub2: fmt(todayCollection),
+                color: "from-emerald-500 to-emerald-600",
+              },
+              {
+                key: "hr",
+                icon: Users,
+                title: "HR",
+                sub: "Total Employees",
+                sub2: `${employeesCount} Staff`,
+                color: "from-amber-500 to-amber-600",
+              },
+              {
+                key: "bi",
+                icon: PieChart,
+                title: "BI Dashboard",
+                sub: "Sales vs Target",
+                sub2: biPct !== null ? `${biPct}% · ${biStatusText}` : fmt(todaySales),
+                color: "from-cyan-500 to-cyan-600",
+              },
+              {
+                key: "ai",
+                icon: Bot,
+                title: "AI Assistant",
+                sub: "Smart Suggestion",
+                sub2: lowStockSkus > 0 ? `${lowStockSkus} Stock Alert${lowStockSkus > 1 ? "s" : ""}` : `${aiRecommendations.length} Picks Ready`,
+                color: "from-rose-500 to-rose-600",
+              },
+              {
+                key: "franchise",
+                icon: Network,
+                title: "Franchise",
+                sub: `${franchisesList.length} ${franchisesList.length === 1 ? "Outlet" : "Outlets"}`,
+                sub2: `${activeFranchisesCount} Active`,
+                color: "from-indigo-400 to-violet-400",
+              },
+            ];
+
+            return (
+              <div className="grid grid-cols-7 gap-1.5">
+                {enterpriseModules.map((mod) => (
+                  <button
+                    key={mod.key}
+                    type="button"
+                    onClick={() => {
+                      if (mod.key === "ai") {
+                        setShowAiModal(true);
+                      } else {
+                        setActiveEnterpriseModal(mod.key);
+                      }
+                    }}
+                    title={`Open ${mod.title} details & actions`}
+                    className={cn(
+                      "flex items-center gap-1.5 p-1.5 rounded-sm bg-slate-50/70 border border-slate-200/80 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer min-w-0 group text-left",
+                      mod.key === "ai" && "ring-1 ring-violet-300/50 bg-violet-50/30"
+                    )}
+                  >
+                    <div className={cn("p-1.5 rounded-sm bg-gradient-to-br text-white shrink-0 shadow-2xs group-hover:scale-110 transition-transform duration-200", mod.color)}>
+                      <mod.icon size={13} />
+                    </div>
+                    <div className="leading-tight min-w-0 flex-1 truncate">
+                      <span className="text-[10px] font-bold text-gray-600 block truncate">{mod.title}</span>
+                      <span className="text-[9px] font-medium text-slate-500 block truncate">{mod.sub}</span>
+                      <span className="text-[9px] font-bold text-violet-600 block truncate">{mod.sub2}</span>
+                    </div>
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
+            );
+          })()}
 
           {/* Bottom Toolbar (8 Buttons spanning 100% of left column) */}
           <div className="grid grid-cols-8 gap-1.5">
@@ -2377,21 +2563,34 @@ export default function PosPage() {
               </div>
               <div className="min-w-0 border-l border-slate-200 pl-1">
                 <span className="text-[9px] text-slate-400 block font-medium">Items Sold</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">0</span>
+                <span className="text-xs font-extrabold text-gray-600 truncate block">{todayItemsSold}</span>
               </div>
             </div>
           </div>
 
-          {/* System Status Card with Radar Ping VFX */}
-          <div className="w-[145px] shrink-0 p-2.5 rounded-sm bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between shadow-2xs hover:border-emerald-300 hover:shadow-xs transition-all duration-200">
+          {/* System Status Card */}
+          <div className={cn(
+            "w-[145px] shrink-0 p-2.5 rounded-sm bg-slate-50/80 border flex flex-col justify-between shadow-2xs transition-all duration-200",
+            online ? "border-slate-200/80 hover:border-emerald-300" : "border-amber-300 bg-amber-50/50"
+          )}>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">System Status</span>
             <div className="flex items-center gap-1.5 mt-1">
               <div className="relative flex items-center justify-center w-2 h-2 shrink-0">
-                <span className="radar-ring" />
-                <span className="relative w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                {online && <span className="radar-ring" />}
+                <span className={cn("relative w-2 h-2 rounded-full shrink-0", online ? "bg-emerald-500" : "bg-amber-500")} />
               </div>
-              <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-              <span className="text-[11px] font-bold text-emerald-700 leading-tight truncate">All systems normal</span>
+              {online ? (
+                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+              ) : (
+                <WifiOff size={13} className="text-amber-600 shrink-0" />
+              )}
+              <span className={cn("text-[11px] font-bold leading-tight truncate", online ? "text-emerald-700" : "text-amber-700")}>
+                {!online
+                  ? "Offline Mode"
+                  : syncStatus.pendingCount > 0
+                    ? `Sync (${syncStatus.pendingCount})`
+                    : "All systems normal"}
+              </span>
             </div>
           </div>
         </div>
@@ -2753,8 +2952,8 @@ export default function PosPage() {
               </div>
 
               {/* Presets */}
-              <div className="grid grid-cols-5 gap-2 pt-1">
-                {[10, 20, 50, 100, 500].map((denom) => (
+              <div className="grid grid-cols-4 gap-2 pt-1">
+                {[10, 20, 50, 100, 200, 500, 1000, 2000].map((denom) => (
                   <button
                     key={denom}
                     type="button"
@@ -2764,7 +2963,7 @@ export default function PosPage() {
                     }}
                     className="rounded-sm border border-slate-200 bg-white py-1.5 text-xs font-bold text-gray-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-600 transition cursor-pointer"
                   >
-                    +৳{denom}
+                    +৳{denom >= 1000 ? `${denom / 1000}k` : denom}
                   </button>
                 ))}
               </div>
@@ -2989,153 +3188,240 @@ export default function PosPage() {
           {/* Tab 1: Smart Recommendations */}
           {aiModalTab === "recommendations" && (
             <div className="space-y-2.5">
+              {aiDiscountSugg && (
+                <div className="flex items-center justify-between gap-2 rounded-sm border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-emerald-800 truncate">{aiDiscountSugg.title}</p>
+                    <p className="text-[10.5px] text-emerald-700 truncate">{aiDiscountSugg.reason}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const amt = Number(aiDiscountSugg.savings || Math.round(subtotal * (Number(aiDiscountSugg.discountPct || 0) / 100) * 100) / 100);
+                      if (amt > 0) {
+                        setDiscountTotal(amt);
+                        toast.success(`Applied ${fmt(amt)} discount`);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    Apply ({fmt(Number(aiDiscountSugg.savings || 0))})
+                  </button>
+                </div>
+              )}
+
               <div className="flex items-center justify-between text-xs text-slate-500 px-1">
                 <span>
                   {cart.length > 0
-                    ? "Contextual suggestions matching current customer's cart:"
-                    : "Top trending products today with highest conversion:"}
+                    ? "Co-purchased & impulse items matching current cart:"
+                    : "Top in-stock items ready for 1-click checkout:"}
                 </span>
                 <span className="text-violet-600 font-bold text-[11px]">1-Click Add to Cart</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[46vh] overflow-y-auto p-0.5">
-                {aiRecommendations.map((p) => {
-                  const price = Number(p.sellingPrice);
-                  const inOrder = cart.find(i => i.productId === p.id || i.name === p.name);
-                  return (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between p-3 rounded-sm border border-slate-200 bg-white hover:border-violet-300 hover:shadow-xs transition-all group"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-12 h-12 rounded-sm bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0">
-                          {(p as any).imageUrl || (p as any).image ? (
-                            <img src={(p as any).imageUrl || (p as any).image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                          ) : (
-                            <Package size={20} className="text-slate-300" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[9px] font-extrabold text-violet-700 bg-violet-50 px-1.5 py-0.2 rounded-sm border border-violet-200">
-                              {(p as any).matchScore || 92}% Match
-                            </span>
-                            <span className="text-[10px] text-slate-400 font-mono">Stock: {p.stockQty ?? 45}</span>
+              {(() => {
+                const displayRecs =
+                  aiBackendRecs.length > 0
+                    ? aiBackendRecs
+                        .map((r: any) => {
+                          const matched = products.find((p) => p.id === r.productId);
+                          return matched
+                            ? { ...matched, matchReason: r.upsellMessage || r.upsellType, matchScore: r.upsellType === "FREQUENTLY_BOUGHT_TOGETHER" ? 96 : 89 }
+                            : null;
+                        })
+                        .filter(Boolean) as typeof aiRecommendations
+                    : aiRecommendations;
+                const finalRecs = displayRecs.length > 0 ? displayRecs : aiRecommendations;
+
+                return finalRecs.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">No catalog items available for recommendations yet.</div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[46vh] overflow-y-auto p-0.5">
+                    {finalRecs.map((p) => {
+                      const price = Number(p.sellingPrice);
+                      const inOrder = cart.find(i => i.productId === p.id || i.name === p.name);
+                      return (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between p-3 rounded-sm border border-slate-200 bg-white hover:border-violet-300 hover:shadow-xs transition-all group"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className="w-12 h-12 rounded-sm bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0">
+                              {(p as any).imageUrl || (p as any).image ? (
+                                <img src={(p as any).imageUrl || (p as any).image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                              ) : (
+                                <Package size={20} className="text-slate-300" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[9px] font-extrabold text-violet-700 bg-violet-50 px-1.5 py-0.2 rounded-sm border border-violet-200">
+                                  {(p as any).matchScore || 90}% Match
+                                </span>
+                                <span className="text-[10px] text-slate-400 font-mono">Stock: {Number(p.stockQty ?? 0)}</span>
+                              </div>
+                              <p className="text-xs font-bold text-gray-600 truncate leading-tight mt-0.5" title={p.name}>{p.name}</p>
+                              <p className="text-[11px] text-violet-700 font-extrabold">{fmt(price)}</p>
+                            </div>
                           </div>
-                          <p className="text-xs font-bold text-gray-600 truncate leading-tight mt-0.5" title={p.name}>{p.name}</p>
-                          <p className="text-[11px] text-violet-700 font-extrabold">{fmt(price)}</p>
+
+                          <button
+                            onClick={() => {
+                              addProduct(p);
+                              toast.success(`Added ${p.name} to order!`);
+                            }}
+                            className="ml-2 px-3 py-1.5 rounded-sm bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold flex items-center gap-1 shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
+                          >
+                            <Plus size={13} />
+                            <span>{inOrder ? `Add (${inOrder.qty})` : "Add"}</span>
+                          </button>
                         </div>
-                      </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
 
-                      <button
-                        onClick={() => {
-                          addProduct(p);
-                          toast.success(`Added ${p.name} to order!`);
-                        }}
-                        className="ml-2 px-3 py-1.5 rounded-sm bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-600 hover:to-indigo-600 text-white text-xs font-bold flex items-center gap-1 shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
-                      >
-                        <Plus size={13} />
-                        <span>{inOrder ? `Add (${inOrder.qty})` : "Add"}</span>
-                      </button>
+          {/* Tab 2: Live Stock & Demand Predictions */}
+          {aiModalTab === "predictions" && (() => {
+            const outOfStockList = products.filter((p) => Number(p.stockQty ?? 0) <= 0);
+            const lowStockList = products
+              .filter((p) => Number(p.stockQty ?? 0) > 0 && Number(p.stockQty ?? 0) <= 10)
+              .sort((a, b) => Number(a.stockQty ?? 0) - Number(b.stockQty ?? 0));
+            const healthyList = products.filter((p) => Number(p.stockQty ?? 0) > 10);
+            const healthPct = products.length > 0 ? Math.round((healthyList.length / products.length) * 100) : 0;
+            const mostUrgent = outOfStockList[0] || lowStockList[0];
+
+            return (
+              <div className="space-y-3 max-h-[46vh] overflow-y-auto p-0.5">
+                {mostUrgent ? (
+                  <div className="p-3 rounded-sm border border-rose-200 bg-rose-50/60 flex items-start gap-3">
+                    <div className="p-2 rounded-sm bg-rose-100 text-rose-600 shrink-0">
+                      <AlertTriangle size={18} />
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Stock & Demand Predictions */}
-          {aiModalTab === "predictions" && (
-            <div className="space-y-3 max-h-[46vh] overflow-y-auto p-0.5">
-              {/* Critical Alert */}
-              <div className="p-3 rounded-sm border border-rose-200 bg-rose-50/60 flex items-start gap-3">
-                <div className="p-2 rounded-sm bg-rose-100 text-rose-600 shrink-0">
-                  <AlertTriangle size={18} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-rose-800">Critical Stockout Warning</h4>
-                    <span className="text-[9px] font-bold text-rose-700 bg-rose-200/80 px-1.5 py-0.5 rounded-sm">High Urgency</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-xs font-bold text-rose-800">Inventory Reorder Alert</h4>
+                        <span className="text-[9px] font-bold text-rose-700 bg-rose-200/80 px-1.5 py-0.5 rounded-sm shrink-0">
+                          {outOfStockList.length} Out · {lowStockList.length} Low
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-rose-700 mt-0.5">
+                        <strong>{mostUrgent.name}</strong> has <strong>{Number(mostUrgent.stockQty ?? 0)} {mostUrgent.unit || "pcs"}</strong> remaining
+                        {lowStockList.length + outOfStockList.length > 1
+                          ? ` (${lowStockList.length + outOfStockList.length} SKUs total need replenishment)`
+                          : ""}.
+                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAiModal(false);
+                            router.push("/purchasing/orders");
+                          }}
+                          className="px-2.5 py-1 rounded-sm bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-2xs active:scale-95 transition cursor-pointer"
+                        >
+                          Open Purchase Orders
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAiModal(false);
+                            setActiveEnterpriseModal("warehouse");
+                          }}
+                          className="px-2.5 py-1 rounded-sm bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 text-[11px] font-bold cursor-pointer"
+                        >
+                          View All Low Stock
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-rose-700 mt-0.5">
-                    <strong>Pure Life Water 1.5L</strong> is selling at <strong>4.2 units/hr</strong>. Current stock is expected to deplete in <strong>~2.5 hours</strong>.
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <button
-                      onClick={() => toast.success("Restock requisition sent to Central Warehouse!")}
-                      className="px-2.5 py-1 rounded-sm bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shadow-2xs active:scale-95 transition cursor-pointer"
-                    >
-                      Trigger Reorder Requisition
-                    </button>
-                    <span className="text-[10px] text-rose-600 font-medium">Reorder Qty: 48 pcs recommended</span>
+                ) : (
+                  <div className="p-3 rounded-sm border border-emerald-200 bg-emerald-50/60 flex items-center gap-3">
+                    <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+                    <span className="text-xs font-bold text-emerald-800">All {products.length} catalog SKUs currently have sufficient stock (&gt;10 units).</span>
+                  </div>
+                )}
+
+                {biTargetData && (
+                  <div className="p-3 rounded-sm border border-violet-200 bg-violet-50/50 flex items-start gap-3">
+                    <div className="p-2 rounded-sm bg-violet-100 text-violet-600 shrink-0">
+                      <TrendingUp size={18} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="text-xs font-bold text-violet-800">Monthly Target Forecast</h4>
+                        <span className="text-[9px] font-bold text-violet-700 bg-violet-200/80 px-1.5 py-0.5 rounded-sm">
+                          {String(biTargetData.status || "ON_TRACK").replace(/_/g, " ")}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        Projected revenue: <strong>{fmt(Number(biTargetData.projectedRevenue || 0))}</strong> vs target{" "}
+                        <strong>{fmt(Number(biTargetData.targetRevenue || 0))}</strong> ({Number(biTargetData.daysRemaining || 0)} days left).
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-3 rounded-sm border border-emerald-200 bg-emerald-50/50 flex items-start gap-3">
+                  <div className="p-2 rounded-sm bg-emerald-100 text-emerald-600 shrink-0">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-emerald-800">Catalog Stock Health</h4>
+                      <span className="text-[9px] font-bold text-emerald-700 bg-emerald-200/80 px-1.5 py-0.5 rounded-sm">{healthPct}% Healthy</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-0.5">
+                      {healthyList.length} of {products.length} active SKUs in {tenantInfo?.warehouse?.name || "Main Warehouse"} have buffer stock (&gt;10 units).
+                    </p>
                   </div>
                 </div>
               </div>
+            );
+          })()}
 
-              {/* Demand Surge */}
-              <div className="p-3 rounded-sm border border-violet-200 bg-violet-50/50 flex items-start gap-3">
-                <div className="p-2 rounded-sm bg-violet-100 text-violet-600 shrink-0">
-                  <TrendingUp size={18} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-violet-800">Beverages Category Surge</h4>
-                    <span className="text-[9px] font-bold text-violet-700 bg-violet-200/80 px-1.5 py-0.5 rounded-sm">+38% Demand</span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 mt-0.5">
-                    Historical customer traffic indicates afternoon beverage spike. Ensure cold beverage display chillers are fully stocked.
-                  </p>
-                </div>
-              </div>
-
-              {/* Optimal Stock */}
-              <div className="p-3 rounded-sm border border-emerald-200 bg-emerald-50/50 flex items-start gap-3">
-                <div className="p-2 rounded-sm bg-emerald-100 text-emerald-600 shrink-0">
-                  <CheckCircle2 size={18} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-bold text-emerald-800">Optimal Stock Health</h4>
-                    <span className="text-[9px] font-bold text-emerald-700 bg-emerald-200/80 px-1.5 py-0.5 rounded-sm">94% Stable</span>
-                  </div>
-                  <p className="text-[11px] text-slate-600 mt-0.5">
-                    Central Warehouse stock synchronization active. 142 SKUs have sufficient buffer for next 7 days.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 3: Store Intelligence & Summary */}
+          {/* Tab 3: Live Store Intelligence & Summary */}
           {aiModalTab === "summary" && (
             <div className="space-y-3 max-h-[46vh] overflow-y-auto p-0.5">
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Predicted Peak Rush</span>
-                  <span className="text-sm font-extrabold text-gray-600 mt-0.5 block">5:30 PM - 8:30 PM</span>
-                  <span className="text-[9px] text-emerald-600 font-semibold block mt-1">Est. 45+ Customers/hr</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Today&apos;s Revenue</span>
+                  <span className="text-sm font-extrabold text-gray-600 mt-0.5 block">{fmt(todaySales)}</span>
+                  <span className="text-[9px] text-emerald-600 font-semibold block mt-1">{todayTxCount} completed bills</span>
                 </div>
                 <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Upsell Opportunity</span>
-                  <span className="text-sm font-extrabold text-violet-700 mt-0.5 block">+18.2% Basket Size</span>
-                  <span className="text-[9px] text-violet-500 font-semibold block mt-1">Pairing Snacks with Drinks</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Avg. Basket</span>
+                  <span className="text-sm font-extrabold text-violet-700 mt-0.5 block">{fmt(avgSale)}</span>
+                  <span className="text-[9px] text-violet-500 font-semibold block mt-1">{todayItemsSold} units sold today</span>
                 </div>
                 <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Cashier Speed</span>
-                  <span className="text-sm font-extrabold text-emerald-700 mt-0.5 block">42 sec / checkout</span>
-                  <span className="text-[9px] text-emerald-600 font-semibold block mt-1">Top 5% Performance</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase block">Daily Run Rate</span>
+                  <span className="text-sm font-extrabold text-emerald-700 mt-0.5 block">
+                    {fmt(Number(biTargetData?.dailyCurrentRunRate || todaySales))}
+                  </span>
+                  <span className="text-[9px] text-emerald-600 font-semibold block mt-1">
+                    {biTargetData?.daysRemaining !== undefined ? `${biTargetData.daysRemaining}d remaining` : "Live Rate"}
+                  </span>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-sm border border-slate-200 bg-white space-y-2">
                 <h4 className="text-xs font-bold text-gray-600 flex items-center gap-1.5">
                   <Sparkles size={14} className="text-violet-500" />
-                  <span>AI Cashier Action Recommendations</span>
+                  <span>Live AI Store Insights</span>
                 </h4>
                 <ul className="text-xs text-slate-600 space-y-1.5 pl-4 list-disc">
-                  <li>Suggest <strong>Coca Cola 500ml</strong> when customer orders snack items (78% take rate).</li>
-                  <li>Mention <strong>F8 (Save & Hold)</strong> for multi-cart customers during queue congestion.</li>
-                  <li>Customer loyalty points redemption active for registered walk-in members.</li>
+                  {biTargetData?.recommendation && <li>{biTargetData.recommendation}</li>}
+                  <li>
+                    Catalog covers <strong>{Math.max(0, categories.length - 1)} categories</strong> and <strong>{products.length} SKUs</strong> across{" "}
+                    <strong>{branchesList.length || branchesCount} branch{(branchesList.length || branchesCount) !== 1 ? "es" : ""}</strong>.
+                  </li>
+                  <li>
+                    Use <strong>Hold ({shortcuts.hold})</strong> &amp; <strong>Resume ({shortcuts.resume})</strong> to serve multiple queue customers smoothly.
+                  </li>
                 </ul>
               </div>
             </div>
@@ -3144,17 +3430,404 @@ export default function PosPage() {
           {/* Modal Footer */}
           <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
             <span className="text-[11px] text-slate-400 font-medium">
-              Enterprise AI POS Engine &bull; Auto-learning active
+              Enterprise AI POS Engine &bull; {online ? "Connected" : "Offline"}
             </span>
-            <button
-              onClick={() => setShowAiModal(false)}
-              className="px-4 py-1.5 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-gray-600 font-bold text-xs transition cursor-pointer shadow-2xs"
-            >
-              Close
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAiModal(false);
+                  router.push("/ai");
+                }}
+                className="px-3 py-1.5 rounded-sm bg-violet-50 border border-violet-200 text-violet-700 hover:bg-violet-100 font-bold text-xs transition cursor-pointer flex items-center gap-1"
+              >
+                <span>Open AI Hub</span>
+                <ArrowUpRight size={13} />
+              </button>
+              <button
+                onClick={() => setShowAiModal(false)}
+                className="px-4 py-1.5 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-gray-600 font-bold text-xs transition cursor-pointer shadow-2xs"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       </CustomModal>
+
+      {/* ── ENTERPRISE MODULES DRILL-DOWN MODAL ── */}
+      {(() => {
+        const modalConfig: Record<
+          Exclude<typeof activeEnterpriseModal, null>,
+          { title: string; subtitle: string; icon: any; route: string; routeLabel: string }
+        > = {
+          branch: {
+            title: "Multi-Branch Network",
+            subtitle: `${branchesList.length || branchesCount} branches connected · Select active terminal branch`,
+            icon: <Building2 size={18} />,
+            route: "/branches",
+            routeLabel: "Open Branches Module",
+          },
+          warehouse: {
+            title: "Central Warehouse & Inventory",
+            subtitle: `${warehousesList.length || 1} warehouse(s) · ${products.length} active SKUs`,
+            icon: <Package size={18} />,
+            route: "/warehouses",
+            routeLabel: "Open Warehouses",
+          },
+          accounting: {
+            title: "Accounting & Today's Cash Flow",
+            subtitle: `Collection ${fmt(todayCollection)} · Receivables ${fmt(todayDue)}`,
+            icon: <Briefcase size={18} />,
+            route: "/accounting",
+            routeLabel: "Open Accounting Ledger",
+          },
+          hr: {
+            title: "HR & Active Staff Directory",
+            subtitle: `${employeesCount} total employee${employeesCount !== 1 ? "s" : ""}`,
+            icon: <Users size={18} />,
+            route: "/hrm",
+            routeLabel: "Open HRM Portal",
+          },
+          bi: {
+            title: "BI Sales vs Target Analytics",
+            subtitle: "Live revenue pacing & monthly projection",
+            icon: <PieChart size={18} />,
+            route: "/reports",
+            routeLabel: "Open BI Reports",
+          },
+          franchise: {
+            title: "Franchise Outlets Network",
+            subtitle: `${franchisesList.length} registered franchise outlet${franchisesList.length !== 1 ? "s" : ""}`,
+            icon: <Network size={18} />,
+            route: "/franchise",
+            routeLabel: "Open Franchise Hub",
+          },
+        };
+        const cfg = activeEnterpriseModal ? modalConfig[activeEnterpriseModal] : null;
+        if (!cfg || !activeEnterpriseModal) return null;
+
+        const outOfStockCount = products.filter((p) => Number(p.stockQty ?? 0) <= 0).length;
+        const lowStockItems = products
+          .filter((p) => Number(p.stockQty ?? 0) <= 5)
+          .sort((a, b) => Number(a.stockQty ?? 0) - Number(b.stockQty ?? 0))
+          .slice(0, 8);
+        const biPct =
+          biTargetData?.targetRevenue > 0
+            ? Math.min(100, Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100))
+            : 0;
+
+        return (
+          <CustomModal
+            open={!!activeEnterpriseModal}
+            onClose={() => setActiveEnterpriseModal(null)}
+            title={cfg.title}
+            subtitle={cfg.subtitle}
+            icon={cfg.icon}
+            size="xl"
+          >
+            <div className="space-y-4">
+              {activeEnterpriseModal === "branch" && (
+                <div className="space-y-2.5 max-h-[52vh] overflow-y-auto">
+                  {branchesList.length === 0 ? (
+                    <p className="text-xs text-slate-400 text-center py-6">No branches returned from server.</p>
+                  ) : (
+                    branchesList.map((b: any) => {
+                      const isActiveBranch = tenantInfo?.branch?.id === b.id;
+                      const linkedWh = Array.isArray(b.warehouses) && b.warehouses.length > 0 ? b.warehouses[0] : null;
+                      return (
+                        <div
+                          key={b.id}
+                          className={cn(
+                            "flex items-center justify-between p-3 rounded-sm border transition",
+                            isActiveBranch ? "border-violet-400 bg-violet-50/70" : "border-slate-200 bg-white hover:border-violet-200"
+                          )}
+                        >
+                          <div className="min-w-0 pr-3">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-gray-700">{b.name}</span>
+                              {b.code && (
+                                <span className="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded-sm text-slate-500">
+                                  {b.code}
+                                </span>
+                              )}
+                              {isActiveBranch && (
+                                <span className="text-[9px] font-bold bg-violet-600 text-white px-2 py-0.5 rounded-full">
+                                  Active in POS
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-3 text-[11px] text-slate-500 mt-1">
+                              <span>Warehouses: {b._count?.warehouses ?? b.warehouses?.length ?? 0}</span>
+                              <span>Users: {b._count?.userAccounts ?? 0}</span>
+                              <span>Devices: {b._count?.devices ?? 0}</span>
+                              {b.address && <span className="truncate max-w-[200px]">{b.address}</span>}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTenantInfo({
+                                branch: { id: b.id, name: b.name },
+                                warehouse: linkedWh ? { id: linkedWh.id, name: linkedWh.name } : tenantInfo?.warehouse || null,
+                              });
+                              toast.success(`Switched POS context to ${b.name}`);
+                            }}
+                            disabled={isActiveBranch}
+                            className={cn(
+                              "px-3 py-1.5 rounded-sm text-xs font-bold shrink-0 cursor-pointer transition",
+                              isActiveBranch
+                                ? "bg-violet-100 text-violet-700 cursor-default"
+                                : "bg-violet-600 hover:bg-violet-700 text-white"
+                            )}
+                          >
+                            {isActiveBranch ? "Current" : "Set Active"}
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {activeEnterpriseModal === "warehouse" && (
+                <div className="space-y-3 max-h-[55vh] overflow-y-auto">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Total Catalog SKUs</span>
+                      <span className="text-lg font-black text-gray-700">{products.length}</span>
+                    </div>
+                    <div className="p-3 rounded-sm bg-amber-50 border border-amber-200">
+                      <span className="text-[10px] font-bold text-amber-700 uppercase block">Low Stock (&le;5)</span>
+                      <span className="text-lg font-black text-amber-700">{products.filter((p) => Number(p.stockQty ?? 0) > 0 && Number(p.stockQty ?? 0) <= 5).length}</span>
+                    </div>
+                    <div className="p-3 rounded-sm bg-rose-50 border border-rose-200">
+                      <span className="text-[10px] font-bold text-rose-700 uppercase block">Out of Stock</span>
+                      <span className="text-lg font-black text-rose-700">{outOfStockCount}</span>
+                    </div>
+                  </div>
+
+                  {warehousesList.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Connected Warehouses</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {warehousesList.map((w: any) => (
+                          <div key={w.id} className="p-2.5 rounded-sm border border-slate-200 bg-white flex items-center justify-between">
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-gray-700 truncate">{w.name}</p>
+                              <p className="text-[10px] text-slate-400">{w.branch?.name || "Main Branch"} · {w.code}</p>
+                            </div>
+                            <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm border border-blue-200 shrink-0">
+                              {w._count?.stockRows ?? 0} SKUs
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Low &amp; Zero Stock Items</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveEnterpriseModal(null);
+                          router.push("/purchasing/orders");
+                        }}
+                        className="text-[11px] font-bold text-violet-600 hover:underline cursor-pointer"
+                      >
+                        Create Purchase Order &rarr;
+                      </button>
+                    </div>
+                    {lowStockItems.length === 0 ? (
+                      <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-sm">All items are well stocked (&gt;5 units).</p>
+                    ) : (
+                      <div className="divide-y divide-slate-100 border border-slate-200 rounded-sm bg-white">
+                        {lowStockItems.map((p) => (
+                          <div key={p.id} className="flex items-center justify-between px-3 py-2 text-xs">
+                            <div className="min-w-0 pr-2">
+                              <p className="font-bold text-gray-700 truncate">{p.name}</p>
+                              <p className="text-[10px] text-slate-400 font-mono">SKU: {p.sku || "—"}</p>
+                            </div>
+                            <span className={cn("font-bold px-2 py-0.5 rounded-sm text-[11px] shrink-0", Number(p.stockQty ?? 0) <= 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>
+                              {Number(p.stockQty ?? 0)} {p.unit || "pcs"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {activeEnterpriseModal === "accounting" && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Gross Sales Today</span>
+                      <span className="text-base font-black text-gray-700">{fmt(todaySales)}</span>
+                    </div>
+                    <div className="p-3 rounded-sm bg-emerald-50 border border-emerald-200">
+                      <span className="text-[10px] font-bold text-emerald-700 uppercase block">Collected / Paid</span>
+                      <span className="text-base font-black text-emerald-700">{fmt(todayCollection)}</span>
+                    </div>
+                    <div className="p-3 rounded-sm bg-amber-50 border border-amber-200">
+                      <span className="text-[10px] font-bold text-amber-700 uppercase block">Receivable / Due</span>
+                      <span className="text-base font-black text-amber-700">{fmt(todayDue)}</span>
+                    </div>
+                    <div className="p-3 rounded-sm bg-violet-50 border border-violet-200">
+                      <span className="text-[10px] font-bold text-violet-700 uppercase block">Avg Transaction</span>
+                      <span className="text-base font-black text-violet-700">{fmt(avgSale)}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-sm border border-slate-200 bg-slate-50 text-xs">
+                    <div>
+                      <p className="font-bold text-gray-700">Cash Register &amp; Ledger Sync</p>
+                      <p className="text-[11px] text-slate-500">{todayTxCount} transactions &middot; {todayItemsSold} total items sold today</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveEnterpriseModal(null);
+                        router.push("/cash-register");
+                      }}
+                      className="px-3 py-1.5 rounded-sm bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-gray-700 cursor-pointer"
+                    >
+                      Cash Register
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeEnterpriseModal === "hr" && (
+                <div className="space-y-2 max-h-[52vh] overflow-y-auto">
+                  {employeesList.length === 0 ? (
+                    <p className="text-xs text-slate-500 text-center py-6">
+                      Active system accounts: {employeesCount}. Open HRM Portal to manage staff records.
+                    </p>
+                  ) : (
+                    employeesList.map((emp: any) => {
+                      const fullName = `${emp.firstName || ""} ${emp.lastName || ""}`.trim() || emp.name || "Employee";
+                      return (
+                        <div key={emp.id} className="flex items-center justify-between p-3 rounded-sm border border-slate-200 bg-white">
+                          <div className="min-w-0 pr-2">
+                            <p className="text-xs font-bold text-gray-700 truncate">{fullName}</p>
+                            <p className="text-[10.5px] text-slate-500 truncate">
+                              {emp.employeeNo || "Staff"} &middot; {emp.designation?.name || emp.role || "General"} &middot; {emp.department?.name || emp.branch?.name || "Main"}
+                            </p>
+                          </div>
+                          <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-sm shrink-0", String(emp.status || "ACTIVE").toUpperCase() === "ACTIVE" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500")}>
+                            {emp.status || "ACTIVE"}
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {activeEnterpriseModal === "bi" && (
+                <div className="space-y-3">
+                  <div className="p-4 rounded-sm border border-cyan-200 bg-gradient-to-br from-cyan-50/60 to-white space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-gray-600">Monthly Target Progress</span>
+                      <span className="font-black text-cyan-700">{biPct}% Achieved</span>
+                    </div>
+                    <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                      <div className="h-full bg-gradient-to-r from-cyan-500 to-violet-500 transition-all" style={{ width: `${biPct}%` }} />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">Current Month Rev</span>
+                        <span className="font-black text-gray-700">{fmt(Number(biTargetData?.currentRevenue || 0))}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">Monthly Target</span>
+                        <span className="font-black text-gray-700">{fmt(Number(biTargetData?.targetRevenue || 0))}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">Projected Month-End</span>
+                        <span className="font-black text-cyan-700">{fmt(Number(biTargetData?.projectedRevenue || 0))}</span>
+                      </div>
+                    </div>
+                  </div>
+                  {biTargetData?.recommendation && (
+                    <div className="p-3 rounded-sm border border-slate-200 bg-slate-50 text-xs text-slate-600">
+                      <span className="font-bold text-gray-700">Recommendation: </span>
+                      {biTargetData.recommendation}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeEnterpriseModal === "franchise" && (
+                <div className="space-y-2 max-h-[52vh] overflow-y-auto">
+                  {franchisesList.length === 0 ? (
+                    <p className="text-xs text-slate-400 text-center py-6">No franchise outlets registered yet.</p>
+                  ) : (
+                    franchisesList.map((f: any) => (
+                      <div key={f.id} className="flex items-center justify-between p-3 rounded-sm border border-slate-200 bg-white">
+                        <div className="min-w-0 pr-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-gray-700 truncate">{f.name}</span>
+                            <span className="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded-sm text-slate-500">{f.code}</span>
+                          </div>
+                          <p className="text-[10.5px] text-slate-500 mt-0.5">
+                            Branches: {f._count?.branches ?? f.branches?.length ?? 0} &middot; Royalty: {Number(f.royaltyPct ?? 0)}% &middot; Balance: {fmt(Number(f.outstandingBalance ?? 0))}
+                          </p>
+                        </div>
+                        <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-sm shrink-0", String(f.status || "ACTIVE").toUpperCase() === "ACTIVE" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500")}>
+                          {f.status || "ACTIVE"}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void loadData();
+                    toast.info("Refreshing live system data...");
+                  }}
+                  className="px-3 py-1.5 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw size={12} /> Refresh Data
+                </button>
+                <div className="flex items-center gap-2">
+                  {activeEnterpriseModal === "franchise" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveEnterpriseModal(null);
+                        router.push("/franchise/pos");
+                      }}
+                      className="px-3 py-1.5 rounded-sm border border-violet-200 bg-violet-50 hover:bg-violet-100 text-xs font-bold text-violet-700 cursor-pointer"
+                    >
+                      Open Franchise POS
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = cfg.route;
+                      setActiveEnterpriseModal(null);
+                      router.push(target);
+                    }}
+                    className="px-4 py-1.5 rounded-sm bg-gradient-to-r from-violet-600 to-indigo-500 hover:from-violet-700 hover:to-indigo-600 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs"
+                  >
+                    <span>{cfg.routeLabel}</span>
+                    <ArrowUpRight size={13} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </CustomModal>
+        );
+      })()}
 
       {/* Recent Orders Modal */}
       <CustomModal open={showRecentOrders} onClose={() => setShowRecentOrders(false)} title="Recent Orders" size="lg">

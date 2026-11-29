@@ -291,10 +291,11 @@ export function WholesalePOSLeftPanel({
             style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
           >
             <CustomCheckbox
+              darkMode={darkMode}
               label={
                 <span
-                  className="text-[11px] font-bold whitespace-nowrap"
-                  style={{ color: darkText }}
+                  className={cn("text-[11px] font-bold whitespace-nowrap", darkMode ? "text-slate-200" : "")}
+                  style={darkMode ? undefined : { color: darkText }}
                 >
                   Low Stock Only
                 </span>
@@ -341,6 +342,7 @@ export function WholesalePOSLeftPanel({
               variant={viewMode === "grid" ? "primary" : "ghost"}
               themeColor="blue"
               size="xs"
+              darkMode={darkMode}
               onClick={() => setViewMode("grid")}
               className={cn(
                 "!h-7 !w-7 !rounded-sm !px-0 cursor-pointer",
@@ -355,6 +357,7 @@ export function WholesalePOSLeftPanel({
               variant={viewMode === "list" ? "primary" : "ghost"}
               themeColor="blue"
               size="xs"
+              darkMode={darkMode}
               onClick={() => setViewMode("list")}
               className={cn(
                 "!h-7 !w-7 !rounded-sm !px-0 cursor-pointer",

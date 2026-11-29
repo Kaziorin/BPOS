@@ -1023,7 +1023,7 @@ async def list_repair_tickets(
         params["q"] = f"%{search}%"
     off = max(page - 1, 0) * limit
     rows = rows_to_dicts((await db.execute(text(
-        f"SELECT t.*, c.name AS customerName, c.phone AS customerPhone, p.name AS productName "
+        f"SELECT t.*, COALESCE(c.name, 'Walk-in Customer') AS customerName, c.phone AS customerPhone, p.name AS productName "
         f"FROM repair_tickets t "
         f"LEFT JOIN customers c ON c.id = t.customerId "
         f"LEFT JOIN products p ON p.id = t.productId "
@@ -1038,9 +1038,7 @@ async def create_repair_ticket(
     body: dict, user: AuthUser = Depends(require_auth),
     tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db),
 ):
-    customer_id = body.get("customerId")
-    if not customer_id:
-        return err("customerId is required", 400)
+    customer_id = body.get("customerId") or None
     product_id = body.get("productId")
     serial_no = body.get("serialNo")
     # Warranty eligibility — serialized products still inside their warranty window.
@@ -1084,7 +1082,7 @@ async def get_repair_ticket(
     tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db),
 ):
     r = (await db.execute(text(
-        "SELECT t.*, c.name AS customerName, c.phone AS customerPhone, p.name AS productName "
+        "SELECT t.*, COALESCE(c.name, 'Walk-in Customer') AS customerName, c.phone AS customerPhone, p.name AS productName "
         "FROM repair_tickets t LEFT JOIN customers c ON c.id = t.customerId "
         "LEFT JOIN products p ON p.id = t.productId "
         "WHERE t.id=:id AND t.tenantId=:t"), {"id": ticketId, "t": tenantId})).first()
