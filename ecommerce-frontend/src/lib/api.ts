@@ -378,6 +378,11 @@ export const StorefrontAPI = {
     const res = await api.put("/account/addresses", { addresses });
     return res.data?.data || res.data;
   },
+
+  async cancelOrder(orderId: string) {
+    const res = await api.post(`/orders/${encodeURIComponent(orderId)}/cancel`);
+    return res.data?.data || res.data;
+  },
 };
 
 export default api;

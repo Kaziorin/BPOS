@@ -90,6 +90,43 @@ function AccountContent() {
 
   // Order history
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [cancelWindowMinutes, setCancelWindowMinutes] = useState<number>(15);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!orders.some((o) => (o.status || "").toUpperCase() === "PENDING")) return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [orders]);
+
+  const getRemainingCancelSeconds = (createdAt?: string) => {
+    if (!createdAt || cancelWindowMinutes <= 0) return 0;
+    const createdMs = new Date(createdAt).getTime();
+    if (Number.isNaN(createdMs)) return 0;
+    return Math.max(0, Math.floor((createdMs + cancelWindowMinutes * 60 * 1000 - nowMs) / 1000));
+  };
+
+  const formatCountdown = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    setCancellingOrderId(orderId);
+    try {
+      await StorefrontAPI.cancelOrder(orderId);
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, status: "CANCELLED" } : o))
+      );
+      toast.success("Order cancelled");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Could not cancel order");
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
 
   useEffect(() => {
     if (tabParam && ["profile", "address", "orders"].includes(tabParam)) {
@@ -117,6 +154,9 @@ function AccountContent() {
         }
         setAddresses(Array.isArray(data?.addresses) ? data.addresses : []);
         setOrders(Array.isArray(data?.orders) ? data.orders : []);
+        if (typeof data?.cancelWindowMinutes === "number") {
+          setCancelWindowMinutes(data.cancelWindowMinutes);
+        }
       })
       .catch(() => {
         setName(customer.name || "");
@@ -654,6 +694,9 @@ function AccountContent() {
                                     .join(", ")
                                 : "Order items";
 
+                            const remainingSeconds =
+                              statusNorm === "PENDING" ? getRemainingCancelSeconds(ord.createdAt) : 0;
+
                             return (
                               <tr key={ord.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
                                 <td className="py-4 pl-6 pr-4 font-mono font-bold !text-stone-800 whitespace-nowrap">
@@ -672,23 +715,42 @@ function AccountContent() {
                                   {itemSummary}
                                 </td>
                                 <td className="py-4 px-4 whitespace-nowrap">
-                                  <span
-                                    className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold capitalize ${badgeStyle}`}
-                                  >
-                                    {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
-                                  </span>
+                                  <div className="flex flex-col items-start gap-1">
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold capitalize ${badgeStyle}`}
+                                    >
+                                      {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
+                                    </span>
+                                    {remainingSeconds > 0 && (
+                                      <span className="text-[10px] font-semibold text-amber-700 tabular-nums">
+                                        {formatCountdown(remainingSeconds)} left to cancel
+                                      </span>
+                                    )}
+                                  </div>
                                 </td>
                                 <td className="py-4 px-4 text-right font-bold text-orange-600 tabular-nums whitespace-nowrap">
                                   ৳{(ord.total || 0).toLocaleString()}
                                 </td>
                                 <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
-                                  <Link
-                                    href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] hover:bg-orange-600 border border-orange-200 hover:border-orange-600 text-xs font-semibold text-orange-700 hover:!text-white transition-colors"
-                                  >
-                                    <span>Track</span>
-                                    <ArrowRight className="w-3 h-3" />
-                                  </Link>
+                                  <div className="inline-flex items-center gap-2">
+                                    {remainingSeconds > 0 && (
+                                      <button
+                                        type="button"
+                                        disabled={cancellingOrderId === ord.id}
+                                        onClick={() => handleCancelOrder(ord.id)}
+                                        className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 text-xs font-semibold text-rose-700 hover:!text-white transition-colors disabled:opacity-50"
+                                      >
+                                        {cancellingOrderId === ord.id ? "Cancelling..." : "Cancel Order"}
+                                      </button>
+                                    )}
+                                    <Link
+                                      href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
+                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] hover:bg-orange-600 border border-orange-200 hover:border-orange-600 text-xs font-semibold text-orange-700 hover:!text-white transition-colors"
+                                    >
+                                      <span>Track</span>
+                                      <ArrowRight className="w-3 h-3" />
+                                    </Link>
+                                  </div>
                                 </td>
                               </tr>
                             );
@@ -699,15 +761,26 @@ function AccountContent() {
 
                     {/* Mobile Compact Cards */}
                     <div className="md:hidden divide-y divide-orange-100">
-                      {orders.map((ord) => (
+                      {orders.map((ord) => {
+                        const statusNorm = (ord.status || "processing").toUpperCase();
+                        const remainingSeconds =
+                          statusNorm === "PENDING" ? getRemainingCancelSeconds(ord.createdAt) : 0;
+                        return (
                         <div key={ord.id} className="p-4 space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-xs font-bold !text-stone-800">
                               #{ord.orderNo}
                             </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1E0] border border-orange-200 text-[11px] font-semibold text-orange-700 capitalize">
-                              {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              {remainingSeconds > 0 && (
+                                <span className="text-[10px] font-semibold text-amber-700 tabular-nums">
+                                  {formatCountdown(remainingSeconds)} left
+                                </span>
+                              )}
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1E0] border border-orange-200 text-[11px] font-semibold text-orange-700 capitalize">
+                                {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
+                              </span>
+                            </div>
                           </div>
                           {ord.items && ord.items.length > 0 && (
                             <p className="text-xs !text-stone-600 truncate">
@@ -720,16 +793,29 @@ function AccountContent() {
                             <span className="text-sm font-bold text-orange-600 tabular-nums">
                               ৳{(ord.total || 0).toLocaleString()}
                             </span>
-                            <Link
-                              href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] border border-orange-200 text-xs font-semibold text-orange-700"
-                            >
-                              <span>Track</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
+                            <div className="flex items-center gap-2">
+                              {remainingSeconds > 0 && (
+                                <button
+                                  type="button"
+                                  disabled={cancellingOrderId === ord.id}
+                                  onClick={() => handleCancelOrder(ord.id)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 disabled:opacity-50"
+                                >
+                                  {cancellingOrderId === ord.id ? "Cancelling..." : "Cancel"}
+                                </button>
+                              )}
+                              <Link
+                                href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] border border-orange-200 text-xs font-semibold text-orange-700"
+                              >
+                                <span>Track</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Link>
+                            </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </>
                 )}

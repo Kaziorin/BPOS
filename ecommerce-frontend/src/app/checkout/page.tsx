@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,20 +17,31 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { useStoreConfig } from "@/context/StoreConfigContext";
 import { StorefrontAPI } from "@/lib/api";
+import FormSelect from "@/components/ui/FormSelect";
 import toast from "react-hot-toast";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, cartSubtotal, clearCart } = useCart();
   const { customer } = useAuth();
+  const { config } = useStoreConfig();
+
+  const deliveryMethods =
+    config?.deliveryMethods && config.deliveryMethods.length > 0
+      ? config.deliveryMethods
+      : [
+          { id: "inside_dhaka", name: "Inside Dhaka", cost: 60, eta: "1-2 days" },
+          { id: "outside_dhaka", name: "Outside Dhaka", cost: 120, eta: "2-4 days" },
+        ];
 
   const [name, setName] = useState(customer?.name || "");
   const [phone, setPhone] = useState(customer?.phone || "");
   const [email, setEmail] = useState(customer?.email || "");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("Dhaka");
-  const [deliveryMethod, setDeliveryMethod] = useState("STANDARD");
+  const [deliveryMethod, setDeliveryMethod] = useState(deliveryMethods[0]?.id || "inside_dhaka");
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,14 +52,15 @@ export default function CheckoutPage() {
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
 
-  // Delivery costs
-  const deliveryCosts: Record<string, number> = {
-    STANDARD: 60,
-    EXPRESS: 120,
-    STORE_PICKUP: 0,
-  };
+  useEffect(() => {
+    if (deliveryMethods.length > 0 && !deliveryMethods.some((m) => m.id === deliveryMethod)) {
+      setDeliveryMethod(deliveryMethods[0].id);
+    }
+  }, [config?.deliveryMethods]);
 
-  const currentDeliveryCost = cartSubtotal >= 2000 && deliveryMethod === "STANDARD" ? 0 : deliveryCosts[deliveryMethod];
+  const selectedDeliveryMethod =
+    deliveryMethods.find((m) => m.id === deliveryMethod) || deliveryMethods[0];
+  const currentDeliveryCost = Number(selectedDeliveryMethod?.cost ?? 0);
   const grandTotal = Math.max(0, cartSubtotal - couponDiscount + currentDeliveryCost);
 
   const handleApplyCoupon = async (e: React.FormEvent) => {
@@ -106,7 +118,7 @@ export default function CheckoutPage() {
         paymentMethod,
         shippingCost: currentDeliveryCost,
         discountTotal: couponDiscount,
-        notes: `Delivery: ${deliveryMethod} | Coupon: ${appliedCoupon || "None"} | ${notes}`.trim(),
+        notes: `Delivery: ${selectedDeliveryMethod?.name || deliveryMethod} | Coupon: ${appliedCoupon || "None"} | ${notes}`.trim(),
         items: cart.map((item) => ({
           productId: item.productId,
           qty: item.qty,
@@ -226,31 +238,16 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700">Delivery Preference</label>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryMethod("STANDARD")}
-                      className={`flex-1 p-2.5 rounded-xl border text-xs font-bold text-center transition-all ${
-                        deliveryMethod === "STANDARD"
-                          ? "bg-sky-50 border-sky-500 text-sky-700 shadow-xs"
-                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      Standard (৳60)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryMethod("EXPRESS")}
-                      className={`flex-1 p-2.5 rounded-xl border text-xs font-bold text-center transition-all ${
-                        deliveryMethod === "EXPRESS"
-                          ? "bg-sky-50 border-sky-500 text-sky-700 shadow-xs"
-                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      Express (৳120)
-                    </button>
-                  </div>
+                  <FormSelect
+                    label="Delivery Type"
+                    value={deliveryMethod}
+                    onChange={setDeliveryMethod}
+                    options={deliveryMethods.map((m) => ({
+                      value: m.id,
+                      label: `${m.name} — ৳${Number(m.cost || 0).toLocaleString()}${m.eta ? ` (${m.eta})` : ""}`,
+                    }))}
+                    ariaLabel="Delivery Type"
+                  />
                 </div>
               </div>
 

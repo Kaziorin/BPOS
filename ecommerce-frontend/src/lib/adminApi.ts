@@ -205,10 +205,63 @@ export async function updateAdminCustomerStatus(customerId: string, status: "ACT
   return res.data?.data || res.data;
 }
 
+export async function fetchAdminInquiries(params: {
+  search?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: any[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const res = await axios.get(`${API_BASE_URL}/admin/inquiries`, {
+    params,
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function deleteAdminInquiry(inquiryId: string) {
+  const res = await axios.delete(`${API_BASE_URL}/admin/inquiries/${inquiryId}`, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export interface DeliveryMethodSetting {
+  id: string;
+  name: string;
+  cost: number;
+  eta?: string;
+}
+
+export interface AdminStoreSettingsData {
+  name: string;
+  slug?: string;
+  contactPhone: string;
+  contactEmail: string;
+  logoUrl: string;
+  deliveryMethods: DeliveryMethodSetting[];
+  cancelWindowMinutes: number;
+}
+
+export async function fetchAdminStoreSettings(): Promise<AdminStoreSettingsData> {
+  const res = await axios.get(`${API_BASE_URL}/admin/store-settings`, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
 export async function updateAdminStoreSettings(payload: {
   name: string;
   contactPhone: string;
   contactEmail: string;
+  logoUrl?: string;
+  deliveryMethods?: DeliveryMethodSetting[];
+  cancelWindowMinutes?: number;
 }) {
   const res = await axios.put(`${API_BASE_URL}/admin/store-settings`, payload, {
     headers: adminHeaders(),

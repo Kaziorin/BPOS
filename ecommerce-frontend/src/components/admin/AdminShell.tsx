@@ -117,16 +117,6 @@ export default function AdminShell({
         </button>
       </div>
 
-      <div className="px-4 pt-3.5 pb-1">
-        <div className="px-3 py-2 rounded-xl bg-stone-900 border border-stone-800 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-white truncate">{activeStore}</p>
-            <p className="text-[10px] text-stone-400 truncate">POS Synced &middot; {activeSlug}</p>
-          </div>
-        </div>
-      </div>
-
       <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto">
         <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
           E-Commerce Admin
