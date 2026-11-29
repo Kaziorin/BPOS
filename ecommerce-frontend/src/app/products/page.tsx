@@ -13,6 +13,7 @@ import {
   ChevronRight,
   RotateCcw,
   ArrowUpDown,
+  Check,
 } from "lucide-react";
 import { StorefrontAPI, ProductItem, CategoryItem } from "@/lib/api";
 import DynamicProductCard from "@/components/products/DynamicProductCard";
@@ -65,6 +66,7 @@ function ProductsContent() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [isSortOpen, setIsSortOpen] = useState(false);
 
   const [openGroups, setOpenGroups] = useState<Record<FilterGroupKey, boolean>>({
     categories: true,
@@ -431,28 +433,57 @@ function ProductsContent() {
                   {headingTitle}
                 </h1>
 
-                {/* Sort Dropdown */}
-                <div className="flex items-center gap-2 self-start sm:self-auto">
-                  <span className="text-xs font-medium !text-stone-500 hidden sm:inline">Sort by</span>
-                  <div className="relative">
-                    <ArrowUpDown className="w-3.5 h-3.5 text-orange-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <select
-                      aria-label="Sort products"
-                      value={sort}
-                      onChange={(e) => {
-                        setSort(e.target.value);
-                        setPage(1);
-                      }}
-                      className="h-10 pl-8 pr-9 rounded-xl bg-white border border-orange-200/90 text-xs sm:text-sm font-semibold !text-stone-800 shadow-2xs hover:border-orange-300 focus:outline-hidden focus:border-orange-500 appearance-none cursor-pointer transition-colors"
-                    >
-                      {SORT_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-stone-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
+                {/* Custom Sort Dropdown */}
+                <div className="relative self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setIsSortOpen((v) => !v)}
+                    className="h-10 px-3.5 rounded-lg bg-white border border-stone-200 hover:border-orange-300 text-xs sm:text-sm font-medium !text-stone-800 inline-flex items-center gap-2.5 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <ArrowUpDown className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                    <span className="text-stone-500 font-normal">Sort:</span>
+                    <span className="font-semibold !text-stone-900">
+                      {SORT_OPTIONS.find((o) => o.value === sort)?.label || "Newest"}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-stone-400 transition-transform ${
+                        isSortOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isSortOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-20"
+                        onClick={() => setIsSortOpen(false)}
+                      />
+                      <div className="absolute right-0 mt-1.5 w-52 rounded-xl bg-white border border-stone-200 shadow-lg py-1.5 z-30">
+                        {SORT_OPTIONS.map((opt) => {
+                          const active = sort === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setSort(opt.value);
+                                setPage(1);
+                                setIsSortOpen(false);
+                              }}
+                              className={`w-full px-3.5 py-2 text-left text-xs sm:text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                                active
+                                  ? "bg-[#FFF1E0] !text-orange-700 font-semibold"
+                                  : "!text-stone-700 hover:bg-stone-50"
+                              }`}
+                            >
+                              <span>{opt.label}</span>
+                              {active && <Check className="w-3.5 h-3.5 text-orange-600" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -579,64 +610,58 @@ function ProductsContent() {
                   ))}
                 </div>
 
-                {/* Numbered API / Database Pagination Bar */}
+                {/* Clean Minimal Numbered Pagination */}
                 {totalCount > 0 && (
-                  <div className="pt-6 mt-2 border-t border-orange-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <p className="text-xs font-medium !text-stone-500 tabular-nums">
-                      Showing <span className="font-semibold !text-stone-800">{startItem}</span>–
-                      <span className="font-semibold !text-stone-800">{endItem}</span> of{" "}
-                      <span className="font-semibold !text-stone-800">{totalCount}</span> items
+                  <div className="pt-6 mt-4 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p className="text-xs !text-stone-500 tabular-nums">
+                      Showing <span className="font-semibold !text-stone-800">{startItem}–{endItem}</span> of{" "}
+                      <span className="font-semibold !text-stone-800">{totalCount}</span> products
                     </p>
 
                     {totalPages > 1 && (
-                      <nav
-                        aria-label="Pagination"
-                        className="inline-flex items-center gap-1 p-1.5 rounded-2xl bg-white border border-orange-200/80 shadow-[0_4px_16px_-6px_rgba(234,88,12,0.12)]"
-                      >
+                      <nav aria-label="Pagination" className="flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled={page <= 1}
                           onClick={() => goToPage(page - 1)}
-                          className="h-9 px-3 rounded-xl text-xs font-semibold !text-stone-700 hover:bg-[#FFF1E0] hover:!text-orange-700 inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                          className="h-9 px-3 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Previous</span>
+                          <span>Prev</span>
                         </button>
 
-                        <div className="flex items-center gap-1 px-1">
-                          {pageNumbers.map((item, idx) =>
-                            item === "ellipsis" ? (
-                              <span
-                                key={`dots-${idx}`}
-                                className="w-8 h-9 inline-flex items-center justify-center text-xs font-semibold !text-stone-400 select-none"
-                              >
-                                &hellip;
-                              </span>
-                            ) : (
-                              <button
-                                key={item}
-                                type="button"
-                                onClick={() => goToPage(item)}
-                                aria-current={item === page ? "page" : undefined}
-                                className={`min-w-9 h-9 px-2 rounded-xl text-xs font-semibold tabular-nums transition-all cursor-pointer ${
-                                  item === page
-                                    ? "bg-orange-600 !text-white shadow-sm shadow-orange-600/25"
-                                    : "!text-stone-700 hover:bg-[#FFF1E0] hover:!text-orange-700"
-                                }`}
-                              >
-                                {item}
-                              </button>
-                            )
-                          )}
-                        </div>
+                        {pageNumbers.map((item, idx) =>
+                          item === "ellipsis" ? (
+                            <span
+                              key={`dots-${idx}`}
+                              className="w-8 h-9 inline-flex items-center justify-center text-xs !text-stone-400 select-none"
+                            >
+                              &hellip;
+                            </span>
+                          ) : (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => goToPage(item)}
+                              aria-current={item === page ? "page" : undefined}
+                              className={`w-9 h-9 rounded-lg text-xs font-semibold tabular-nums border transition-colors cursor-pointer ${
+                                item === page
+                                  ? "bg-orange-600 border-orange-600 !text-white"
+                                  : "bg-white border-stone-200 !text-stone-700 hover:border-orange-400 hover:!text-orange-600"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          )
+                        )}
 
                         <button
                           type="button"
                           disabled={page >= totalPages}
                           onClick={() => goToPage(page + 1)}
-                          className="h-9 px-3 rounded-xl text-xs font-semibold !text-stone-700 hover:bg-[#FFF1E0] hover:!text-orange-700 inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                          className="h-9 px-3 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
                         >
-                          <span className="hidden sm:inline">Next</span>
+                          <span>Next</span>
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </nav>
