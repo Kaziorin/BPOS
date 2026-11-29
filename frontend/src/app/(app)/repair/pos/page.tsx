@@ -50,6 +50,7 @@ import { cn } from "@/lib/cn";
 import { toast } from "react-toastify";
 import { CustomModal, CustomInput, CustomButton } from "@/components/custom";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -841,15 +842,11 @@ export default function RepairPOSPage() {
 
             <div className="w-px h-6 bg-slate-200" />
 
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-md shadow-indigo-200">
-                <Wrench size={18} className="text-white" />
-              </div>
-              <div>
-                <h1 className="text-sm font-extrabold text-gray-600 leading-tight">Repair & Service POS</h1>
-                <p className="text-[10px] text-slate-400 font-medium">Device Diagnostics & Job Card Manager</p>
-              </div>
-            </div>
+            <PosBrandLogo
+              label="Repair POS"
+              variant="blue"
+              subTextClassName="text-indigo-600"
+            />
 
             <div className="flex items-center gap-1.5 ml-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />

@@ -66,6 +66,7 @@ import { ConfirmModal, CustomModal, CustomPromptModal, CustomInput, CustomButton
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { publishRestaurantCart } from "@/lib/customer-display";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 interface TableOption {
   id: string;
@@ -1793,19 +1794,11 @@ export default function RestaurantPOSPage() {
           >
             <ChevronLeft size={18} />
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-white text-orange-600 shadow-xs">
-              <ChefHat size={20} />
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black tracking-tight leading-none text-white flex items-center gap-1.5">
-                SalePay Restaurant{" "}
-                <span className="text-orange-200 text-[10px] sm:text-xs font-bold capitalize tracking-wider">
-                  POS SYSTEM
-                </span>
-              </h1>
-            </div>
-          </div>
+          <PosBrandLogo
+            label="Restaurant POS"
+            variant="white"
+            subTextClassName="text-orange-100"
+          />
         </div>
 
         <div className="flex items-center gap-1 bg-white/20 p-1 rounded-sm shadow-inner">

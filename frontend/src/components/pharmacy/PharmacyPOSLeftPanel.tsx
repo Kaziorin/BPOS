@@ -42,6 +42,7 @@ import {
 import type { RegisterProduct } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { PharmacyWaveRibbons } from "./PharmacyWaveRibbons";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import {
   CustomBadge,
   CustomButton,
@@ -238,19 +239,13 @@ export function PharmacyPOSLeftPanel({
         </div>
 
         <div className="relative z-10 flex items-center gap-2.5 shrink-0">
-          <Link href="/pharmacy" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-white/20 backdrop-blur-xs border border-white/30 text-white shadow-xs">
-              <MedCrossLogo size={28} />
-            </div>
-            <div className="leading-tight text-white">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-[16px] font-black tracking-tight text-white drop-shadow-xs">SalePay</h1>
-                <span className="rounded-xs bg-white/25 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white border border-white/30">
-                  Rx POS
-                </span>
-              </div>
-              <p className="text-[10px] font-medium text-white/90/90">Pharmacy Terminal</p>
-            </div>
+          <Link href="/pharmacy" className="flex items-center gap-2.5" title="Back to Pharmacy Hub">
+            <PosBrandLogo
+              label="Pharmacy Rx POS"
+              variant="white"
+              subTextClassName="text-teal-100"
+              size="sm"
+            />
           </Link>
         </div>
 

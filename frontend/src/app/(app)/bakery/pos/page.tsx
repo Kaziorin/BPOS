@@ -16,6 +16,7 @@ import { CustomModal, CustomButton, CustomInput, CustomSelect, CustomSwitch } fr
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import type { SaleResult, PaymentLine } from "../../retail-pos/pos-types";
 
@@ -942,26 +943,13 @@ export default function BakeryTerminalPage() {
         </Link>
 
         {/* Logo */}
-        <div className="flex items-center gap-2.5 flex-none group cursor-pointer">
-          <div className="w-10 h-10 rounded-sm flex items-center justify-center shadow-[0_4px_16px_rgba(217,119,6,0.4)] flex-none transform group-hover:rotate-6 group-hover:scale-105 transition-all duration-300 relative overflow-hidden"
-               style={{ background: "#b45309" }}>
-            
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"
-                 strokeLinecap="round" strokeLinejoin="round" className="relative z-10">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-            </svg>
-          </div>
-          <div>
-            <div className="text-[14px] font-black text-amber-950 leading-tight tracking-tight flex items-center gap-1.5">
-              Bakery &amp; Confectionery
-              <span className="w-2 h-2 rounded-full bg-amber-500 inline-block shadow-[0_0_8px_#f59e0b]" />
-            </div>
-            <div className="text-[9.5px] font-bold text-amber-600 tracking-[0.12em] uppercase">Enterprise POS v2.0</div>
-          </div>
-        </div>
+        <PosBrandLogo
+          label="Bakery POS"
+          variant="blue"
+          subTextClassName="text-amber-700"
+          size="sm"
+          className="mr-1"
+        />
 
         {/* Search */}
         <div className="flex-1 relative max-w-[450px] mx-2">

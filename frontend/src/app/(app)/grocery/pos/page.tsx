@@ -19,6 +19,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { publishCart } from "@/lib/customer-display";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 interface TenantInfo {
   branch: { id: string; name: string } | null;
@@ -948,19 +949,11 @@ export default function GroceryPOSPage() {
             <Link href="/grocery" className="flex items-center text-slate-700 hover:text-slate-900 transition mr-1 bg-white/95 hover:bg-white p-1.5 rounded-xl border border-emerald-300/80 shadow-2xs hover:scale-105 active:scale-95">
               <ChevronLeft size={18} />
             </Link>
-            <div className="flex items-center gap-2.5">
-              <div className="relative w-10 h-10 rounded-sm bg-white border border-emerald-400 text-emerald-700 flex items-center justify-center shadow-xs">
-                <ShoppingCart size={22} strokeWidth={2.2} />
-                <div className="absolute -top-1 -right-1 text-xs">🌿</div>
-              </div>
-              <div className="leading-tight">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-xl font-black text-gray-600 tracking-tight">SalePay</h1>
-                  <span className="bg-emerald-700 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-sm uppercase tracking-wider shadow-2xs">GROCERY</span>
-                </div>
-                <p className="text-[9.5px] font-bold tracking-wider text-emerald-800 uppercase">POS SYSTEM</p>
-              </div>
-            </div>
+            <PosBrandLogo
+              label="Grocery POS"
+              variant="blue"
+              subTextClassName="text-emerald-800"
+            />
           </div>
 
           {/* Search Bar */}

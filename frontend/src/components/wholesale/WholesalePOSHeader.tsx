@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CustomBadge, CustomButton, CustomStatCard } from "@/components/custom";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import type { StatTone } from "@/components/custom/CustomStatCard";
 import type { WsCustomerProfile, WsStats } from "./wholesale-pos-types";
 
@@ -110,22 +111,11 @@ export function WholesalePOSHeader({
           >
             <ArrowLeft size={16} strokeWidth={2.4} className="transition-transform group-hover:-translate-x-0.5" />
           </div>
-          <div>
-            <h1
-              className={cn(
-                "text-[20px] font-extrabold leading-tight tracking-tight sm:text-[22px]",
-                darkMode ? "text-slate-50" : "",
-              )}
-              style={darkMode ? undefined : { color: darkText }}
-            >
-              SalePay
-            </h1>
-            <p className={cn("mt-0.5 text-[11px] font-black tracking-wide uppercase", darkMode ? "text-blue-400" : "")}
-              style={darkMode ? undefined : { color: iceBlue }}
-            >
-              Wholesale & B2B
-            </p>
-          </div>
+          <PosBrandLogo
+            label="Wholesale POS"
+            variant={darkMode ? "white" : "blue"}
+            subTextClassName={darkMode ? "text-blue-400" : "text-[#146EF5]"}
+          />
         </Link>
 
         <div className="hidden flex-1 md:block" />

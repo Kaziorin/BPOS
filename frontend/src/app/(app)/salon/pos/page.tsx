@@ -58,6 +58,7 @@ import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import type { SaleResult } from "../../retail-pos/pos-types";
 import { fetchAllProducts } from "@/lib/catalog";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 
 // --- Types ---
 interface SalonItem {
@@ -658,15 +659,11 @@ export default function SalonPOSPage() {
           <Link href="/dashboard" className="w-12 h-12 rounded-sm bg-white border border-rose-50 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all shadow-sm">
             <ChevronLeft size={24} />
           </Link>
-          <div className="w-12 h-12 rounded-sm bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow-xl shadow-rose-200 rotate-3 transform transition hover:rotate-0">
-            <Smile size={28} strokeWidth={2.5} />
-          </div>
-          <div>
-            <h1 className="text-xl font-black tracking-tight leading-none text-rose-950">Glow & Style</h1>
-            <p className="text-[10px] font-bold text-rose-400 uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Beauty Salon & Spa
-            </p>
-          </div>
+          <PosBrandLogo
+            label="Salon & Spa POS"
+            variant="blue"
+            subTextClassName="text-rose-600"
+          />
         </div>
 
         <div className="flex-1 max-w-xl relative group">

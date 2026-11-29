@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
+import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "./ReceiptModal";
 import type { CartItem, PaymentLine, HeldSale, SaleResult } from "./pos-types";
 import { syncManager } from "@/lib/offline/sync";
@@ -1584,18 +1585,18 @@ export default function PosPage() {
             <ArrowLeft size={17} />
           </button>
 
-          <div className="w-9 h-9 rounded-sm bg-gradient-to-br from-violet-500 to-indigo-400 flex items-center justify-center text-white shrink-0 shadow-sm shadow-violet-200 vfx-float">
-            <ShoppingBag size={18} />
-          </div>
-          <div className="flex flex-col justify-center leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-gray-600 tracking-tight">Enterprise POS</span>
-              <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 shadow-2xs">
-                Premium
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium">
-              Terminal ID: T-01 &nbsp;•&nbsp; Outlet: {tenantInfo?.branch?.name || "Main Branch"}
+          <PosBrandLogo
+            label="Retail POS"
+            variant="blue"
+            subTextClassName="text-violet-700"
+            size="sm"
+          />
+          <div className="hidden xl:flex flex-col justify-center pl-2 ml-1 border-l border-slate-200 leading-tight">
+            <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 w-fit">
+              Premium
+            </span>
+            <p className="text-[10.5px] text-slate-500 font-medium mt-0.5 whitespace-nowrap">
+              T-01 &nbsp;•&nbsp; {tenantInfo?.branch?.name || "Main Branch"}
             </p>
           </div>
         </div>
