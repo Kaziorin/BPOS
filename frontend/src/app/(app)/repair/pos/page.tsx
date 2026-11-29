@@ -145,7 +145,7 @@ export default function RepairPOSPage() {
 
   // Search
   const [searchFilter, setSearchFilter] = useState("");
-  const [partsViewMode, setPartsViewMode] = useState<"grid" | "list">("list");
+  const [partsViewMode, setPartsViewMode] = useState<"grid" | "list">("grid");
 
   // UI state
   const [submitting, setSubmitting] = useState(false);
