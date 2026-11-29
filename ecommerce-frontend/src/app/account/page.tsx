@@ -61,7 +61,7 @@ function AccountContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab") as AccountTab | null;
 
-  const { customer, isLoading: authLoading } = useAuth();
+  const { customer, adminUser, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<AccountTab>(
     tabParam && ["profile", "address", "orders"].includes(tabParam) ? tabParam : "profile"
   );
@@ -100,7 +100,7 @@ function AccountContent() {
   useEffect(() => {
     if (authLoading) return;
     if (!customer) {
-      router.replace("/login?redirect=/account");
+      router.replace(adminUser ? "/setup" : "/login?redirect=/account");
       return;
     }
 
@@ -124,7 +124,7 @@ function AccountContent() {
         setEmail(customer.email || "");
       })
       .finally(() => setLoading(false));
-  }, [customer, authLoading, router]);
+  }, [customer, adminUser, authLoading, router]);
 
   const switchTab = (next: AccountTab) => {
     setActiveTab(next);

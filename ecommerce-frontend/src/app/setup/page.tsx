@@ -808,6 +808,17 @@ export default function SetupPage() {
 
   const selectedSection = theme.sections.find((s) => s.id === selectedSectionId);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-9 h-9 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
+          <span className="text-xs font-medium text-slate-400">Loading Visual Builder...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
       
