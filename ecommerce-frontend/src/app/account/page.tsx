@@ -587,15 +587,29 @@ function AccountContent() {
               </div>
             )}
 
-            {/* ORDER HISTORY TAB (Clean Structured Cards) */}
+            {/* ORDER HISTORY TAB (Clean Structured Table + Mobile Cards) */}
             {activeTab === "orders" && (
-              <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs p-5 sm:p-7 space-y-5">
-                <h2 className="text-base sm:text-lg font-bold !text-stone-800">
-                  Order History
-                </h2>
+              <div className="bg-white rounded-2xl border border-orange-200/80 shadow-xs overflow-hidden">
+                <div className="px-5 sm:px-7 py-4 border-b border-orange-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-base sm:text-lg font-bold !text-stone-800">
+                      Order History
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1E0] border border-orange-200 text-xs font-semibold text-orange-700 tabular-nums">
+                      {orders.length}
+                    </span>
+                  </div>
+                  <Link
+                    href="/track-order"
+                    className="text-xs font-semibold text-orange-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Track by Order ID</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
 
                 {orders.length === 0 ? (
-                  <div className="py-12 text-center rounded-2xl bg-[#FAF8F5] border border-dashed border-orange-200 space-y-3">
+                  <div className="p-10 text-center space-y-3">
                     <Package className="w-10 h-10 text-orange-400 mx-auto" />
                     <p className="text-xs sm:text-sm !text-stone-600">
                       You haven&apos;t placed any orders yet.
@@ -609,70 +623,115 @@ function AccountContent() {
                     </Link>
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    {orders.map((ord) => (
-                      <div
-                        key={ord.id}
-                        className="rounded-2xl border border-orange-200/70 bg-[#FAF8F5] overflow-hidden"
-                      >
-                        {/* Order Header Row */}
-                        <div className="px-4 sm:px-5 py-3.5 bg-white border-b border-orange-100 flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="font-mono text-sm font-bold !text-stone-800">
+                  <>
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="bg-[#FAF5EE] border-b border-orange-100 text-[11px] font-semibold !text-stone-600">
+                            <th className="py-3 pl-6 pr-4">Order ID</th>
+                            <th className="py-3 px-4">Date</th>
+                            <th className="py-3 px-4">Items</th>
+                            <th className="py-3 px-4">Status</th>
+                            <th className="py-3 px-4 text-right">Total</th>
+                            <th className="py-3 pl-4 pr-6 text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-orange-100 text-xs">
+                          {orders.map((ord) => {
+                            const statusNorm = (ord.status || "processing").toUpperCase();
+                            const badgeStyle =
+                              statusNorm === "DELIVERED" || statusNorm === "COMPLETED" || statusNorm === "CONFIRMED"
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                : statusNorm === "CANCELLED"
+                                ? "bg-rose-50 border-rose-200 text-rose-700"
+                                : "bg-[#FFF1E0] border-orange-200 text-orange-700";
+
+                            const itemSummary =
+                              ord.items && ord.items.length > 0
+                                ? ord.items
+                                    .map((it) => `${it.productName || "Item"} × ${it.qtyOrdered || 1}`)
+                                    .join(", ")
+                                : "Order items";
+
+                            return (
+                              <tr key={ord.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
+                                <td className="py-4 pl-6 pr-4 font-mono font-bold !text-stone-800 whitespace-nowrap">
+                                  #{ord.orderNo}
+                                </td>
+                                <td className="py-4 px-4 !text-stone-500 whitespace-nowrap">
+                                  {ord.createdAt
+                                    ? new Date(ord.createdAt).toLocaleDateString("en-US", {
+                                        month: "short",
+                                        day: "numeric",
+                                        year: "numeric",
+                                      })
+                                    : "Recent"}
+                                </td>
+                                <td className="py-4 px-4 !text-stone-700 max-w-xs truncate" title={itemSummary}>
+                                  {itemSummary}
+                                </td>
+                                <td className="py-4 px-4 whitespace-nowrap">
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold capitalize ${badgeStyle}`}
+                                  >
+                                    {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
+                                  </span>
+                                </td>
+                                <td className="py-4 px-4 text-right font-bold text-orange-600 tabular-nums whitespace-nowrap">
+                                  ৳{(ord.total || 0).toLocaleString()}
+                                </td>
+                                <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
+                                  <Link
+                                    href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] hover:bg-orange-600 border border-orange-200 hover:border-orange-600 text-xs font-semibold text-orange-700 hover:!text-white transition-colors"
+                                  >
+                                    <span>Track</span>
+                                    <ArrowRight className="w-3 h-3" />
+                                  </Link>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile Compact Cards */}
+                    <div className="md:hidden divide-y divide-orange-100">
+                      {orders.map((ord) => (
+                        <div key={ord.id} className="p-4 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold !text-stone-800">
                               #{ord.orderNo}
                             </span>
                             <span className="px-2.5 py-0.5 rounded-full bg-[#FFF1E0] border border-orange-200 text-[11px] font-semibold text-orange-700 capitalize">
                               {(ord.status || "processing").toLowerCase().replace(/_/g, " ")}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 text-xs">
-                            <span className="!text-stone-500 inline-flex items-center gap-1">
-                              <Calendar className="w-3.5 h-3.5 text-orange-600" />
-                              <span>
-                                {ord.createdAt
-                                  ? new Date(ord.createdAt).toLocaleDateString("en-US", {
-                                      month: "short",
-                                      day: "numeric",
-                                      year: "numeric",
-                                    })
-                                  : "Recent"}
-                              </span>
-                            </span>
+                          {ord.items && ord.items.length > 0 && (
+                            <p className="text-xs !text-stone-600 truncate">
+                              {ord.items
+                                .map((it) => `${it.productName || "Item"} × ${it.qtyOrdered || 1}`)
+                                .join(", ")}
+                            </p>
+                          )}
+                          <div className="flex items-center justify-between gap-2 pt-1">
                             <span className="text-sm font-bold text-orange-600 tabular-nums">
                               ৳{(ord.total || 0).toLocaleString()}
                             </span>
+                            <Link
+                              href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] border border-orange-200 text-xs font-semibold text-orange-700"
+                            >
+                              <span>Track</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
                           </div>
                         </div>
-
-                        {/* Items & Track Action */}
-                        <div className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="flex flex-wrap gap-2">
-                            {ord.items && ord.items.length > 0 ? (
-                              ord.items.map((it) => (
-                                <span
-                                  key={it.id}
-                                  className="px-2.5 py-1 rounded-lg bg-white border border-orange-100 text-xs !text-stone-700"
-                                >
-                                  {it.productName || "Item"}{" "}
-                                  <strong className="!text-orange-700">&times;{it.qtyOrdered || 1}</strong>
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-xs !text-stone-500">Order items</span>
-                            )}
-                          </div>
-
-                          <Link
-                            href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
-                            className="h-9 px-3.5 rounded-xl bg-white hover:bg-[#FFF1E0] border border-orange-200 hover:border-orange-400 text-xs font-semibold text-orange-700 inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0 transition-colors"
-                          >
-                            <span>Track Order</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             )}
