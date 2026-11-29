@@ -1156,20 +1156,44 @@ async def get_admin_overview(
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
-    """Returns storefront dashboard stats, orders, products, and customers for logged-in admin."""
+    """Returns POS-synced storefront dashboard stats, website orders, synced products, customers, and inquiries."""
     active_tenant = user.tenantId or tenantId
+
+    t_row = (await db.execute(
+        text("SELECT id, name, slug, businessType, contactPhone, contactEmail FROM tenants WHERE id=:t LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    tenant_info = {
+        "id": t_row[0],
+        "name": t_row[1],
+        "slug": t_row[2],
+        "businessType": t_row[3] or "RETAIL",
+        "contactPhone": t_row[4] or "",
+        "contactEmail": t_row[5] or "",
+    } if t_row else {"id": active_tenant, "name": "Store", "slug": "demo-shop", "businessType": "RETAIL", "contactPhone": "", "contactEmail": ""}
 
     stats_row = (await db.execute(
         text(
             "SELECT "
-            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t) AS totalOrders, "
-            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND status IN ('PENDING','CONFIRMED','PROCESSING')) AS activeOrders, "
-            "(SELECT COALESCE(SUM(total), 0) FROM sales_orders WHERE tenantId=:t AND status != 'CANCELLED') AS totalRevenue, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE') AS totalOrders, "
+            "(SELECT COUNT(*) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE' AND status IN ('PENDING','CONFIRMED','PROCESSING')) AS activeOrders, "
+            "(SELECT COALESCE(SUM(total), 0) FROM sales_orders WHERE tenantId=:t AND source='WEBSITE' AND status != 'CANCELLED') AS totalRevenue, "
             "(SELECT COUNT(*) FROM products WHERE tenantId=:t AND status='ACTIVE') AS totalProducts, "
             "(SELECT COUNT(*) FROM customers WHERE tenantId=:t) AS totalCustomers"
         ),
         {"t": active_tenant},
     )).first()
+
+    inq_row = (await db.execute(
+        text("SELECT value FROM tenant_settings WHERE tenantId=:t AND settingKey='website_inquiries' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    inquiries = []
+    if inq_row and inq_row[0]:
+        try:
+            inquiries = json.loads(inq_row[0]) if isinstance(inq_row[0], str) else []
+        except Exception:
+            inquiries = []
 
     stats = {
         "totalOrders": int(stats_row[0] or 0) if stats_row else 0,
@@ -1177,18 +1201,33 @@ async def get_admin_overview(
         "totalRevenue": float(stats_row[2] or 0) if stats_row else 0.0,
         "totalProducts": int(stats_row[3] or 0) if stats_row else 0,
         "totalCustomers": int(stats_row[4] or 0) if stats_row else 0,
+        "totalInquiries": len(inquiries),
     }
 
     orders = rows_to_dicts((await db.execute(
         text(
-            "SELECT o.id, o.orderNo, o.status, o.total, o.source, o.note, o.createdAt, "
-            "c.name AS customerName, c.phone AS customerPhone "
+            "SELECT o.id, o.orderNo, o.status, o.subtotal, o.discountTotal, o.taxTotal, o.total, o.source, o.note, o.createdAt, "
+            "c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail "
             "FROM sales_orders o "
             "LEFT JOIN customers c ON c.id = o.customerId "
-            "WHERE o.tenantId=:t ORDER BY o.createdAt DESC LIMIT 40"
+            "WHERE o.tenantId=:t AND o.source='WEBSITE' ORDER BY o.createdAt DESC LIMIT 50"
         ),
         {"t": active_tenant},
     )).fetchall())
+
+    for o in orders:
+        items = rows_to_dicts((await db.execute(
+            text(
+                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
+                "p.name AS productName, p.sku AS productSku "
+                "FROM sales_order_items oi "
+                "LEFT JOIN products p ON p.id = oi.productId "
+                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
+            ),
+            {"oid": o["id"], "t": active_tenant},
+        )).fetchall())
+        o["items"] = items
+        o["totalQty"] = sum(float(it.get("qtyOrdered") or 0) for it in items)
 
     products = rows_to_dicts((await db.execute(
         text(
@@ -1196,7 +1235,7 @@ async def get_admin_overview(
             "COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
             "FROM products p "
             "LEFT JOIN categories c ON c.id = p.categoryId "
-            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 30"
+            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 40"
         ),
         {"t": active_tenant},
     )).fetchall())
@@ -1204,18 +1243,43 @@ async def get_admin_overview(
     customers = rows_to_dicts((await db.execute(
         text(
             "SELECT c.id, c.name, c.phone, c.email, c.createdAt, "
-            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId) AS orderCount "
+            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId AND source='WEBSITE') AS orderCount "
             "FROM customers c WHERE c.tenantId=:t ORDER BY c.createdAt DESC LIMIT 40"
         ),
         {"t": active_tenant},
     )).fetchall())
 
     return ok({
+        "tenant": tenant_info,
         "stats": stats,
         "orders": orders,
         "products": products,
         "customers": customers,
+        "inquiries": inquiries,
     })
+
+
+@router.put("/admin/store-settings")
+async def update_admin_store_settings(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Updates storefront business name and contact details for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    contact_phone = str(body.get("contactPhone") or "").strip() or None
+    contact_email = str(body.get("contactEmail") or "").strip() or None
+    if not name:
+        return err("Store name is required", 400)
+
+    await db.execute(
+        text("UPDATE tenants SET name=:n, contactPhone=:p, contactEmail=:e, updatedAt=:now WHERE id=:t"),
+        {"n": name, "p": contact_phone, "e": contact_email, "now": datetime.utcnow(), "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"name": name, "contactPhone": contact_phone or "", "contactEmail": contact_email or ""})
 
 
 @router.put("/admin/orders/{orderId}/status")
