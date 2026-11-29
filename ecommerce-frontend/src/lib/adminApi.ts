@@ -152,6 +152,59 @@ export async function deleteAdminProduct(productId: string) {
   return res.data?.data || res.data;
 }
 
+export async function fetchAdminCustomers(params: {
+  search?: string;
+  filter?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: any[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const res = await axios.get(`${API_BASE_URL}/admin/customers`, {
+    params,
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export interface AdminCustomerPayload {
+  name: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  password?: string;
+  status?: string;
+}
+
+export async function createAdminCustomer(payload: AdminCustomerPayload) {
+  const res = await axios.post(`${API_BASE_URL}/admin/customers`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function updateAdminCustomer(customerId: string, payload: AdminCustomerPayload) {
+  const res = await axios.put(`${API_BASE_URL}/admin/customers/${customerId}`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function updateAdminCustomerStatus(customerId: string, status: "ACTIVE" | "INACTIVE") {
+  const res = await axios.patch(
+    `${API_BASE_URL}/admin/customers/${customerId}/status`,
+    { status },
+    { headers: adminHeaders() }
+  );
+  return res.data?.data || res.data;
+}
+
 export async function updateAdminStoreSettings(payload: {
   name: string;
   contactPhone: string;

@@ -89,7 +89,7 @@ export default function AdminShell({
     },
     {
       href: "/admin/customers",
-      label: "Customers",
+      label: "Users",
       icon: <Users className="w-4 h-4" />,
       badge: counts?.customers,
     },

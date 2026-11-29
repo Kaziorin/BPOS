@@ -1680,5 +1680,213 @@ async def delete_admin_product(
     return ok({"deleted": True, "id": productId})
 
 
+@router.get("/admin/customers")
+async def list_admin_customers(
+    search: str = "",
+    filter: str = "ALL",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable customers/users strictly scoped to active tenant."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["c.tenantId = :t"]
+    params: dict = {"t": active_tenant}
+
+    if search and search.strip():
+        where_clauses.append(
+            "(LOWER(COALESCE(c.name, '')) LIKE :q OR LOWER(COALESCE(c.phone, '')) LIKE :q "
+            "OR LOWER(COALESCE(c.email, '')) LIKE :q)"
+        )
+        params["q"] = f"%{search.strip().lower()}%"
+
+    flt = (filter or "ALL").upper()
+    if flt == "WITH_ORDERS":
+        where_clauses.append(
+            "EXISTS (SELECT 1 FROM sales_orders o2 WHERE o2.customerId = c.id AND o2.tenantId = c.tenantId AND o2.source = 'WEBSITE')"
+        )
+    elif flt == "REGISTERED":
+        where_clauses.append("COALESCE(c.notes, '') LIKE '%\"pw\"%'")
+
+    where_sql = " AND ".join(where_clauses)
+    sort_map = {
+        "newest": "c.createdAt DESC",
+        "oldest": "c.createdAt ASC",
+        "name_asc": "c.name ASC",
+        "orders_desc": "orderCount DESC, c.createdAt DESC",
+    }
+    order_by = sort_map.get(sort, "c.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM customers c WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    items = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT c.id, c.name, c.phone, c.email, c.address, c.city, COALESCE(c.status, 'ACTIVE') AS status, c.createdAt, "
+            f"(SELECT COUNT(*) FROM sales_orders o WHERE o.customerId = c.id AND o.tenantId = c.tenantId AND o.source = 'WEBSITE') AS orderCount "
+            f"FROM customers c WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    return ok({
+        "items": items,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.post("/admin/customers")
+async def create_admin_customer(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new customer/user for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    phone = str(body.get("phone") or "").strip()
+    email = str(body.get("email") or "").strip() or None
+    address = str(body.get("address") or "").strip() or None
+    city = str(body.get("city") or "").strip() or None
+    password = str(body.get("password") or "")
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    if not name or not phone:
+        return err("Name and phone number are required", 400)
+
+    dup = (await db.execute(
+        text("SELECT id FROM customers WHERE phone=:p AND tenantId=:t LIMIT 1"),
+        {"p": phone, "t": active_tenant},
+    )).first()
+    if dup:
+        return err("Phone number already exists for this store", 409)
+
+    notes_obj = {}
+    if password:
+        notes_obj["pw"] = hash_password(password)
+
+    cid = _uid()
+    now = datetime.utcnow()
+    await db.execute(
+        text(
+            "INSERT INTO customers (id, tenantId, name, phone, email, address, city, status, notes, createdAt, updatedAt) "
+            "VALUES (:id, :t, :name, :phone, :email, :addr, :city, :st, :notes, :now, :now)"
+        ),
+        {
+            "id": cid,
+            "t": active_tenant,
+            "name": name,
+            "phone": phone,
+            "email": email,
+            "addr": address,
+            "city": city,
+            "st": status,
+            "notes": json.dumps(notes_obj) if notes_obj else None,
+            "now": now,
+        },
+    )
+    await db.commit()
+    return ok({"id": cid, "name": name, "phone": phone, "status": status}, 201)
+
+
+@router.put("/admin/customers/{customerId}")
+async def update_admin_customer(
+    customerId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a customer/user for the active tenant."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    phone = str(body.get("phone") or "").strip()
+    email = str(body.get("email") or "").strip() or None
+    address = str(body.get("address") or "").strip() or None
+    city = str(body.get("city") or "").strip() or None
+    password = str(body.get("password") or "")
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    if not name or not phone:
+        return err("Name and phone number are required", 400)
+
+    row = (await db.execute(
+        text("SELECT notes FROM customers WHERE id=:cid AND tenantId=:t LIMIT 1"),
+        {"cid": customerId, "t": active_tenant},
+    )).first()
+    if not row:
+        return err("User not found", 404)
+
+    dup = (await db.execute(
+        text("SELECT id FROM customers WHERE phone=:p AND tenantId=:t AND id!=:cid LIMIT 1"),
+        {"p": phone, "t": active_tenant, "cid": customerId},
+    )).first()
+    if dup:
+        return err("Phone number is already used by another user", 409)
+
+    notes_obj = _parse_customer_notes(row[0])
+    if password:
+        notes_obj["pw"] = hash_password(password)
+
+    await db.execute(
+        text(
+            "UPDATE customers SET name=:name, phone=:phone, email=:email, address=:addr, city=:city, "
+            "status=:st, notes=:notes, updatedAt=:now WHERE id=:cid AND tenantId=:t"
+        ),
+        {
+            "name": name,
+            "phone": phone,
+            "email": email,
+            "addr": address,
+            "city": city,
+            "st": status,
+            "notes": json.dumps(notes_obj) if notes_obj else None,
+            "now": datetime.utcnow(),
+            "cid": customerId,
+            "t": active_tenant,
+        },
+    )
+    await db.commit()
+    return ok({"id": customerId, "name": name, "phone": phone, "status": status})
+
+
+@router.patch("/admin/customers/{customerId}/status")
+async def update_admin_customer_status(
+    customerId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Activate or deactivate a customer/user."""
+    active_tenant = user.tenantId or tenantId
+    next_status = str(body.get("status") or "").strip().upper()
+    if next_status not in {"ACTIVE", "INACTIVE"}:
+        return err("Status must be ACTIVE or INACTIVE", 400)
+
+    await db.execute(
+        text("UPDATE customers SET status=:st, updatedAt=:now WHERE id=:cid AND tenantId=:t"),
+        {"st": next_status, "now": datetime.utcnow(), "cid": customerId, "t": active_tenant},
+    )
+    await db.commit()
+    return ok({"id": customerId, "status": next_status})
+
+
 
 
