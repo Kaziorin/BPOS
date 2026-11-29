@@ -363,43 +363,45 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                 </span>
               </Link>
 
-              {/* Notification with Corner Count Badge & Popover */}
-              <div className="relative flex items-center">
-                <button
-                  type="button"
-                  onClick={() => setIsNotifOpen((v) => !v)}
-                  className={`relative h-10 w-10 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                    isDark
-                      ? "text-zinc-200 hover:bg-zinc-800"
-                      : "text-stone-700 hover:bg-orange-100/70 hover:text-orange-700"
-                  }`}
-                  title="Notifications"
-                >
-                  <Bell className="w-6 h-6" />
-                  <span className={`absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-[10px] leading-none tabular-nums font-mono ring-2 ${
-                    isDark ? "ring-zinc-950" : "ring-[#FFF7ED]"
-                  }`}>
-                    {notifCount}
-                  </span>
-                </button>
-
-                {isNotifOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setIsNotifOpen(false)} />
-                    <div className={`absolute right-0 top-full mt-2 w-72 rounded-xl border shadow-xl p-3 z-50 ${
-                      isDark ? "bg-zinc-900 border-zinc-700 text-white" : "bg-white border-stone-200 text-stone-800"
+              {/* Notification with Corner Count Badge & Popover (only when logged in) */}
+              {(customer || adminUser) && (
+                <div className="relative flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => setIsNotifOpen((v) => !v)}
+                    className={`relative h-10 w-10 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                      isDark
+                        ? "text-zinc-200 hover:bg-zinc-800"
+                        : "text-stone-700 hover:bg-orange-100/70 hover:text-orange-700"
+                    }`}
+                    title="Notifications"
+                  >
+                    <Bell className="w-6 h-6" />
+                    <span className={`absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-[10px] leading-none tabular-nums font-mono ring-2 ${
+                      isDark ? "ring-zinc-950" : "ring-[#FFF7ED]"
                     }`}>
-                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100">
-                        <span className="text-xs font-semibold">Notifications</span>
-                        <span className="text-[11px] text-stone-400">{notifCount} unread</span>
+                      {notifCount}
+                    </span>
+                  </button>
+
+                  {isNotifOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setIsNotifOpen(false)} />
+                      <div className={`absolute right-0 top-full mt-2 w-72 rounded-xl border shadow-xl p-3 z-50 ${
+                        isDark ? "bg-zinc-900 border-zinc-700 text-white" : "bg-white border-stone-200 text-stone-800"
+                      }`}>
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-100">
+                          <span className="text-xs font-semibold">Notifications</span>
+                          <span className="text-[11px] text-stone-400">{notifCount} unread</span>
+                        </div>
+                        <p className="text-xs text-stone-500 py-3 text-center">
+                          No new notifications right now.
+                        </p>
                       </div>
-                      <p className="text-xs text-stone-500 py-3 text-center">
-                        No new notifications right now.
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
+                    </>
+                  )}
+                </div>
+              )}
 
               {/* Cart with Corner Count Badge */}
               <button
