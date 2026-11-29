@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ClipboardList,
-  Package,
   Users,
   MessageSquare,
   Settings,
@@ -89,12 +88,6 @@ export default function AdminShell({
       badge: counts?.orders,
     },
     {
-      href: "/admin/products",
-      label: "POS Catalog",
-      icon: <Package className="w-4 h-4" />,
-      badge: counts?.products,
-    },
-    {
       href: "/admin/customers",
       label: "Customers",
       icon: <Users className="w-4 h-4" />,
@@ -155,15 +148,6 @@ export default function AdminShell({
                 {item.icon}
                 <span>{item.label}</span>
               </span>
-              {item.badge !== undefined && (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
-                    active ? "bg-white/20 text-white" : "bg-stone-800 text-stone-400"
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
             </Link>
           );
         })}

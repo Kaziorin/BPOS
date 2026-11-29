@@ -1415,5 +1415,270 @@ async def delete_admin_order(
     return ok({"deleted": True, "id": orderId})
 
 
+@router.get("/admin/products")
+async def list_admin_products(
+    search: str = "",
+    categoryId: str = "",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side paginated, searchable, filterable, sortable products for admin."""
+    active_tenant = user.tenantId or tenantId
+    where_clauses = ["p.tenantId = :t", "p.status != 'DELETED'"]
+    params: dict = {"t": active_tenant}
+
+    if categoryId and categoryId != "ALL":
+        where_clauses.append("p.categoryId = :cid")
+        params["cid"] = categoryId
+
+    if search and search.strip():
+        where_clauses.append("(LOWER(p.name) LIKE :q OR LOWER(COALESCE(p.sku, '')) LIKE :q)")
+        params["q"] = f"%{search.strip().lower()}%"
+
+    where_sql = " AND ".join(where_clauses)
+    sort_map = {
+        "newest": "p.createdAt DESC",
+        "name_asc": "p.name ASC",
+        "price_asc": "p.sellingPrice ASC",
+        "price_desc": "p.sellingPrice DESC",
+    }
+    order_by = sort_map.get(sort, "p.createdAt DESC")
+
+    total_row = (await db.execute(
+        text(f"SELECT COUNT(*) FROM products p WHERE {where_sql}"),
+        params,
+    )).first()
+    total = int(total_row[0] or 0) if total_row else 0
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+
+    items = rows_to_dicts((await db.execute(
+        text(
+            f"SELECT p.id, p.name, p.sku, p.barcode, p.productType, p.costPrice, p.sellingPrice, p.wholesalePrice, "
+            f"p.imageUrl, p.description, p.status, p.categoryId, p.brandId, p.unitId, p.manufacturer, p.taxRate, p.warrantyDays, p.reorderPoint, "
+            f"c.name AS categoryName, b.name AS brandName, u.name AS unitName, "
+            f"COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
+            f"FROM products p "
+            f"LEFT JOIN categories c ON c.id = p.categoryId "
+            f"LEFT JOIN brands b ON b.id = p.brandId "
+            f"LEFT JOIN units u ON u.id = p.unitId "
+            f"WHERE {where_sql} ORDER BY {order_by} LIMIT :lim OFFSET :off"
+        ),
+        {**params, "lim": limit, "off": offset},
+    )).fetchall())
+
+    cats = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM categories WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+    brands = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM brands WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+    units = rows_to_dicts((await db.execute(
+        text("SELECT id, name FROM units WHERE tenantId = :t ORDER BY name ASC"),
+        {"t": active_tenant},
+    )).fetchall())
+
+    return ok({
+        "items": items,
+        "categories": cats,
+        "brands": brands,
+        "units": units,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.post("/admin/products")
+async def create_admin_product(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a product directly from the admin panel (synced with POS)."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    if not name:
+        return err("Product name is required", 400)
+
+    pid = _uid()
+    sku = str(body.get("sku") or "").strip() or f"SKU-{pid[:6].upper()}"
+    barcode = str(body.get("barcode") or "").strip() or None
+    product_type = str(body.get("productType") or "RETAIL").strip().upper()
+    cost_price = float(body.get("costPrice") or 0)
+    selling_price = float(body.get("sellingPrice") or 0)
+    wholesale_price = float(body.get("wholesalePrice")) if body.get("wholesalePrice") not in (None, "") else None
+    category_id = str(body.get("categoryId") or "").strip() or None
+    brand_id = str(body.get("brandId") or "").strip() or None
+    unit_id = str(body.get("unitId") or "").strip() or None
+    manufacturer = str(body.get("manufacturer") or "").strip() or None
+    tax_rate = float(body.get("taxRate") or 0)
+    warranty_days = int(body.get("warrantyDays")) if body.get("warrantyDays") not in (None, "") else None
+    reorder_point = int(body.get("reorderPoint")) if body.get("reorderPoint") not in (None, "") else None
+    image_url = str(body.get("imageUrl") or "").strip() or None
+    description = str(body.get("description") or "").strip() or None
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    now = datetime.utcnow()
+    await db.execute(
+        text(
+            "INSERT INTO products (id, tenantId, name, sku, barcode, productType, costPrice, sellingPrice, wholesalePrice, "
+            "categoryId, brandId, unitId, manufacturer, taxRate, warrantyDays, reorderPoint, imageUrl, description, status, createdAt, updatedAt) "
+            "VALUES (:id, :t, :name, :sku, :barcode, :ptype, :cost, :price, :wprice, :cid, :bid, :uid, :mfg, :tax, :war, :reorder, :img, :desc, :st, :now, :now)"
+        ),
+        {
+            "id": pid,
+            "t": active_tenant,
+            "name": name,
+            "sku": sku,
+            "barcode": barcode,
+            "ptype": product_type,
+            "cost": cost_price,
+            "price": selling_price,
+            "wprice": wholesale_price,
+            "cid": category_id,
+            "bid": brand_id,
+            "uid": unit_id,
+            "mfg": manufacturer,
+            "tax": tax_rate,
+            "war": warranty_days,
+            "reorder": reorder_point,
+            "img": image_url,
+            "desc": description,
+            "st": status,
+            "now": now,
+        },
+    )
+
+    initial_stock = float(body.get("initialStock") or 0)
+    if initial_stock > 0:
+        wh_row = (await db.execute(
+            text("SELECT id, branchId FROM warehouses WHERE tenantId=:t LIMIT 1"),
+            {"t": active_tenant},
+        )).first()
+        if wh_row:
+            await db.execute(
+                text(
+                    "INSERT INTO stock (id, tenantId, warehouseId, productId, qtyOnHand, qtyReserved, createdAt, updatedAt) "
+                    "VALUES (:id, :t, :wh, :pid, :qty, 0, :now, :now)"
+                ),
+                {"id": _uid(), "t": active_tenant, "wh": wh_row[0], "pid": pid, "qty": initial_stock, "now": now},
+            )
+
+    await db.commit()
+    return ok({"id": pid, "name": name, "sku": sku}, 201)
+
+
+@router.put("/admin/products/{productId}")
+async def update_admin_product(
+    productId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a product from the admin panel."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    if not name:
+        return err("Product name is required", 400)
+
+    sku = str(body.get("sku") or "").strip() or None
+    barcode = str(body.get("barcode") or "").strip() or None
+    product_type = str(body.get("productType") or "RETAIL").strip().upper()
+    cost_price = float(body.get("costPrice") or 0)
+    selling_price = float(body.get("sellingPrice") or 0)
+    wholesale_price = float(body.get("wholesalePrice")) if body.get("wholesalePrice") not in (None, "") else None
+    category_id = str(body.get("categoryId") or "").strip() or None
+    brand_id = str(body.get("brandId") or "").strip() or None
+    unit_id = str(body.get("unitId") or "").strip() or None
+    manufacturer = str(body.get("manufacturer") or "").strip() or None
+    tax_rate = float(body.get("taxRate") or 0)
+    warranty_days = int(body.get("warrantyDays")) if body.get("warrantyDays") not in (None, "") else None
+    reorder_point = int(body.get("reorderPoint")) if body.get("reorderPoint") not in (None, "") else None
+    image_url = str(body.get("imageUrl") or "").strip() or None
+    description = str(body.get("description") or "").strip() or None
+    status = str(body.get("status") or "ACTIVE").strip().upper()
+    if status not in {"ACTIVE", "INACTIVE"}:
+        status = "ACTIVE"
+
+    await db.execute(
+        text(
+            "UPDATE products SET name=:name, sku=:sku, barcode=:barcode, productType=:ptype, costPrice=:cost, "
+            "sellingPrice=:price, wholesalePrice=:wprice, categoryId=:cid, brandId=:bid, unitId=:uid, "
+            "manufacturer=:mfg, taxRate=:tax, warrantyDays=:war, reorderPoint=:reorder, "
+            "imageUrl=:img, description=:desc, status=:st, updatedAt=:now "
+            "WHERE id=:pid AND tenantId=:t"
+        ),
+        {
+            "name": name,
+            "sku": sku,
+            "barcode": barcode,
+            "ptype": product_type,
+            "cost": cost_price,
+            "price": selling_price,
+            "wprice": wholesale_price,
+            "cid": category_id,
+            "bid": brand_id,
+            "uid": unit_id,
+            "mfg": manufacturer,
+            "tax": tax_rate,
+            "war": warranty_days,
+            "reorder": reorder_point,
+            "img": image_url,
+            "desc": description,
+            "st": status,
+            "now": datetime.utcnow(),
+            "pid": productId,
+            "t": active_tenant,
+        },
+    )
+    await db.commit()
+    return ok({"id": productId, "name": name})
+
+
+@router.delete("/admin/products/{productId}")
+async def delete_admin_product(
+    productId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete or archive a product safely."""
+    active_tenant = user.tenantId or tenantId
+    ref_row = (await db.execute(
+        text("SELECT COUNT(*) FROM sales_order_items WHERE productId=:pid AND tenantId=:t"),
+        {"pid": productId, "t": active_tenant},
+    )).first()
+    has_orders = int(ref_row[0] or 0) > 0 if ref_row else False
+
+    if has_orders:
+        await db.execute(
+            text("UPDATE products SET status='DELETED', updatedAt=:now WHERE id=:pid AND tenantId=:t"),
+            {"now": datetime.utcnow(), "pid": productId, "t": active_tenant},
+        )
+    else:
+        await db.execute(
+            text("DELETE FROM stock WHERE productId=:pid AND tenantId=:t"),
+            {"pid": productId, "t": active_tenant},
+        )
+        await db.execute(
+            text("DELETE FROM products WHERE id=:pid AND tenantId=:t"),
+            {"pid": productId, "t": active_tenant},
+        )
+    await db.commit()
+    return ok({"deleted": True, "id": productId})
+
+
 
 

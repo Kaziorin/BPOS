@@ -87,6 +87,71 @@ export async function deleteAdminOrder(orderId: string) {
   return res.data?.data || res.data;
 }
 
+export async function fetchAdminProducts(params: {
+  search?: string;
+  categoryId?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: any[];
+  categories: Array<{ id: string; name: string }>;
+  brands: Array<{ id: string; name: string }>;
+  units: Array<{ id: string; name: string }>;
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const res = await axios.get(`${API_BASE_URL}/admin/products`, {
+    params,
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export interface AdminProductPayload {
+  name: string;
+  sku?: string;
+  barcode?: string;
+  productType?: string;
+  costPrice?: number;
+  sellingPrice: number;
+  wholesalePrice?: number | null;
+  categoryId?: string;
+  brandId?: string;
+  unitId?: string;
+  manufacturer?: string;
+  taxRate?: number;
+  warrantyDays?: number | null;
+  reorderPoint?: number | null;
+  initialStock?: number;
+  imageUrl?: string;
+  description?: string;
+  status?: string;
+}
+
+export async function createAdminProduct(payload: AdminProductPayload) {
+  const res = await axios.post(`${API_BASE_URL}/admin/products`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function updateAdminProduct(productId: string, payload: AdminProductPayload) {
+  const res = await axios.put(`${API_BASE_URL}/admin/products/${productId}`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function deleteAdminProduct(productId: string) {
+  const res = await axios.delete(`${API_BASE_URL}/admin/products/${productId}`, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
 export async function updateAdminStoreSettings(payload: {
   name: string;
   contactPhone: string;

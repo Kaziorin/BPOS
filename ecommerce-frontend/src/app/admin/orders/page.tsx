@@ -11,7 +11,7 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
+  Eye,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import DataTable, { TableColumn } from "@/components/ui/DataTable";
@@ -329,7 +329,7 @@ export default function AdminOrdersPage() {
             title="View Order Tracking"
             className="p-1.5 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors"
           >
-            <ExternalLink className="w-4 h-4" />
+            <Eye className="w-4 h-4" />
           </Link>
           <button
             type="button"
