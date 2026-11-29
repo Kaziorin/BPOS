@@ -41,6 +41,7 @@ import {
   DollarSign,
   Printer,
   ChevronRight,
+  ChevronDown,
   UserPlus,
   SlidersHorizontal,
   Banknote,
@@ -629,9 +630,11 @@ export default function SalonPOSPage() {
     setSubmitting(true);
     try {
       const res: any = await api.post("/api/v1/customers", newCustomer);
-      const saved = res?.data || res;
-      setCustomers(prev => [saved, ...prev]);
-      setCustomerId(saved.id || saved._id);
+      const saved = res?.data?.data ?? res?.data ?? res;
+      if (saved && (saved.id || saved._id)) {
+        setCustomers(prev => [saved, ...prev]);
+        setCustomerId(saved.id || saved._id);
+      }
       setNewCustomer({ name: "", phone: "", email: "", address: "" });
       setCustomerModalTab("view");
       setCustomerOpen(false);
@@ -899,10 +902,10 @@ export default function SalonPOSPage() {
 
         {/* --- RIGHT ORDER PANEL --- */}
         <aside className="w-80 lg:w-[540px] flex-none bg-white border-l border-rose-50 flex flex-col z-20 shadow-[-20px_0_50px_rgba(244,63,94,0.02)]">
-          {/* Compact Cart Header */}
-          <div className="p-3 px-6 border-b border-rose-50/50 bg-slate-50/30">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
+          {/* Compact Cart Header + Inline Client Select / Add */}
+          <div className="p-3 px-5 border-b border-rose-50/50 bg-slate-50/30">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 shrink-0">
                 <div className="w-8 h-8 rounded-sm bg-rose-50 flex items-center justify-center text-rose-600 shadow-xs ring-1 ring-rose-100">
                   <ShoppingCart size={16} strokeWidth={2.5} />
                 </div>
@@ -914,9 +917,58 @@ export default function SalonPOSPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Inline Customer Select & Add inside header gap */}
+              <div className="flex-1 min-w-0 flex items-center justify-end gap-1.5">
+                <div className="flex items-center min-w-0 max-w-[230px] flex-1 rounded-sm border border-rose-100 bg-white shadow-2xs overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => { setCustomerModalTab("view"); setCustomerOpen(true); }}
+                    className="flex-1 min-w-0 flex items-center gap-2 px-2.5 h-8 text-left hover:bg-rose-50/60 transition cursor-pointer"
+                    title="Select Customer"
+                  >
+                    <span
+                      className={cn(
+                        "w-5 h-5 rounded-sm flex items-center justify-center shrink-0 text-[10px] font-black uppercase",
+                        selectedCustomer
+                          ? "bg-rose-600 text-white"
+                          : "bg-rose-50 text-rose-500"
+                      )}
+                    >
+                      {selectedCustomer ? (selectedCustomer.name || "C").charAt(0) : <User size={11} />}
+                    </span>
+                    <span className="text-[11px] font-bold text-rose-950 truncate">
+                      {selectedCustomer ? selectedCustomer.name : "Walk-in Client"}
+                    </span>
+                    <ChevronDown size={12} className="text-slate-400 shrink-0 ml-auto" />
+                  </button>
+                  {selectedCustomer && (
+                    <button
+                      type="button"
+                      onClick={() => { setCustomerId(""); setCustomerSearch(""); }}
+                      title="Reset to Walk-in Client"
+                      className="h-8 px-1.5 border-l border-rose-100 text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer shrink-0"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => { setCustomerModalTab("add"); setCustomerOpen(true); }}
+                  title="Add New Customer"
+                  className="h-8 px-2.5 rounded-sm bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 transition cursor-pointer shadow-xs shrink-0"
+                >
+                  <UserPlus size={12} />
+                  <span className="hidden sm:inline">Add</span>
+                </button>
+              </div>
+
               <button
                 onClick={onClearCart}
-                className="w-7 h-7 flex items-center justify-center rounded-sm bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300 active:scale-90 shadow-xs"
+                title="Clear Basket"
+                className="w-8 h-8 flex items-center justify-center rounded-sm bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all duration-300 active:scale-90 shadow-xs shrink-0"
               >
                 <Trash2 size={14} />
               </button>
@@ -1248,7 +1300,27 @@ export default function SalonPOSPage() {
                 className="!h-14 !rounded-sm !text-base"
               />
               <div className="max-h-96 overflow-y-auto space-y-3 pr-2 no-scrollbar">
-                {filteredCustomers.length === 0 ? (
+                {(!customerSearch.trim() || "walk-in client".includes(customerSearch.toLowerCase().trim())) && (
+                  <button
+                    onClick={() => { setCustomerId(""); setCustomerSearch(""); setCustomerOpen(false); }}
+                    className={cn(
+                      "w-full flex items-center justify-between p-5 rounded-sm border transition-all duration-500 shadow-sm",
+                      !customerId ? "bg-rose-50 border-rose-300 shadow-rose-100" : "bg-white border-slate-50 hover:border-rose-100 hover:shadow-xl"
+                    )}
+                  >
+                    <div className="flex items-center gap-5">
+                      <div className="w-14 h-14 rounded-sm bg-slate-100 flex items-center justify-center text-slate-600 border-2 border-white shadow-md">
+                        <User size={22} />
+                      </div>
+                      <div className="text-left">
+                        <p className="text-base font-black text-gray-600 uppercase tracking-tight">Walk-in Client</p>
+                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Default Guest Session</p>
+                      </div>
+                    </div>
+                    {!customerId ? <CheckCircle2 size={24} strokeWidth={3.5} className="text-rose-600" /> : <ChevronRight size={20} className="text-slate-200" />}
+                  </button>
+                )}
+                {filteredCustomers.length === 0 && customerSearch.trim() && !"walk-in client".includes(customerSearch.toLowerCase().trim()) ? (
                   <div className="py-20 text-center opacity-40">
                      <User size={48} className="mx-auto mb-4 text-slate-300" />
                      <p className="text-xs font-black uppercase tracking-[0.3em] text-slate-400">No Match Found</p>
@@ -1263,7 +1335,7 @@ export default function SalonPOSPage() {
                     )}
                   >
                     <div className="flex items-center gap-5">
-                      <div className="w-14 h-14 rounded-sm bg-rose-50 flex items-center justify-center text-rose-600 font-black text-lg uppercase border-2 border-white shadow-md">{c.name.charAt(0)}</div>
+                      <div className="w-14 h-14 rounded-sm bg-rose-50 flex items-center justify-center text-rose-600 font-black text-lg uppercase border-2 border-white shadow-md">{(c.name || "C").charAt(0)}</div>
                       <div className="text-left">
                         <p className="text-base font-black text-gray-600 uppercase tracking-tight">{c.name}</p>
                         <p className="text-[10px] text-rose-400 font-black uppercase tracking-widest mt-1">{c.phone || "Privacy Shielded"}</p>
@@ -1775,6 +1847,8 @@ export default function SalonPOSPage() {
                 setCompletedSale(null); 
                 if (result) {
                   setResult(null); 
+                  setCustomerId("");
+                  setCustomerSearch("");
                   onClearCart(); 
                 }
               }} 
