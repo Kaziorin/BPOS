@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig = {
-  basePath: "/enterprice-pos/store",
+  ...(isProd ? { basePath: "/enterprice-pos/store" } : {}),
   images: {
     remotePatterns: [
       {
