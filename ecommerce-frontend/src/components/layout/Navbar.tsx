@@ -30,7 +30,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { StorefrontAPI, CategoryItem } from "@/lib/api";
-import LoginModal from "@/components/auth/LoginModal";
 
 interface NavbarProps {
   isDarkMode?: boolean;
@@ -52,7 +51,6 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [notifCount, setNotifCount] = useState(0);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -443,21 +441,22 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                     <ChevronDown className="w-3.5 h-3.5 text-stone-400" />
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setIsLoginModalOpen(true)}
-                    className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                  <Link
+                    href="/login"
+                    className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition-colors shrink-0"
                   >
                     <User className="w-3.5 h-3.5" />
                     <span>Sign In</span>
-                  </button>
+                  </Link>
                 )}
 
                 {/* Dropdown Menu */}
                 {isUserMenuOpen && (
-                  <div className={`absolute right-0 mt-2 w-56 rounded-xl border shadow-lg py-1.5 z-50 ${
-                    isDark ? "bg-zinc-900 border-zinc-800" : "bg-white border-stone-200"
-                  }`}>
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setIsUserMenuOpen(false)} />
+                    <div className={`absolute right-0 top-full mt-2 w-56 rounded-xl border shadow-lg py-1.5 z-50 ${
+                      isDark ? "bg-zinc-900 border-zinc-800" : "bg-white border-stone-200"
+                    }`}>
                     <div className={`px-4 py-2 border-b ${isDark ? "border-zinc-800" : "border-stone-100"}`}>
                       <p className={`text-xs font-semibold truncate ${isDark ? "text-white" : "text-stone-900"}`}>
                         {adminUser?.name || customer?.name}
@@ -500,7 +499,8 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Logout</span>
                     </button>
-                  </div>
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -572,9 +572,6 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
         </div>
 
       </header>
-
-      {/* Auth Modal */}
-      <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
     </>
   );
 }
