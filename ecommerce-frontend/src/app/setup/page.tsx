@@ -808,12 +808,30 @@ export default function SetupPage() {
 
   const selectedSection = theme.sections.find((s) => s.id === selectedSectionId);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-9 h-9 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
+          <span className="text-xs font-medium text-slate-400">Loading Visual Builder...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
       
       {/* ── Top Visual Builder Navigation Bar ── */}
       <header className="h-16 bg-slate-900/90 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-40 shrink-0">
         <div className="flex items-center gap-3">
+          <Link
+            href="/admin"
+            className="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Admin</span>
+          </Link>
           <Link
             href="/"
             className="flex items-center gap-2.5 font-black text-white hover:text-sky-400 transition-colors"

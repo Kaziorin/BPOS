@@ -26,7 +26,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const explicitRedirect = searchParams.get("redirect");
 
-  const { customer, adminUser, login, register } = useAuth();
+  const { customer, adminUser, isLoading: authLoading, login, register } = useAuth();
   const { storeName } = useStoreConfig();
   const { theme } = useTheme();
 
@@ -41,12 +41,25 @@ function LoginContent() {
 
   // Role-based redirect once authenticated
   useEffect(() => {
+    if (authLoading) return;
     if (adminUser) {
-      router.replace(explicitRedirect || "/setup");
+      const adminTarget =
+        explicitRedirect && !explicitRedirect.startsWith("/account")
+          ? explicitRedirect
+          : "/admin";
+      router.replace(adminTarget);
     } else if (customer) {
       router.replace(explicitRedirect || "/");
     }
-  }, [customer, adminUser, explicitRedirect, router]);
+  }, [customer, adminUser, authLoading, explicitRedirect, router]);
+
+  if (authLoading || adminUser || customer) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm font-medium text-stone-500">
+        Redirecting...
+      </div>
+    );
+  }
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
