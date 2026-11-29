@@ -222,14 +222,19 @@ export default function GroceryPOSPage() {
 
   const loadProducts = useCallback(async () => {
     try {
-      const res: any = await api.get("/products", { params: { limit: 500 } });
+      const whId = tenantInfo?.warehouse?.id;
+      const res: any = await api.get("/products", {
+        params: whId ? { limit: 500, warehouseId: whId } : { limit: 500 },
+      });
       const rawProducts = Array.isArray(res?.data?.data) ? res.data.data : Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
 
-      // Also fetch batches for real stock
+      // Fetch batches; fall back cleanly to simple product totalStock when batches are absent
       const batches = await fetchBatches();
       const stockMap = new Map<string, number>();
       batches.forEach(b => {
-        stockMap.set(b.product.id, (stockMap.get(b.product.id) ?? 0) + Number(b.qty || 0));
+        if (!whId || !b.warehouseId || b.warehouseId === whId) {
+          stockMap.set(b.product.id, (stockMap.get(b.product.id) ?? 0) + Number(b.qty || 0));
+        }
       });
 
       const formatted: Product[] = (Array.isArray(rawProducts) ? rawProducts : []).map(p => ({
@@ -240,14 +245,14 @@ export default function GroceryPOSPage() {
         sellingPrice: Number(p.sellingPrice || 0),
         uom: p.unit?.name || p.uom || "pcs",
         category: p.category ? { name: p.category.name } : { name: "Grocery" },
-        stock: stockMap.get(p.id) ?? 0,
+        stock: stockMap.has(p.id) ? stockMap.get(p.id)! : Number(p.totalStock ?? p.stockQty ?? 0),
         imageUrl: p.imageUrl || p.images?.[0]?.url || undefined,
       }));
       setProducts(formatted);
     } catch (err) {
-      console.error("Load Products Error:", err);
+      console.warn("Load Products Warning:", err);
     }
-  }, []);
+  }, [tenantInfo?.warehouse?.id]);
 
   const loadCustomers = useCallback(async () => {
     try {
@@ -421,18 +426,60 @@ export default function GroceryPOSPage() {
     setTimeout(() => setCouponToast(""), 3000);
   };
 
-  const addToCart = (prod: Product, qty = 1, isWeighed = false, weightKg?: number) => {
+  const showStockAlert = (msg: string) => {
+    playScanErrorBeep();
+    setCouponToast(`⚠️ ${msg}`);
+    setTimeout(() => setCouponToast(""), 3500);
+  };
+
+  const addToCart = (prod: Product, qty = 1, isWeighed = false, weightKg?: number): boolean => {
+    const avail = Number(prod.stock ?? 0);
+    const aq = isWeighed ? (weightKg || 1) : qty;
+    if (avail <= 0) {
+      showStockAlert(`"${prod.name}" is out of stock and cannot be added to cart.`);
+      setScanInput("");
+      return false;
+    }
+    const existingQty = cart.filter(i => i.productId === prod.id).reduce((s, i) => s + i.qty, 0);
+    if (existingQty + aq > avail) {
+      showStockAlert(`Insufficient stock for "${prod.name}": only ${avail} ${prod.uom || "pcs"} available.`);
+      setScanInput("");
+      return false;
+    }
     playBeep();
     setCart(prev => {
+      const prevQty = prev.filter(i => i.productId === prod.id).reduce((s, i) => s + i.qty, 0);
+      if (prevQty + aq > avail) return prev;
       const idx = prev.findIndex(i => i.productId === prod.id && !i.isWeighed && !isWeighed);
-      if (idx >= 0 && !isWeighed) { const copy = [...prev]; const nq = copy[idx].qty + qty; copy[idx] = { ...copy[idx], qty: nq, lineTotal: nq * copy[idx].unitPrice }; return copy; }
-      const aq = isWeighed ? (weightKg || 1) : qty; const up = Number(prod.sellingPrice || 0);
+      if (idx >= 0 && !isWeighed) {
+        const copy = [...prev];
+        const nq = copy[idx].qty + qty;
+        copy[idx] = { ...copy[idx], qty: nq, lineTotal: nq * copy[idx].unitPrice };
+        return copy;
+      }
+      const up = Number(prod.sellingPrice || 0);
       return [{ id: `${prod.id}-${Date.now()}`, productId: prod.id, name: prod.name, sku: prod.sku, barcode: prod.barcode, unitPrice: up, qty: aq, isWeighed, weightKg: isWeighed ? weightKg : undefined, lineTotal: aq * up, discountPct: 0, uom: prod.uom, image: (prod as any).image || (prod as any).imageUrl }, ...prev];
     });
     setScanInput(""); scanRef.current?.focus();
+    return true;
   };
 
-  const updateQty = (id: string, delta: number) => setCart(prev => prev.map(i => { if (i.id !== id) return i; const nq = Math.max(i.isWeighed ? 0.05 : 1, Number((i.qty + delta).toFixed(3))); return { ...i, qty: nq, lineTotal: nq * i.unitPrice }; }).filter(i => i.qty > 0));
+  const updateQty = (id: string, delta: number) => {
+    const target = cart.find(i => i.id === id);
+    if (!target) return;
+    if (delta > 0) {
+      const prod = products.find(p => p.id === target.productId);
+      if (prod) {
+        const avail = Number(prod.stock ?? 0);
+        const totalInCart = cart.filter(i => i.productId === prod.id).reduce((s, i) => s + i.qty, 0);
+        if (totalInCart + delta > avail) {
+          showStockAlert(`Only ${avail} ${prod.uom || "pcs"} available for "${prod.name}".`);
+          return;
+        }
+      }
+    }
+    setCart(prev => prev.map(i => { if (i.id !== id) return i; const nq = Math.max(i.isWeighed ? 0.05 : 1, Number((i.qty + delta).toFixed(3))); return { ...i, qty: nq, lineTotal: nq * i.unitPrice }; }).filter(i => i.qty > 0));
+  };
   const removeItem = (id: string) => setCart(prev => prev.filter(i => i.id !== id));
   const clearCart = () => {
     setCart([]);
@@ -505,10 +552,39 @@ export default function GroceryPOSPage() {
     setTimeout(() => setCouponToast(""), 2500);
   };
   const recallCart = (h: { id: string; items: CartItem[] }) => { setCart(h.items); setHeldCarts(prev => prev.filter(x => x.id !== h.id)); setHeldCartsOpen(false); };
-  const openScale = (prod: Product) => { setScaleProd(prod); setGrossKg("1.000"); setScaleOpen(true); };
-  const confirmScale = () => { if (!scaleProd) return; const net = Math.max(0.001, parseFloat(grossKg) || 0); addToCart(scaleProd, net, true, net); setScaleOpen(false); setScaleProd(null); };
+  const openScale = (prod: Product) => {
+    if (Number(prod.stock ?? 0) <= 0) {
+      showStockAlert(`"${prod.name}" is out of stock and cannot be added to cart.`);
+      return;
+    }
+    setScaleProd(prod);
+    setGrossKg("1.000");
+    setScaleOpen(true);
+  };
+  const confirmScale = () => {
+    if (!scaleProd) return;
+    const net = Math.max(0.001, parseFloat(grossKg) || 0);
+    if (addToCart(scaleProd, net, true, net)) {
+      setScaleOpen(false);
+      setScaleProd(null);
+    }
+  };
 
-  const handleScanKey = (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key !== "Enter") return; e.preventDefault(); const code = scanInput.trim().toLowerCase(); if (!code) return; const found = products.find(p => (p.barcode?.toLowerCase() === code) || (p.sku?.toLowerCase() === code) || p.name.toLowerCase() === code); if (found) { const isKg = found.uom?.toLowerCase().includes("kg") || found.uom?.toLowerCase().includes("gm"); if (isKg) openScale(found); else addToCart(found); } else alert(`Barcode "${scanInput}" not found.`); setScanInput(""); };
+  const handleScanKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const code = scanInput.trim().toLowerCase();
+    if (!code) return;
+    const found = products.find(p => (p.barcode?.toLowerCase() === code) || (p.sku?.toLowerCase() === code) || p.name.toLowerCase() === code);
+    if (found) {
+      const isKg = found.uom?.toLowerCase().includes("kg") || found.uom?.toLowerCase().includes("gm");
+      if (isKg) openScale(found);
+      else addToCart(found);
+    } else {
+      showStockAlert(`Barcode "${scanInput}" not found.`);
+    }
+    setScanInput("");
+  };
 
   useBarcodeScanner({
     enabled: hardwareSettings.barcodeScanner && !scaleOpen && !customerModalOpen && !settingsOpen,
@@ -528,18 +604,30 @@ export default function GroceryPOSPage() {
         else addToCart(found);
       } else {
         try {
-          const res: any = await api.get("/products", { params: { search: code, limit: 1 } });
-          const raw = res?.data || res;
+          const whId = tenantInfo?.warehouse?.id;
+          const res: any = await api.get("/products", {
+            params: whId ? { search: code, limit: 1, warehouseId: whId } : { search: code, limit: 1 },
+          });
+          const raw = res?.data?.data || res?.data || res;
           const fetched = Array.isArray(raw) ? raw[0] : null;
           if (fetched) {
-            addToCart(fetched);
+            const mapped: Product = {
+              id: fetched.id,
+              name: fetched.name,
+              sku: fetched.sku,
+              barcode: fetched.barcode || undefined,
+              sellingPrice: Number(fetched.sellingPrice || 0),
+              uom: fetched.unit?.name || fetched.uom || "pcs",
+              category: fetched.category ? { name: fetched.category.name } : { name: "Grocery" },
+              stock: Number(fetched.totalStock ?? fetched.stockQty ?? 0),
+              imageUrl: fetched.imageUrl || fetched.images?.[0]?.url || undefined,
+            };
+            addToCart(mapped);
           } else {
-            playScanErrorBeep();
-            alert(`Barcode "${code}" not found.`);
+            showStockAlert(`Barcode "${code}" not found.`);
           }
         } catch {
-          playScanErrorBeep();
-          alert(`Barcode "${code}" not found.`);
+          showStockAlert(`Barcode "${code}" not found.`);
         }
       }
     },
@@ -621,7 +709,6 @@ export default function GroceryPOSPage() {
     const wId = tenantInfo?.warehouse?.id || undefined;
 
     setSubmitting(true);
-    playSuccessChime();
 
     const finalPaid = paidAmount;
     const finalChange = changeDue;
@@ -655,6 +742,7 @@ export default function GroceryPOSPage() {
       };
 
       const res: any = await api.post("/api/v1/pos/confirm", payload);
+      playSuccessChime();
 
       // The backend returns the full sale result
       const saleResult = res?.data ?? res ?? {};
@@ -711,8 +799,9 @@ export default function GroceryPOSPage() {
       setTimeout(() => setCouponToast(""), 3500);
 
     } catch (err: any) {
-      console.error("POS Checkout Error:", err);
       const errorMsg = err?.message || err?.response?.data?.error || err?.response?.data?.message || "Checkout failed. Please try again.";
+      console.warn("POS Checkout Validation:", errorMsg);
+      playScanErrorBeep();
       setCouponToast(`⚠️ ${errorMsg}`);
       setTimeout(() => setCouponToast(""), 6000);
     } finally {
@@ -1009,16 +1098,52 @@ export default function GroceryPOSPage() {
               <div className="grid grid-cols-6 gap-3">
                 {filteredProducts.map(p => {
                   const isKg = p.uom?.toLowerCase().includes("kg") || p.uom?.toLowerCase().includes("gm");
-                  const emoji = getEmoji(p.name); const bg = getEmojiColor(emoji);
+                  const emoji = getEmoji(p.name);
                   const cartItem = cart.find(c => c.productId === p.id);
                   const inCartQty = cartItem ? cartItem.qty : 0;
+                  const stockQty = Number(p.stock ?? 0);
+                  const isOutOfStock = stockQty <= 0;
+                  const isMaxInCart = !isOutOfStock && inCartQty >= stockQty;
 
                   return (
-                    <button key={p.id} onClick={() => isKg ? openScale(p) : addToCart(p)}
-                      className={`flex flex-col rounded-sm border border-gray-200 shadow-2xs hover:shadow-md hover:border-emerald-500 hover:-translate-y-1 active:translate-y-0.5 active:scale-[0.98] transition-all duration-200 overflow-hidden p-2.5 text-left group cursor-pointer relative bg-white ${inCartQty > 0
-                        ? "ring-2 ring-emerald-500 border-emerald-500"
-                        : ""
-                        }`}>
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={isOutOfStock}
+                      aria-disabled={isOutOfStock}
+                      onClick={() => {
+                        if (isOutOfStock) {
+                          showStockAlert(`"${p.name}" is out of stock.`);
+                          return;
+                        }
+                        if (isKg) openScale(p);
+                        else addToCart(p);
+                      }}
+                      title={isOutOfStock ? `${p.name} — Out of Stock` : `${p.name} (${stockQty} ${p.uom || "pcs"} in stock)`}
+                      className={`flex flex-col rounded-sm border transition-all duration-200 overflow-hidden p-2.5 text-left group relative ${
+                        isOutOfStock
+                          ? "border-rose-200/80 bg-slate-50/90 opacity-65 cursor-not-allowed"
+                          : "border-gray-200 bg-white shadow-2xs hover:shadow-md hover:border-emerald-500 hover:-translate-y-1 active:translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                      } ${inCartQty > 0 && !isOutOfStock ? "ring-2 ring-emerald-500 border-emerald-500" : ""}`}
+                    >
+
+                      {/* Stock Status Badge (Top Left) */}
+                      <div
+                        className={`absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded-sm border shadow-2xs flex items-center gap-1 ${
+                          isOutOfStock
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : stockQty <= 5
+                              ? "bg-amber-50 text-amber-800 border-amber-200"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isOutOfStock ? "bg-rose-500" : stockQty <= 5 ? "bg-amber-500" : "bg-emerald-500"
+                          }`}
+                        />
+                        {isOutOfStock ? "Out of Stock" : `${stockQty} stock`}
+                      </div>
 
                       {/* Floating Cart Quantity Badge */}
                       {inCartQty > 0 && (
@@ -1028,7 +1153,9 @@ export default function GroceryPOSPage() {
                       )}
 
                       {/* Pure White Square Image / Emoji Showcase */}
-                      <div className="w-full h-20 sm:h-22 aspect-square flex items-center justify-center rounded-sm text-[38px] leading-none mb-2 select-none group-hover:scale-108 transition-all duration-200 border border-gray-100 bg-white relative overflow-hidden shrink-0 shadow-2xs">
+                      <div className={`w-full h-20 sm:h-22 aspect-square flex items-center justify-center rounded-sm text-[38px] leading-none mb-2 select-none transition-all duration-200 border border-gray-100 bg-white relative overflow-hidden shrink-0 shadow-2xs ${
+                        !isOutOfStock ? "group-hover:scale-108" : "grayscale-[40%]"
+                      }`}>
                         {p.imageUrl ? (
                           <img
                             src={p.imageUrl}
@@ -1042,18 +1169,31 @@ export default function GroceryPOSPage() {
 
                       <div className="flex-1 flex flex-col justify-between min-w-0">
                         <div>
-                          <p className="text-xs font-bold text-gray-600 truncate group-hover:text-emerald-700 transition-colors leading-snug tracking-tight">{p.name}</p>
-                          <div className="flex items-center gap-1 mt-1">
-                            <span className="text-[10px] font-semibold font-mono text-slate-600 bg-gray-100 border border-gray-200 px-1.5 py-0.2 rounded-sm">{p.uom || "1kg"}</span>
-                            {isKg && <span className="text-[9px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1 rounded-sm">Scale</span>}
+                          <p className={`text-xs font-bold truncate transition-colors leading-snug tracking-tight ${
+                            isOutOfStock ? "text-slate-400" : "text-gray-600 group-hover:text-emerald-700"
+                          }`}>{p.name}</p>
+                          <div className="flex items-center justify-between gap-1 mt-1">
+                            <div className="flex items-center gap-1 min-w-0">
+                              <span className="text-[10px] font-semibold font-mono text-slate-600 bg-gray-100 border border-gray-200 px-1.5 py-0.2 rounded-sm">{p.uom || "1kg"}</span>
+                              {isKg && !isOutOfStock && <span className="text-[9px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1 rounded-sm">Scale</span>}
+                            </div>
+                            <span className={`text-[9.5px] font-bold tabular-nums ${
+                              isOutOfStock ? "text-rose-600" : stockQty <= 5 ? "text-amber-700" : "text-emerald-700"
+                            }`}>
+                              {isOutOfStock ? "0 avail" : `${stockQty} ${p.uom || "pcs"}`}
+                            </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between mt-2.5 pt-1.5 border-t border-gray-100">
+                        <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-gray-100">
                           <span className="text-xs font-extrabold text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded-sm shadow-2xs">
                             ৳ {Number(p.sellingPrice).toFixed(2)}
                           </span>
-                          <div className="w-6 h-6 rounded-sm bg-emerald-600 text-white flex items-center justify-center shadow-2xs group-hover:scale-110 group-hover:bg-emerald-500 transition-all duration-200">
+                          <div className={`w-6 h-6 rounded-sm flex items-center justify-center shadow-2xs transition-all duration-200 ${
+                            isOutOfStock || isMaxInCart
+                              ? "bg-slate-200 text-slate-400"
+                              : "bg-emerald-600 text-white group-hover:scale-110 group-hover:bg-emerald-500"
+                          }`}>
                             <Plus size={13} strokeWidth={2.5} />
                           </div>
                         </div>
@@ -1698,7 +1838,9 @@ export default function GroceryPOSPage() {
                     <span className="text-2xl group-hover:scale-110 transition-transform">{getEmoji(p.name)}</span>
                     <div>
                       <p className="text-xs font-black text-gray-600 leading-tight">{p.name}</p>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter mt-0.5">SKU: {p.sku} • {p.category?.name}</p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter mt-0.5">
+                        SKU: {p.sku} • {p.category?.name} • Stock: {Number(p.stock ?? 0)} {p.uom}
+                      </p>
                     </div>
                   </div>
                   <div className="text-right flex items-center gap-4">
@@ -1709,9 +1851,12 @@ export default function GroceryPOSPage() {
                     <CustomButton
                       size="sm"
                       themeColor="emerald"
-                      onClick={() => { addToCart(p); setPriceCheckOpen(false); }}
+                      disabled={Number(p.stock ?? 0) <= 0}
+                      onClick={() => {
+                        if (addToCart(p)) setPriceCheckOpen(false);
+                      }}
                     >
-                      Add
+                      {Number(p.stock ?? 0) <= 0 ? "Out of Stock" : "Add"}
                     </CustomButton>
                   </div>
                 </div>
@@ -1739,11 +1884,13 @@ export default function GroceryPOSPage() {
                     <p className="text-[10px] font-bold text-gray-400 mt-0.5">Rate: ৳{p.sellingPrice.toFixed(2)} / {p.uom}</p>
                   </div>
                 </div>
-                <span className={`text-[10px] font-black px-3 py-1 rounded-sm border uppercase tracking-wider ${(p.stock ?? 0) > 10
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-                  : "bg-amber-50 text-amber-700 border-amber-100"
+                <span className={`text-[10px] font-black px-3 py-1 rounded-sm border uppercase tracking-wider ${(p.stock ?? 0) <= 0
+                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                  : (p.stock ?? 0) > 10
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                    : "bg-amber-50 text-amber-700 border-amber-100"
                   }`}>
-                  Stock: {p.stock ?? 0} {p.uom}
+                  {(p.stock ?? 0) <= 0 ? "Out of Stock" : `Stock: ${p.stock ?? 0} ${p.uom}`}
                 </span>
               </div>
             ))}
