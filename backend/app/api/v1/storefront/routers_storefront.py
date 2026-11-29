@@ -810,7 +810,7 @@ async def upload_storefront_image(
     if not upload_file or not hasattr(upload_file, "filename"):
         return err("No file uploaded", 400)
     
-    backend_root = Path(__file__).resolve().parent.parent.parent.parent
+    backend_root = Path(__file__).resolve().parent.parent.parent.parent.parent
     image_storage_dir = os.path.join(backend_root, "image_storage")
     os.makedirs(image_storage_dir, exist_ok=True)
 

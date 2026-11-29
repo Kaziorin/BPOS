@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  Award,
   Building2,
   CheckCircle2,
   Clock,
@@ -432,8 +433,8 @@ export function LandingPage() {
                   }`}
                 >
                   {isHighlighted && (
-                    <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">
-                      <Sparkles size={11} />
+                    <span className="absolute -top-3 left-7 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm">
+                      <Award size={12} strokeWidth={2.25} />
                       Most Popular
                     </span>
                   )}
