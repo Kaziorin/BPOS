@@ -24,8 +24,6 @@ import FormInput from "@/components/ui/FormInput";
 import FormSelect from "@/components/ui/FormSelect";
 import ActionButton from "@/components/ui/ActionButton";
 import {
-  AdminOverviewData,
-  fetchAdminOverview,
   fetchAdminCustomers,
   createAdminCustomer,
   updateAdminCustomer,
@@ -36,7 +34,6 @@ import toast from "react-hot-toast";
 const PAGE_LIMIT = 20;
 
 export default function AdminUsersPage() {
-  const [meta, setMeta] = useState<AdminOverviewData | null>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -68,14 +65,6 @@ export default function AdminUsersPage() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const loadMeta = async () => {
-    try {
-      setMeta(await fetchAdminOverview());
-    } catch {
-      // ignore
-    }
-  };
-
   const loadUsers = async () => {
     setLoading(true);
     try {
@@ -95,10 +84,6 @@ export default function AdminUsersPage() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    loadMeta();
-  }, []);
 
   useEffect(() => {
     loadUsers();
@@ -279,8 +264,6 @@ export default function AdminUsersPage() {
   return (
     <AdminShell
       title="Users"
-      tenantName={meta?.tenant?.name}
-      tenantSlug={meta?.tenant?.slug}
       loading={loading}
       onRefresh={loadUsers}
     >

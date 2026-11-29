@@ -41,6 +41,29 @@ function TrackOrderContent() {
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<any>(null);
   const [searched, setSearched] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if ((order?.status || "").toUpperCase() !== "PENDING") return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [order?.status]);
+
+  const cancelWindowMinutes = Number(order?.cancelWindowMinutes ?? 15);
+  const remainingCancelSeconds = (() => {
+    if (!order || (order.status || "").toUpperCase() !== "PENDING" || !order.createdAt || cancelWindowMinutes <= 0) {
+      return 0;
+    }
+    const createdMs = new Date(order.createdAt).getTime();
+    if (Number.isNaN(createdMs)) return 0;
+    return Math.max(0, Math.floor((createdMs + cancelWindowMinutes * 60 * 1000 - nowMs) / 1000));
+  })();
+
+  const formatCountdown = (totalSeconds: number) => {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
 
   useEffect(() => {
     if (initialOrderNo) {
@@ -151,6 +174,11 @@ function TrackOrderContent() {
                         <span className="px-3 py-1 rounded-full text-xs font-semibold capitalize bg-[#FFF1E0] border border-orange-200 text-orange-700">
                           {(order.status || "processing").toLowerCase().replace(/_/g, " ")}
                         </span>
+                        {remainingCancelSeconds > 0 && (
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 border border-amber-200 text-amber-800 tabular-nums">
+                            {formatCountdown(remainingCancelSeconds)} left to cancel
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs !text-stone-500 mt-1.5 flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-orange-600" />

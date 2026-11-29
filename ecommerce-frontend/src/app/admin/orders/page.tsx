@@ -20,10 +20,9 @@ import FormSelect from "@/components/ui/FormSelect";
 import ActionButton from "@/components/ui/ActionButton";
 import { StorefrontAPI } from "@/lib/api";
 import {
-  AdminOverviewData,
   ORDER_STATUSES,
-  fetchAdminOverview,
   fetchAdminOrders,
+  fetchAdminProducts,
   updateAdminOrderStatus,
   deleteAdminOrder,
 } from "@/lib/adminApi";
@@ -53,7 +52,7 @@ function parseShippingAddress(note?: string) {
 }
 
 export default function AdminOrdersPage() {
-  const [meta, setMeta] = useState<AdminOverviewData | null>(null);
+  const [products, setProducts] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -89,15 +88,17 @@ export default function AdminOrdersPage() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const loadMeta = async () => {
+  const loadProductsForManual = async () => {
+    if (products.length > 0) return;
     try {
-      const res = await fetchAdminOverview();
-      setMeta(res);
-      if (res.products?.length > 0 && manualItems.length === 0) {
-        setManualItems([{ productId: res.products[0].id, qty: 1 }]);
+      const res = await fetchAdminProducts({ limit: 50 });
+      const items = res.items || [];
+      setProducts(items);
+      if (items.length > 0 && manualItems.length === 0) {
+        setManualItems([{ productId: items[0].id, qty: 1 }]);
       }
     } catch {
-      // ignore meta error
+      // ignore
     }
   };
 
@@ -120,10 +121,6 @@ export default function AdminOrdersPage() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    loadMeta();
-  }, []);
 
   useEffect(() => {
     loadOrders();
@@ -149,16 +146,13 @@ export default function AdminOrdersPage() {
     try {
       await deleteAdminOrder(orderId);
       toast.success(`Order #${orderNo} deleted`);
-      await Promise.all([loadOrders(), loadMeta()]);
+      await loadOrders();
     } catch {
       toast.error("Failed to delete order");
     } finally {
       setDeletingId(null);
     }
   };
-
-  const products = meta?.products || [];
-  const stats = meta?.stats;
 
   const manualSubtotal = manualItems.reduce((sum, item) => {
     const prod = products.find((p) => p.id === item.productId);
@@ -207,7 +201,7 @@ export default function AdminOrdersPage() {
       setNotes("");
       if (products.length > 0) setManualItems([{ productId: products[0].id, qty: 1 }]);
       setPage(1);
-      await Promise.all([loadOrders(), loadMeta()]);
+      await loadOrders();
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to create manual order");
     } finally {
@@ -351,14 +345,6 @@ export default function AdminOrdersPage() {
   return (
     <AdminShell
       title="Order List"
-      tenantName={meta?.tenant?.name}
-      tenantSlug={meta?.tenant?.slug}
-      counts={{
-        orders: stats?.totalOrders,
-        products: stats?.totalProducts,
-        customers: stats?.totalCustomers,
-        inquiries: stats?.totalInquiries,
-      }}
       loading={loading}
       onRefresh={loadOrders}
     >
@@ -367,7 +353,10 @@ export default function AdminOrdersPage() {
           <h2 className="text-sm sm:text-base font-bold !text-stone-800">Order List</h2>
           <ActionButton
             type="button"
-            onClick={() => setIsManualOpen(true)}
+            onClick={() => {
+              setIsManualOpen(true);
+              loadProductsForManual();
+            }}
             className="!h-9 !px-4 !text-xs"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -451,51 +440,48 @@ export default function AdminOrdersPage() {
           emptyMessage="No orders match your search or filter."
         />
 
-        {/* Server-Side Numbered Pagination */}
-        {totalCount > 0 && (
-          <div className="px-5 py-3.5 border-t border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAF8F5]/50">
-            <p className="text-xs !text-stone-500 tabular-nums">
-              Showing <strong className="!text-stone-800">{startItem}–{endItem}</strong> of{" "}
-              <strong className="!text-stone-800">{totalCount}</strong> orders
-            </p>
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Prev</span>
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+            {totalCount > 0 && (
+              <div className="px-5 py-3.5 border-t border-orange-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FAF8F5]/50">
+                <p className="text-xs !text-stone-500 tabular-nums">
+                  Showing <strong className="!text-stone-800">{startItem}–{endItem}</strong> of{" "}
+                  <strong className="!text-stone-800">{totalCount}</strong> orders
+                </p>
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={pNum}
                     type="button"
-                    onClick={() => setPage(pNum)}
-                    className={`w-8 h-8 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                      pNum === page
-                        ? "bg-orange-600 border-orange-600 !text-white"
-                        : "bg-white border-stone-200 !text-stone-700 hover:border-orange-400"
-                    }`}
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
                   >
-                    {pNum}
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Prev</span>
                   </button>
-                ))}
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setPage(pNum)}
+                      className={`w-8 h-8 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                        pNum === page
+                          ? "bg-orange-600 border-orange-600 !text-white"
+                          : "bg-white border-stone-200 !text-stone-700 hover:border-orange-400"
+                      }`}
+                    >
+                      {pNum}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 text-xs font-medium !text-stone-700 hover:border-orange-400 hover:!text-orange-600 inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
-          </div>
-        )}
       </div>
 
       {/* Create Manual Order Modal */}

@@ -32,6 +32,57 @@ def _uid() -> str:
     return str(uuid.uuid4())
 
 
+DEFAULT_DELIVERY_METHODS = [
+    {"id": "INSIDE_DHAKA", "name": "Inside Dhaka", "cost": 60, "eta": "1-2 Days"},
+    {"id": "OUTSIDE_DHAKA", "name": "Outside Dhaka", "cost": 120, "eta": "2-4 Days"},
+]
+
+
+async def _get_ecommerce_store_settings(db: AsyncSession, tenant_id: str) -> dict:
+    row = (await db.execute(
+        text("SELECT value FROM tenant_settings WHERE tenantId=:t AND settingKey='ecommerce_store_settings' LIMIT 1"),
+        {"t": tenant_id},
+    )).first()
+    data: dict = {}
+    if row and row[0]:
+        try:
+            parsed = json.loads(row[0]) if isinstance(row[0], str) else row[0]
+            if isinstance(parsed, dict):
+                data = parsed
+        except Exception:
+            data = {}
+
+    delivery_methods = data.get("deliveryMethods")
+    if not isinstance(delivery_methods, list) or len(delivery_methods) == 0:
+        delivery_methods = DEFAULT_DELIVERY_METHODS
+
+    cancel_minutes = data.get("cancelWindowMinutes")
+    try:
+        cancel_minutes = max(0, int(cancel_minutes)) if cancel_minutes is not None else 15
+    except Exception:
+        cancel_minutes = 15
+
+    logo_url = str(data.get("logoUrl") or "").strip()
+    if not logo_url:
+        theme_row = (await db.execute(
+            text("SELECT value FROM tenant_settings WHERE tenantId=:t AND settingKey='ecommerce_builder_theme' LIMIT 1"),
+            {"t": tenant_id},
+        )).first()
+        if theme_row and theme_row[0]:
+            try:
+                t_obj = json.loads(theme_row[0]) if isinstance(theme_row[0], str) else theme_row[0]
+                if isinstance(t_obj, dict):
+                    logo_url = str(t_obj.get("headerLogo") or "").strip()
+            except Exception:
+                pass
+
+    return {
+        "logoUrl": logo_url,
+        "deliveryMethods": delivery_methods,
+        "cancelWindowMinutes": cancel_minutes,
+    }
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. STORE CONFIG & META
 # ─────────────────────────────────────────────────────────────────────────────
@@ -76,6 +127,8 @@ async def get_store_config(
         text("SELECT COUNT(*) FROM products WHERE tenantId=:t AND status='ACTIVE'"), {"t": tenantId}
     )).scalar() or 0
 
+    store_cfg = await _get_ecommerce_store_settings(db, tenantId)
+
     return ok({
         "tenant": t_dict,
         "businessType": t_dict.get("businessType") or "RETAIL",
@@ -83,11 +136,8 @@ async def get_store_config(
         "totalCategories": cat_count,
         "totalProducts": prod_count,
         "supportedPaymentMethods": ["COD", "BKASH", "NAGAD", "CARD", "BANK_TRANSFER"],
-        "deliveryMethods": [
-            {"id": "STANDARD", "name": "Standard Home Delivery", "cost": 60, "eta": "2-3 Days"},
-            {"id": "EXPRESS", "name": "Express Same-Day Delivery", "cost": 120, "eta": "Inside Dhaka (24 Hours)"},
-            {"id": "STORE_PICKUP", "name": "Store Pickup (Click & Collect)", "cost": 0, "eta": "Ready in 2 Hours"}
-        ]
+        "deliveryMethods": store_cfg["deliveryMethods"],
+        "cancelWindowMinutes": store_cfg["cancelWindowMinutes"],
     })
 
 
@@ -535,7 +585,7 @@ async def storefront_checkout(
         text(
             "INSERT INTO sales_orders (id, tenantId, branchId, warehouseId, customerId, orderNo, "
             "source, status, subtotal, discountTotal, taxTotal, total, note, createdBy) "
-            "VALUES (:id, :t, :b, :w, :c, :o, 'WEBSITE', 'CONFIRMED', :sub, :disc, :tax, :tot, :n, 'STOREFRONT')"
+            "VALUES (:id, :t, :b, :w, :c, :o, 'WEBSITE', 'PENDING', :sub, :disc, :tax, :tot, :n, 'STOREFRONT')"
         ),
         {
             "id": order_id, "t": tenantId, "b": branch_id, "w": warehouse_id,
@@ -573,7 +623,7 @@ async def storefront_checkout(
     return ok({
         "orderId": order_id,
         "orderNo": order_no,
-        "status": "CONFIRMED",
+        "status": "PENDING",
         "subtotal": subtotal,
         "shippingCost": shipping_cost,
         "grandTotal": grand_total,
@@ -641,8 +691,51 @@ async def track_order(
         {"key": "DELIVERED", "label": "Delivered", "done": status in ["DELIVERED", "COMPLETED"]}
     ]
     order_dict["timeline"] = steps
+    store_cfg = await _get_ecommerce_store_settings(db, tenantId)
+    order_dict["cancelWindowMinutes"] = store_cfg["cancelWindowMinutes"]
 
     return ok(order_dict)
+
+
+@router.post("/orders/{orderId}/cancel")
+async def customer_cancel_order(
+    orderId: str,
+    request: Request,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Allows a customer to cancel their own order ONLY while PENDING and within the configured cancel window."""
+    cust_id = _get_customer_id_from_request(request, tenantId)
+    if not cust_id:
+        return err("Authentication required", 401)
+
+    row = (await db.execute(
+        text("SELECT id, status, createdAt FROM sales_orders WHERE id=:oid AND customerId=:cid AND tenantId=:t LIMIT 1"),
+        {"oid": orderId, "cid": cust_id, "t": tenantId},
+    )).first()
+    if not row:
+        return err("Order not found", 404)
+
+    current_status = str(row[1] or "PENDING").upper()
+    if current_status != "PENDING":
+        return err("Order cannot be cancelled after it has moved past pending", 400)
+
+    store_cfg = await _get_ecommerce_store_settings(db, tenantId)
+    cancel_minutes = store_cfg["cancelWindowMinutes"]
+    created_at = row[2]
+    if cancel_minutes <= 0:
+        return err("Self-cancellation is disabled by the store", 400)
+    if created_at:
+        elapsed_seconds = (datetime.utcnow() - created_at.replace(tzinfo=None)).total_seconds()
+        if elapsed_seconds > cancel_minutes * 60:
+            return err(f"Cancellation window ({cancel_minutes} minutes) has expired", 400)
+
+    await db.execute(
+        text("UPDATE sales_orders SET status='CANCELLED', updatedAt=:now WHERE id=:oid AND tenantId=:t"),
+        {"now": datetime.utcnow(), "oid": orderId, "t": tenantId},
+    )
+    await db.commit()
+    return ok({"id": orderId, "status": "CANCELLED"})
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -812,6 +905,8 @@ async def get_customer_account(
             {"oid": o["id"], "t": tenantId},
         )).fetchall())
 
+    store_cfg = await _get_ecommerce_store_settings(db, tenantId)
+
     return ok({
         "profile": {
             "id": row[0],
@@ -821,6 +916,7 @@ async def get_customer_account(
         },
         "addresses": addresses,
         "orders": orders,
+        "cancelWindowMinutes": store_cfg["cancelWindowMinutes"],
     })
 
 
@@ -1206,45 +1302,11 @@ async def get_admin_overview(
 
     orders = rows_to_dicts((await db.execute(
         text(
-            "SELECT o.id, o.orderNo, o.status, o.subtotal, o.discountTotal, o.taxTotal, o.total, o.source, o.note, o.createdAt, "
-            "c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail "
+            "SELECT o.id, o.orderNo, o.status, o.total, o.createdAt, "
+            "c.name AS customerName, c.phone AS customerPhone "
             "FROM sales_orders o "
             "LEFT JOIN customers c ON c.id = o.customerId "
-            "WHERE o.tenantId=:t AND o.source='WEBSITE' ORDER BY o.createdAt DESC LIMIT 50"
-        ),
-        {"t": active_tenant},
-    )).fetchall())
-
-    for o in orders:
-        items = rows_to_dicts((await db.execute(
-            text(
-                "SELECT oi.id, oi.productId, oi.qtyOrdered, oi.unitPrice, oi.lineTotal, "
-                "p.name AS productName, p.sku AS productSku "
-                "FROM sales_order_items oi "
-                "LEFT JOIN products p ON p.id = oi.productId "
-                "WHERE oi.salesOrderId=:oid AND oi.tenantId=:t"
-            ),
-            {"oid": o["id"], "t": active_tenant},
-        )).fetchall())
-        o["items"] = items
-        o["totalQty"] = sum(float(it.get("qtyOrdered") or 0) for it in items)
-
-    products = rows_to_dicts((await db.execute(
-        text(
-            "SELECT p.id, p.name, p.sku, p.sellingPrice, p.imageUrl, c.name AS categoryName, "
-            "COALESCE((SELECT SUM(qtyOnHand - qtyReserved) FROM stock WHERE productId = p.id AND tenantId = p.tenantId), 0) AS totalStock "
-            "FROM products p "
-            "LEFT JOIN categories c ON c.id = p.categoryId "
-            "WHERE p.tenantId=:t AND p.status='ACTIVE' ORDER BY p.createdAt DESC LIMIT 40"
-        ),
-        {"t": active_tenant},
-    )).fetchall())
-
-    customers = rows_to_dicts((await db.execute(
-        text(
-            "SELECT c.id, c.name, c.phone, c.email, c.createdAt, "
-            "(SELECT COUNT(*) FROM sales_orders WHERE customerId = c.id AND tenantId = c.tenantId AND source='WEBSITE') AS orderCount "
-            "FROM customers c WHERE c.tenantId=:t ORDER BY c.createdAt DESC LIMIT 40"
+            "WHERE o.tenantId=:t AND o.source='WEBSITE' ORDER BY o.createdAt DESC LIMIT 6"
         ),
         {"t": active_tenant},
     )).fetchall())
@@ -1253,9 +1315,30 @@ async def get_admin_overview(
         "tenant": tenant_info,
         "stats": stats,
         "orders": orders,
-        "products": products,
-        "customers": customers,
-        "inquiries": inquiries,
+    })
+
+
+@router.get("/admin/store-settings")
+async def get_admin_store_settings(
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Returns tenant store info, logo, delivery methods, and cancellation timer for admin setup."""
+    active_tenant = user.tenantId or tenantId
+    t_row = (await db.execute(
+        text("SELECT id, name, slug, contactPhone, contactEmail FROM tenants WHERE id=:t LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    store_cfg = await _get_ecommerce_store_settings(db, active_tenant)
+    return ok({
+        "name": t_row[1] if t_row else "",
+        "slug": t_row[2] if t_row else "",
+        "contactPhone": (t_row[3] or "") if t_row else "",
+        "contactEmail": (t_row[4] or "") if t_row else "",
+        "logoUrl": store_cfg["logoUrl"],
+        "deliveryMethods": store_cfg["deliveryMethods"],
+        "cancelWindowMinutes": store_cfg["cancelWindowMinutes"],
     })
 
 
@@ -1266,7 +1349,7 @@ async def update_admin_store_settings(
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
-    """Updates storefront business name and contact details for the active tenant."""
+    """Updates storefront business name, contact details, logo, delivery methods, and order cancel timer."""
     active_tenant = user.tenantId or tenantId
     name = str(body.get("name") or "").strip()
     contact_phone = str(body.get("contactPhone") or "").strip() or None
@@ -1278,8 +1361,74 @@ async def update_admin_store_settings(
         text("UPDATE tenants SET name=:n, contactPhone=:p, contactEmail=:e, updatedAt=:now WHERE id=:t"),
         {"n": name, "p": contact_phone, "e": contact_email, "now": datetime.utcnow(), "t": active_tenant},
     )
+
+    logo_url = str(body.get("logoUrl") or "").strip()
+    raw_methods = body.get("deliveryMethods")
+    clean_methods = []
+    if isinstance(raw_methods, list):
+        for idx, m in enumerate(raw_methods):
+            if isinstance(m, dict) and str(m.get("name") or "").strip():
+                clean_methods.append({
+                    "id": str(m.get("id") or f"DELIVERY_{idx + 1}").strip().upper().replace(" ", "_"),
+                    "name": str(m.get("name") or "").strip(),
+                    "cost": max(0, float(m.get("cost") or 0)),
+                    "eta": str(m.get("eta") or "").strip(),
+                })
+    if not clean_methods:
+        clean_methods = DEFAULT_DELIVERY_METHODS
+
+    try:
+        cancel_minutes = max(0, int(body.get("cancelWindowMinutes") if body.get("cancelWindowMinutes") is not None else 15))
+    except Exception:
+        cancel_minutes = 15
+
+    settings_payload = json.dumps({
+        "logoUrl": logo_url,
+        "deliveryMethods": clean_methods,
+        "cancelWindowMinutes": cancel_minutes,
+    }, ensure_ascii=False)
+
+    existing = (await db.execute(
+        text("SELECT id FROM tenant_settings WHERE tenantId=:t AND settingKey='ecommerce_store_settings' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    if existing:
+        await db.execute(
+            text("UPDATE tenant_settings SET value=:v, updatedAt=NOW() WHERE id=:id"),
+            {"v": settings_payload, "id": existing[0]},
+        )
+    else:
+        await db.execute(
+            text("INSERT INTO tenant_settings (id, tenantId, settingKey, value, createdAt, updatedAt) VALUES (:id, :t, 'ecommerce_store_settings', :v, NOW(), NOW())"),
+            {"id": _uid(), "t": active_tenant, "v": settings_payload},
+        )
+
+    # Sync headerLogo into ecommerce_builder_theme so Navbar/Footer/Login reflect it immediately
+    theme_row = (await db.execute(
+        text("SELECT id, value FROM tenant_settings WHERE tenantId=:t AND settingKey='ecommerce_builder_theme' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    if theme_row and theme_row[1]:
+        try:
+            t_obj = json.loads(theme_row[1]) if isinstance(theme_row[1], str) else {}
+            if isinstance(t_obj, dict):
+                t_obj["headerLogo"] = logo_url
+                await db.execute(
+                    text("UPDATE tenant_settings SET value=:v, updatedAt=NOW() WHERE id=:id"),
+                    {"v": json.dumps(t_obj, ensure_ascii=False), "id": theme_row[0]},
+                )
+        except Exception:
+            pass
+
     await db.commit()
-    return ok({"name": name, "contactPhone": contact_phone or "", "contactEmail": contact_email or ""})
+    return ok({
+        "name": name,
+        "contactPhone": contact_phone or "",
+        "contactEmail": contact_email or "",
+        "logoUrl": logo_url,
+        "deliveryMethods": clean_methods,
+        "cancelWindowMinutes": cancel_minutes,
+    })
 
 
 @router.put("/admin/orders/{orderId}/status")
@@ -1886,6 +2035,88 @@ async def update_admin_customer_status(
     )
     await db.commit()
     return ok({"id": customerId, "status": next_status})
+
+
+@router.get("/admin/inquiries")
+async def list_admin_inquiries(
+    search: str = "",
+    sort: str = "newest",
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-side searchable, sortable, paginated website contact inquiries."""
+    active_tenant = user.tenantId or tenantId
+    row = (await db.execute(
+        text("SELECT value FROM tenant_settings WHERE tenantId=:t AND settingKey='website_inquiries' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    inquiries = []
+    if row and row[0]:
+        try:
+            inquiries = json.loads(row[0]) if isinstance(row[0], str) else []
+        except Exception:
+            inquiries = []
+
+    if search and search.strip():
+        q = search.strip().lower()
+        inquiries = [
+            inq for inq in inquiries
+            if q in str(inq.get("name", "")).lower()
+            or q in str(inq.get("phone", "")).lower()
+            or q in str(inq.get("email", "")).lower()
+            or q in str(inq.get("message", "")).lower()
+        ]
+
+    if sort == "oldest":
+        inquiries = sorted(inquiries, key=lambda x: str(x.get("createdAt") or ""))
+    else:
+        inquiries = sorted(inquiries, key=lambda x: str(x.get("createdAt") or ""), reverse=True)
+
+    total = len(inquiries)
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+    paged = inquiries[offset: offset + limit]
+
+    return ok({
+        "items": paged,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.delete("/admin/inquiries/{inquiryId}")
+async def delete_admin_inquiry(
+    inquiryId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a contact inquiry by ID."""
+    active_tenant = user.tenantId or tenantId
+    row = (await db.execute(
+        text("SELECT id, value FROM tenant_settings WHERE tenantId=:t AND settingKey='website_inquiries' LIMIT 1"),
+        {"t": active_tenant},
+    )).first()
+    if not row or not row[1]:
+        return err("Inquiry not found", 404)
+
+    try:
+        inquiries = json.loads(row[1]) if isinstance(row[1], str) else []
+    except Exception:
+        inquiries = []
+
+    next_list = [inq for inq in inquiries if str(inq.get("id")) != inquiryId]
+    await db.execute(
+        text("UPDATE tenant_settings SET value=:v, updatedAt=NOW() WHERE id=:id"),
+        {"v": json.dumps(next_list, ensure_ascii=False), "id": row[0]},
+    )
+    await db.commit()
+    return ok({"deleted": True, "id": inquiryId})
 
 
 
