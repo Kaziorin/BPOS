@@ -111,7 +111,8 @@ interface WebsiteContextValue {
   setIndustryPreview: (industry: string) => void;
   adminLogin: (email: string, password: string) => Promise<boolean>;
   adminLogout: () => void;
-  saveConfig: (payload: WebsiteConfig) => Promise<boolean>;
+  uploadImage: (file: File) => Promise<string | null>;
+  saveConfig: (payload: WebsiteConfig) => Promise<{ ok: boolean; error?: string }>;
   submitInquiry: (body: { name: string; phone: string; email?: string; message?: string }) => Promise<{ ok: boolean; message: string }>;
   fetchInquiries: () => Promise<Array<{ id: string; name: string; phone: string; message?: string }>>;
   toasts: ToastMessage[];
@@ -345,10 +346,34 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     setAdminOpen(false);
   };
 
-  const saveConfig = async (payload: WebsiteConfig): Promise<boolean> => {
+  const uploadImage = async (file: File): Promise<string | null> => {
     const token = readToken();
     const tid = tenantId || readTenantId() || parseJwtPayload(token).tenantId || "";
-    if (!token) return false;
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const headers: Record<string, string> = {};
+      if (tid) headers["x-tenant-id"] = tid;
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(`${API}/upload-image`, {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.data?.url) {
+        return json.data.url as string;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const saveConfig = async (payload: WebsiteConfig): Promise<{ ok: boolean; error?: string }> => {
+    const token = readToken();
+    const tid = tenantId || readTenantId() || parseJwtPayload(token).tenantId || "";
+    if (!token) return { ok: false, error: "Please sign in as Admin first." };
     const finalPayload: WebsiteConfig =
       !isSuperAdmin && tenantMeta.businessType
         ? { ...payload, industry: tenantMeta.businessType }
@@ -364,14 +389,19 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
         headers,
         body: JSON.stringify(finalPayload),
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
         setSavedConfig(finalPayload);
         setPreviewDraft(null);
-        return true;
+        return { ok: true };
       }
-      return false;
-    } catch {
-      return false;
+      const errMsg =
+        res.status === 401
+          ? "Session expired. Please sign in again."
+          : json?.detail || json?.error || json?.message || `Save failed (HTTP ${res.status})`;
+      return { ok: false, error: errMsg };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : "Network error while saving." };
     }
   };
 
@@ -428,6 +458,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
         setIndustryPreview,
         adminLogin,
         adminLogout,
+        uploadImage,
         saveConfig,
         submitInquiry,
         fetchInquiries,

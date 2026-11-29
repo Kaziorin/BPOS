@@ -29,6 +29,7 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
     setIndustryPreview,
     adminLogin,
     adminLogout,
+    uploadImage,
     saveConfig,
     fetchInquiries,
     toasts,
@@ -197,7 +198,7 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
   }, [cmsTab, isAdmin, fetchInquiries]);
 
   const handleSave = async () => {
-    const ok = await saveConfig({
+    const result = await saveConfig({
       businessName: name.trim(),
       tagline: tagline.trim(),
       logoUrl: logoUrl.trim(),
@@ -230,11 +231,11 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
       footerCopyright: footerCopyright.trim(),
       footerBgColor,
     });
-    if (ok) {
+    if (result.ok) {
       setAdminOpen(false);
       notify("Website updated & published to database!", "success");
     } else {
-      notify("Failed to save. Please sign in again.", "error");
+      notify(result.error || "Failed to save. Please sign in again.", "error");
     }
   };
 
@@ -658,9 +659,15 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
+                        const uploadedUrl = await uploadImage(file);
+                        if (uploadedUrl) {
+                          setLogoUrl(uploadedUrl);
+                          notify("Logo uploaded!", "success");
+                          return;
+                        }
                         const reader = new FileReader();
                         reader.onload = () => {
                           if (typeof reader.result === "string") setLogoUrl(reader.result);
@@ -746,19 +753,30 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                         accept="image/*"
                         multiple
                         className="hidden"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const files = Array.from(e.target.files || []);
-                          files.forEach((file) => {
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              if (typeof reader.result === "string") {
-                                const imgUrl = reader.result;
-                                setHeroImages((prev) => [...prev, imgUrl]);
-                                setHeroBgStyle("slider");
-                              }
-                            };
-                            reader.readAsDataURL(file);
-                          });
+                          for (const file of files) {
+                            const uploadedUrl = await uploadImage(file);
+                            if (uploadedUrl) {
+                              setHeroImages((prev) => [...prev, uploadedUrl]);
+                              setHeroBgStyle("slider");
+                              continue;
+                            }
+                            const dataUrl = await new Promise<string | null>((resolve) => {
+                              const reader = new FileReader();
+                              reader.onload = () =>
+                                resolve(typeof reader.result === "string" ? reader.result : null);
+                              reader.onerror = () => resolve(null);
+                              reader.readAsDataURL(file);
+                            });
+                            if (dataUrl) {
+                              setHeroImages((prev) => [...prev, dataUrl]);
+                              setHeroBgStyle("slider");
+                            }
+                          }
+                          if (files.length > 0) {
+                            notify(`${files.length} banner image(s) added!`, "success");
+                          }
                         }}
                       />
                     </label>
