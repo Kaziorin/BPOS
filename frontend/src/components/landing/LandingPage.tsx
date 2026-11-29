@@ -14,6 +14,7 @@ import {
   CreditCard,
   LogIn,
   Menu,
+  Monitor,
   Package,
   Sparkles,
   Store,
@@ -288,8 +289,8 @@ export function LandingPage() {
             className="mx-auto max-w-4xl text-center space-y-5"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/90 backdrop-blur-md px-4 py-1.5 text-[11px] font-bold tracking-wide text-sky-700 shadow-xs">
-              <Sparkles size={13} className="text-sky-600" />
-              <span>8 Industry POS Registers • Live KOT &amp; Customer Display • 5 Mobile POS Apps</span>
+              <Monitor size={14} strokeWidth={2} className="text-sky-600" />
+              <span>POS Screens • Live KOT &amp; Customer Display • 5 Mobile POS Apps</span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tighter leading-[1.04] text-slate-900">
@@ -301,7 +302,7 @@ export function LandingPage() {
             </h1>
 
             <p className="mx-auto max-w-2xl text-sm sm:text-base text-slate-600 leading-relaxed">
-              Experience 8 specialized POS counters running seamlessly across Web,
+              Experience specialized POS counters running seamlessly across Web,
               Kitchen KOT, Dual Customer Displays &amp; Native Flutter Mobile Apps —
               activate your subscription directly below.
             </p>
