@@ -30,7 +30,6 @@ echo.
 
 echo [2/7] Checking and installing dependencies...
 
-REM Check Python backend dependencies
 echo Checking Backend dependencies...
 python -c "import fastapi, uvicorn, sqlalchemy, pydantic" >nul 2>nul
 if %errorlevel% neq 0 (
@@ -61,9 +60,24 @@ if not exist "%ROOT_DIR%ecommerce-frontend\node_modules" (
 ) else (
     echo [OK] E-Commerce frontend dependencies are already installed.
 )
+
+echo Checking Dynamic Website dependencies...
+if not exist "%ROOT_DIR%website-frontend\node_modules" (
+    echo [INFO] Website frontend node_modules not found. Running npm install...
+    cd /d "%ROOT_DIR%website-frontend"
+    call npm install
+    if %errorlevel% neq 0 (
+        echo [ERROR] Failed to install website frontend dependencies.
+        pause
+        exit /b 1
+    )
+    echo [OK] Website frontend dependencies installed.
+) else (
+    echo [OK] Website frontend dependencies are already installed.
+)
 echo.
 
-echo [3/7] Freeing up ports (4000, 3000, and 3001)...
+echo [3/7] Freeing up ports (4000, 3000, 3001, and 3002)...
 for /f "tokens=5" %%a in ('netstat -aon 2^>nul ^| findstr ":4000" ^| findstr "LISTENING"') do (
     taskkill /F /PID %%a >nul 2>&1
 )
@@ -76,47 +90,49 @@ for /f "tokens=5" %%a in ('netstat -aon 2^>nul ^| findstr ":3001" ^| findstr "LI
 for /f "tokens=5" %%a in ('netstat -aon 2^>nul ^| findstr ":3002" ^| findstr "LISTENING"') do (
     taskkill /F /PID %%a >nul 2>&1
 )
+if exist "%ROOT_DIR%frontend\.next\dev\lock" del /f /q "%ROOT_DIR%frontend\.next\dev\lock" >nul 2>&1
+if exist "%ROOT_DIR%ecommerce-frontend\.next\dev\lock" del /f /q "%ROOT_DIR%ecommerce-frontend\.next\dev\lock" >nul 2>&1
+if exist "%ROOT_DIR%website-frontend\.next\dev\lock" del /f /q "%ROOT_DIR%website-frontend\.next\dev\lock" >nul 2>&1
 echo [OK] Ports 4000, 3000, 3001, and 3002 ready.
 echo.
 
 echo [4/7] Checking and starting Local AI Engine (Ollama :11434)...
 set "OLLAMA_EXE="
 where ollama >nul 2>nul
-if %errorlevel% equ 0 (
-    set "OLLAMA_EXE=ollama"
-) else if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" (
-    set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
-) else if exist "%ProgramFiles%\Ollama\ollama.exe" (
-    set "OLLAMA_EXE=%ProgramFiles%\Ollama\ollama.exe"
-)
+if %errorlevel% equ 0 set "OLLAMA_EXE=ollama"
+if not defined OLLAMA_EXE if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
+if not defined OLLAMA_EXE if exist "%ProgramFiles%\Ollama\ollama.exe" set "OLLAMA_EXE=%ProgramFiles%\Ollama\ollama.exe"
 
-if defined OLLAMA_EXE (
-    netstat -aon 2^>nul | findstr ":11434" | findstr "LISTENING" >nul 2>nul
-    if %errorlevel% neq 0 (
-        echo Starting Ollama Local AI Server (:11434)...
-        start "BlueOceans POS - Local AI Engine (:11434)" cmd /c "title Ollama Local AI Engine (:11434) && "%OLLAMA_EXE%" serve"
-        timeout /t 2 >nul
-        echo [OK] Ollama Local AI Engine launched.
-    ) else (
-        echo [OK] Ollama Local AI Engine is already active on port 11434.
-    )
+if not defined OLLAMA_EXE goto :ollama_missing
+netstat -aon 2>nul | findstr ":11434" | findstr "LISTENING" >nul 2>nul
+if %errorlevel% neq 0 (
+    echo Starting Ollama Local AI Server :11434...
+    start "BlueOceans POS - Local AI Engine" "%OLLAMA_EXE%" serve
+    timeout /t 2 >nul
+    echo [OK] Ollama Local AI Engine launched.
 ) else (
-    echo [WARNING] Ollama executable not found in PATH or standard directories.
-    echo AI features will operate via cloud or rule-based fallback.
+    echo [OK] Ollama Local AI Engine is already active on port 11434.
 )
+goto :ollama_done
+
+:ollama_missing
+echo [WARNING] Ollama executable not found in PATH or standard directories.
+echo AI features will operate via cloud or rule-based fallback.
+
+:ollama_done
 echo.
 
 echo [5/7] Starting FastAPI Backend on port 4000...
-start "BlueOceans POS - Backend API (:4000)" cmd /k "color 0A && cd /d "%ROOT_DIR%backend" && echo Starting FastAPI Backend on http://127.0.0.1:4000... && python -m uvicorn main:app --port 4000 --host 0.0.0.0 --reload"
+start "BlueOceans POS - Backend API (:4000)" /D "%ROOT_DIR%backend" cmd /k "color 0A && echo Starting FastAPI Backend on http://127.0.0.1:4000... && python -m uvicorn main:app --port 4000 --host 0.0.0.0 --reload"
 
 echo [6/7] Starting POS Frontend on port 3000...
-start "BlueOceans POS - Staff App (:3000)" cmd /k "color 0E && cd /d "%ROOT_DIR%frontend" && echo Starting POS Frontend on http://localhost:3000... && npm run dev"
+start "BlueOceans POS - Staff App (:3000)" /D "%ROOT_DIR%frontend" cmd /k "color 0E && echo Starting POS Frontend on http://localhost:3000... && npm run dev"
 
 echo [6/7] Starting E-Commerce Customer Storefront on port 3001...
-start "SalePay E-Commerce (:3001)" cmd /k "color 0B && cd /d "%ROOT_DIR%ecommerce-frontend" && echo Starting E-Commerce Storefront on http://localhost:3001... && npm run dev"
+start "SalePay E-Commerce (:3001)" /D "%ROOT_DIR%ecommerce-frontend" cmd /k "color 0B && echo Starting E-Commerce Storefront on http://localhost:3001... && npm run dev"
 
 echo [7/7] Starting Dynamic Business Website on port 3002...
-start "SalePay Dynamic Website (:3002)" cmd /k "color 0D && cd /d "%ROOT_DIR%website-frontend" && if not exist node_modules (npm install) && echo Starting Dynamic Website on http://localhost:3002... && npm run dev"
+start "SalePay Dynamic Website (:3002)" /D "%ROOT_DIR%website-frontend" cmd /k "color 0D && echo Starting Dynamic Website on http://localhost:3002... && npm run dev"
 
 echo.
 echo ========================================================
