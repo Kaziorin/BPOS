@@ -3234,7 +3234,14 @@ function renderSection(
     case "featured_collections":
       return <FeaturedCollectionsSection section={sec} products={products} isDarkMode={isDarkMode} />;
     case "product_grid":
-      return <ProductGridSection section={sec} products={products} isDarkMode={isDarkMode} />;
+      return (
+        <ProductGridSection
+          section={sec}
+          products={products}
+          isDarkMode={isDarkMode}
+          hideCategoryTabs={sec.settings?.showCategoryTabs !== true}
+        />
+      );
     case "promo_split_banner":
       return <PromoSplitBannerSection section={sec} isDarkMode={isDarkMode} />;
     case "promotions_section":

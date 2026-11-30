@@ -157,7 +157,7 @@ export default function ProductGridSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {!hideCategoryTabs && categoryNames.length > 1 && !settings?.categoryId && (
+            {!hideCategoryTabs && settings?.showCategoryTabs === true && categoryNames.length > 1 && !settings?.categoryId && (
               <div className="hidden md:flex flex-wrap items-center gap-1.5">
                 {["All", ...categoryNames].map((cat) => {
                   const active = selectedCategory === cat;
