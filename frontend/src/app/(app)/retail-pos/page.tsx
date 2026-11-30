@@ -18,6 +18,7 @@ import {
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
+import { LanguageToggle } from "@/lib/i18n";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
@@ -1640,6 +1641,7 @@ export default function PosPage() {
 
         {/* Right Actions & Operator */}
         <div className="flex items-center gap-2 h-9">
+          <LanguageToggle />
           {/* Fullscreen Button */}
           <button
             onClick={toggleFullscreen}
