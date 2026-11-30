@@ -127,6 +127,7 @@ export const ALL_POS_TERMINALS: PosTerminalOption[] = [
 
 export interface TenantEntitlementContext {
   isSuperAdmin: boolean;
+  isSubscriptionActive: boolean;
   businessType: string;
   planCode: string;
   planName: string;
@@ -160,12 +161,20 @@ export function getTenantEntitlementContext(
     subscription?.planName ||
     (planCode === "BUSINESS" ? "Advance" : planCode === "ENTERPRISE" ? "Enterprise" : "Starter");
   const userTier = isSuperAdmin ? 3 : PLAN_TIER_RANK[planCode] || 1;
+  const subStatus = (subscription?.status || "ACTIVE").toString().trim().toUpperCase();
+  const isSubscriptionActive =
+    isSuperAdmin ||
+    (!subscription?.isExpired &&
+      (subStatus === "ACTIVE" || subStatus === "TRIAL" || subStatus === "TRIALING"));
+
   const enabledModules = new Set<string>(
-    (subscription?.enabledModules || []).map((m: string) => String(m).toLowerCase())
+    isSubscriptionActive
+      ? (subscription?.enabledModules || []).map((m: string) => String(m).toLowerCase())
+      : []
   );
 
-  // Ensure the tenant's own primary business vertical is always recognized as enabled
-  if (businessType) {
+  // Ensure the tenant's own primary business vertical is always recognized as enabled when active
+  if (isSubscriptionActive && businessType) {
     enabledModules.add(businessType.toLowerCase());
     if (businessType === "MANUFACTURING") {
       enabledModules.add("bakery");
@@ -174,6 +183,7 @@ export function getTenantEntitlementContext(
 
   return {
     isSuperAdmin,
+    isSubscriptionActive,
     businessType,
     planCode,
     planName,
@@ -321,6 +331,17 @@ export function checkRouteEntitlement(
   if (!pathname) return { allowed: true };
   const ctx = getTenantEntitlementContext(user, subscription);
   if (ctx.isSuperAdmin) return { allowed: true };
+
+  if (
+    !ctx.isSubscriptionActive &&
+    !pathname.startsWith("/settings") &&
+    !pathname.startsWith("/onboarding")
+  ) {
+    return {
+      allowed: false,
+      reason: "Your subscription is inactive or pending payment. Please activate your subscription in Settings.",
+    };
+  }
 
   // Check industry vertical access first
   for (const rule of BUSINESS_ROUTE_PREFIXES) {

@@ -37,6 +37,34 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function hasEcommerceEntitlement(user: any, subscription: any): boolean {
+  const email = String(user?.email || "").trim().toLowerCase();
+  const roleLower = String(user?.roleName || user?.role || "").trim().toLowerCase();
+  if (
+    email === "admin@gmail.com" ||
+    roleLower === "super admin" ||
+    roleLower === "superadmin" ||
+    roleLower === "super administrator" ||
+    roleLower === "system admin"
+  ) {
+    return true;
+  }
+  const statusUpper = String(subscription?.status || "").trim().toUpperCase();
+  const isActive =
+    !subscription?.isExpired &&
+    (statusUpper === "ACTIVE" || statusUpper === "TRIAL" || statusUpper === "TRIALING");
+  if (!isActive) return false;
+  const mods = new Set(
+    (subscription?.enabledModules || []).map((m: string) => String(m).trim().toLowerCase())
+  );
+  return (
+    mods.has("ecommerce") ||
+    mods.has("website_builder") ||
+    mods.has("ecommerce_sync") ||
+    mods.has("website_module")
+  );
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [customer, setCustomer] = useState<CustomerUser | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
@@ -57,7 +85,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const savedAdminToken = localStorage.getItem("modernpos_token");
       const savedAdminUser = localStorage.getItem("modernpos_user");
       if (savedAdminToken && savedAdminUser) {
-        setAdminUser(JSON.parse(savedAdminUser));
+        const parsedAdmin = JSON.parse(savedAdminUser);
+        setAdminUser(parsedAdmin);
+        const backendUrl =
+          process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") ||
+          "http://127.0.0.1:4000";
+        axios
+          .get(`${backendUrl}/api/auth/me`, {
+            headers: { Authorization: `Bearer ${savedAdminToken}` },
+          })
+          .then((res) => {
+            const payload = res.data?.data || res.data;
+            if (!hasEcommerceEntitlement(payload?.user || parsedAdmin, payload?.subscription)) {
+              setAdminUser(null);
+              localStorage.removeItem("modernpos_token");
+              localStorage.removeItem("modernpos_user");
+            }
+          })
+          .catch(() => {
+            // Keep session on transient network error
+          });
       }
     } catch (e) {
       console.error(e);
@@ -66,15 +113,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const attemptAdminLogin = async (
+    email: string,
+    pass: string,
+    silentError = false
+  ): Promise<"OK" | "NO_SUB" | "FAILED"> => {
+    try {
+      const backendUrl =
+        process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") ||
+        "http://127.0.0.1:4000";
+      const res = await axios.post(`${backendUrl}/api/auth/login`, {
+        email,
+        password: pass,
+      });
+
+      if (res.data?.token && res.data?.user) {
+        if (!hasEcommerceEntitlement(res.data.user, res.data.subscription)) {
+          toast.error("You have not subscribed to E-Commerce, so you do not have access.");
+          return "NO_SUB";
+        }
+        const userObj: AdminUser = {
+          id: res.data.user.id,
+          name: res.data.user.name || res.data.user.email,
+          email: res.data.user.email,
+          role: res.data.user.roleName || res.data.user.role || "ADMIN",
+          branchId: res.data.user.branchId,
+          tenantId: res.data.user.tenantId,
+        };
+        setAdminUser(userObj);
+        localStorage.setItem("modernpos_token", res.data.token);
+        localStorage.setItem("modernpos_user", JSON.stringify(userObj));
+        toast.success(`Welcome Admin / Owner: ${userObj.name}! Setup mode unlocked.`);
+        return "OK";
+      }
+      return "FAILED";
+    } catch (e: any) {
+      if (!silentError) {
+        toast.error(e.response?.data?.detail || e.response?.data?.error || "Admin login failed");
+      }
+      return "FAILED";
+    }
+  };
+
   const login = async (ident: string, pass: string) => {
     // 1. If it looks like an admin email, also try POS admin auth
     if (ident.includes("@")) {
-      try {
-        const adminOk = await loginAdmin(ident, pass, true);
-        if (adminOk) return true;
-      } catch {
-        // Fallback to customer login
-      }
+      const adminStatus = await attemptAdminLogin(ident, pass, true);
+      if (adminStatus === "OK") return true;
+      if (adminStatus === "NO_SUB") return false;
     }
 
     // 2. Customer login
@@ -95,36 +181,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const loginAdmin = async (email: string, pass: string, silentError = false) => {
-    try {
-      const backendUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") || "http://127.0.0.1:4000";
-      const res = await axios.post(`${backendUrl}/api/auth/login`, {
-        email,
-        password: pass,
-      });
-
-      if (res.data?.token && res.data?.user) {
-        const userObj: AdminUser = {
-          id: res.data.user.id,
-          name: res.data.user.name || res.data.user.email,
-          email: res.data.user.email,
-          role: res.data.user.roleName || res.data.user.role || "ADMIN",
-          branchId: res.data.user.branchId,
-          tenantId: res.data.user.tenantId,
-        };
-        setAdminUser(userObj);
-        localStorage.setItem("modernpos_token", res.data.token);
-        localStorage.setItem("modernpos_user", JSON.stringify(userObj));
-        toast.success(`Welcome Admin / Owner: ${userObj.name}! Setup mode unlocked.`);
-        return true;
-      }
-      return false;
-    } catch (e: any) {
-      if (!silentError) {
-        toast.error(e.response?.data?.detail || e.response?.data?.error || "Admin login failed");
-      }
-      return false;
-    }
+  const loginAdmin = async (email: string, pass: string) => {
+    const status = await attemptAdminLogin(email, pass, false);
+    return status === "OK";
   };
 
   const register = async (data: { name: string; phone: string; email?: string; password: string }) => {

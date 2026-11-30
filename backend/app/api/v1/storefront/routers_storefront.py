@@ -32,6 +32,38 @@ def _uid() -> str:
     return str(uuid.uuid4())
 
 
+ECOMMERCE_MODULE_CODES = {"ecommerce", "website_builder", "ecommerce_sync", "website_module"}
+
+
+async def _is_storefront_enabled_for_tenant(db: AsyncSession, tenant_id: str) -> bool:
+    from app.api.v1.saas.entitlements import get_tenant_subscription_payload
+
+    sub = await get_tenant_subscription_payload(db, tenant_id)
+    status_upper = str(sub.get("status") or "").strip().upper()
+    if sub.get("isExpired") or status_upper not in ("ACTIVE", "TRIAL", "TRIALING"):
+        return False
+    enabled = {str(m).strip().lower() for m in (sub.get("enabledModules") or [])}
+    return bool(enabled & ECOMMERCE_MODULE_CODES)
+
+
+async def require_ecommerce_admin(
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> AuthUser:
+    email = (user.email or "").strip().lower()
+    role_lower = (user.roleName or user.role or "").strip().lower()
+    if email == "admin@gmail.com" or role_lower in ("super admin", "superadmin", "system admin", "super administrator"):
+        return user
+    active_tenant = user.tenantId or tenantId
+    if not await _is_storefront_enabled_for_tenant(db, active_tenant):
+        raise HTTPException(
+            status_code=403,
+            detail="E-Commerce add-on is not enabled for your active subscription.",
+        )
+    return user
+
+
 DEFAULT_DELIVERY_METHODS = [
     {"id": "INSIDE_DHAKA", "name": "Inside Dhaka", "cost": 60, "eta": "1-2 Days"},
     {"id": "OUTSIDE_DHAKA", "name": "Outside Dhaka", "cost": 120, "eta": "2-4 Days"},
@@ -128,10 +160,12 @@ async def get_store_config(
     )).scalar() or 0
 
     store_cfg = await _get_ecommerce_store_settings(db, tenantId)
+    ecommerce_enabled = await _is_storefront_enabled_for_tenant(db, tenantId)
 
     return ok({
         "tenant": t_dict,
         "businessType": t_dict.get("businessType") or "RETAIL",
+        "ecommerceEnabled": ecommerce_enabled,
         "settings": store_settings,
         "totalCategories": cat_count,
         "totalProducts": prod_count,
@@ -1151,7 +1185,7 @@ async def get_website_config(
 @router.put("/website")
 async def save_website_config(
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1224,7 +1258,7 @@ async def submit_website_inquiry(
 
 @router.get("/website/inquiries")
 async def list_website_inquiries(
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1248,7 +1282,7 @@ async def list_website_inquiries(
 
 @router.get("/admin/overview")
 async def get_admin_overview(
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1320,7 +1354,7 @@ async def get_admin_overview(
 
 @router.get("/admin/store-settings")
 async def get_admin_store_settings(
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1345,7 +1379,7 @@ async def get_admin_store_settings(
 @router.put("/admin/store-settings")
 async def update_admin_store_settings(
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1435,7 +1469,7 @@ async def update_admin_store_settings(
 async def update_admin_order_status(
     orderId: str,
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1461,7 +1495,7 @@ async def list_admin_orders(
     sort: str = "newest",
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1539,7 +1573,7 @@ async def list_admin_orders(
 @router.delete("/admin/orders/{orderId}")
 async def delete_admin_order(
     orderId: str,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1571,7 +1605,7 @@ async def list_admin_products(
     sort: str = "newest",
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1648,7 +1682,7 @@ async def list_admin_products(
 @router.post("/admin/products")
 async def create_admin_product(
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1732,7 +1766,7 @@ async def create_admin_product(
 async def update_admin_product(
     productId: str,
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1799,7 +1833,7 @@ async def update_admin_product(
 @router.delete("/admin/products/{productId}")
 async def delete_admin_product(
     productId: str,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1836,7 +1870,7 @@ async def list_admin_customers(
     sort: str = "newest",
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1898,7 +1932,7 @@ async def list_admin_customers(
 @router.post("/admin/customers")
 async def create_admin_customer(
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1956,7 +1990,7 @@ async def create_admin_customer(
 async def update_admin_customer(
     customerId: str,
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2019,7 +2053,7 @@ async def update_admin_customer(
 async def update_admin_customer_status(
     customerId: str,
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2043,7 +2077,7 @@ async def list_admin_inquiries(
     sort: str = "newest",
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2092,7 +2126,7 @@ async def list_admin_inquiries(
 @router.delete("/admin/inquiries/{inquiryId}")
 async def delete_admin_inquiry(
     inquiryId: str,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2213,7 +2247,7 @@ async def get_admin_reviews(
     sort: Optional[str] = "newest",
     page: int = 1,
     limit: int = 20,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2260,7 +2294,7 @@ async def get_admin_reviews(
 @router.post("/admin/reviews")
 async def create_admin_review(
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2299,7 +2333,7 @@ async def create_admin_review(
 async def update_admin_review(
     reviewId: str,
     body: dict,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2337,7 +2371,7 @@ async def update_admin_review(
 @router.delete("/admin/reviews/{reviewId}")
 async def delete_admin_review(
     reviewId: str,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
@@ -2359,7 +2393,7 @@ async def delete_admin_review(
 async def get_admin_reports(
     fromDate: Optional[str] = None,
     toDate: Optional[str] = None,
-    user: AuthUser = Depends(require_auth),
+    user: AuthUser = Depends(require_ecommerce_admin),
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):

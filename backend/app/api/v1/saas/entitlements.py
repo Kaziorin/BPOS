@@ -5,8 +5,12 @@ import uuid
 from datetime import datetime
 from typing import Iterable
 
+from fastapi import Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from db import get_db
+from security import AuthUser, require_auth
 
 VERTICAL_MODULE_CODES = {
     "retail",
@@ -123,7 +127,11 @@ def compute_enabled_module_codes(
     norm_plan = normalize_plan_code(plan_code)
     bt_code = (business_type or "RETAIL").strip().lower()
     if norm_plan == "ENTERPRISE":
-        enabled = ({str(c).lower() for c in (all_module_codes or ())} - VERTICAL_MODULE_CODES) | ADVANCE_MODULES | {bt_code}
+        enabled = (
+            ({str(c).lower() for c in (all_module_codes or ())} - VERTICAL_MODULE_CODES - ADDON_FLAG_CODES)
+            | ADVANCE_MODULES
+            | {bt_code}
+        )
     elif norm_plan == "BUSINESS":
         enabled = set(ADVANCE_MODULES) | {bt_code}
     else:
@@ -318,11 +326,20 @@ async def get_tenant_subscription_payload(
         if fc in ADDON_FLAG_CODES:
             enabled_mods |= expand_addon_codes([fc])
 
-    # If plan is Starter and tenant_modules were legacy-seeded with every vertical/enterprise module,
-    # clamp vertical & plan-gated modules unless explicitly granted via feature_flags or higher plan.
-    norm_plan = normalize_plan_code(sub_meta["planCode"])
-    if norm_plan != "ENTERPRISE":
-        allowed_by_plan = compute_enabled_module_codes(business_type, norm_plan)
+    # Clamp vertical, plan-gated, and add-on modules unless granted by plan or explicit feature_flags.
+    # Also clear enabledModules if subscription is expired, pending payment, suspended, or cancelled.
+    sub_status_upper = (sub_meta.get("status") or "ACTIVE").strip().upper()
+    is_sub_active = (not sub_meta.get("isExpired")) and sub_status_upper in ("ACTIVE", "TRIAL", "TRIALING")
+    if not is_sub_active:
+        enabled_mods = set()
+    else:
+        norm_plan = normalize_plan_code(sub_meta["planCode"])
+        all_db_codes = (
+            {r[0].lower() for r in (await db.execute(text("SELECT code FROM modules"))).fetchall() if r[0]}
+            if norm_plan == "ENTERPRISE"
+            else None
+        )
+        allowed_by_plan = compute_enabled_module_codes(business_type, norm_plan, None, all_db_codes)
         explicit_flags = {
             (f[0] or "").strip().lower()
             for f in flag_rows
@@ -337,3 +354,39 @@ async def get_tenant_subscription_payload(
         "limits": limits,
         "enabledModules": sorted(enabled_mods),
     }
+
+
+def require_modules(*required_codes: str):
+    """FastAPI dependency enforcing active subscription + at least one required module."""
+    req_set = {c.strip().lower() for c in required_codes if c and c.strip()}
+
+    async def _dependency(
+        user: AuthUser = Depends(require_auth),
+        db: AsyncSession = Depends(get_db),
+    ) -> AuthUser:
+        email = (user.email or "").strip().lower()
+        role_lower = (user.roleName or user.role or "").strip().lower()
+        if email == "admin@gmail.com" or role_lower in (
+            "super admin",
+            "superadmin",
+            "system admin",
+            "super administrator",
+        ):
+            return user
+
+        sub = await get_tenant_subscription_payload(db, user.tenantId, user.businessType or "RETAIL")
+        status_upper = str(sub.get("status") or "").strip().upper()
+        if sub.get("isExpired") or status_upper not in ("ACTIVE", "TRIAL", "TRIALING"):
+            raise HTTPException(
+                status_code=403,
+                detail="Your subscription is inactive or expired. Please activate your subscription.",
+            )
+        enabled = {str(m).strip().lower() for m in (sub.get("enabledModules") or [])}
+        if req_set and not (enabled & req_set):
+            raise HTTPException(
+                status_code=403,
+                detail=f"You have not subscribed to this module ({', '.join(sorted(req_set))}), so you do not have access.",
+            )
+        return user
+
+    return _dependency

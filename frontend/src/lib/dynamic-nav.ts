@@ -964,14 +964,16 @@ export function useDynamicNav() {
     return DEFAULT_MASTER_NAV.filter((group) => group.title !== "SaaS & Platform Core")
       .map((group) => {
       const groupRequiredTier = group.requiredPlan ? PLAN_TIER_RANK[group.requiredPlan] || 1 : 1;
+      const groupSubInactive = !ctx.isSubscriptionActive && group.title !== "System & Settings";
       const groupAddonMissing =
         group.requiredAddon &&
-        !enabledModules.has(group.requiredAddon.toLowerCase()) &&
-        userTier < 3;
+        !enabledModules.has(group.requiredAddon.toLowerCase());
       const groupPlanMissing = userTier < groupRequiredTier;
 
-      const groupLocked = Boolean(groupPlanMissing || groupAddonMissing);
-      const groupLockReason = groupAddonMissing
+      const groupLocked = Boolean(groupSubInactive || groupPlanMissing || groupAddonMissing);
+      const groupLockReason = groupSubInactive
+        ? "Subscription Inactive"
+        : groupAddonMissing
         ? `${group.title} Add-on`
         : groupPlanMissing
         ? group.requiredPlan === "ENTERPRISE"
@@ -1007,8 +1009,7 @@ export function useDynamicNav() {
         const itemRequiredTier = item.requiredPlan ? PLAN_TIER_RANK[item.requiredPlan] || 1 : 1;
         const itemAddonMissing =
           item.requiredAddon &&
-          !enabledModules.has(item.requiredAddon.toLowerCase()) &&
-          userTier < 3;
+          !enabledModules.has(item.requiredAddon.toLowerCase());
         const itemPlanMissing = userTier < itemRequiredTier;
 
         const isLocked = Boolean(groupLocked || itemPlanMissing || itemAddonMissing);
@@ -1057,8 +1058,7 @@ export function useDynamicNav() {
             (enabledModules.has("loyalty") || enabledModules.has("customer_loyalty"));
           const childAddonMissing =
             child.requiredAddon &&
-            !enabledModules.has(child.requiredAddon.toLowerCase()) &&
-            userTier < 3;
+            !enabledModules.has(child.requiredAddon.toLowerCase());
           const childPlanMissing = userTier < childRequiredTier && !isLoyaltyUnlockedByAddon;
           const terminalRule = accessibleTerminalMap.get(child.href);
           const isChildLocked = Boolean(

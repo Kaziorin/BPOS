@@ -161,6 +161,7 @@ export interface StoreTenantMeta {
 export interface StoreConfig {
   tenant: StoreTenantMeta;
   businessType: string;
+  ecommerceEnabled?: boolean;
   settings?: Record<string, any>;
   totalCategories: number;
   totalProducts: number;

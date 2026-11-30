@@ -109,7 +109,7 @@ interface WebsiteContextValue {
   setAdminOpen: (open: boolean) => void;
   setPreviewDraft: (draft: WebsiteConfig | null) => void;
   setIndustryPreview: (industry: string) => void;
-  adminLogin: (email: string, password: string) => Promise<boolean>;
+  adminLogin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   adminLogout: () => void;
   uploadImage: (file: File) => Promise<string | null>;
   saveConfig: (payload: WebsiteConfig) => Promise<{ ok: boolean; error?: string }>;
@@ -303,7 +303,10 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const adminLogin = async (email: string, password: string): Promise<boolean> => {
+  const adminLogin = async (
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; error?: string }> => {
     try {
       const res = await fetch(`${API_ROOT}/auth/login`, {
         method: "POST",
@@ -313,6 +316,28 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
       const json = await res.json();
       const token = json.accessToken || json.token || json.data?.accessToken || json.data?.token;
       if (res.ok && token) {
+        const superFlag = checkIsSuperAdmin(token);
+        if (!superFlag) {
+          const sub = json.subscription || json.data?.subscription;
+          const statusUpper = String(sub?.status || "").trim().toUpperCase();
+          const isActive =
+            !sub?.isExpired &&
+            (statusUpper === "ACTIVE" || statusUpper === "TRIAL" || statusUpper === "TRIALING");
+          const mods = new Set(
+            (sub?.enabledModules || []).map((m: string) => String(m).trim().toLowerCase())
+          );
+          const hasWebsiteAccess =
+            mods.has("website_builder") ||
+            mods.has("website_module") ||
+            mods.has("ecommerce") ||
+            mods.has("ecommerce_sync");
+          if (!isActive || !hasWebsiteAccess) {
+            return {
+              ok: false,
+              error: "You have not subscribed to Website Builder / E-Commerce, so you do not have access.",
+            };
+          }
+        }
         localStorage.setItem("salepay_website_token", token);
         const jwtPayload = parseJwtPayload(token);
         const tid =
@@ -320,7 +345,6 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
           json.data?.user?.tenantId ||
           jwtPayload.tenantId ||
           readTenantId();
-        const superFlag = checkIsSuperAdmin(token);
         if (tid) {
           localStorage.setItem("salepay_website_tenant_id", tid);
           setTenantId(tid);
@@ -329,11 +353,11 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
         setIsSuperAdmin(superFlag);
         setPreviewDraft(null);
         await loadTenantData(tid, token);
-        return true;
+        return { ok: true };
       }
-      return false;
+      return { ok: false, error: json.detail || json.error || "Invalid credentials." };
     } catch {
-      return false;
+      return { ok: false, error: "Login failed. Please try again." };
     }
   };
 

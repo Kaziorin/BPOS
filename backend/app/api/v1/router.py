@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.api.v1.saas.entitlements import require_modules
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent.parent
 if str(BACKEND_DIR) not in sys.path:
@@ -78,7 +80,24 @@ MODULE_ROUTERS = [
     storefront_router,
 ]
 
+ROUTER_MODULE_REQUIREMENTS = {
+    id(accounting_router): ("accounting",),
+    id(tax_router): ("vat", "accounting"),
+    id(returns_router): ("returns",),
+    id(restaurant_router): ("restaurant", "restaurant_kds", "kitchen"),
+    id(reports_router): ("reporting",),
+    id(delivery_router): ("delivery",),
+    id(loyalty_router): ("loyalty", "customer_loyalty"),
+    id(workflow_router): ("workflow",),
+    id(audit_router): ("audit",),
+    id(integrations_router): ("integrations",),
+}
+
 for r in MODULE_ROUTERS:
-    api_v1_router.include_router(r)
+    req_mods = ROUTER_MODULE_REQUIREMENTS.get(id(r))
+    if req_mods:
+        api_v1_router.include_router(r, dependencies=[Depends(require_modules(*req_mods))])
+    else:
+        api_v1_router.include_router(r)
 
 __all__ = ["api_v1_router"]

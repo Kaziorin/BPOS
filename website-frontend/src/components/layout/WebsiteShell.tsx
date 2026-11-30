@@ -528,11 +528,11 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
               />
               <button
                 onClick={async () => {
-                  const ok = await adminLogin(admEmail.trim(), admPass);
-                  if (ok) {
+                  const res = await adminLogin(admEmail.trim(), admPass);
+                  if (res.ok) {
                     notify("Signed in to Admin CMS!", "success");
                   } else {
-                    notify("Invalid credentials.", "error");
+                    notify(res.error || "Invalid credentials.", "error");
                   }
                 }}
                 className="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold"
