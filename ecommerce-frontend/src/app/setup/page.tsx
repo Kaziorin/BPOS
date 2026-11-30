@@ -1432,7 +1432,19 @@ export default function SetupPage() {
                               type="button"
                               onClick={() => {
                                 const next = menus.filter((_, i) => i !== idx);
-                                updateLocalAndGlobalTheme({ ...theme, navMenus: next });
+                                const hrefSlug = (m.href || "").trim().startsWith("/p/")
+                                  ? (m.href || "").trim().slice(3).toLowerCase()
+                                  : "";
+                                const nextPages = hrefSlug
+                                  ? (theme.customPages || []).filter(
+                                      (p) => p.slug.trim().toLowerCase() !== hrefSlug
+                                    )
+                                  : theme.customPages;
+                                updateLocalAndGlobalTheme({
+                                  ...theme,
+                                  navMenus: next,
+                                  customPages: nextPages,
+                                });
                               }}
                               className="p-1 text-rose-400 hover:bg-rose-950 rounded cursor-pointer"
                               title="Delete Menu"

@@ -17,9 +17,14 @@ export default function DynamicCustomPage() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
 
   const customPages = Array.isArray(theme.customPages) ? theme.customPages : [];
-  const page = customPages.find(
-    (p) => p.published !== false && p.slug.trim().toLowerCase() === slug
+  const navMenus = Array.isArray(theme.navMenus) ? theme.navMenus : [];
+  const matchingMenu = navMenus.find(
+    (m) => (m.href || "").trim().toLowerCase() === `/p/${slug}`
   );
+  const hasActiveMenu = navMenus.length === 0 ? true : Boolean(matchingMenu && matchingMenu.enabled !== false);
+  const page = hasActiveMenu
+    ? customPages.find((p) => p.published !== false && p.slug.trim().toLowerCase() === slug)
+    : undefined;
 
   useEffect(() => {
     if (!page?.sections || page.sections.length === 0) return;
