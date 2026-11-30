@@ -79,7 +79,6 @@ export default function DynamicProductCard({ product, businessType: propBusiness
       selectedSize: selectedSize || undefined,
       selectedColor: selectedColor || undefined,
     });
-    toast.success(`${product.name} added to cart!`);
   };
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -193,7 +192,7 @@ export default function DynamicProductCard({ product, businessType: propBusiness
             }`}
           >
             <ShoppingCart className="w-[15px] h-[15px]" strokeWidth={2.2} />
-            <span>{inStock ? (businessType === "RESTAURANT" ? "Order" : "Add to Cart") : "Out of Stock"}</span>
+            <span>{inStock ? "Add to Cart" : "Out of Stock"}</span>
           </button>
         )}
 

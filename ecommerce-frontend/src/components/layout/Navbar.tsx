@@ -32,6 +32,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { StorefrontAPI, CategoryItem } from "@/lib/api";
+import { resolveProductImage } from "@/components/products/DynamicProductCard";
 
 interface NavbarProps {
   isDarkMode?: boolean;
@@ -305,11 +306,14 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                             <div className={`w-9 h-9 rounded-md border overflow-hidden shrink-0 flex items-center justify-center ${
                               isDark ? "bg-zinc-800 border-zinc-700" : "bg-white border-orange-200"
                             }`}>
-                              {item.imageUrl ? (
-                                <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
-                              ) : (
-                                <ShoppingBag className="w-4 h-4 text-orange-400" />
-                              )}
+                              <img
+                                src={resolveProductImage(item as any, false)}
+                                alt={item.name}
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).src = resolveProductImage(item as any, true);
+                                }}
+                                className="w-full h-full object-cover"
+                              />
                             </div>
                             <div className="min-w-0">
                               <h4 className={`text-xs font-semibold truncate ${isDark ? "text-white" : "text-stone-900 group-hover:text-orange-700"}`}>
@@ -662,13 +666,14 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                       onClick={() => setIsWishlistOpen(false)}
                       className="w-14 h-14 rounded-lg bg-white border border-orange-100 overflow-hidden shrink-0"
                     >
-                      {item.imageUrl ? (
-                        <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-orange-300">
-                          <ShoppingBag className="w-5 h-5" />
-                        </div>
-                      )}
+                      <img
+                        src={resolveProductImage(item as any, false)}
+                        alt={item.name}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = resolveProductImage(item as any, true);
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link

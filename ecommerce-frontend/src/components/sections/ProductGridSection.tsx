@@ -33,14 +33,14 @@ export default function ProductGridSection({
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
-  const toggleWishlist = (p: ProductItem, e: React.MouseEvent) => {
+  const toggleWishlist = (p: ProductItem, e: React.MouseEvent, idx = 0) => {
     e.preventDefault();
     e.stopPropagation();
     toggleWishlistCtx({
       id: p.id,
       name: p.name,
       sellingPrice: Number(p.sellingPrice || 0),
-      imageUrl: p.imageUrl,
+      imageUrl: getProductImage(p, idx),
       unitName: p.unitName,
       totalStock: p.totalStock,
     });
@@ -70,7 +70,7 @@ export default function ProductGridSection({
     new Set(products.map((p: any) => p.categoryName || p.category || p.productType).filter(Boolean))
   ).slice(0, 6) as string[];
 
-  const handleAdd = (p: ProductItem, e: React.MouseEvent) => {
+  const handleAdd = (p: ProductItem, e: React.MouseEvent, idx = 0) => {
     e.preventDefault();
     if (p.totalStock !== undefined && Number(p.totalStock) <= 0) return;
 
@@ -79,13 +79,12 @@ export default function ProductGridSection({
       name: p.name,
       price: Number(p.sellingPrice || 0),
       qty: 1,
-      imageUrl: p.imageUrl,
+      imageUrl: getProductImage(p, idx),
       sku: p.sku,
       unitName: p.unitName,
       maxStock: p.totalStock,
     });
     setAddedMap((prev) => ({ ...prev, [p.id]: true }));
-    toast.success(`${p.name} added to cart!`);
     setTimeout(() => {
       setAddedMap((prev) => ({ ...prev, [p.id]: false }));
     }, 2000);
@@ -269,7 +268,7 @@ export default function ProductGridSection({
                   <button
                     type="button"
                     disabled={!inStock}
-                    onClick={(e) => handleAdd(p, e)}
+                    onClick={(e) => handleAdd(p, e, idx)}
                     className={`flex-1 h-[38px] px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                       !inStock
                         ? "bg-stone-200 !text-stone-500 cursor-not-allowed"
@@ -293,7 +292,7 @@ export default function ProductGridSection({
 
                   <button
                     type="button"
-                    onClick={(e) => toggleWishlist(p, e)}
+                    onClick={(e) => toggleWishlist(p, e, idx)}
                     aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
                     title={isSaved ? "Saved in wishlist" : "Save to wishlist"}
                     className={`w-[38px] h-[38px] shrink-0 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${

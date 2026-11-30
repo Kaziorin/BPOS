@@ -50,25 +50,28 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cart, isHydrated, cartKey]);
 
   const addToCart = (item: CartItem) => {
-    setCart((prev) => {
-      const index = prev.findIndex(
-        (i) => i.productId === item.productId && i.variant === item.variant && i.selectedSize === item.selectedSize
-      );
-      if (index > -1) {
-        const updated = [...prev];
-        const newQty = updated[index].qty + item.qty;
-        if (item.maxStock && newQty > item.maxStock) {
-          toast.error(`Only ${item.maxStock} items available in stock`);
-          return prev;
-        }
-        updated[index].qty = newQty;
-        toast.success(`Updated quantity for ${item.name}`);
-        return updated;
-      } else {
-        toast.success(`Added ${item.name} to bag`);
-        return [...prev, item];
+    const index = cart.findIndex(
+      (i) => i.productId === item.productId && i.variant === item.variant && i.selectedSize === item.selectedSize
+    );
+
+    if (index > -1) {
+      const newQty = cart[index].qty + item.qty;
+      if (item.maxStock && newQty > item.maxStock) {
+        toast.error(`Only ${item.maxStock} items available in stock`);
+        return;
       }
-    });
+      setCart((prev) =>
+        prev.map((i, idx) => (idx === index ? { ...i, qty: i.qty + item.qty } : i))
+      );
+      toast.success(`Updated quantity for ${item.name}`);
+    } else {
+      if (item.maxStock && item.qty > item.maxStock) {
+        toast.error(`Only ${item.maxStock} items available in stock`);
+        return;
+      }
+      setCart((prev) => [...prev, item]);
+      toast.success(`${item.name} added to cart!`);
+    }
     setIsDrawerOpen(true);
   };
 
