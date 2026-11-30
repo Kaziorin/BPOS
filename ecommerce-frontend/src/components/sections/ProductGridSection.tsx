@@ -6,6 +6,7 @@ import { ShoppingCart, Heart, ChevronRight, Check } from "lucide-react";
 import { ProductItem } from "@/lib/api";
 import { SectionItem } from "@/lib/builderTypes";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import toast from "react-hot-toast";
 
@@ -26,18 +27,23 @@ export default function ProductGridSection({
 }: Props) {
   const { title, subtitle, settings } = section;
   const { addToCart } = useCart();
+  const { isWishlisted, toggleWishlist: toggleWishlistCtx } = useWishlist();
   const { formatPrice } = useStoreConfig();
 
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
-  const [wishlistMap, setWishlistMap] = useState<Record<string, boolean>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   const toggleWishlist = (p: ProductItem, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const nextSaved = !wishlistMap[p.id];
-    setWishlistMap((prev) => ({ ...prev, [p.id]: nextSaved }));
-    toast.success(nextSaved ? `${p.name} saved to wishlist!` : `${p.name} removed from wishlist.`);
+    toggleWishlistCtx({
+      id: p.id,
+      name: p.name,
+      sellingPrice: Number(p.sellingPrice || 0),
+      imageUrl: p.imageUrl,
+      unitName: p.unitName,
+      totalStock: p.totalStock,
+    });
   };
 
   const limit = settings?.limit || 12;
@@ -207,7 +213,7 @@ export default function ProductGridSection({
         <div className={`grid gap-3.5 ${gridColsClass}`}>
           {displayProducts.map((p, idx) => {
             const isAdded = addedMap[p.id];
-            const isSaved = wishlistMap[p.id];
+            const isSaved = isWishlisted(p.id);
             const inStock = p.totalStock === undefined || Number(p.totalStock) > 0;
 
             return (

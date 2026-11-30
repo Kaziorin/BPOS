@@ -128,11 +128,17 @@ export default function AboutPage() {
         >
           <div className={`max-w-3xl space-y-4 ${alignClass}`}>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight !text-stone-900">
-              {aboutCfg.title || (
-                <>
-                  About <span className="text-orange-600">{displayName}</span>
-                </>
-              )}
+              {(() => {
+                const fullTitle = (aboutCfg.title || `About ${displayName}`).trim();
+                const words = fullTitle.split(/\s+/);
+                if (words.length <= 1) return fullTitle;
+                return (
+                  <>
+                    {words[0]}{" "}
+                    <span className="text-orange-600">{words.slice(1).join(" ")}</span>
+                  </>
+                );
+              })()}
             </h1>
             <p className="text-sm sm:text-base !text-stone-600 leading-relaxed">
               {tagline}

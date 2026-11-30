@@ -111,6 +111,23 @@ export interface ThemeConfig {
     stepsTitle?: string;
     steps?: Array<{ step: string; title: string; desc: string }>;
   };
+  // Contact Page Design
+  contactPage?: {
+    title?: string;
+    subtitle?: string;
+    phone?: string;
+    email?: string;
+    address?: string;
+    formTitle?: string;
+    successTitle?: string;
+    successMessage?: string;
+    infoPosition?: "left" | "right";
+    showInfoCard?: boolean;
+    showForm?: boolean;
+    showPhone?: boolean;
+    showEmail?: boolean;
+    showAddress?: boolean;
+  };
   // Dynamic Header Menus & Custom Pages
   navMenus?: Array<{
     id: string;

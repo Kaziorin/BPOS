@@ -27,6 +27,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -38,9 +39,16 @@ interface NavbarProps {
 
 export default function Navbar({ isDarkMode }: NavbarProps) {
   const router = useRouter();
-  const { cartCount, setIsDrawerOpen } = useCart();
+  const { cartCount, setIsDrawerOpen, addToCart } = useCart();
+  const {
+    wishlistItems,
+    wishlistCount,
+    removeFromWishlist,
+    isWishlistOpen,
+    setIsWishlistOpen,
+  } = useWishlist();
   const { customer, adminUser, isAdmin, logout } = useAuth();
-  const { storeName, businessType } = useStoreConfig();
+  const { storeName, businessType, formatPrice } = useStoreConfig();
   const { theme, primaryColor, accentColor } = useTheme();
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -50,7 +58,6 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [wishlistCount, setWishlistCount] = useState(0);
   const [notifCount, setNotifCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -63,12 +70,6 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
       .then((cats) => setCategories(Array.isArray(cats) ? cats : []))
       .catch(() => {});
     if (typeof window !== "undefined") {
-      try {
-        const wl = JSON.parse(localStorage.getItem("wishlist") || "[]");
-        setWishlistCount(Array.isArray(wl) ? wl.length : 0);
-      } catch {
-        setWishlistCount(0);
-      }
       setNotifCount(0);
     }
   }, []);
@@ -345,9 +346,10 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
             {/* Right Action Icons: Wishlist, Notification, Cart, Sign In */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Wishlist with Corner Count Badge */}
-              <Link
-                href="/products"
-                className={`relative h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0 ${
+              <button
+                type="button"
+                onClick={() => setIsWishlistOpen(true)}
+                className={`relative h-10 w-10 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
                   isDark
                     ? "text-zinc-200 hover:bg-zinc-800"
                     : "text-stone-700 hover:bg-orange-100/70 hover:text-orange-700"
@@ -360,7 +362,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                 }`}>
                   {wishlistCount}
                 </span>
-              </Link>
+              </button>
 
               {/* Notification with Corner Count Badge & Popover (only when logged in) */}
               {(customer || adminUser) && (
@@ -616,6 +618,105 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
         </div>
 
       </header>
+
+      {/* Wishlist Slide-Over Drawer */}
+      {isWishlistOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div className="fixed inset-0 bg-black/50" onClick={() => setIsWishlistOpen(false)} />
+          <div className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+            <div className="px-5 py-4 border-b border-orange-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-rose-600 fill-rose-600" />
+                <h3 className="text-sm font-bold !text-stone-900">Wishlist ({wishlistCount})</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsWishlistOpen(false)}
+                className="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {wishlistItems.length === 0 ? (
+                <div className="py-16 text-center space-y-3">
+                  <Heart className="w-10 h-10 text-orange-200 mx-auto" />
+                  <p className="text-xs !text-stone-500">Your wishlist is empty.</p>
+                  <Link
+                    href="/products"
+                    onClick={() => setIsWishlistOpen(false)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 !text-white text-xs font-semibold"
+                  >
+                    Browse Products
+                  </Link>
+                </div>
+              ) : (
+                wishlistItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-xl border border-orange-200/80 bg-[#FAF8F5] flex items-center gap-3"
+                  >
+                    <Link
+                      href={`/products/${item.id}`}
+                      onClick={() => setIsWishlistOpen(false)}
+                      className="w-14 h-14 rounded-lg bg-white border border-orange-100 overflow-hidden shrink-0"
+                    >
+                      {item.imageUrl ? (
+                        <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-orange-300">
+                          <ShoppingBag className="w-5 h-5" />
+                        </div>
+                      )}
+                    </Link>
+                    <div className="flex-1 min-w-0">
+                      <Link
+                        href={`/products/${item.id}`}
+                        onClick={() => setIsWishlistOpen(false)}
+                        className="text-xs font-semibold !text-stone-900 hover:text-orange-600 truncate block"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="text-xs font-bold text-orange-600 mt-0.5">
+                        {formatPrice(item.sellingPrice)}
+                      </p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addToCart({
+                              productId: item.id,
+                              name: item.name,
+                              price: Number(item.sellingPrice || 0),
+                              qty: 1,
+                              imageUrl: item.imageUrl,
+                              unitName: item.unitName,
+                              maxStock: item.totalStock,
+                            });
+                            setIsWishlistOpen(false);
+                            setIsDrawerOpen(true);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 !text-white text-[11px] font-semibold cursor-pointer"
+                        >
+                          Add to Cart
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeFromWishlist(item.id)}
+                          className="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

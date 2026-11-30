@@ -4,6 +4,7 @@ import "./globals.css";
 import { StoreConfigProvider } from "@/context/StoreConfigContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/context/AuthContext";
 import StoreLayoutShell from "@/components/layout/StoreLayoutShell";
 import { Toaster } from "react-hot-toast";
@@ -33,8 +34,10 @@ export default function RootLayout({
           <StoreConfigProvider>
             <AuthProvider>
               <CartProvider>
-                <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
-                <StoreLayoutShell>{children}</StoreLayoutShell>
+                <WishlistProvider>
+                  <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+                  <StoreLayoutShell>{children}</StoreLayoutShell>
+                </WishlistProvider>
               </CartProvider>
             </AuthProvider>
           </StoreConfigProvider>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShoppingCart, Heart, Plus, Minus } from "lucide-react";
 import { ProductItem, MEDIA_BASE_URL } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import toast from "react-hot-toast";
 
@@ -47,16 +48,17 @@ interface DynamicProductCardProps {
 
 export default function DynamicProductCard({ product, businessType: propBusinessType }: DynamicProductCardProps) {
   const { addToCart, updateQty, getItemQty } = useCart();
+  const { isWishlisted, toggleWishlist: toggleWishlistCtx } = useWishlist();
   const { businessType: contextBusinessType, formatPrice } = useStoreConfig();
   const businessType = propBusinessType || contextBusinessType || "RETAIL";
 
   const inStock = (product.totalStock ?? 0) > 0 || product.inStock !== false;
   const currentQty = getItemQty(product.id);
+  const isSaved = isWishlisted(product.id);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes?.[0] || "");
   const [selectedColor] = useState<string>(product.colors?.[0] || "");
-  const [isSaved, setIsSaved] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
 
   const displayImage = resolveProductImage(product, imgFailed);
 
@@ -95,9 +97,14 @@ export default function DynamicProductCard({ product, businessType: propBusiness
   const toggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const nextSaved = !isSaved;
-    setIsSaved(nextSaved);
-    toast.success(nextSaved ? `${product.name} saved to wishlist!` : `${product.name} removed from wishlist.`);
+    toggleWishlistCtx({
+      id: product.id,
+      name: product.name,
+      sellingPrice: Number(product.sellingPrice || 0),
+      imageUrl: product.imageUrl,
+      unitName: product.unitName,
+      totalStock: product.totalStock,
+    });
   };
 
   return (

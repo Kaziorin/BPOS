@@ -102,6 +102,7 @@ import RichTextSection from "@/components/sections/RichTextSection";
 import StoreSectionRenderer from "@/components/sections/StoreSectionRenderer";
 import DynamicProductCard from "@/components/products/DynamicProductCard";
 import AboutPage from "@/app/about/page";
+import ContactPage from "@/app/contact/page";
 import SidebarCategoryNav from "@/components/layout/SidebarCategoryNav";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -352,7 +353,7 @@ export default function SetupPage() {
   const [config, setConfig] = useState<StoreConfig | null>(null);
 
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
-  const [builderPage, setBuilderPage] = useState<"home" | "shop" | "about" | "pages_menus" | "custom_page">("home");
+  const [builderPage, setBuilderPage] = useState<"home" | "shop" | "about" | "contact" | "pages_menus" | "custom_page">("home");
   const [selectedCustomPageIdx, setSelectedCustomPageIdx] = useState(0);
   const [editingCustomSlug, setEditingCustomSlug] = useState<string | null>(null);
 
@@ -1749,6 +1750,199 @@ export default function SetupPage() {
                 <span>Open Live About Page</span>
               </Link>
             </div>
+          ) : builderPage === "contact" ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setBuilderPage("pages_menus")}
+                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Menus</span>
+                </button>
+                <span className="text-[11px] font-mono text-sky-400">/contact</span>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <h3 className="text-xs font-black uppercase text-orange-400">
+                  Contact Page Design (/contact)
+                </h3>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Heading Title</label>
+                  <input
+                    type="text"
+                    value={theme.contactPage?.title ?? `Contact ${config?.tenant?.name || "SalePay"}`}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        contactPage: { ...theme.contactPage, title: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Subtitle</label>
+                  <textarea
+                    rows={2}
+                    value={
+                      theme.contactPage?.subtitle ??
+                      "Questions about products, stock, or an order? Get in touch with our store team."
+                    }
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        contactPage: { ...theme.contactPage, subtitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white resize-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Phone</label>
+                    <input
+                      type="text"
+                      value={theme.contactPage?.phone ?? config?.tenant?.phone ?? "Not listed"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          contactPage: { ...theme.contactPage, phone: e.target.value },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Email</label>
+                    <input
+                      type="text"
+                      value={theme.contactPage?.email ?? config?.tenant?.email ?? "Not listed"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          contactPage: { ...theme.contactPage, email: e.target.value },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Location / Address</label>
+                  <input
+                    type="text"
+                    value={theme.contactPage?.address ?? config?.tenant?.address ?? "Dhaka, Bangladesh"}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        contactPage: { ...theme.contactPage, address: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Form Title</label>
+                  <input
+                    type="text"
+                    value={theme.contactPage?.formTitle ?? "Send a Message"}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        contactPage: { ...theme.contactPage, formTitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Info Card Position</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(["left", "right"] as const).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() =>
+                          updateLocalAndGlobalTheme({
+                            ...theme,
+                            contactPage: { ...theme.contactPage, infoPosition: pos },
+                          })
+                        }
+                        className={`py-1.5 rounded-lg border text-[11px] font-bold capitalize cursor-pointer ${
+                          (theme.contactPage?.infoPosition || "left") === pos
+                            ? "bg-sky-600 text-white border-sky-500"
+                            : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                        }`}
+                      >
+                        {pos} Side
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  {(
+                    [
+                      { key: "showInfoCard", label: "Contact Info Card" },
+                      { key: "showPhone", label: "Phone Row" },
+                      { key: "showEmail", label: "Email Row" },
+                      { key: "showAddress", label: "Location Row" },
+                      { key: "showForm", label: "Message Form" },
+                    ] as const
+                  ).map((item) => {
+                    const isOn = theme.contactPage?.[item.key] !== false;
+                    return (
+                      <div key={item.key} className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-300">{item.label}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLocalAndGlobalTheme({
+                              ...theme,
+                              contactPage: { ...theme.contactPage, [item.key]: !isOn },
+                            })
+                          }
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                            isOn
+                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                              : "bg-slate-800 text-slate-400 border border-slate-700"
+                          }`}
+                        >
+                          {isOn ? "ON" : "OFF"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSaving ? "Saving..." : "Save Contact Design"}</span>
+                </button>
+              </div>
+
+              <Link
+                href="/contact"
+                target="_blank"
+                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-400 flex items-center justify-center gap-1.5"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Open Live Contact Page</span>
+              </Link>
+            </div>
           ) : builderPage === "pages_menus" ? (
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {(() => {
@@ -1775,6 +1969,10 @@ export default function SetupPage() {
                   }
                   if (href === "/about") {
                     setBuilderPage("about");
+                    return;
+                  }
+                  if (href === "/contact") {
+                    setBuilderPage("contact");
                     return;
                   }
                   const slug =
@@ -4325,6 +4523,8 @@ export default function SetupPage() {
               </div>
             ) : builderPage === "about" ? (
               <AboutPage />
+            ) : builderPage === "contact" ? (
+              <ContactPage />
             ) : builderPage === "custom_page" && editingCustomSlug ? (
               (() => {
                 const pages = Array.isArray(theme.customPages) ? theme.customPages : [];
