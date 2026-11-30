@@ -43,6 +43,7 @@ import type { RegisterProduct } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { PharmacyWaveRibbons } from "./PharmacyWaveRibbons";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 import {
   CustomBadge,
   CustomButton,
@@ -109,18 +110,44 @@ function MedCrossLogo({ size = 40 }: { size?: number }) {
 }
 
 function ProductThumb({ product, darkMode }: { product: Pick<RegisterProduct, "name" | "imageUrl">; darkMode?: boolean }) {
-  if (product.imageUrl) {
+  const raw = product.imageUrl || "";
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+  const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+
+  if (src) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={product.imageUrl}
-        alt={product.name}
-        className={cn(
-          "h-20 w-full rounded-sm object-cover border transition-transform duration-200 group-hover:scale-105",
-          darkMode ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-100"
-        )}
-        loading="lazy"
-      />
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={product.name}
+          onError={(e) => {
+            const img = e.currentTarget;
+            img.style.display = "none";
+            const fb = img.nextElementSibling as HTMLElement | null;
+            if (fb) fb.style.display = "flex";
+          }}
+          className={cn(
+            "h-20 w-full rounded-sm object-cover border transition-transform duration-200 group-hover:scale-105",
+            darkMode ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-100"
+          )}
+          loading="lazy"
+        />
+        <div
+          style={{ display: "none" }}
+          className={cn(
+            "h-20 w-full items-center justify-center rounded-sm border transition",
+            darkMode ? "bg-slate-800/80 border-slate-700/80" : "bg-slate-100 border-slate-100"
+          )}
+        >
+          <div className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-sm transition",
+            darkMode ? "bg-slate-700/80 text-brand-primary" : "bg-slate-200/80 text-brand-dark"
+          )}>
+            <Pill size={20} />
+          </div>
+        </div>
+      </>
     );
   }
   return (
@@ -332,6 +359,8 @@ export function PharmacyPOSLeftPanel({
         >
           <Moon size={15} />
         </button>
+
+        <LanguageToggle />
 
         {/* Fullscreen toggle */}
         <button

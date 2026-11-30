@@ -15,6 +15,7 @@ import {
 import { CustomModal, CustomButton, CustomInput, CustomSelect, CustomSwitch } from "@/components/custom";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { LanguageToggle } from "@/lib/i18n";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "../../retail-pos/ReceiptModal";
@@ -134,6 +135,10 @@ export default function BakeryTerminalPage() {
 
   // Backend Dynamic Data States
   const [products, setProducts]             = useState<Product[]>([]);
+  const [page, setPage]                     = useState(1);
+  const [totalProducts, setTotalProducts]   = useState(0);
+  const [totalPages, setTotalPages]         = useState(1);
+  const PAGE_SIZE = 24;
   const [categories, setCategories]         = useState<Category[]>([
     { id: "all", label: "All Products", emoji: "🧁" },
   ]);
@@ -267,10 +272,24 @@ export default function BakeryTerminalPage() {
   }, [payMethod, cartHydrated]);
 
   // ─── FETCH BACKEND DATA ────────────────────────────────────────────────────
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (pageArg = page, catArg = activeCat, searchArg = search) => {
     try {
-      const res: any = await api.get("/api/v1/products?limit=200");
+      const qs = new URLSearchParams({
+        page: String(pageArg),
+        limit: String(PAGE_SIZE),
+      });
+      if (catArg && catArg !== "all") qs.set("categoryId", catArg);
+      if (searchArg && searchArg.trim()) qs.set("search", searchArg.trim());
+      const res: any = await api.get(`/api/v1/products?${qs.toString()}`);
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
+      const pag = res?.data?.pagination || res?.pagination || res?.meta;
+      if (pag) {
+        setTotalProducts(Number(pag.total ?? list.length ?? 0));
+        setTotalPages(Math.max(1, Number(pag.totalPages ?? Math.ceil((pag.total ?? list.length ?? 1) / PAGE_SIZE))));
+      } else if (Array.isArray(list)) {
+        setTotalProducts(list.length);
+        setTotalPages(1);
+      }
       if (Array.isArray(list)) {
         const mapped: Product[] = list.map((p: any) => {
           let attr: any = {};
@@ -303,7 +322,7 @@ export default function BakeryTerminalPage() {
     } catch (err) {
       console.error("Failed to fetch products:", err);
     }
-  }, []);
+  }, [page, activeCat, search]);
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -402,11 +421,22 @@ export default function BakeryTerminalPage() {
   }, []);
 
   useEffect(() => {
+    setPage(1);
+  }, [activeCat, search]);
+
+  useEffect(() => {
+    const tId = setTimeout(() => {
+      fetchProducts(page, activeCat, search);
+    }, 150);
+    return () => clearTimeout(tId);
+  }, [page, activeCat, search, fetchProducts]);
+
+  useEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
       await Promise.allSettled([
-        fetchProducts(),
+        fetchProducts(1, "all", ""),
         fetchCategories(),
         fetchCustomers(),
         fetchHeldSales(),
@@ -1020,6 +1050,7 @@ export default function BakeryTerminalPage() {
             <ChevronDown size={13} className="text-slate-400" />
           </div>
 
+          <LanguageToggle />
           {/* Fullscreen Toggle Button */}
           <button
             type="button"
@@ -1179,7 +1210,7 @@ export default function BakeryTerminalPage() {
               <h2 className="text-[17px] font-black text-gray-600 flex items-center gap-2">
                 Products
                 <span className="text-[10.5px] font-bold text-amber-800 bg-amber-100/70 border border-amber-200 px-2.5 py-0.5 rounded-full shadow-2xs">
-                  {filtered.length}
+                  {totalProducts || filtered.length}
                 </span>
               </h2>
               {activeCat !== "all" && (
@@ -1318,6 +1349,46 @@ export default function BakeryTerminalPage() {
                 );
               })}
             </div>
+
+            {totalPages > 1 && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-amber-200/80 bg-white px-3.5 py-2 shadow-2xs">
+                <span className="text-xs font-semibold text-slate-500">
+                  Showing {filtered.length} of {totalProducts || filtered.length} products (Page {page} of {totalPages})
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-7 px-2.5 rounded-sm border border-amber-200 bg-white text-xs font-bold text-amber-900 hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
+                  >
+                    Prev
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setPage(pNum)}
+                      className={`w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                        page === pNum
+                          ? "bg-amber-600 text-white shadow-sm"
+                          : "bg-white border border-amber-200 text-slate-700 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-400"
+                      }`}
+                    >
+                      {pNum}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-7 px-2.5 rounded-sm border border-amber-200 bg-white text-xs font-bold text-amber-900 hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-1"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Action Buttons (Wired to real system routes & actions) */}

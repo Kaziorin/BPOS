@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LanguageToggle } from "@/lib/i18n";
 import {
   Utensils,
   UtensilsCrossed,
@@ -221,7 +222,11 @@ function mapApiProductToMenuItem(p: any): MenuItem {
     name: p.name || "Untitled Item",
     category: catName,
     sellingPrice: Number(p.sellingPrice || p.price || 0),
-    image: p.imageUrl || p.image || "",
+    image: (() => {
+      const raw = String(p.imageUrl || p.image || "");
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+      return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+    })(),
     stockQty,
     isPopular: Boolean(p.isPopular),
     isVeg: Boolean(p.isVeg),
@@ -1883,6 +1888,7 @@ export default function RestaurantPOSPage() {
               3
             </span>
           </button>
+          <LanguageToggle />
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen (F)" : "Enter Fullscreen (F)"}
@@ -2342,11 +2348,22 @@ export default function RestaurantPOSPage() {
                         }`}
                     >
                       {item.image ? (
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        <>
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              img.style.display = "none";
+                              const fb = img.nextElementSibling as HTMLElement | null;
+                              if (fb) fb.style.display = "flex";
+                            }}
+                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div style={{ display: "none" }} className="items-center justify-center text-slate-400 bg-slate-100 h-full w-full">
+                            <Utensils size={28} className="text-slate-400 opacity-60" />
+                          </div>
+                        </>
                       ) : (
                         <div className="flex items-center justify-center text-slate-400 bg-slate-100 h-full w-full">
                           <Utensils size={28} className="text-slate-400 opacity-60" />

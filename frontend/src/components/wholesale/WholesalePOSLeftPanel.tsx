@@ -433,23 +433,41 @@ export function WholesalePOSLeftPanel({
       </div>
 
       {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-1.5 py-1">
-          {Array.from({ length: pageCount }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setPage(i)}
-              className={cn(
-                "h-2 rounded-full transition-all duration-300 cursor-pointer",
-                i === page
-                  ? "w-8 bg-blue-600"
-                  : darkMode
-                    ? "w-2 bg-slate-700 hover:bg-slate-600"
-                    : "w-2 bg-blue-200 hover:bg-blue-300",
-              )}
-              aria-label={`Page ${i + 1}`}
-            />
-          ))}
+        <div className="flex items-center justify-center gap-2 py-1.5">
+          <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage(Math.max(0, page - 1))}
+            className={cn(
+              "px-2.5 py-1 rounded-sm border text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+              darkMode
+                ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50"
+            )}
+          >
+            Prev
+          </button>
+          <span
+            className={cn(
+              "px-2.5 py-1 text-[11px] font-bold tabular-nums",
+              darkMode ? "text-slate-300" : "text-slate-600"
+            )}
+          >
+            {page + 1} / {pageCount}
+          </span>
+          <button
+            type="button"
+            disabled={page >= pageCount - 1}
+            onClick={() => setPage(Math.min(pageCount - 1, page + 1))}
+            className={cn(
+              "px-2.5 py-1 rounded-sm border text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+              darkMode
+                ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50"
+            )}
+          >
+            Next
+          </button>
         </div>
       )}
     </div>
@@ -493,18 +511,34 @@ function ProductCard({
         )}
         style={darkMode ? undefined : { background: "#F5FAFE", borderBottom: `1px solid ${iceBorder}` }}
       >
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            className="h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Package size={22} className={darkMode ? "text-slate-600" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-          </div>
-        )}
+        {(() => {
+          const raw = product.imageUrl || "";
+          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+          return src ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt={product.name}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  img.style.display = "none";
+                  const fb = img.nextElementSibling as HTMLElement | null;
+                  if (fb) fb.style.display = "flex";
+                }}
+                className="h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-110"
+              />
+              <div style={{ display: "none" }} className="h-full w-full items-center justify-center">
+                <Package size={22} className={darkMode ? "text-slate-600" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
+              </div>
+            </>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <Package size={22} className={darkMode ? "text-slate-600" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
+            </div>
+          );
+        })()}
 
         <div className="absolute top-1.5 left-1.5">
           <span
@@ -590,12 +624,32 @@ function ProductListRow({
         )}
         style={darkMode ? undefined : { background: "#F5FAFE", border: `1px solid ${iceBorder}` }}
       >
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.imageUrl} alt="" className="h-full w-full object-contain p-1" />
-        ) : (
-          <Package size={22} className={darkMode ? "text-slate-500" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-        )}
+        {(() => {
+          const raw = product.imageUrl || "";
+          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+          return src ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={src}
+                alt=""
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  img.style.display = "none";
+                  const fb = img.nextElementSibling as HTMLElement | null;
+                  if (fb) fb.style.display = "flex";
+                }}
+                className="h-full w-full object-contain p-1"
+              />
+              <div style={{ display: "none" }} className="h-full w-full items-center justify-center">
+                <Package size={22} className={darkMode ? "text-slate-500" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
+              </div>
+            </>
+          ) : (
+            <Package size={22} className={darkMode ? "text-slate-500" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
+          );
+        })()}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

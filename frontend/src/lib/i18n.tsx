@@ -264,7 +264,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
   return (
     <div
       data-no-translate="true"
-      className={`inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5 text-[11px] font-bold shadow-2xs ${className}`}
+      className={`relative z-10 shrink-0 inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5 text-[11px] font-bold shadow-xs ${className}`}
       role="group"
       aria-label="Language switcher"
     >
