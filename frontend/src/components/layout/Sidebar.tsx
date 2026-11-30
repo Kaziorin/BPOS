@@ -26,12 +26,14 @@ import {
 } from "@/lib/dynamic-nav";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 
 const STORAGE_KEY = "modernpos_sidebar_collapsed";
 
 export function Sidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { t, tNav } = useI18n();
   const { navGroups, loading } = useDynamicNav();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -187,7 +189,8 @@ export function Sidebar() {
               group.items.map((item, idx) => {
                 const Icon = item.icon;
                 const hasChildren = !!item.children?.length;
-                const active = isModuleActive(item, pathname, allHrefs);
+                const { tNav } = useI18n();
+  const active = isModuleActive(item, pathname, allHrefs);
                 const isFlyoutOpen = activeFlyout?.item.label === item.label;
 
                 if (item.isLocked) {
@@ -299,7 +302,7 @@ export function Sidebar() {
             <Search size={14} className="pointer-events-none absolute left-3 text-slate-400" />
             <input
               type="text"
-              placeholder="Search menu..."
+              placeholder={t("sidebar.searchMenu")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-md border border-slate-200 bg-slate-50/80 pl-8 pr-7 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none transition"
@@ -340,12 +343,12 @@ export function Sidebar() {
                 <div
                   key={group.title}
                   className={cn(
-                    "rounded-xl transition-all duration-150",
+                    "rounded-lg transition-colors duration-150",
                     isGroupOpen
-                      ? "bg-slate-50/90 border border-slate-200/80 p-1.5 shadow-xs"
+                      ? "bg-slate-50/60 py-1 px-1"
                       : groupHasActive
-                      ? "bg-brand-50/50 border border-brand-border/80 border-l-[3px] border-l-brand-primary"
-                      : "border border-transparent hover:border-slate-200/60"
+                      ? "bg-brand-50/40"
+                      : ""
                   )}
                 >
                   {group.title && (
@@ -354,12 +357,12 @@ export function Sidebar() {
                       onClick={() => toggleGroup(group.title)}
                       aria-expanded={isGroupOpen}
                       className={cn(
-                        "w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-bold tracking-tight transition cursor-pointer group select-none",
-                        isGroupOpen
-                          ? "text-brand-dark bg-white shadow-2xs ring-1 ring-slate-200/80"
-                          : groupHasActive
-                          ? "text-brand-dark"
-                          : "text-slate-800 hover:bg-slate-100/80 hover:text-slate-950"
+                        "w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs font-bold tracking-tight transition cursor-pointer group select-none",
+                        groupHasActive
+                          ? "bg-brand-50/90 text-brand-primary border-l-[3px] border-brand-primary"
+                          : isGroupOpen
+                          ? "text-brand-dark bg-slate-100/70"
+                          : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-950"
                       )}
                     >
                       <span className="flex items-center gap-2.5 truncate">
@@ -367,7 +370,9 @@ export function Sidebar() {
                           <span
                             className={cn(
                               "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
-                              isGroupOpen || groupHasActive
+                              groupHasActive
+                                ? "bg-brand-primary text-white shadow-2xs"
+                                : isGroupOpen
                                 ? "bg-brand-50 text-brand-primary"
                                 : "bg-slate-100 text-slate-500 group-hover:bg-brand-50/70 group-hover:text-brand-primary"
                             )}
@@ -375,7 +380,7 @@ export function Sidebar() {
                             <SectionIcon size={13} />
                           </span>
                         )}
-                        <span className="truncate">{group.title}</span>
+                        <span className="truncate">{tNav(group.title)}</span>
                       </span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         {group.isLocked && (
@@ -471,7 +476,7 @@ export function Sidebar() {
                   <div className="flex items-center gap-2">
                     <FlyoutIcon size={15} className="shrink-0 text-brand-primary" />
                     <span className="text-xs font-bold tracking-tight text-slate-800">
-                      {activeFlyout.item.label}
+                      {tNav(activeFlyout.item.label)}
                     </span>
                   </div>
                   {activeFlyout.item.badge && (
@@ -507,7 +512,7 @@ export function Sidebar() {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <ChildIcon size={13} className="shrink-0 text-slate-400" />
-                        <span className="truncate">{child.label}</span>
+                        <span className="truncate">{tNav(child.label)}</span>
                       </div>
                       <span className="flex items-center gap-1 text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
                         <Lock size={8} />
@@ -534,7 +539,7 @@ export function Sidebar() {
                           size={13}
                           className={cn("shrink-0", exactActive ? "text-white" : "text-slate-400")}
                         />
-                        <span className="truncate">{child.label}</span>
+                        <span className="truncate">{tNav(child.label)}</span>
                       </div>
                     </Link>
 
@@ -610,6 +615,7 @@ function ExpandedModuleRow({
   onToggleItem,
   onShowUpgrade,
 }: ExpandedModuleRowProps) {
+  const { tNav } = useI18n();
   const Icon = item.icon;
   const hasChildren = !!item.children?.length;
   const active = isModuleActive(item, pathname, allHrefs);
@@ -633,7 +639,7 @@ function ExpandedModuleRow({
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-slate-200/70 text-slate-500 group-hover:bg-amber-100 group-hover:text-amber-700">
             <Icon size={14} />
           </div>
-          <span className="truncate font-semibold">{item.label}</span>
+          <span className="truncate font-semibold">{tNav(item.label)}</span>
         </div>
         <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300/80 shrink-0">
           <Lock size={8} />
@@ -666,7 +672,7 @@ function ExpandedModuleRow({
           >
             <Icon size={14} />
           </div>
-          <span className="truncate">{item.label}</span>
+          <span className="truncate">{tNav(item.label)}</span>
         </div>
         {item.badge && (
           <span
@@ -684,43 +690,36 @@ function ExpandedModuleRow({
     );
   }
 
-  // Accordion Module wrapped cleanly when ON (expanded) so parent & children read as one cohesive unit
+  // Clean accordion module without nested box borders
   return (
-    <div
-      className={cn(
-        "rounded-md transition-colors",
-        moduleExpanded
-          ? "border border-brand-border/80 bg-brand-50/35 p-1"
-          : "border border-transparent"
-      )}
-    >
+    <div className="space-y-0.5">
       <button
         type="button"
         onClick={onToggleModule}
         aria-expanded={moduleExpanded}
         className={cn(
-          "group flex w-full items-center justify-between rounded px-2 py-1.5 text-xs transition-all duration-150 cursor-pointer",
-          active && moduleExpanded
-            ? "bg-white text-brand-dark font-bold shadow-2xs border border-brand-border/60"
-            : active
-            ? "bg-brand-50 text-brand-dark font-bold border-l-2 border-brand-primary"
+          "group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs transition-colors duration-150 cursor-pointer",
+          active
+            ? "bg-brand-50 text-brand-primary font-bold border-l-2 border-brand-primary"
             : moduleExpanded
-            ? "bg-white/95 text-slate-900 font-bold shadow-2xs"
-            : "text-slate-800 font-semibold hover:bg-slate-100/90 hover:text-brand-dark"
+            ? "bg-slate-100/80 text-slate-900 font-bold"
+            : "text-slate-700 font-semibold hover:bg-slate-100/80 hover:text-brand-dark"
         )}
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
             className={cn(
               "flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors",
-              active || moduleExpanded
+              active
+                ? "bg-brand-primary/15 text-brand-primary"
+                : moduleExpanded
                 ? "bg-brand-50 text-brand-primary"
                 : "bg-slate-100 text-slate-600 group-hover:bg-brand-50 group-hover:text-brand-primary"
             )}
           >
             <Icon size={14} />
           </div>
-          <span className="truncate text-left">{item.label}</span>
+          <span className="truncate text-left">{tNav(item.label)}</span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0 ml-1">
@@ -729,7 +728,7 @@ function ExpandedModuleRow({
               {item.badge}
             </span>
           )}
-          {active && !moduleExpanded && (
+          {active && (
             <span className="h-1.5 w-1.5 rounded-full bg-brand-primary" title="Active screen inside" />
           )}
           {moduleExpanded ? (
@@ -779,6 +778,7 @@ function MenuItemRow({
   onShowUpgrade,
 }: MenuItemRowProps) {
   const ChildIcon = child.icon;
+  const { tNav } = useI18n();
   const hasSubChildren = !!child.children?.length;
   const active = isChildActive(child, pathname, allHrefs);
   const exactActive = isRouteActive(child.href, pathname, allHrefs);
@@ -803,7 +803,7 @@ function MenuItemRow({
               size={13}
               className={cn("shrink-0", active ? "text-brand-primary" : "text-slate-400")}
             />
-            <span className="truncate text-left">{child.label}</span>
+            <span className="truncate text-left">{tNav(child.label)}</span>
           </div>
           {child.isLocked ? (
             <Lock size={10} className="text-amber-600 shrink-0" />
@@ -887,7 +887,7 @@ function MenuItemRow({
       >
         <div className="flex items-center gap-2 min-w-0">
           <ChildIcon size={13} className="shrink-0 text-slate-500" />
-          <span className="truncate font-medium">{child.label}</span>
+          <span className="truncate font-medium">{tNav(child.label)}</span>
         </div>
         <span className="flex items-center gap-0.5 text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300/80 shrink-0">
           <Lock size={8} />
@@ -916,7 +916,7 @@ function MenuItemRow({
           exactActive ? "text-white" : "text-slate-500 group-hover:text-brand-primary"
         )}
       />
-      <span className="truncate">{child.label}</span>
+      <span className="truncate">{tNav(child.label)}</span>
     </Link>
   );
 }

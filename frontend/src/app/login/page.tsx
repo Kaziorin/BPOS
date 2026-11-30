@@ -10,6 +10,7 @@ import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { siteConfig } from "@/config/site";
+import { LanguageToggle, useI18n } from "@/lib/i18n";
 
 const loginSchema = Yup.object({
   email: Yup.string().email("Enter a valid email").required("Email is required"),
@@ -18,6 +19,7 @@ const loginSchema = Yup.object({
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -44,6 +46,9 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#0c4a6e] via-[#0369a1] to-[#0284c7] px-4 py-8">
+      <div className="absolute top-4 right-4 z-20">
+        <LanguageToggle />
+      </div>
       {/* ── Center White Radial Spotlight Glow ── */}
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.25)_0%,transparent_65%)]"
@@ -211,14 +216,14 @@ export default function LoginPage() {
               loading={formik.isSubmitting}
               className="mt-1 text-sm font-semibold rounded-sm py-3"
             >
-              {formik.isSubmitting ? "Authenticating..." : "Sign In"}
+              {formik.isSubmitting ? t("login.signingIn") : t("login.signInButton")}
             </CustomButton>
 
             {/* Registration Link */}
             <div className="text-center pt-2">
-              <span className="text-xs text-slate-500">Need a new store? </span>
+              <span className="text-xs text-slate-500">{t("login.noAccount")} </span>
               <Link href="/register" className="text-xs font-bold text-sky-600 hover:text-sky-800 hover:underline">
-                Create & Activate Store
+                {t("login.createAccount")}
               </Link>
             </div>
           </div>

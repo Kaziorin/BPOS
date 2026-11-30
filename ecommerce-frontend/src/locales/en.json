@@ -1,0 +1,110 @@
+{
+  "common": {
+    "home": "Home",
+    "shop": "Shop",
+    "categories": "Categories",
+    "trackOrder": "Track Order",
+    "wishlist": "Wishlist",
+    "cart": "Cart",
+    "searchPlaceholder": "Search products...",
+    "signIn": "Sign In",
+    "myAccount": "My Account",
+    "logout": "Logout",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "viewAll": "View All",
+    "addToCart": "Add to Cart",
+    "outOfStock": "Out of Stock",
+    "inStock": "In Stock"
+  },
+  "navbar": {
+    "home": "Home",
+    "shop": "Shop",
+    "categories": "Categories",
+    "trackOrder": "Track Order",
+    "about": "About",
+    "contact": "Contact",
+    "searchPlaceholder": "Search products, brands, categories...",
+    "signIn": "Sign In",
+    "adminPanel": "Admin Panel",
+    "wishlist": "Wishlist",
+    "cart": "Cart"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "customerService": "Customer Service",
+    "contactUs": "Contact Us",
+    "followUs": "Follow Us",
+    "weAccept": "We Accept",
+    "trackOrder": "Track Order",
+    "myAccount": "My Account",
+    "wishlist": "Wishlist",
+    "shopAll": "Shop All Products",
+    "cashOnDelivery": "COD"
+  },
+  "home": {
+    "featuredProducts": "Featured Products",
+    "shopByCategory": "Shop by Category",
+    "newArrivals": "New Arrivals",
+    "bestSellers": "Best Sellers",
+    "exploreStore": "Explore Store"
+  },
+  "cart": {
+    "title": "Your Shopping Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptySubtitle": "Looks like you haven't added any items yet.",
+    "continueShopping": "Continue Shopping",
+    "subtotal": "Subtotal",
+    "checkout": "Proceed to Checkout",
+    "clearCart": "Clear Cart",
+    "remove": "Remove"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "shippingAddress": "Shipping Address",
+    "fullName": "Full Name",
+    "phone": "Phone Number",
+    "address": "Full Address",
+    "deliveryMethod": "Delivery Method",
+    "paymentMethod": "Payment Method",
+    "placeOrder": "Place Order",
+    "orderSummary": "Order Summary",
+    "deliveryCharge": "Delivery Charge",
+    "total": "Total"
+  },
+  "auth": {
+    "signInTitle": "Sign In to Your Account",
+    "emailOrPhone": "Email or Phone",
+    "password": "Password",
+    "signInButton": "Sign In",
+    "registerTab": "Create Account",
+    "adminLoginTab": "Store Admin",
+    "noSubscriptionError": "You have not subscribed to E-Commerce, so you do not have access."
+  },
+  "trackOrder": {
+    "title": "Track Your Order",
+    "subtitle": "Enter your order number to check live delivery status",
+    "orderNoPlaceholder": "e.g. ORD-1001",
+    "trackButton": "Track Order"
+  },
+  "admin": {
+    "sectionTitle": "E-Commerce Admin",
+    "Dashboard": "Dashboard",
+    "Online Orders": "Online Orders",
+    "Product List": "Product List",
+    "Users": "Users",
+    "Inquiries": "Inquiries",
+    "Reviews": "Reviews",
+    "Reports": "Reports",
+    "Store Settings": "Store Settings",
+    "Visual Builder": "Visual Builder",
+    "View Storefront": "View Storefront",
+    "Back to POS": "Back to POS",
+    "Logout": "Logout"
+  },
+  "lock": {
+    "unavailableTitle": "E-Commerce Storefront Unavailable",
+    "unavailableDesc": "This store does not have an active E-Commerce add-on subscription. Please enable the E-Commerce add-on from the POS subscription settings."
+  }
+}

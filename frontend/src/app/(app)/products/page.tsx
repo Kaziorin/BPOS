@@ -8,6 +8,7 @@ import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomTable, CustomTableColumn } from "@/components/custom/CustomTable";
 import { ConfirmModal } from "@/components/custom/ConfirmModal";
+import { useI18n } from "@/lib/i18n";
 
 interface Product {
   id: string;
@@ -31,6 +32,7 @@ interface Product {
 }
 
 export default function ProductsPage() {
+  const { t } = useI18n();
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -485,9 +487,9 @@ export default function ProductsPage() {
     <div className="w-full max-w-full space-y-4 p-4 bg-slate-50/50 min-h-screen">
       {/* Custom Breadcrumb Header */}
       <CustomBreadcrumb
-        title="Products Catalog"
+        title={t("products.title")}
         icon={<Package size={20} />}
-        items={[{ label: "Catalog", href: "/products" }, { label: "Products" }]}
+        items={[{ label: t("products.catalogBreadcrumb"), href: "/products" }, { label: t("products.productsBreadcrumb") }]}
         actions={
           <Link href="/products/create">
             <CustomButton
@@ -495,7 +497,7 @@ export default function ProductsPage() {
               size="sm"
               leftIcon={<Plus size={15} />}
             >
-              Add Product
+              {t("products.addProduct")}
             </CustomButton>
           </Link>
         }
@@ -518,7 +520,7 @@ export default function ProductsPage() {
               <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-brand-primary" />
               <input
                 type="text"
-                placeholder="Search by name, SKU, or barcode..."
+                placeholder={t("products.searchPlaceholder")}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -537,7 +539,7 @@ export default function ProductsPage() {
               }}
               className="rounded-sm border border-brand-border bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition cursor-pointer shadow-2xs"
             >
-              <option value="">All Product Types</option>
+              <option value="">{t("products.allTypes")}</option>
               <option value="Standard">Standard Product</option>
               <option value="SIMPLE">Simple Item</option>
               <option value="Combo">Combo / Kit</option>

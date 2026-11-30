@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useI18n } from "@/lib/i18n";
 import {
   Loader2,
   Plus,
@@ -122,6 +123,7 @@ const VERTICAL_THEME_MAP: Record<string, string> = {
 };
 
 export default function CreateProductPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams?.get("id");
@@ -813,11 +815,11 @@ export default function CreateProductPage() {
     >
       {/* Reusable Custom Breadcrumb Header */}
       <CustomBreadcrumb
-        title={isEditMode ? "Edit Product" : "Add New Product"}
+        title={isEditMode ? t("productCreate.editTitle") : t("productCreate.addTitle")}
         icon={<Package size={20} />}
         items={[
-          { label: "Catalog", href: "/products" },
-          { label: isEditMode ? "Edit Product" : "Create Product" },
+          { label: t("productCreate.catalogBreadcrumb"), href: "/products" },
+          { label: isEditMode ? t("productCreate.editBreadcrumb") : t("productCreate.createBreadcrumb") },
         ]}
         actions={
           <div className="flex items-center gap-2">
@@ -827,7 +829,7 @@ export default function CreateProductPage() {
                   BUSINESS_VERTICALS.find((v) => v.id === selectedVertical)?.icon || Package,
                   { size: 14, className: "text-brand-dark shrink-0" }
                 )}
-                <span className="text-[10px] font-bold text-brand-dark uppercase tracking-wider">Vertical:</span>
+                <span className="text-[10px] font-bold text-brand-dark uppercase tracking-wider">{t("productCreate.verticalLabel")}</span>
                 <select
                   value={selectedVertical}
                   onChange={(e) => setSelectedVertical(e.target.value)}
@@ -846,42 +848,19 @@ export default function CreateProductPage() {
             ) : (
               <div
                 className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200 rounded-sm px-2.5 py-1 text-xs select-none"
-                title="Locked by Store Business Type"
+                title={t("productCreate.lockedByVertical")}
               >
                 {React.createElement(
                   BUSINESS_VERTICALS.find((v) => v.id === selectedVertical)?.icon || Package,
                   { size: 13, className: "text-brand-primary shrink-0" }
                 )}
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Vertical:</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t("productCreate.verticalLabel")}</span>
                 <span className="font-bold text-gray-600 text-xs">
                   {BUSINESS_VERTICALS.find((v) => v.id === selectedVertical)?.label || selectedVertical}
                 </span>
                 <Lock size={11} className="text-slate-400 shrink-0 ml-0.5" />
               </div>
             )}
-
-            {!isEditMode && (
-              <CustomButton
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={(e) => handleSubmit(e, true)}
-                disabled={saving}
-                className="rounded-sm text-xs font-semibold"
-              >
-                Save and Insert Another
-              </CustomButton>
-            )}
-            <CustomButton
-              type="button"
-              size="sm"
-              onClick={(e) => handleSubmit(e, false)}
-              loading={saving}
-              leftIcon={<Check size={14} />}
-              className="bg-brand-primary hover:opacity-90 text-white rounded-sm text-xs font-semibold"
-            >
-              {isEditMode ? "Update Product" : "Add Product"}
-            </CustomButton>
           </div>
         }
       />
@@ -908,18 +887,22 @@ export default function CreateProductPage() {
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <Package className="h-4 w-4 text-brand-primary" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                {isRestaurant ? "Dish / Food Information" : isPharmacy ? "Medicine Information" : "Basic Information"}
+                {isRestaurant
+                  ? t("productCreate.dishInfoSection")
+                  : isPharmacy
+                  ? t("productCreate.medicineInfoSection")
+                  : t("productCreate.basicInfoSection")}
               </h2>
             </div>
 
             <div className="mb-4">
               <SearchableSelect
-                label="Product Type"
+                label={t("productCreate.productTypeLabel")}
                 required
                 options={productTypeOptions}
                 value={productType}
                 onChange={(val) => setProductType(val)}
-                placeholder="Select Product Type..."
+                placeholder={t("productCreate.productTypePlaceholder")}
                 onAddClick={() => router.push("/product-types")}
               />
             </div>
@@ -929,41 +912,41 @@ export default function CreateProductPage() {
                 <CustomInput
                   label={
                     isRestaurant
-                      ? "Dish / Item Name"
+                      ? t("productCreate.dishNameLabel")
                       : isPharmacy
-                      ? "Brand / Medicine Trade Name"
+                      ? t("productCreate.medicineNameLabel")
                       : isSalon
-                      ? "Service / Package Name"
-                      : "Product Name"
+                      ? t("productCreate.serviceNameLabel")
+                      : t("productCreate.productNameLabel")
                   }
                   required
                   value={form.name}
                   onChange={(e) => updateForm("name", e.target.value)}
                   placeholder={
                     isRestaurant
-                      ? "e.g. Grilled Chicken Burger / Cappuccino / Pasta Alfredo"
+                      ? t("productCreate.dishNamePlaceholder")
                       : isPharmacy
-                      ? "e.g. Napa Extra / Ace Plus / Seclo 20"
+                      ? t("productCreate.medicineNamePlaceholder")
                       : isSalon
-                      ? "e.g. Hair Cut & Beard Styling / Facial Glow Package"
-                      : "e.g. Wireless Ergonomic Mouse"
+                      ? t("productCreate.serviceNamePlaceholder")
+                      : t("productCreate.productNamePlaceholder")
                   }
                 />
               </div>
 
               <div>
                 <CustomInput
-                  label={isRestaurant ? "Menu Code / SKU" : "Product Code (SKU)"}
+                  label={isRestaurant ? t("productCreate.menuSkuLabel") : t("productCreate.productSkuLabel")}
                   required
                   value={form.sku}
                   onChange={(e) => updateForm("sku", e.target.value)}
-                  placeholder="e.g. PRD-1001"
+                  placeholder={t("productCreate.skuPlaceholder")}
                   rightIcon={
                     <button
                       type="button"
                       onClick={generateSku}
                       className="text-slate-400 hover:text-brand-primary transition cursor-pointer"
-                      title="Generate New SKU"
+                      title={t("productCreate.generateSkuTitle")}
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                     </button>
@@ -973,43 +956,43 @@ export default function CreateProductPage() {
 
               <div>
                 <SearchableSelect
-                  label="Barcode Symbology"
+                  label={t("productCreate.barcodeSymbologyLabel")}
                   required
                   options={barcodeOptions}
                   value={barcodeSymbology}
                   onChange={(val) => setBarcodeSymbology(val)}
-                  placeholder="Select Code..."
+                  placeholder={t("productCreate.barcodeSymbologyPlaceholder")}
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-gray-600 capitalize">Barcode Value</label>
+                  <label className="text-xs font-bold text-gray-600 capitalize">{t("productCreate.barcodeValueLabel")}</label>
                   <button
                     type="button"
                     onClick={generateBarcode}
                     className="text-xs font-semibold text-brand-primary hover:text-brand-dark flex items-center gap-1 cursor-pointer"
                   >
-                    <Sparkles className="h-3.5 w-3.5" /> Auto Generate Barcode
+                    <Sparkles className="h-3.5 w-3.5" /> {t("productCreate.autoGenerateBarcode")}
                   </button>
                 </div>
                 <CustomInput
                   value={form.barcode}
                   onChange={(e) => updateForm("barcode", e.target.value)}
-                  placeholder="Enter barcode or click Auto Generate"
+                  placeholder={t("productCreate.barcodePlaceholder")}
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <CustomTextarea
-                  label={isRestaurant ? "Menu Description / Taste Notes" : "Product Details / Description"}
+                  label={isRestaurant ? t("productCreate.menuDescLabel") : t("productCreate.productDescLabel")}
                   value={form.description}
                   onChange={(e) => updateForm("description", e.target.value)}
                   rows={3}
                   placeholder={
                     isRestaurant
-                      ? "Describe flavor profile, ingredients, and allergen info..."
-                      : "Enter detailed description of the product..."
+                      ? t("productCreate.menuDescPlaceholder")
+                      : t("productCreate.productDescPlaceholder")
                   }
                 />
               </div>
@@ -1021,14 +1004,14 @@ export default function CreateProductPage() {
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <ImageIcon className="h-4 w-4 text-brand-primary" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                {isRestaurant ? "Dish Photo & POS Thumbnail" : "Product Media & Image"}
+                {isRestaurant ? t("productCreate.dishMediaSection") : t("productCreate.productMediaSection")}
               </h2>
             </div>
 
             <ImageUploader
               value={form.imageUrl}
               onChange={(url) => updateForm("imageUrl", url)}
-              label={isRestaurant ? "Upload Dish / Food Presentation Image" : "Upload Product Feature Image"}
+              label={isRestaurant ? t("productCreate.dishUploadLabel") : t("productCreate.productUploadLabel")}
             />
           </div>
 
@@ -1038,7 +1021,7 @@ export default function CreateProductPage() {
               <div className="flex items-center gap-2 text-slate-700">
                 <DollarSign className="h-4 w-4 text-brand-primary" />
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  {isRestaurant ? "MENU PRICING & COST" : "PRICING"}
+                  {isRestaurant ? t("productCreate.menuPricingSection") : t("productCreate.pricingSection")}
                 </h2>
               </div>
             </div>
@@ -1361,7 +1344,7 @@ export default function CreateProductPage() {
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <Layers className="h-4 w-4 text-brand-primary" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                {isRestaurant ? "Menu Category" : "Organization"}
+                {isRestaurant ? t("productCreate.menuCategorySection") : t("productCreate.organizationSection")}
               </h2>
             </div>
 
@@ -1369,11 +1352,11 @@ export default function CreateProductPage() {
               {showBrand && (
                 <div>
                   <SearchableSelect
-                    label="Brand"
+                    label={t("productCreate.brandLabel")}
                     options={brandOptions}
                     value={form.brandId}
                     onChange={(val) => updateForm("brandId", val)}
-                    placeholder="Select Brand..."
+                    placeholder={t("productCreate.brandPlaceholder")}
                     onAddClick={() => setActiveModal("BRAND")}
                   />
                 </div>
@@ -1381,30 +1364,30 @@ export default function CreateProductPage() {
 
               <div>
                 <SearchableSelect
-                  label={isRestaurant ? "Menu Category" : "Category"}
+                  label={isRestaurant ? t("productCreate.menuCategorySection") : t("productCreate.categoryLabel")}
                   required
                   options={categoryOptions}
                   value={form.categoryId}
                   onChange={(val) => updateForm("categoryId", val)}
-                  placeholder="Select Category..."
+                  placeholder={t("productCreate.categoryPlaceholder")}
                   onAddClick={() => setActiveModal("CATEGORY")}
                 />
               </div>
 
               <div>
                 <SearchableSelect
-                  label={isRestaurant ? "Menu Sub-Category" : "Sub Category"}
+                  label={isRestaurant ? t("productCreate.menuSubCategoryLabel") : t("productCreate.subCategoryLabel")}
                   options={subCategoryOptions}
                   value={form.subCategoryId}
                   onChange={(val) => updateForm("subCategoryId", val)}
                   disabled={!form.categoryId}
-                  disabledHint="Select Main Category First"
+                  disabledHint={t("productCreate.selectMainCategoryFirst")}
                   placeholder={
                     form.categoryId
                       ? subCategoryOptions.length > 0
-                        ? "Select Sub Category..."
-                        : "No Subcategories Found"
-                      : "Select Main Category First"
+                        ? t("productCreate.selectSubCategoryPlaceholder")
+                        : t("productCreate.noSubcategoriesFound")
+                      : t("productCreate.selectMainCategoryFirst")
                   }
                   onAddClick={() => setActiveModal("SUBCATEGORY")}
                 />
@@ -1413,11 +1396,11 @@ export default function CreateProductPage() {
               {showSupplier && (
                 <div>
                   <SearchableSelect
-                    label="Supplier"
+                    label={t("productCreate.supplierLabel")}
                     options={supplierOptions}
                     value={form.supplierId}
                     onChange={(val) => updateForm("supplierId", val)}
-                    placeholder="Select Supplier..."
+                    placeholder={t("productCreate.supplierPlaceholder")}
                     onAddClick={() => setActiveModal("SUPPLIER")}
                   />
                 </div>
@@ -1429,14 +1412,14 @@ export default function CreateProductPage() {
           <div className="rounded-md border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <ShieldCheck className="h-4 w-4 text-brand-primary" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">Status & Badges</h2>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">{t("productCreate.statusBadgesSection")}</h2>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs font-semibold text-slate-700">Featured Item</div>
-                  <div className="text-[10px] text-slate-400">Featured product will be displayed in POS grid</div>
+                  <div className="text-xs font-semibold text-slate-700">{t("productCreate.featuredItemLabel")}</div>
+                  <div className="text-[10px] text-slate-400">{t("productCreate.featuredItemDesc")}</div>
                 </div>
                 <CustomSwitch
                   size="sm"
@@ -1449,8 +1432,8 @@ export default function CreateProductPage() {
               {showEmbeddedBarcode && (
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                   <div>
-                    <div className="text-xs font-bold text-gray-600">Embedded Barcode</div>
-                    <div className="text-[10px] text-slate-400">Check for weight scale barcode scanning</div>
+                    <div className="text-xs font-bold text-gray-600">{t("productCreate.embeddedBarcodeLabel")}</div>
+                    <div className="text-[10px] text-slate-400">{t("productCreate.embeddedBarcodeDesc")}</div>
                   </div>
                   <CustomSwitch
                     size="sm"
@@ -1516,13 +1499,13 @@ export default function CreateProductPage() {
             <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5">
               <Info className="h-4 w-4 text-brand-primary" />
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Inventory Settings
+                {t("productCreate.inventorySection")}
               </h2>
             </div>
 
             <div className="space-y-3">
               <CustomInput
-                label="Daily Sale Objective"
+                label={t("productCreate.dailySaleLabel")}
                 type="number"
                 value={form.dailySaleObjective}
                 onChange={(e) => updateForm("dailySaleObjective", e.target.value)}
@@ -1530,7 +1513,7 @@ export default function CreateProductPage() {
               />
 
               <CustomInput
-                label="Alert Quantity (Reorder Level)"
+                label={t("productCreate.alertQtyLabel")}
                 type="number"
                 value={form.alertQuantity}
                 onChange={(e) => updateForm("alertQuantity", e.target.value)}
@@ -1539,6 +1522,37 @@ export default function CreateProductPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* BOTTOM FORM SUBMIT ACTIONS */}
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-md border border-slate-200 bg-white px-5 py-4 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => router.push("/products")}
+          className="inline-flex items-center justify-center rounded-sm border border-rose-300 bg-rose-50/50 px-5 py-2 text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition cursor-pointer whitespace-nowrap"
+        >
+          {t("common.cancel")}
+        </button>
+        {!isEditMode && (
+          <button
+            type="button"
+            onClick={(e) => handleSubmit(e, true)}
+            disabled={saving}
+            className="inline-flex items-center justify-center rounded-sm border border-brand-border bg-white px-5 py-2 text-xs sm:text-sm font-semibold text-brand-dark hover:bg-brand-50 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
+          >
+            {t("productCreate.saveAndInsertAnother")}
+          </button>
+        )}
+        <CustomButton
+          type="button"
+          size="md"
+          onClick={(e) => handleSubmit(e, false)}
+          loading={saving}
+          leftIcon={<Check size={15} />}
+          className="bg-brand-primary hover:opacity-90 text-white rounded-sm px-5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+        >
+          {isEditMode ? t("productCreate.updateProduct") : t("productCreate.addProduct")}
+        </CustomButton>
       </div>
 
       {/* QUICK CREATE POPUP MODAL */}

@@ -18,6 +18,7 @@ import {
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
+import { LanguageToggle } from "@/lib/i18n";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
@@ -1640,6 +1641,7 @@ export default function PosPage() {
 
         {/* Right Actions & Operator */}
         <div className="flex items-center gap-2 h-9">
+          <LanguageToggle />
           {/* Fullscreen Button */}
           <button
             onClick={toggleFullscreen}
@@ -1924,15 +1926,40 @@ export default function PosPage() {
                             {inCart.qty}
                           </span>
                         )}
-                        {(p as any).imageUrl || (p as any).image ? (
-                          <img src={(p as any).imageUrl || (p as any).image} alt={p.name}
-                            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300 ease-out" />
-                        ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5">
-                            <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
-                            <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
-                          </div>
-                        )}
+                        {(() => {
+                          const rawImg = (p as any).imageUrl || (p as any).image || "";
+                          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+                          const resolvedImg = rawImg.startsWith("/image_storage/") || rawImg.startsWith("/uploads/")
+                            ? `${apiBase}${rawImg}`
+                            : rawImg;
+                          return resolvedImg ? (
+                            <>
+                              <img
+                                src={resolvedImg}
+                                alt={p.name}
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  img.style.display = "none";
+                                  const fallback = img.nextElementSibling as HTMLElement | null;
+                                  if (fallback) fallback.style.display = "flex";
+                                }}
+                                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300 ease-out"
+                              />
+                              <div
+                                style={{ display: "none" }}
+                                className="w-full h-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5"
+                              >
+                                <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
+                                <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5">
+                              <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
+                              <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                            </div>
+                          );
+                        })()}
                       </div>
                       {/* Card Bottom */}
                       <div className="p-2 flex flex-col gap-1 bg-white">

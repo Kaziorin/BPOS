@@ -22,6 +22,14 @@
   }
 }
 
+html[lang="bn"] body {
+  font-family: var(--font-bengali), "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif !important;
+}
+
+html[lang="bn"] * {
+  letter-spacing: 0 !important;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

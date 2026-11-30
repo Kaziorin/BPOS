@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { X, Monitor, Lock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import {
   ALL_POS_TERMINALS,
   getAccessiblePosTerminals,
@@ -24,6 +25,7 @@ interface PosTerminalModalProps {
 export function PosTerminalModal({ isOpen, onClose }: PosTerminalModalProps) {
   const pathname = usePathname();
   const { user, subscription } = useAuth();
+  const { t, tNav } = useI18n();
   const [upgradeTarget, setUpgradeTarget] = useState<{
     featureName: string;
     requiredPlan?: string;
@@ -55,12 +57,15 @@ export function PosTerminalModal({ isOpen, onClose }: PosTerminalModalProps) {
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-brand-dark sm:text-lg tracking-tight truncate">
-                    {terminals.length === 1 ? "Active POS Terminal" : "POS Terminals"}
+                    {terminals.length === 1 ? t("posModal.activeTitle") : t("posModal.title")}
                   </h2>
                   <p className="text-[11px] text-slate-500 font-medium truncate">
                     {ctx.isSuperAdmin
-                      ? "Super Administrator — All Business Terminals"
-                      : `${ctx.businessType} Workspace • ${ctx.planName} Plan`}
+                      ? t("posModal.superAdminSubtitle")
+                      : t("posModal.workspaceSubtitle", {
+                          businessType: ctx.businessType,
+                          planName: ctx.planName,
+                        })}
                   </p>
                 </div>
               </div>
@@ -111,12 +116,12 @@ export function PosTerminalModal({ isOpen, onClose }: PosTerminalModalProps) {
                             <Icon size={20} />
                           </div>
                           <span className="font-bold text-xs sm:text-sm text-slate-500 truncate">
-                            {term.name}
+                            {tNav(term.name)}
                           </span>
                         </div>
                         <span className="flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-700 shrink-0">
                           <Lock size={10} />
-                          <span>{term.lockReason || "Upgrade"}</span>
+                          <span>{term.lockReason || t("posModal.upgrade")}</span>
                         </span>
                       </button>
                     );
@@ -144,10 +149,10 @@ export function PosTerminalModal({ isOpen, onClose }: PosTerminalModalProps) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <span className="font-bold text-xs sm:text-sm text-brand-dark group-hover:text-brand-primary transition-colors block truncate">
-                          {term.name}
+                          {tNav(term.name)}
                         </span>
                         <span className="text-[10px] text-slate-400 font-medium block">
-                          Open terminal counter
+                          {t("posModal.openCounter")}
                         </span>
                       </div>
                     </Link>
@@ -163,13 +168,13 @@ export function PosTerminalModal({ isOpen, onClose }: PosTerminalModalProps) {
                 onClick={onClose}
                 className="text-[11px] font-semibold text-brand-primary hover:underline"
               >
-                View Subscription & Enabled Modules →
+                {t("posModal.viewSubscription")}
               </Link>
               <button
                 onClick={onClose}
                 className="rounded-sm border border-rose-200 bg-rose-50 px-4 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer shadow-2xs"
               >
-                Close
+                {t("posModal.close")}
               </button>
             </div>
           </div>

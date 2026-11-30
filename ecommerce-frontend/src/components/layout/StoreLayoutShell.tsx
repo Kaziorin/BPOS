@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 
 import WhatsAppFloatingWidget from "@/components/common/WhatsAppFloatingWidget";
 
@@ -15,6 +16,7 @@ export default function StoreLayoutShell({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const { config, loading } = useStoreConfig();
   const { adminUser } = useAuth();
+  const { t } = useI18n();
   const hideChrome = pathname === "/setup" || pathname === "/login" || pathname.startsWith("/admin");
 
   const isSuperAdmin = Boolean(
@@ -33,10 +35,10 @@ export default function StoreLayoutShell({ children }: { children: React.ReactNo
             <Lock className="w-6 h-6" />
           </div>
           <h1 className="text-lg font-extrabold text-slate-900">
-            E-Commerce Storefront Unavailable
+            {t("lock.unavailableTitle")}
           </h1>
           <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            This store does not have an active E-Commerce add-on subscription. Please enable the E-Commerce add-on from the POS subscription settings.
+            {t("lock.unavailableDesc")}
           </p>
         </div>
       </div>

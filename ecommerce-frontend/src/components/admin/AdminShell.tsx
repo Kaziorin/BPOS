@@ -24,6 +24,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { LanguageToggle, useI18n } from "@/context/I18nContext";
 import { getTenantSlug } from "@/lib/api";
 
 const POS_APP_URL = process.env.NEXT_PUBLIC_POS_URL || "http://localhost:3000";
@@ -57,6 +58,7 @@ export default function AdminShell({
   const { adminUser, isAdmin, isLoading: authLoading, logout } = useAuth();
   const { storeName } = useStoreConfig();
   const { theme } = useTheme();
+  const { t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
 
@@ -152,7 +154,7 @@ export default function AdminShell({
 
       <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto">
         <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
-          E-Commerce Admin
+          {t("admin.sectionTitle")}
         </p>
         {navLinks.map((item) => {
           if (item.external) {
@@ -167,7 +169,7 @@ export default function AdminShell({
               >
                 <span className="inline-flex items-center gap-2.5">
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span>{t(`admin.${item.label}`, item.label)}</span>
                 </span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-60" />
               </a>
@@ -191,7 +193,7 @@ export default function AdminShell({
             >
               <span className="inline-flex items-center gap-2.5">
                 {item.icon}
-                <span>{item.label}</span>
+                <span>{t(`admin.${item.label}`, item.label)}</span>
               </span>
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin opacity-90" />}
             </Link>
@@ -229,7 +231,7 @@ export default function AdminShell({
           >
             <span className="inline-flex items-center gap-2.5">
               <Store className="w-4 h-4 text-emerald-400" />
-              <span>Open POS Panel</span>
+              <span>{t("admin.Back to POS")}</span>
             </span>
             <ExternalLink className="w-3.5 h-3.5 opacity-70" />
           </a>
@@ -250,7 +252,7 @@ export default function AdminShell({
           className="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
-          <span>Logout</span>
+          <span>{t("admin.Logout")}</span>
         </button>
       </div>
     </div>
@@ -283,6 +285,7 @@ export default function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <LanguageToggle />
             {onRefresh && (
               <button
                 type="button"

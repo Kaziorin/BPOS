@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n";
 import {
   Sparkles,
   CheckCircle2,
@@ -30,6 +31,7 @@ export function UpgradeModal({
   requiredAddon,
   lockReason,
 }: UpgradeModalProps) {
+  const { t, tNav } = useI18n();
   if (!isOpen) return null;
 
   return (
@@ -50,12 +52,12 @@ export function UpgradeModal({
           </div>
 
           <h3 className="text-lg font-extrabold tracking-tight">
-            Unlock &quot;{featureName}&quot;
+            {t("upgradeModal.unlockTitle", { feature: tNav(featureName) })}
           </h3>
           <p className="text-xs text-sky-100 font-medium mt-1">
             {requiredAddon
-              ? `This feature requires the ${requiredAddon.toUpperCase()} Add-on.`
-              : `This module is included in the ${requiredPlan || "Advance / Enterprise"} Plan.`}
+              ? t("upgradeModal.requiresAddon", { addon: requiredAddon.toUpperCase() })
+              : t("upgradeModal.requiresPlan", { plan: requiredPlan || "Advance / Enterprise" })}
           </p>
         </div>
 
@@ -66,27 +68,27 @@ export function UpgradeModal({
             {/* Advance Tier */}
             <div className="p-4 rounded-lg border-2 border-sky-500 bg-sky-50/50 relative flex flex-col justify-between">
               <span className="absolute -top-2.5 right-3 bg-sky-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded shadow-2xs uppercase tracking-wide">
-                Popular Choice
+                {t("upgradeModal.popularChoice")}
               </span>
               <div>
-                <p className="text-xs font-black uppercase text-sky-950">Advance Plan</p>
-                <p className="text-lg font-black text-slate-800 mt-0.5">৳2,990 <span className="text-[10px] font-semibold text-slate-500">/ mo</span></p>
+                <p className="text-xs font-black uppercase text-sky-950">{t("upgradeModal.advancePlan")}</p>
+                <p className="text-lg font-black text-slate-800 mt-0.5">৳2,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
                 <ul className="mt-3 space-y-1.5 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Up to 3 Branches & Outlets</span>
+                    <span>{t("upgradeModal.advFeat1")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Full Double-Entry Accounting</span>
+                    <span>{t("upgradeModal.advFeat2")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>NBR VAT (Mushak 6.3) & Tax</span>
+                    <span>{t("upgradeModal.advFeat3")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Customer Credit, EMI & Purchasing</span>
+                    <span>{t("upgradeModal.advFeat4")}</span>
                   </li>
                 </ul>
               </div>
@@ -96,7 +98,7 @@ export function UpgradeModal({
                 onClick={onClose}
                 className="mt-4 flex items-center justify-center gap-1.5 w-full py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded shadow-2xs transition"
               >
-                <span>Upgrade to Advance</span>
+                <span>{t("upgradeModal.upgradeAdvance")}</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
@@ -104,24 +106,24 @@ export function UpgradeModal({
             {/* Enterprise Tier */}
             <div className="p-4 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition flex flex-col justify-between">
               <div>
-                <p className="text-xs font-black uppercase text-slate-700">Enterprise Plan</p>
-                <p className="text-lg font-black text-slate-800 mt-0.5">৳9,990 <span className="text-[10px] font-semibold text-slate-500">/ mo</span></p>
+                <p className="text-xs font-black uppercase text-slate-700">{t("upgradeModal.enterprisePlan")}</p>
+                <p className="text-lg font-black text-slate-800 mt-0.5">৳9,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
                 <ul className="mt-3 space-y-1.5 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Unlimited Branches & Users</span>
+                    <span>{t("upgradeModal.entFeat1")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>All Industry Hubs (Kitchen KDS, etc.)</span>
+                    <span>{t("upgradeModal.entFeat2")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Workflow Approvals & Custom RBAC</span>
+                    <span>{t("upgradeModal.entFeat3")}</span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
-                    <span>Online E-Commerce Storefront</span>
+                    <span>{t("upgradeModal.entFeat4")}</span>
                   </li>
                 </ul>
               </div>
@@ -131,7 +133,7 @@ export function UpgradeModal({
                 onClick={onClose}
                 className="mt-4 flex items-center justify-center gap-1.5 w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded shadow-2xs transition"
               >
-                <span>Upgrade to Enterprise</span>
+                <span>{t("upgradeModal.upgradeEnterprise")}</span>
                 <ArrowRight size={13} />
               </Link>
             </div>
@@ -142,7 +144,7 @@ export function UpgradeModal({
             <div className="flex items-center gap-2">
               <ShieldCheck size={18} className="text-sky-600 shrink-0" />
               <p className="text-[11px] text-slate-600 leading-tight">
-                Want to activate this specific Add-on or need custom billing?
+                {t("upgradeModal.footerHelp")}
               </p>
             </div>
             <a
@@ -150,7 +152,7 @@ export function UpgradeModal({
               className="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1 shrink-0"
             >
               <PhoneCall size={12} />
-              <span>Contact Sales</span>
+              <span>{t("upgradeModal.contactSales")}</span>
             </a>
           </div>
         </div>
