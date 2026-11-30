@@ -1,291 +1,43 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Banknote,
-  Barcode,
-  CreditCard,
-  Croissant,
-  PauseCircle,
-  Pill,
-  Printer,
-  QrCode,
-  Scissors,
-  Search,
-  ShoppingBag,
-  ShoppingCart,
-  Smartphone,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Monitor,
+  Pause,
+  Play,
   Sparkles,
-  Truck,
-  UtensilsCrossed,
-  Wifi,
-  Wrench,
-  type LucideIcon,
+  X,
 } from "lucide-react";
+import { InteractivePosMonitorScreen } from "./InteractivePosMonitorScreen";
+import {
+  POS_VERTICAL_SPECS,
+  type PosVerticalDemoSpec,
+} from "./pos-demo-data";
 
-export interface PosScreenSpec {
-  id: string;
-  businessType: string;
-  terminalName: string;
-  tagline: string;
-  icon: LucideIcon;
-  gradient: string;
-  glowColor: string;
-  accentText: string;
-  softPill: string;
-  categories: string[];
-  products: {
-    name: string;
-    sku: string;
-    price: string;
-    stock: string;
-    badge?: string;
-  }[];
-  cartItems: {
-    name: string;
-    qty: number;
-    unitPrice: string;
-    lineTotal: string;
-  }[];
-  subtotal: string;
-  vat: string;
-  payableTotal: string;
-  ctaLabel: string;
-}
+export type PosScreenSpec = PosVerticalDemoSpec;
+export const WEB_POS_SCREENS = POS_VERTICAL_SPECS;
+export const EIGHT_POS_SCREENS = POS_VERTICAL_SPECS;
 
-export const EIGHT_POS_SCREENS: PosScreenSpec[] = [
-  {
-    id: "retail-pos",
-    businessType: "RETAIL",
-    terminalName: "Retail & Apparel POS",
-    tagline: "Barcode Scan • Size/Color Variants • Hold & Split Pay",
-    icon: ShoppingBag,
-    gradient: "from-[#0284c7] via-[#0ea5e9] to-[#38bdf8]",
-    glowColor: "rgba(56, 189, 248, 0.30)",
-    accentText: "text-sky-600",
-    softPill: "bg-sky-50 text-sky-700 border-sky-200",
-    categories: ["All Items", "Menswear", "Footwear", "Accessories", "Denim"],
-    products: [
-      { name: "Slim Denim Jacket (L)", sku: "SKU-4410", price: "৳2,490", stock: "28 in stock", badge: "Popular" },
-      { name: "Oxford Cotton Shirt", sku: "SKU-2198", price: "৳1,850", stock: "64 in stock" },
-      { name: "Leather Crossbody Bag", sku: "SKU-8832", price: "৳3,200", stock: "14 in stock", badge: "New" },
-      { name: "Canvas Sneakers (42)", sku: "SKU-6621", price: "৳2,890", stock: "19 in stock" },
-      { name: "Chino Tapered Pant", sku: "SKU-5104", price: "৳1,650", stock: "42 in stock" },
-      { name: "Merino Wool Scarf", sku: "SKU-7741", price: "৳980", stock: "31 in stock" },
-    ],
-    cartItems: [
-      { name: "Slim Denim Jacket (L)", qty: 2, unitPrice: "৳2,490", lineTotal: "৳4,980" },
-      { name: "Oxford Cotton Shirt", qty: 1, unitPrice: "৳1,850", lineTotal: "৳1,850" },
-      { name: "Merino Wool Scarf", qty: 1, unitPrice: "৳980", lineTotal: "৳980" },
-    ],
-    subtotal: "৳7,810",
-    vat: "৳390",
-    payableTotal: "৳8,200",
-    ctaLabel: "Charge ৳8,200 & Print 80mm",
+const MONITOR_SLIDE_VARIANTS = {
+  enter: (direction: number) => ({
+    x: direction >= 0 ? "100%" : "-100%",
+    opacity: 0.75,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
   },
-  {
-    id: "restaurant-pos",
-    businessType: "RESTAURANT",
-    terminalName: "Restaurant & Cafe POS",
-    tagline: "Table Map • Portion Modifiers • Instant KOT Firing",
-    icon: UtensilsCrossed,
-    gradient: "from-[#ea580c] via-[#f97316] to-[#fb923c]",
-    glowColor: "rgba(251, 146, 60, 0.25)",
-    accentText: "text-orange-600",
-    softPill: "bg-orange-50 text-orange-700 border-orange-200",
-    categories: ["All Menu", "Platters", "Biryani", "Grill", "Beverages"],
-    products: [
-      { name: "Smoked Chicken Platter", sku: "GRILL-04", price: "৳1,070", stock: "Table T-04", badge: "Grill KOT" },
-      { name: "Beef Tehari Royal", sku: "KITCHEN-12", price: "৳550", stock: "Spicy / Mild", badge: "Chef Spec" },
-      { name: "Grilled Ribeye Steak", sku: "GRILL-09", price: "৳1,890", stock: "Med-Rare" },
-      { name: "Iced Caramel Latte", sku: "BAR-02", price: "৳340", stock: "Barista" },
-      { name: "Mutton Kacchi Full", sku: "KITCHEN-01", price: "৳780", stock: "Basmati" },
-      { name: "Classic Tiramisu Cup", sku: "DESSERT-05", price: "৳420", stock: "Cold" },
-    ],
-    cartItems: [
-      { name: "Smoked Chicken Platter", qty: 2, unitPrice: "৳1,070", lineTotal: "৳2,140" },
-      { name: "Beef Tehari Royal", qty: 1, unitPrice: "৳550", lineTotal: "৳550" },
-      { name: "Iced Caramel Latte", qty: 2, unitPrice: "৳340", lineTotal: "৳680" },
-    ],
-    subtotal: "৳3,370",
-    vat: "৳168",
-    payableTotal: "৳3,538",
-    ctaLabel: "Fire KOT & Settle Table T-04",
-  },
-  {
-    id: "pharmacy-pos",
-    businessType: "PHARMACY",
-    terminalName: "Pharmacy & Rx POS",
-    tagline: "FEFO Batch Expiry • Generic Search • Patient Display Sync",
-    icon: Pill,
-    gradient: "from-[#0891b2] via-[#06b6d4] to-[#22d3ee]",
-    glowColor: "rgba(34, 211, 238, 0.28)",
-    accentText: "text-cyan-700",
-    softPill: "bg-cyan-50 text-cyan-700 border-cyan-200",
-    categories: ["All Meds", "Tablets", "Capsules", "Syrups", "Devices"],
-    products: [
-      { name: "Napa Extend 665mg", sku: "BN-892 • Exp 09/27", price: "৳24", stock: "180 Strips", badge: "FEFO #1" },
-      { name: "Sergel 20mg Capsule", sku: "SG-412 • Exp 11/26", price: "৳70", stock: "94 Strips", badge: "Rx" },
-      { name: "Monas 10mg Tablet", sku: "MN-119 • Exp 05/27", price: "৳175", stock: "62 Strips" },
-      { name: "Seclo 20mg Capsule", sku: "SC-301 • Exp 02/27", price: "৳60", stock: "110 Strips" },
-      { name: "Azithromycin 500mg", sku: "AZ-518 • Exp 08/27", price: "৳180", stock: "48 Strips", badge: "Antibiotic" },
-      { name: "Digital BP Monitor", sku: "OMR-9921", price: "৳3,250", stock: "7 Units" },
-    ],
-    cartItems: [
-      { name: "Napa Extend 665mg", qty: 3, unitPrice: "৳24", lineTotal: "৳72" },
-      { name: "Sergel 20mg Capsule", qty: 2, unitPrice: "৳70", lineTotal: "৳140" },
-      { name: "Monas 10mg Tablet", qty: 1, unitPrice: "৳175", lineTotal: "৳175" },
-    ],
-    subtotal: "৳387",
-    vat: "৳0",
-    payableTotal: "৳387",
-    ctaLabel: "Dispense Rx & Print Slip",
-  },
-  {
-    id: "grocery-pos",
-    businessType: "GROCERY",
-    terminalName: "Grocery & Supermarket POS",
-    tagline: "Weighing Scale Barcodes • Multi-Unit Packs • Express Hold",
-    icon: ShoppingCart,
-    gradient: "from-[#059669] via-[#10b981] to-[#34d399]",
-    glowColor: "rgba(52, 211, 153, 0.25)",
-    accentText: "text-emerald-700",
-    softPill: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    categories: ["All Aisle", "Staples", "Produce", "Dairy", "Beverages"],
-    products: [
-      { name: "Miniket Rice 5kg", sku: "EAN-89012", price: "৳430", stock: "92 Bags", badge: "Staple" },
-      { name: "Alphonso Mango (1kg)", sku: "SCALE-204", price: "৳180", stock: "2.45kg Scaled", badge: "Weight" },
-      { name: "Olive Oil 1L Bottle", sku: "EAN-33021", price: "৳1,450", stock: "32 Bottles" },
-      { name: "Farm Fresh Eggs (12p)", sku: "DAIRY-102", price: "৳165", stock: "45 Trays" },
-      { name: "Soybean Oil 5L Jar", sku: "EAN-77210", price: "৳845", stock: "60 Jars" },
-      { name: "Fresh Whole Milk 1L", sku: "DAIRY-44", price: "৳95", stock: "38 Packs" },
-    ],
-    cartItems: [
-      { name: "Miniket Rice 5kg", qty: 2, unitPrice: "৳430", lineTotal: "৳860" },
-      { name: "Alphonso Mango (2.45kg)", qty: 1, unitPrice: "৳441", lineTotal: "৳441" },
-      { name: "Olive Oil 1L Bottle", qty: 1, unitPrice: "৳1,450", lineTotal: "৳1,450" },
-    ],
-    subtotal: "৳2,751",
-    vat: "৳0",
-    payableTotal: "৳2,751",
-    ctaLabel: "Fast Pay & Open Cash Drawer",
-  },
-  {
-    id: "wholesale-pos",
-    businessType: "WHOLESALE",
-    terminalName: "Wholesale B2B POS",
-    tagline: "Carton Conversion • Tiered Dealer Pricing • Credit Ledger",
-    icon: Truck,
-    gradient: "from-[#0052cc] via-[#0066ff] to-[#38bdf8]",
-    glowColor: "rgba(59, 130, 246, 0.28)",
-    accentText: "text-blue-700",
-    softPill: "bg-blue-50 text-blue-700 border-blue-200",
-    categories: ["All Bulk", "Cartons", "50kg Sacks", "FMCG Cases", "Tier A"],
-    products: [
-      { name: "Sunflower Oil (12×1L)", sku: "CTN-101 • MOQ 10", price: "৳2,880", stock: "180 Cartons", badge: "Tier A" },
-      { name: "Basmati Rice (50kg)", sku: "SACK-22 • WH-01", price: "৳6,450", stock: "340 Sacks" },
-      { name: "Water Case (24×500ml)", sku: "CASE-88", price: "৳360", stock: "520 Cases" },
-      { name: "Detergent Master Box", sku: "BOX-410", price: "৳1,920", stock: "95 Boxes", badge: "4% Off" },
-      { name: "Premium Flour (50kg)", sku: "SACK-19", price: "৳2,650", stock: "210 Sacks" },
-      { name: "Tea Master Carton", sku: "CTN-509", price: "৳4,400", stock: "64 Cartons" },
-    ],
-    cartItems: [
-      { name: "Sunflower Oil (12×1L)", qty: 25, unitPrice: "৳2,880", lineTotal: "৳72,000" },
-      { name: "Basmati Rice (50kg)", qty: 12, unitPrice: "৳6,450", lineTotal: "৳77,400" },
-      { name: "Water Case (24×500ml)", qty: 20, unitPrice: "৳360", lineTotal: "৳7,200" },
-    ],
-    subtotal: "৳1,56,600",
-    vat: "৳0",
-    payableTotal: "৳1,56,600",
-    ctaLabel: "Issue B2B Challan & Credit",
-  },
-  {
-    id: "bakery-pos",
-    businessType: "MANUFACTURING",
-    terminalName: "Bakery & Confectionery POS",
-    tagline: "Fresh Oven Batches • Custom Cake Orders • BOM Costing",
-    icon: Croissant,
-    gradient: "from-[#b45309] via-[#d97706] to-[#fbbf24]",
-    glowColor: "rgba(251, 191, 36, 0.25)",
-    accentText: "text-amber-700",
-    softPill: "bg-amber-50 text-amber-700 border-amber-200",
-    categories: ["All Fresh", "Cakes", "Pastries", "Breads", "Custom Order"],
-    products: [
-      { name: "Belgian Truffle Cake 1kg", sku: "BK-14 • Fresh 8am", price: "৳1,650", stock: "6 Ready", badge: "Custom" },
-      { name: "Butter Croissant (6 pcs)", sku: "OVEN-02", price: "৳540", stock: "12 Boxes", badge: "Hot" },
-      { name: "Artisan Sourdough Loaf", sku: "BREAD-09", price: "৳380", stock: "18 Loaves" },
-      { name: "Red Velvet Pastry Slice", sku: "PASTRY-03", price: "৳220", stock: "24 Slices" },
-      { name: "Cheese Danish Roll", sku: "PASTRY-11", price: "৳160", stock: "19 Pieces" },
-      { name: "Black Forest (500g)", sku: "CAKE-07", price: "৳890", stock: "9 Ready" },
-    ],
-    cartItems: [
-      { name: "Belgian Truffle Cake 1kg", qty: 1, unitPrice: "৳1,650", lineTotal: "৳1,650" },
-      { name: "Butter Croissant (6 pcs)", qty: 2, unitPrice: "৳540", lineTotal: "৳1,080" },
-      { name: "Red Velvet Pastry Slice", qty: 3, unitPrice: "৳220", lineTotal: "৳660" },
-    ],
-    subtotal: "৳3,390",
-    vat: "৳169",
-    payableTotal: "৳3,559",
-    ctaLabel: "Print Box Label & Receipt",
-  },
-  {
-    id: "salon-pos",
-    businessType: "SALON",
-    terminalName: "Salon & Spa POS",
-    tagline: "Stylist Commission Split • Chair Queue • Retail Add-ons",
-    icon: Scissors,
-    gradient: "from-[#be123c] via-[#e11d48] to-[#fb7185]",
-    glowColor: "rgba(251, 113, 133, 0.25)",
-    accentText: "text-rose-700",
-    softPill: "bg-rose-50 text-rose-700 border-rose-200",
-    categories: ["All Services", "Hair Care", "Facial & Spa", "Grooming", "Retail"],
-    products: [
-      { name: "Keratin Hair Treatment", sku: "Stylist: Nadia", price: "৳4,500", stock: "90 mins", badge: "20% Comm" },
-      { name: "Bridal Glow Facial", sku: "Suite #02", price: "৳3,200", stock: "60 mins" },
-      { name: "Executive Haircut & Beard", sku: "Stylist: Rafiq", price: "৳850", stock: "45 mins" },
-      { name: "Argan Repair Serum", sku: "RETAIL-08", price: "৳1,450", stock: "11 Bottles", badge: "Product" },
-      { name: "Deep Tissue Spa 60m", sku: "Suite #04", price: "৳2,600", stock: "60 mins" },
-      { name: "Vitamin C Hair Mask", sku: "RETAIL-12", price: "৳1,100", stock: "16 Jars" },
-    ],
-    cartItems: [
-      { name: "Keratin Hair Treatment", qty: 1, unitPrice: "৳4,500", lineTotal: "৳4,500" },
-      { name: "Argan Repair Serum", qty: 1, unitPrice: "৳1,450", lineTotal: "৳1,450" },
-    ],
-    subtotal: "৳5,950",
-    vat: "৳297",
-    payableTotal: "৳6,247",
-    ctaLabel: "Settle & Credit Commission",
-  },
-  {
-    id: "repair-pos",
-    businessType: "REPAIR",
-    terminalName: "Repair & Service POS",
-    tagline: "Diagnostic Job Cards • Serial Warranty • Spare Parts Billing",
-    icon: Wrench,
-    gradient: "from-[#6d28d9] via-[#7c3aed] to-[#a78bfa]",
-    glowColor: "rgba(167, 139, 250, 0.28)",
-    accentText: "text-violet-700",
-    softPill: "bg-violet-50 text-violet-700 border-violet-200",
-    categories: ["All Jobs", "Job Cards", "Spare Parts", "Warranty", "Diagnostics"],
-    products: [
-      { name: "iPhone 15 Pro Logic Repair", sku: "JOB #RMA-409", price: "৳14,500", stock: "90d Warranty", badge: "Ready" },
-      { name: "OLED Display Assembly", sku: "PART-882 • Serial", price: "৳9,800", stock: "6 Units" },
-      { name: "Laptop Thermal Service", sku: "SVC-104", price: "৳1,500", stock: "Tech: Tanvir" },
-      { name: "Original Battery Pack", sku: "PART-301", price: "৳3,400", stock: "14 Units", badge: "OEM" },
-      { name: "NVMe SSD 1TB Upgrade", sku: "PART-712", price: "৳7,200", stock: "11 Units" },
-      { name: "Board Diagnostic Check", sku: "SVC-001", price: "৳500", stock: "Standard" },
-    ],
-    cartItems: [
-      { name: "iPhone 15 Pro Logic Repair", qty: 1, unitPrice: "৳14,500", lineTotal: "৳14,500" },
-      { name: "Original Battery Pack", qty: 1, unitPrice: "৳3,400", lineTotal: "৳3,400" },
-    ],
-    subtotal: "৳17,900",
-    vat: "৳895",
-    payableTotal: "৳18,795",
-    ctaLabel: "Close Job Card & Print Warranty",
-  },
-];
+  exit: (direction: number) => ({
+    x: direction >= 0 ? "-30%" : "30%",
+    opacity: 0,
+  }),
+};
 
 export function DashboardShowcaseVFX({
   onSelectVertical,
@@ -293,279 +45,397 @@ export function DashboardShowcaseVFX({
   onSelectVertical?: (businessType: string) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const current = EIGHT_POS_SCREENS[activeIndex];
+  const [direction, setDirection] = useState(1);
+  const [displayMode, setDisplayMode] = useState<"interactive" | "screenshots">(
+    "interactive"
+  );
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  const current = POS_VERTICAL_SPECS[activeIndex];
   const CurrentIcon = current.icon;
 
-  // Seamless auto-cycling across all 8 POS Terminal screens
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % EIGHT_POS_SCREENS.length);
-    }, 3600);
-    return () => window.clearInterval(timer);
+    for (const screen of POS_VERTICAL_SPECS) {
+      const img = new window.Image();
+      img.src = screen.imageSrc;
+    }
   }, []);
 
+  // Auto-cycle static screenshots only when in "screenshots" mode & autoPlay active
+  useEffect(() => {
+    if (displayMode !== "screenshots" || !autoPlay || zoomOpen) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % POS_VERTICAL_SPECS.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [displayMode, autoPlay, zoomOpen]);
+
+  const selectIndex = (nextIdx: number) => {
+    if (nextIdx === activeIndex) return;
+    setDirection(nextIdx > activeIndex ? 1 : -1);
+    setActiveIndex(nextIdx);
+  };
+
+  const goPrev = () => {
+    setDirection(-1);
+    setActiveIndex(
+      (prev) => (prev - 1 + POS_VERTICAL_SPECS.length) % POS_VERTICAL_SPECS.length
+    );
+  };
+
+  const goNext = () => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % POS_VERTICAL_SPECS.length);
+  };
+
   return (
-    <div className="relative w-full select-none">
-      {/* Soft Pastel Sky / Vertical Aura Halo */}
-      <motion.div
-        animate={{
-          background: `radial-gradient(ellipse at 50% 45%, ${current.glowColor} 0%, transparent 68%)`,
-        }}
-        transition={{ duration: 0.9, ease: "easeInOut" }}
-        className="pointer-events-none absolute -inset-8 sm:-inset-14 blur-3xl opacity-90"
-        aria-hidden
-      />
+    <>
+      <div className="relative w-full select-none pt-1 pb-2">
+        {/* Dynamic Studio Ambience Backlight behind Monitor */}
+        <motion.div
+          aria-hidden
+          animate={{ backgroundColor: current.accentHex }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-x-6 top-4 bottom-24 rounded-3xl opacity-[0.2] blur-3xl"
+        />
 
-      {/* Light Frosted Crystal POS Terminal Frame */}
-      <div className="relative z-10 w-full rounded-2xl border border-sky-200/90 bg-white/95 backdrop-blur-2xl shadow-[0_28px_80px_-16px_rgba(2,132,199,0.20)] overflow-hidden">
-        {/* Laser Auto-Progress Bar */}
-        <div className="h-[3.5px] w-full bg-sky-100 overflow-hidden">
-          <motion.div
-            key={current.id}
-            initial={{ width: "0%" }}
-            animate={{ width: "100%" }}
-            transition={{ duration: 3.6, ease: "linear" }}
-            className={`h-full bg-gradient-to-r ${current.gradient}`}
-          />
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, y: 18, scale: 0.988 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -18, scale: 0.988 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full"
-          >
-            {/* POS Header Bar with Silky Wave Highlight */}
+        {/* Sculpted Flat-Plane Desktop POS Monitor */}
+        <div className="relative">
+          {/* OUTER MONITOR HOUSING & ANODIZED BEZEL */}
+          <div className="relative rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#233044] via-[#131C2B] to-[#0A101B] p-[6px] sm:p-[9px] pb-0 sm:pb-0 shadow-[0_32px_80px_-16px_rgba(2,6,23,0.9)] ring-1 ring-white/15">
+            {/* Top Camera Sensor Notch Dot */}
             <div
-              className={`relative overflow-hidden bg-gradient-to-r ${current.gradient} px-5 sm:px-7 py-4 text-white flex flex-wrap items-center justify-between gap-3`}
+              aria-hidden
+              className="mx-auto mb-1 flex items-center justify-center gap-1.5"
             >
-              <div
-                className="pointer-events-none absolute inset-0 opacity-30"
-                style={{
-                  background:
-                    "radial-gradient(circle at 85% 20%, rgba(255,255,255,0.65), transparent 50%)",
-                }}
-              />
-
-              <div className="relative z-10 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 backdrop-blur-md border border-white/30 shadow-inner">
-                  <CurrentIcon size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <h3 className="text-sm sm:text-lg font-black tracking-tight">
-                      {current.terminalName}
-                    </h3>
-                    <span className="rounded-full bg-white/20 backdrop-blur-sm px-2.5 py-0.5 text-[10px] font-mono font-bold">
-                      POS {activeIndex + 1} / 8
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-white/90 font-medium">
-                    {current.tagline}
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative z-10 flex items-center gap-2.5">
-                <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 px-3 py-1 text-[11px] font-bold">
-                  <Wifi size={12} className="text-emerald-200" />
-                  <span>Offline IndexedDB Ready</span>
-                </span>
-                {onSelectVertical && (
-                  <button
-                    type="button"
-                    onClick={() => onSelectVertical(current.businessType)}
-                    className="rounded-sm bg-white px-3.5 py-1.5 text-xs font-extrabold text-sky-900 shadow-sm hover:bg-sky-50 transition cursor-pointer"
-                  >
-                    Get This POS
-                  </button>
-                )}
-              </div>
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-700 ring-1 ring-slate-600/70" />
+              <span className="h-1 w-1 rounded-full bg-sky-500/70" />
             </div>
 
-            {/* Clean Light Split POS Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-sky-100">
-              {/* LEFT: Search, Category Pills & Product Grid */}
-              <div className="lg:col-span-7 xl:col-span-8 p-4 sm:p-6 space-y-4 bg-[#f8fbff]">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <div className="flex-1 flex items-center gap-2.5 rounded-lg border border-sky-200/80 bg-white px-3.5 py-2.5 text-xs text-slate-500 shadow-2xs">
-                    <Search size={15} className="text-sky-600 shrink-0" />
-                    <span className="truncate">
-                      Scan barcode, SKU or search {current.terminalName.toLowerCase()}...
-                    </span>
-                    <span className="ml-auto rounded bg-sky-50 border border-sky-200 px-1.5 py-0.5 text-[10px] font-mono font-bold text-sky-700">
-                      F2
-                    </span>
-                  </div>
-                  <div className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200/80 bg-white px-3.5 py-2.5 text-xs font-bold text-sky-700 shadow-2xs">
-                    <Barcode size={15} />
-                    <span>Scanner Ready</span>
-                  </div>
+            {/* INNER LCD DISPLAY PANEL */}
+            <div className="relative overflow-hidden rounded-lg sm:rounded-xl bg-[#070E1A] ring-1 ring-slate-800">
+              {/* Embedded Monitor Control HUD */}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0F1B2E] border-b border-slate-800 px-3 sm:px-4 py-1.5 text-white">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CurrentIcon
+                    size={13}
+                    strokeWidth={2}
+                    style={{ color: current.accentHex }}
+                    className="shrink-0 transition-colors duration-300"
+                  />
+                  <span className="text-[11px] sm:text-xs font-semibold text-slate-100 truncate">
+                    {current.terminalName}
+                  </span>
+                  <span className="hidden sm:inline rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+                    {activeIndex + 1}/10
+                  </span>
                 </div>
 
-                {/* Category Strip */}
-                <div className="flex items-center gap-2 overflow-hidden">
-                  {current.categories.map((cat, idx) => (
-                    <span
-                      key={cat}
-                      className={`rounded-md px-3 py-1.5 text-[11px] font-bold whitespace-nowrap ${
-                        idx === 0
-                          ? `bg-gradient-to-r ${current.gradient} text-white shadow-xs`
-                          : "border border-sky-100 bg-white text-slate-600"
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {/* Live POS vs Real Screenshots Toggle */}
+                  <div className="inline-flex items-center rounded-md border border-slate-700 bg-slate-900 p-0.5 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode("interactive")}
+                      className={`rounded px-2 py-0.5 font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                        displayMode === "interactive"
+                          ? "bg-sky-600 text-white"
+                          : "text-slate-400 hover:text-white"
                       }`}
                     >
-                      {cat}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Product Catalog Tiles */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {current.products.map((prod, idx) => (
-                    <motion.div
-                      key={prod.name}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.04 * idx, duration: 0.25 }}
-                      className="rounded-xl border border-sky-100 bg-white p-3.5 shadow-2xs hover:border-sky-300 hover:shadow-md transition flex flex-col justify-between gap-3"
+                      <Sparkles size={10} />
+                      <span>Live POS</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode("screenshots")}
+                      className={`rounded px-2 py-0.5 font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                        displayMode === "screenshots"
+                          ? "bg-sky-600 text-white"
+                          : "text-slate-400 hover:text-white"
+                      }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-[10px] font-mono text-slate-400 truncate">
-                          {prod.sku}
-                        </span>
-                        {prod.badge && (
-                          <span
-                            className={`rounded border px-1.5 py-0.5 text-[9px] font-extrabold shrink-0 ${current.softPill}`}
-                          >
-                            {prod.badge}
-                          </span>
-                        )}
-                      </div>
+                      <Monitor size={10} />
+                      <span className="hidden sm:inline">Screens</span>
+                    </button>
+                  </div>
 
-                      <p className="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug line-clamp-2">
-                        {prod.name}
-                      </p>
+                  {/* Auto Demo / Manual Control Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => setAutoPlay((p) => !p)}
+                    aria-label={autoPlay ? "Pause auto demo" : "Resume auto demo"}
+                    className={`inline-flex items-center gap-1 h-6 rounded border px-2 text-[10px] font-semibold transition-colors cursor-pointer ${
+                      autoPlay
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                        : "border-slate-700 bg-slate-800 text-amber-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {autoPlay ? <Pause size={10} /> : <Play size={10} />}
+                    <span className="hidden sm:inline">
+                      {autoPlay ? "Auto Demo" : "Interactive"}
+                    </span>
+                  </button>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                        <span className={`text-sm font-black tabular-nums ${current.accentText}`}>
-                          {prod.price}
-                        </span>
-                        <span className="text-[10px] font-semibold text-slate-500">
-                          {prod.stock}
-                        </span>
-                      </div>
-                    </motion.div>
-                  ))}
+                  {displayMode === "screenshots" && (
+                    <button
+                      type="button"
+                      onClick={() => setZoomOpen(true)}
+                      aria-label="Open full-size monitor view"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Maximize2 size={11} />
+                    </button>
+                  )}
+
+                  {onSelectVertical && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectVertical(current.businessType)}
+                      className="rounded bg-sky-600 hover:bg-sky-500 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                    >
+                      Try {current.shortLabel}
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* RIGHT: Clean Light Billing Cart Panel */}
-              <div className="lg:col-span-5 xl:col-span-4 bg-white p-4 sm:p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-sky-600" />
-                      Active POS Ticket
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-sky-700">
-                      <PauseCircle size={11} /> Hold (F8)
-                    </span>
-                  </div>
-
-                  <div className="space-y-2">
-                    {current.cartItems.map((item) => (
-                      <div
-                        key={item.name}
-                        className="rounded-lg border border-sky-100 bg-[#f6faff] px-3 py-2.5 flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-800 truncate">
-                            {item.name}
-                          </p>
-                          <p className="text-[10px] text-slate-500">
-                            {item.qty} × {item.unitPrice}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="rounded bg-white border border-sky-200 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
-                            ×{item.qty}
-                          </span>
-                          <span className="text-xs font-extrabold text-slate-900 tabular-nums">
-                            {item.lineTotal}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-3 border-t border-slate-100 pt-3">
-                  <div className="space-y-1 text-xs">
-                    <div className="flex justify-between text-slate-500">
-                      <span>Subtotal</span>
-                      <span className="tabular-nums font-semibold">{current.subtotal}</span>
-                    </div>
-                    <div className="flex justify-between text-slate-500">
-                      <span>VAT / Tax</span>
-                      <span className="tabular-nums font-semibold">{current.vat}</span>
-                    </div>
-                    <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-100">
-                      <span className="text-xs font-bold text-slate-900">Total Payable</span>
-                      <span className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums">
-                        {current.payableTotal}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-1.5 text-[10px] font-bold text-slate-700">
-                    <div className="rounded border border-sky-100 bg-[#f7fbff] py-1.5 flex flex-col items-center gap-0.5">
-                      <Banknote size={13} className="text-emerald-600" />
-                      <span>Cash</span>
-                    </div>
-                    <div className="rounded border border-sky-100 bg-[#f7fbff] py-1.5 flex flex-col items-center gap-0.5">
-                      <CreditCard size={13} className="text-sky-600" />
-                      <span>Card</span>
-                    </div>
-                    <div className="rounded border border-sky-100 bg-[#f7fbff] py-1.5 flex flex-col items-center gap-0.5">
-                      <Smartphone size={13} className="text-pink-600" />
-                      <span>bKash</span>
-                    </div>
-                    <div className="rounded border border-sky-100 bg-[#f7fbff] py-1.5 flex flex-col items-center gap-0.5">
-                      <QrCode size={13} className="text-amber-600" />
-                      <span>QR</span>
-                    </div>
+              {/* MONITOR SCREEN BODY: LIVE INTERACTIVE POS OR REAL SCREENSHOTS */}
+              {displayMode === "interactive" ? (
+                <InteractivePosMonitorScreen
+                  spec={current}
+                  autoPlay={autoPlay}
+                  onUserInteract={() => setAutoPlay(false)}
+                  onCycleComplete={goNext}
+                />
+              ) : (
+                <>
+                  <div className="h-[2px] w-full bg-slate-900 overflow-hidden">
+                    <motion.div
+                      key={`${current.id}-${autoPlay ? "live" : "paused"}`}
+                      initial={{ width: "0%" }}
+                      animate={{ width: !autoPlay || zoomOpen ? "30%" : "100%" }}
+                      transition={{
+                        duration: !autoPlay || zoomOpen ? 0.25 : 3.8,
+                        ease: "linear",
+                      }}
+                      style={{ backgroundColor: current.accentHex }}
+                      className="h-full"
+                    />
                   </div>
 
                   <div
-                    className={`w-full rounded-lg bg-gradient-to-r ${current.gradient} py-3 px-4 text-center text-xs font-black text-white shadow-md flex items-center justify-center gap-2`}
+                    onClick={() => setZoomOpen(true)}
+                    title="Click to inspect full 1:1 HD resolution"
+                    className="group relative w-full h-[380px] sm:h-[415px] bg-white overflow-hidden cursor-zoom-in"
                   >
-                    <Printer size={14} />
-                    <span>{current.ctaLabel}</span>
+                    <AnimatePresence initial={false} custom={direction}>
+                      <motion.div
+                        key={current.id}
+                        custom={direction}
+                        variants={MONITOR_SLIDE_VARIANTS}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{
+                          duration: 0.45,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="absolute inset-0 w-full h-full bg-white"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={current.imageSrc}
+                          alt={current.terminalName}
+                          className="h-full w-full object-contain object-center block select-none"
+                          loading="eager"
+                          decoding="sync"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goPrev();
+                      }}
+                      aria-label="Previous POS terminal screen"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border border-white/20 bg-slate-950/75 hover:bg-slate-950 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-lg cursor-pointer"
+                    >
+                      <ChevronLeft size={18} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goNext();
+                      }}
+                      aria-label="Next POS terminal screen"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 rounded-full border border-white/20 bg-slate-950/75 hover:bg-slate-950 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm shadow-lg cursor-pointer"
+                    >
+                      <ChevronRight size={18} strokeWidth={1.75} />
+                    </button>
                   </div>
-                </div>
+                </>
+              )}
+            </div>
+
+            {/* MONITOR CHIN WITH CENTERED SALEPAY LOGO & STATUS LED */}
+            <div className="relative flex items-center justify-between px-3 sm:px-5 h-8 sm:h-9 text-[10px]">
+              <span className="font-mono text-slate-500 hidden sm:inline max-w-[34%] truncate">
+                {displayMode === "interactive"
+                  ? "LIVE DEMO • Tap items or watch Auto Demo"
+                  : `DISPLAY 01 • ${current.hardwareNote}`}
+              </span>
+
+              {/* Dead-center official SalePay logo aligned above monitor stand */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logos/salepay-logo-white.png"
+                  alt="SalePay Enterprise"
+                  className="h-4 sm:h-5 w-auto object-contain opacity-95 select-none"
+                />
+              </div>
+
+              <div className="ml-auto flex items-center gap-1.5 text-slate-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                <span className="font-mono text-[9px] uppercase tracking-wider">
+                  {autoPlay ? "Auto" : "Manual"}
+                </span>
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
 
-        {/* Minimal Light Footer Progress Strip */}
-        <div className="border-t border-sky-100 bg-[#f3f9ff] px-5 py-2.5 flex items-center justify-between text-[11px] font-semibold text-sky-800/75">
-          <span>Auto-flowing across 8 specialized POS terminals</span>
-          <div className="flex items-center gap-1.5">
-            {EIGHT_POS_SCREENS.map((s, idx) => (
-              <span
-                key={s.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === activeIndex ? "w-7 bg-sky-600" : "w-1.5 bg-sky-200"
-                }`}
-              />
-            ))}
+          {/* SCULPTED BRUSHED-ALUMINUM MONITOR NECK & BASE */}
+          <div className="relative mx-auto flex flex-col items-center" aria-hidden>
+            <div className="h-6 sm:h-8 w-20 sm:w-28 bg-gradient-to-b from-slate-700 via-slate-400 to-slate-500 border-x border-slate-600/50 shadow-inner relative">
+              <div className="absolute inset-x-0 top-0 h-2 bg-slate-950/60" />
+            </div>
+            <div className="h-2 sm:h-2.5 w-44 sm:w-56 rounded-t-md rounded-b-sm bg-gradient-to-b from-slate-300 via-slate-400 to-slate-600 border-t border-white/50 shadow-[0_12px_26px_rgba(2,6,23,0.95)]" />
+            <div className="h-1.5 w-52 sm:w-68 rounded-full bg-black/50 blur-md -mt-0.5" />
           </div>
         </div>
+
+        {/* Sleek Monitor Switcher Pill Rail below Stand */}
+        <div className="mt-3 rounded-xl border border-slate-800 bg-[#0D192C]/90 p-1.5 backdrop-blur-md">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            {POS_VERTICAL_SPECS.map((s, idx) => {
+              const active = idx === activeIndex;
+              const TabIcon = s.icon;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => selectIndex(idx)}
+                  className={`relative rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                    active
+                      ? "text-slate-950 font-semibold"
+                      : "text-slate-400 hover:text-slate-100"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="monitor-dock-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <TabIcon
+                      size={12}
+                      strokeWidth={2}
+                      style={{ color: active ? s.accentHex : "currentColor" }}
+                    />
+                    <span>{s.shortLabel}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Clean Footer Caption + Industry Link */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
+          <p className="flex items-center gap-2 truncate">
+            <CurrentIcon
+              size={14}
+              style={{ color: current.accentHex }}
+              className="shrink-0"
+            />
+            <span className="text-slate-100 font-semibold">
+              {current.terminalName}
+            </span>
+            <span className="text-slate-600">—</span>
+            <span className="truncate">{current.tagline}</span>
+          </p>
+
+          <Link
+            href={`/industries/${current.slug}`}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors shrink-0"
+          >
+            <span>Open {current.shortLabel} Page</span>
+            <ArrowUpRight size={13} />
+          </Link>
+        </div>
       </div>
-    </div>
+
+      {/* Crisp Lightbox Modal on Expand Click */}
+      <AnimatePresence>
+        {zoomOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setZoomOpen(false)}
+            className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[1680px] rounded-2xl border border-slate-700 bg-[#0F1D32] overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700 text-white">
+                <div className="flex items-center gap-2">
+                  <CurrentIcon size={16} style={{ color: current.accentHex }} />
+                  <span className="text-sm font-semibold">{current.terminalName}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/industries/${current.slug}`}
+                    className="rounded-md bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                  >
+                    Open Full Page →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setZoomOpen(false)}
+                    aria-label="Close preview"
+                    className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+              <div className="bg-white overflow-auto max-h-[86vh]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={current.imageSrc}
+                  alt={current.terminalName}
+                  className="w-full h-auto object-contain mx-auto block"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
