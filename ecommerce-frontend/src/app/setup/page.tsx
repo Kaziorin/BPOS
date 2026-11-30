@@ -100,6 +100,7 @@ import PharmacyUploadSection from "@/components/sections/PharmacyUploadSection";
 import RestaurantMenuSection from "@/components/sections/RestaurantMenuSection";
 import RichTextSection from "@/components/sections/RichTextSection";
 import StoreSectionRenderer from "@/components/sections/StoreSectionRenderer";
+import DynamicProductCard from "@/components/products/DynamicProductCard";
 import SidebarCategoryNav from "@/components/layout/SidebarCategoryNav";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -360,7 +361,7 @@ export default function SetupPage() {
         setLoading(true);
         const [loadedTheme, prods, cats, conf] = await Promise.all([
           fetchActiveTheme(),
-          StorefrontAPI.getProducts({ limit: 16 }),
+          StorefrontAPI.getProducts({ limit: 24 }),
           StorefrontAPI.getCategories(),
           StorefrontAPI.getConfig(),
         ]);
@@ -1031,35 +1032,132 @@ export default function SetupPage() {
                 <h3 className="text-xs font-black uppercase text-orange-400">
                   Shop Page Design (/products)
                 </h3>
+
+                {/* Page Title + ON/OFF */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Page Title</label>
-                  <input
-                    type="text"
-                    value={theme.shopPage?.title ?? "All Products"}
-                    onChange={(e) =>
-                      updateLocalAndGlobalTheme({
-                        ...theme,
-                        shopPage: { ...theme.shopPage, title: e.target.value },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-400">Page Title</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, showTitle: theme.shopPage?.showTitle === false ? true : false },
+                        })
+                      }
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                        theme.shopPage?.showTitle !== false
+                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          : "bg-slate-800 text-slate-400 border border-slate-700"
+                      }`}
+                    >
+                      {theme.shopPage?.showTitle !== false ? "ON" : "OFF"}
+                    </button>
+                  </div>
+                  {theme.shopPage?.showTitle !== false && (
+                    <input
+                      type="text"
+                      value={theme.shopPage?.title ?? "All Products"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, title: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    />
+                  )}
                 </div>
+
+                {/* Subtitle + ON/OFF */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Subtitle (optional)</label>
-                  <input
-                    type="text"
-                    placeholder="Browse our complete catalog..."
-                    value={theme.shopPage?.subtitle ?? ""}
-                    onChange={(e) =>
-                      updateLocalAndGlobalTheme({
-                        ...theme,
-                        shopPage: { ...theme.shopPage, subtitle: e.target.value },
-                      })
-                    }
-                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-400">Subtitle</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, showSubtitle: theme.shopPage?.showSubtitle === false ? true : false },
+                        })
+                      }
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                        theme.shopPage?.showSubtitle !== false
+                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          : "bg-slate-800 text-slate-400 border border-slate-700"
+                      }`}
+                    >
+                      {theme.shopPage?.showSubtitle !== false ? "ON" : "OFF"}
+                    </button>
+                  </div>
+                  {theme.shopPage?.showSubtitle !== false && (
+                    <input
+                      type="text"
+                      placeholder="Browse our complete catalog..."
+                      value={theme.shopPage?.subtitle ?? ""}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, subtitle: e.target.value },
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    />
+                  )}
                 </div>
+
+                {/* Header Alignment */}
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Header Alignment</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(["left", "center", "right"] as const).map((align) => (
+                      <button
+                        key={align}
+                        type="button"
+                        onClick={() =>
+                          updateLocalAndGlobalTheme({
+                            ...theme,
+                            shopPage: { ...theme.shopPage, headerAlign: align },
+                          })
+                        }
+                        className={`py-1.5 rounded-lg border text-[11px] font-bold capitalize cursor-pointer ${
+                          (theme.shopPage?.headerAlign || "left") === align
+                            ? "bg-sky-600 text-white border-sky-500"
+                            : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                        }`}
+                      >
+                        {align}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Sidebar Position */}
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Sidebar Position</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(["left", "right"] as const).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() =>
+                          updateLocalAndGlobalTheme({
+                            ...theme,
+                            shopPage: { ...theme.shopPage, sidebarPosition: pos },
+                          })
+                        }
+                        className={`py-1.5 rounded-lg border text-[11px] font-bold capitalize cursor-pointer ${
+                          (theme.shopPage?.sidebarPosition || "left") === pos
+                            ? "bg-sky-600 text-white border-sky-500"
+                            : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                        }`}
+                      >
+                        {pos} Sidebar
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">Grid Columns</label>
@@ -1103,9 +1201,12 @@ export default function SetupPage() {
                   {(
                     [
                       { key: "showSidebar", label: "Filter Sidebar" },
+                      { key: "showCategoryFilter", label: "Category Filter" },
                       { key: "showPriceFilter", label: "Price Range Filter" },
                       { key: "showBrandFilter", label: "Brand Filter" },
+                      { key: "showAvailabilityFilter", label: "In-Stock Filter" },
                       { key: "showSort", label: "Sort Dropdown" },
+                      { key: "showProductCount", label: "Product Count" },
                     ] as const
                   ).map((item) => {
                     const isOn = theme.shopPage?.[item.key] !== false;
@@ -1132,6 +1233,16 @@ export default function SetupPage() {
                     );
                   })}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSaving ? "Saving..." : "Save Shop Design"}</span>
+                </button>
               </div>
               <Link
                 href="/products"
@@ -3617,32 +3728,64 @@ export default function SetupPage() {
             <Navbar isDarkMode={theme.isDarkMode} />
 
             {builderPage === "shop" ? (
-              <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-6">
+              <div
+                className={`max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col ${
+                  theme.shopPage?.sidebarPosition === "right" ? "lg:flex-row-reverse" : "lg:flex-row"
+                } gap-6 items-start`}
+              >
                 {theme.shopPage?.showSidebar !== false && (
-                  <div className="hidden md:block w-56 shrink-0 bg-white rounded-2xl border border-orange-200/80 p-4 space-y-4 h-fit">
-                    <div className="text-xs font-bold text-stone-800 border-b border-orange-100 pb-2">Filters</div>
-                    <div className="space-y-1.5 text-xs text-stone-600">
-                      <p className="font-semibold text-stone-800">Categories</p>
-                      {categories.slice(0, 5).map((c) => (
-                        <div key={c.id} className="truncate">{c.name}</div>
-                      ))}
+                  <aside className="hidden md:block w-56 shrink-0 bg-white rounded-2xl border border-orange-200/80 p-4 space-y-4 h-fit">
+                    <div className="text-xs font-bold text-stone-800 border-b border-orange-100 pb-2">
+                      Filters
                     </div>
+                    {theme.shopPage?.showCategoryFilter !== false && (
+                      <div className="space-y-1.5 text-xs text-stone-600">
+                        <p className="font-semibold text-stone-800">Categories</p>
+                        {categories.slice(0, 6).map((c) => (
+                          <div key={c.id} className="truncate py-0.5">{c.name}</div>
+                        ))}
+                      </div>
+                    )}
                     {theme.shopPage?.showPriceFilter !== false && (
-                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">Price Range (Min – Max)</div>
+                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">
+                        Price Range (Min – Max)
+                      </div>
                     )}
                     {theme.shopPage?.showBrandFilter !== false && (
-                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">Brands Filter</div>
+                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">
+                        Brands Filter
+                      </div>
                     )}
-                  </div>
+                    {theme.shopPage?.showAvailabilityFilter !== false && (
+                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-700 font-medium">
+                        In Stock Only
+                      </div>
+                    )}
+                  </aside>
                 )}
-                <div className="flex-1 min-w-0 space-y-4">
-                  <div className="flex items-center justify-between border-b border-orange-200/70 pb-3">
+                <div className="flex-1 min-w-0 w-full space-y-4">
+                  <div
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-orange-200/70 pb-3 ${
+                      theme.shopPage?.headerAlign === "center"
+                        ? "sm:flex-col sm:items-center text-center"
+                        : theme.shopPage?.headerAlign === "right"
+                        ? "sm:flex-row-reverse text-right"
+                        : ""
+                    }`}
+                  >
                     <div>
-                      <h1 className="text-lg font-bold text-orange-600">
-                        {theme.shopPage?.title || "All Products"}
-                      </h1>
-                      {theme.shopPage?.subtitle && (
+                      {theme.shopPage?.showTitle !== false && (
+                        <h1 className="text-lg font-bold text-orange-600">
+                          {theme.shopPage?.title || "All Products"}
+                        </h1>
+                      )}
+                      {theme.shopPage?.showSubtitle !== false && theme.shopPage?.subtitle && (
                         <p className="text-xs text-stone-500 mt-0.5">{theme.shopPage.subtitle}</p>
+                      )}
+                      {theme.shopPage?.showProductCount !== false && (
+                        <p className="text-[11px] text-stone-400 mt-0.5 tabular-nums">
+                          {products.length} products found
+                        </p>
                       )}
                     </div>
                     {theme.shopPage?.showSort !== false && (
@@ -3654,7 +3797,7 @@ export default function SetupPage() {
                   <div
                     className={`grid gap-3.5 ${
                       theme.shopPage?.columns === 2
-                        ? "grid-cols-2"
+                        ? "grid-cols-1 sm:grid-cols-2"
                         : theme.shopPage?.columns === 3
                         ? "grid-cols-2 sm:grid-cols-3"
                         : theme.shopPage?.columns === 4
@@ -3662,16 +3805,8 @@ export default function SetupPage() {
                         : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
                     }`}
                   >
-                    {products.slice(0, theme.shopPage?.perPage || 10).map((p) => (
-                      <div key={p.id} className="bg-white rounded-xl border border-orange-200/80 p-3 space-y-2">
-                        <div className="h-28 rounded-lg bg-[#FAF5EE] overflow-hidden">
-                          {p.imageUrl && (
-                            <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
-                          )}
-                        </div>
-                        <p className="text-xs font-semibold text-stone-800 truncate">{p.name}</p>
-                        <p className="text-xs font-bold text-orange-600">৳{Number(p.sellingPrice || 0).toLocaleString()}</p>
-                      </div>
+                    {products.slice(0, theme.shopPage?.perPage || 15).map((p) => (
+                      <DynamicProductCard key={p.id} product={p} />
                     ))}
                   </div>
                 </div>

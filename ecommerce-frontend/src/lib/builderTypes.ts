@@ -74,12 +74,20 @@ export interface ThemeConfig {
   shopPage?: {
     title?: string;
     subtitle?: string;
+    showTitle?: boolean;
+    showSubtitle?: boolean;
+    headerAlign?: "left" | "center" | "right";
+    sidebarPosition?: "left" | "right";
     columns?: number;
     perPage?: number;
     showSidebar?: boolean;
+    showSearch?: boolean;
+    showCategoryFilter?: boolean;
     showPriceFilter?: boolean;
     showBrandFilter?: boolean;
+    showAvailabilityFilter?: boolean;
     showSort?: boolean;
+    showProductCount?: boolean;
   };
   // Dynamic Header Menus & Custom Pages
   navMenus?: Array<{

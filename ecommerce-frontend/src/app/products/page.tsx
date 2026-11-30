@@ -53,10 +53,17 @@ function ProductsContent() {
   const shopCfg = theme.shopPage || {};
   const pageLimit = Number(shopCfg.perPage) || PAGE_LIMIT;
   const gridCols = Number(shopCfg.columns) || 5;
+  const showTitle = shopCfg.showTitle !== false;
+  const showSubtitle = shopCfg.showSubtitle !== false;
+  const headerAlign = shopCfg.headerAlign || "left";
+  const sidebarPosition = shopCfg.sidebarPosition || "left";
   const showSidebar = shopCfg.showSidebar !== false;
+  const showCategoryFilter = shopCfg.showCategoryFilter !== false;
   const showPriceFilter = shopCfg.showPriceFilter !== false;
   const showBrandFilter = shopCfg.showBrandFilter !== false;
+  const showAvailabilityFilter = shopCfg.showAvailabilityFilter !== false;
   const showSort = shopCfg.showSort !== false;
+  const showProductCount = shopCfg.showProductCount !== false;
   const gridColsClass =
     gridCols === 2
       ? "grid-cols-1 sm:grid-cols-2"
@@ -227,6 +234,7 @@ function ProductsContent() {
       </div>
 
       {/* Categories Group */}
+      {showCategoryFilter && (
       <div className="border-t border-orange-100 pt-3.5">
         <button
           type="button"
@@ -279,6 +287,7 @@ function ProductsContent() {
           </div>
         )}
       </div>
+      )}
 
       {/* Price Range Group */}
       {showPriceFilter && (
@@ -384,6 +393,7 @@ function ProductsContent() {
       )}
 
       {/* Availability Group */}
+      {showAvailabilityFilter && (
       <div className="border-t border-orange-100 pt-3.5">
         <label className="flex items-center justify-between cursor-pointer select-none">
           <span className="text-xs font-semibold !text-stone-800">In Stock Only</span>
@@ -398,13 +408,14 @@ function ProductsContent() {
           />
         </label>
       </div>
+      )}
     </div>
   );
 
   return (
     <div className="min-h-screen bg-[#FAF8F5]">
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 xl:px-12 py-6 sm:py-8">
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <div className={`flex flex-col ${sidebarPosition === "right" ? "lg:flex-row-reverse" : "lg:flex-row"} gap-6 items-start`}>
           {/* Mobile Filter Trigger */}
           <div className="lg:hidden w-full">
             <button
@@ -450,15 +461,30 @@ function ProductsContent() {
           <div className="flex-1 min-w-0 w-full space-y-5">
             {/* Top Bar: Clean Header + Sort Dropdown */}
             <div className="pb-4 border-b border-orange-200/70 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div
+                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  headerAlign === "center"
+                    ? "sm:flex-col sm:items-center text-center"
+                    : headerAlign === "right"
+                    ? "sm:flex-row-reverse text-right"
+                    : ""
+                }`}
+              >
                 <div>
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight !text-orange-600">
-                    {!selectedCategory && !selectedBrand && !search && shopCfg.title
-                      ? shopCfg.title
-                      : headingTitle}
-                  </h1>
-                  {shopCfg.subtitle && (
+                  {showTitle && (
+                    <h1 className="text-lg sm:text-xl font-bold tracking-tight !text-orange-600">
+                      {!selectedCategory && !selectedBrand && !search && shopCfg.title
+                        ? shopCfg.title
+                        : headingTitle}
+                    </h1>
+                  )}
+                  {showSubtitle && shopCfg.subtitle && (
                     <p className="text-xs !text-stone-500 mt-0.5">{shopCfg.subtitle}</p>
+                  )}
+                  {showProductCount && (
+                    <p className="text-[11px] !text-stone-400 mt-0.5 tabular-nums">
+                      {totalCount} products found
+                    </p>
                   )}
                 </div>
 
