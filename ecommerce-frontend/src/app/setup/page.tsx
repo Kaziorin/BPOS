@@ -101,6 +101,7 @@ import RestaurantMenuSection from "@/components/sections/RestaurantMenuSection";
 import RichTextSection from "@/components/sections/RichTextSection";
 import StoreSectionRenderer from "@/components/sections/StoreSectionRenderer";
 import DynamicProductCard from "@/components/products/DynamicProductCard";
+import AboutPage from "@/app/about/page";
 import SidebarCategoryNav from "@/components/layout/SidebarCategoryNav";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -351,7 +352,7 @@ export default function SetupPage() {
   const [config, setConfig] = useState<StoreConfig | null>(null);
 
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
-  const [builderPage, setBuilderPage] = useState<"home" | "shop" | "pages_menus" | "custom_page">("home");
+  const [builderPage, setBuilderPage] = useState<"home" | "shop" | "about" | "pages_menus" | "custom_page">("home");
   const [selectedCustomPageIdx, setSelectedCustomPageIdx] = useState(0);
   const [editingCustomSlug, setEditingCustomSlug] = useState<string | null>(null);
 
@@ -1253,6 +1254,501 @@ export default function SetupPage() {
                 <span>Open Live Shop Page</span>
               </Link>
             </div>
+          ) : builderPage === "about" ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setBuilderPage("pages_menus")}
+                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Menus</span>
+                </button>
+                <span className="text-[11px] font-mono text-sky-400">/about</span>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <h3 className="text-xs font-black uppercase text-orange-400">
+                  About Page Design (/about)
+                </h3>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Heading Title</label>
+                  <input
+                    type="text"
+                    placeholder="About Our Store"
+                    value={theme.aboutPage?.title ?? `About ${config?.tenant?.name || "Our Store"}`}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        aboutPage: { ...theme.aboutPage, title: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Tagline / Subtitle</label>
+                  <textarea
+                    rows={2}
+                    placeholder="Store tagline..."
+                    value={
+                      theme.aboutPage?.subtitle ??
+                      config?.tenant?.tagline ??
+                      `${config?.tenant?.name || "Our Store"} brings curated everyday essentials, transparent pricing, and dependable home delivery into one seamless shopping experience.`
+                    }
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        aboutPage: { ...theme.aboutPage, subtitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Story Description</label>
+                  <textarea
+                    rows={3}
+                    placeholder="About your store..."
+                    value={
+                      theme.aboutPage?.description ??
+                      "Whether you are shopping for daily household essentials, fresh bakery items, or bulk business supplies, our platform connects online ordering directly with live store fulfillment so you always receive accurate stock and timely delivery."
+                    }
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        aboutPage: { ...theme.aboutPage, description: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Header Alignment</label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(["left", "center", "right"] as const).map((align) => (
+                      <button
+                        key={align}
+                        type="button"
+                        onClick={() =>
+                          updateLocalAndGlobalTheme({
+                            ...theme,
+                            aboutPage: { ...theme.aboutPage, headerAlign: align },
+                          })
+                        }
+                        className={`py-1.5 rounded-lg border text-[11px] font-bold capitalize cursor-pointer ${
+                          (theme.aboutPage?.headerAlign || "left") === align
+                            ? "bg-sky-600 text-white border-sky-500"
+                            : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                        }`}
+                      >
+                        {align}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Visual Design Controls */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Hero Layout</label>
+                    <select
+                      value={theme.aboutPage?.heroLayout || "split"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          aboutPage: { ...theme.aboutPage, heroLayout: e.target.value as "split" | "centered" },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value="split">Split (Side by Side)</option>
+                      <option value="centered">Stacked Centered</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Hero Background</label>
+                    <select
+                      value={theme.aboutPage?.heroBg || "white"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          aboutPage: { ...theme.aboutPage, heroBg: e.target.value as "white" | "cream" | "peach" },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value="white">Clean White</option>
+                      <option value="cream">Warm Cream</option>
+                      <option value="peach">Soft Peach</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Highlights Columns</label>
+                    <select
+                      value={theme.aboutPage?.highlightsCols || 4}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          aboutPage: { ...theme.aboutPage, highlightsCols: Number(e.target.value) as 2 | 3 | 4 },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value={2}>2 Columns</option>
+                      <option value={3}>3 Columns</option>
+                      <option value={4}>4 Columns (Default)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Commitment Side</label>
+                    <select
+                      value={theme.aboutPage?.commitmentPosition || "left"}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          aboutPage: { ...theme.aboutPage, commitmentPosition: e.target.value as "left" | "right" },
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value="left">Left Side</option>
+                      <option value="right">Right Side</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  {(
+                    [
+                      { key: "showStats", label: "Quick Store Stats" },
+                      { key: "showHighlights", label: "Core Highlights (4 Cards)" },
+                      { key: "showCommitments", label: "Our Commitment Box" },
+                      { key: "showSteps", label: "Fulfillment Steps Box" },
+                    ] as const
+                  ).map((item) => {
+                    const isOn = theme.aboutPage?.[item.key] !== false;
+                    return (
+                      <div key={item.key} className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-300">{item.label}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLocalAndGlobalTheme({
+                              ...theme,
+                              aboutPage: { ...theme.aboutPage, [item.key]: !isOn },
+                            })
+                          }
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                            isOn
+                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                              : "bg-slate-800 text-slate-400 border border-slate-700"
+                          }`}
+                        >
+                          {isOn ? "ON" : "OFF"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Section-wise Editable Content: Stats, Highlights, Commitments, Steps */}
+                {(() => {
+                  const statsArr =
+                    Array.isArray(theme.aboutPage?.stats) && theme.aboutPage.stats.length > 0
+                      ? theme.aboutPage.stats
+                      : [
+                          { value: "100%", label: "Verified Stock" },
+                          { value: "24/7", label: "Order Tracking" },
+                          { value: "7 Days", label: "Return Window" },
+                          { value: "Fast", label: "City Delivery" },
+                        ];
+                  const highlightsArr =
+                    Array.isArray(theme.aboutPage?.highlights) && theme.aboutPage.highlights.length > 0
+                      ? theme.aboutPage.highlights
+                      : [
+                          { title: "100% Authentic Products", desc: "Every item is sourced from verified suppliers and checked before dispatch." },
+                          { title: "Same-Day Dispatch", desc: "Confirmed orders move straight to our fulfillment desk for fast delivery." },
+                          { title: "7-Day Return Policy", desc: "Clear, straightforward returns and exchanges on eligible items." },
+                          { title: "Dedicated Support", desc: "Responsive assistance for order updates, bulk requests, and product queries." },
+                        ];
+                  const commitmentsArr =
+                    Array.isArray(theme.aboutPage?.commitments) && theme.aboutPage.commitments.length > 0
+                      ? theme.aboutPage.commitments
+                      : [
+                          "Transparent pricing with zero hidden fees at checkout",
+                          "Multiple payment options including bKash, Nagad, cards, and Cash on Delivery",
+                          "Fresh stock rotation across everyday essentials and seasonal drops",
+                          "Direct customer support via phone, email, and order tracking",
+                        ];
+                  const stepsArr =
+                    Array.isArray(theme.aboutPage?.steps) && theme.aboutPage.steps.length > 0
+                      ? theme.aboutPage.steps
+                      : [
+                          { step: "01", title: "Real-Time Inventory Verification", desc: "Stock availability and pricing on our online store stay synchronized with our main store counter." },
+                          { step: "02", title: "Careful Packaging & Quality Check", desc: "Each order is inspected, sealed in protective packaging, and prepared for safe transit." },
+                          { step: "03", title: "Trackable Doorstep Delivery", desc: "Follow your order status online from confirmation through dispatch and final delivery." },
+                        ];
+
+                  return (
+                    <div className="space-y-4 pt-3 border-t border-slate-800">
+                      {/* 1. Stats Cards */}
+                      {theme.aboutPage?.showStats !== false && (
+                        <div className="space-y-2">
+                          <span className="text-[10px] font-black uppercase text-sky-400 block">
+                            Stats Cards ({statsArr.length})
+                          </span>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {statsArr.map((st, i) => (
+                              <div key={i} className="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+                                <input
+                                  type="text"
+                                  value={st.value}
+                                  placeholder="Value"
+                                  onChange={(e) =>
+                                    updateLocalAndGlobalTheme({
+                                      ...theme,
+                                      aboutPage: {
+                                        ...theme.aboutPage,
+                                        stats: statsArr.map((x, idx) => (idx === i ? { ...x, value: e.target.value } : x)),
+                                      },
+                                    })
+                                  }
+                                  className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-orange-400 font-bold"
+                                />
+                                <input
+                                  type="text"
+                                  value={st.label}
+                                  placeholder="Label"
+                                  onChange={(e) =>
+                                    updateLocalAndGlobalTheme({
+                                      ...theme,
+                                      aboutPage: {
+                                        ...theme.aboutPage,
+                                        stats: statsArr.map((x, idx) => (idx === i ? { ...x, label: e.target.value } : x)),
+                                      },
+                                    })
+                                  }
+                                  className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] text-white"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* 2. Core Highlights */}
+                      {theme.aboutPage?.showHighlights !== false && (
+                        <div className="space-y-2">
+                          <span className="text-[10px] font-black uppercase text-sky-400 block">
+                            Core Highlights ({highlightsArr.length})
+                          </span>
+                          {highlightsArr.map((hl, i) => (
+                            <div key={i} className="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+                              <input
+                                type="text"
+                                value={hl.title}
+                                onChange={(e) =>
+                                  updateLocalAndGlobalTheme({
+                                    ...theme,
+                                    aboutPage: {
+                                      ...theme.aboutPage,
+                                      highlights: highlightsArr.map((x, idx) => (idx === i ? { ...x, title: e.target.value } : x)),
+                                    },
+                                  })
+                                }
+                                className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white font-semibold"
+                              />
+                              <textarea
+                                rows={2}
+                                value={hl.desc}
+                                onChange={(e) =>
+                                  updateLocalAndGlobalTheme({
+                                    ...theme,
+                                    aboutPage: {
+                                      ...theme.aboutPage,
+                                      highlights: highlightsArr.map((x, idx) => (idx === i ? { ...x, desc: e.target.value } : x)),
+                                    },
+                                  })
+                                }
+                                className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 resize-none"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* 3. Our Commitment */}
+                      {theme.aboutPage?.showCommitments !== false && (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-black uppercase text-sky-400">
+                              Our Commitment
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateLocalAndGlobalTheme({
+                                  ...theme,
+                                  aboutPage: {
+                                    ...theme.aboutPage,
+                                    commitments: [...commitmentsArr, "New commitment point"],
+                                  },
+                                })
+                              }
+                              className="text-[10px] text-sky-400 font-bold cursor-pointer"
+                            >
+                              + Add Point
+                            </button>
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Commitment Title"
+                            value={theme.aboutPage?.commitmentTitle ?? "Our Commitment"}
+                            onChange={(e) =>
+                              updateLocalAndGlobalTheme({
+                                ...theme,
+                                aboutPage: { ...theme.aboutPage, commitmentTitle: e.target.value },
+                              })
+                            }
+                            className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-800 text-xs text-white"
+                          />
+                          {commitmentsArr.map((pt, i) => (
+                            <div key={i} className="flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                value={pt}
+                                onChange={(e) =>
+                                  updateLocalAndGlobalTheme({
+                                    ...theme,
+                                    aboutPage: {
+                                      ...theme.aboutPage,
+                                      commitments: commitmentsArr.map((x, idx) => (idx === i ? e.target.value : x)),
+                                    },
+                                  })
+                                }
+                                className="flex-1 px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] text-white"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateLocalAndGlobalTheme({
+                                    ...theme,
+                                    aboutPage: {
+                                      ...theme.aboutPage,
+                                      commitments: commitmentsArr.filter((_, idx) => idx !== i),
+                                    },
+                                  })
+                                }
+                                className="p-1 text-rose-400 hover:bg-rose-950 rounded cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* 4. Fulfillment Steps */}
+                      {theme.aboutPage?.showSteps !== false && (
+                        <div className="space-y-2">
+                          <span className="text-[10px] font-black uppercase text-sky-400 block">
+                            Fulfillment Steps ({stepsArr.length})
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="Steps Section Title"
+                            value={theme.aboutPage?.stepsTitle ?? "How We Fulfill Every Order"}
+                            onChange={(e) =>
+                              updateLocalAndGlobalTheme({
+                                ...theme,
+                                aboutPage: { ...theme.aboutPage, stepsTitle: e.target.value },
+                              })
+                            }
+                            className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-800 text-xs text-white"
+                          />
+                          {stepsArr.map((st, i) => (
+                            <div key={i} className="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1">
+                              <div className="flex gap-1.5">
+                                <input
+                                  type="text"
+                                  value={st.step}
+                                  onChange={(e) =>
+                                    updateLocalAndGlobalTheme({
+                                      ...theme,
+                                      aboutPage: {
+                                        ...theme.aboutPage,
+                                        steps: stepsArr.map((x, idx) => (idx === i ? { ...x, step: e.target.value } : x)),
+                                      },
+                                    })
+                                  }
+                                  className="w-12 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-orange-400 font-bold text-center"
+                                />
+                                <input
+                                  type="text"
+                                  value={st.title}
+                                  onChange={(e) =>
+                                    updateLocalAndGlobalTheme({
+                                      ...theme,
+                                      aboutPage: {
+                                        ...theme.aboutPage,
+                                        steps: stepsArr.map((x, idx) => (idx === i ? { ...x, title: e.target.value } : x)),
+                                      },
+                                    })
+                                  }
+                                  className="flex-1 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white font-semibold"
+                                />
+                              </div>
+                              <textarea
+                                rows={2}
+                                value={st.desc}
+                                onChange={(e) =>
+                                  updateLocalAndGlobalTheme({
+                                    ...theme,
+                                    aboutPage: {
+                                      ...theme.aboutPage,
+                                      steps: stepsArr.map((x, idx) => (idx === i ? { ...x, desc: e.target.value } : x)),
+                                    },
+                                  })
+                                }
+                                className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300 resize-none"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{isSaving ? "Saving..." : "Save About Design"}</span>
+                </button>
+              </div>
+
+              <Link
+                href="/about"
+                target="_blank"
+                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-400 flex items-center justify-center gap-1.5"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Open Live About Page</span>
+              </Link>
+            </div>
           ) : builderPage === "pages_menus" ? (
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {(() => {
@@ -1275,6 +1771,10 @@ export default function SetupPage() {
                   }
                   if (href === "/products") {
                     setBuilderPage("shop");
+                    return;
+                  }
+                  if (href === "/about") {
+                    setBuilderPage("about");
                     return;
                   }
                   const slug =
@@ -3823,6 +4323,8 @@ export default function SetupPage() {
                   </div>
                 </div>
               </div>
+            ) : builderPage === "about" ? (
+              <AboutPage />
             ) : builderPage === "custom_page" && editingCustomSlug ? (
               (() => {
                 const pages = Array.isArray(theme.customPages) ? theme.customPages : [];

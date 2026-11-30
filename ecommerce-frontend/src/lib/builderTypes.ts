@@ -89,6 +89,28 @@ export interface ThemeConfig {
     showSort?: boolean;
     showProductCount?: boolean;
   };
+  // About Page Design
+  aboutPage?: {
+    title?: string;
+    subtitle?: string;
+    description?: string;
+    headerAlign?: "left" | "center" | "right";
+    heroLayout?: "split" | "centered";
+    heroBg?: "white" | "cream" | "peach";
+    highlightsCols?: 2 | 3 | 4;
+    commitmentPosition?: "left" | "right";
+    showStats?: boolean;
+    stats?: Array<{ value: string; label: string }>;
+    showHighlights?: boolean;
+    highlights?: Array<{ title: string; desc: string }>;
+    showCommitments?: boolean;
+    commitmentTitle?: string;
+    commitmentSubtitle?: string;
+    commitments?: string[];
+    showSteps?: boolean;
+    stepsTitle?: string;
+    steps?: Array<{ step: string; title: string; desc: string }>;
+  };
   // Dynamic Header Menus & Custom Pages
   navMenus?: Array<{
     id: string;
