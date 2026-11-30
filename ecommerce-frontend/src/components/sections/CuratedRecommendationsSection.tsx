@@ -67,15 +67,17 @@ export default function CuratedRecommendationsSection({ section, products, isDar
         {/* Header */}
         <div className="flex items-end justify-between mb-6">
           <div>
-            {badge && (
+            {settings?.showBadge !== false && badge && (
               <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400 block mb-1">
                 {badge}
               </span>
             )}
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {title || "Just For You"}
-            </h2>
-            {subtitle && (
+            {settings?.showTitle !== false && (
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {title || "Just For You"}
+              </h2>
+            )}
+            {settings?.showSubtitle !== false && subtitle && (
               <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">{subtitle}</p>
             )}
           </div>

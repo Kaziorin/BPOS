@@ -224,7 +224,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
 
             {/* Top Badge & Headings */}
             <div className="relative z-10 max-w-2xl">
-              {currentSlide.badge && (
+              {settings?.showBadge !== false && currentSlide.badge && (
                 <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border mb-4 ${
                   isDarkMode
                     ? "bg-orange-500/20 border-orange-500/30 text-orange-300"
@@ -234,20 +234,24 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                 </div>
               )}
 
-              <h1
-                className={`text-2xl sm:text-3xl lg:text-[32px] font-semibold tracking-tight leading-snug lg:whitespace-nowrap ${
-                  isDarkMode ? "!text-white" : "!text-stone-900"
-                }`}
-              >
-                {renderTwoToneTitle(currentSlide.title)}
-              </h1>
-              <p
-                className={`mt-2.5 text-xs sm:text-sm font-normal max-w-md leading-relaxed ${
-                  isDarkMode ? "!text-zinc-300" : "!text-stone-600"
-                }`}
-              >
-                {currentSlide.subtitle}
-              </p>
+              {settings?.showTitle !== false && (
+                <h1
+                  className={`text-2xl sm:text-3xl lg:text-[32px] font-semibold tracking-tight leading-snug lg:whitespace-nowrap ${
+                    isDarkMode ? "!text-white" : "!text-stone-900"
+                  }`}
+                >
+                  {renderTwoToneTitle(currentSlide.title)}
+                </h1>
+              )}
+              {settings?.showSubtitle !== false && currentSlide.subtitle && (
+                <p
+                  className={`mt-2.5 text-xs sm:text-sm font-normal max-w-md leading-relaxed ${
+                    isDarkMode ? "!text-zinc-300" : "!text-stone-600"
+                  }`}
+                >
+                  {currentSlide.subtitle}
+                </p>
+              )}
             </div>
 
             {/* Bottom Actions */}

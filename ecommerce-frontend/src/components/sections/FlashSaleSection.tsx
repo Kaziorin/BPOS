@@ -94,14 +94,20 @@ export default function FlashSaleSection({ section, products, isDarkMode }: Prop
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold">{title || "Flash Sale"}</h2>
-                <span className="bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold px-2 py-0.5 rounded uppercase">
-                  {settings?.discountText || "Up to 70% off"}
-                </span>
+                {settings?.showTitle !== false && (
+                  <h2 className="text-base sm:text-lg font-bold">{title || "Flash Sale"}</h2>
+                )}
+                {settings?.showBadge !== false && (
+                  <span className="bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold px-2 py-0.5 rounded uppercase">
+                    {settings?.discountText || "Up to 70% off"}
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                {subtitle || "Top deals available for a limited time."}
-              </p>
+              {settings?.showSubtitle !== false && (
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  {subtitle || "Top deals available for a limited time."}
+                </p>
+              )}
             </div>
           </div>
 

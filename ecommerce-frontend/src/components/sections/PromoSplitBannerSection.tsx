@@ -39,18 +39,22 @@ export default function PromoSplitBannerSection({ section, isDarkMode }: Props) 
             />
 
             <div className="relative z-10 max-w-md">
-              {badge && (
+              {settings?.showBadge !== false && badge && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-white/10 backdrop-blur-md px-2.5 py-0.5 rounded-full mb-3">
                   <Sparkles className="w-3 h-3" />
                   <span>{badge}</span>
                 </span>
               )}
-              <h2 className="text-2xl sm:text-3xl font-black leading-tight text-white">
-                {title || "Live Better With Premium Picks"}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2 line-clamp-2">
-                {subtitle || "Top quality, trusted brands, unbeatable value guaranteed."}
-              </p>
+              {settings?.showTitle !== false && (
+                <h2 className="text-2xl sm:text-3xl font-black leading-tight text-white">
+                  {title || "Live Better With Premium Picks"}
+                </h2>
+              )}
+              {settings?.showSubtitle !== false && (
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 line-clamp-2">
+                  {subtitle || "Top quality, trusted brands, unbeatable value guaranteed."}
+                </p>
+              )}
             </div>
 
             <div className="relative z-10 pt-4">

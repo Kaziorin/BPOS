@@ -60,8 +60,11 @@ function getCategoryIcon(name: string) {
 }
 
 export default function CategoryShowcaseSection({ section, categories, isDarkMode }: Props) {
-  const { title, settings } = section;
+  const { title, subtitle, badge, settings } = section;
   const limit = settings?.limit || 24;
+  const showTitle = settings?.showTitle !== false;
+  const showSubtitle = settings?.showSubtitle === true && Boolean(subtitle?.trim());
+  const showBadge = settings?.showBadge === true && Boolean(badge?.trim());
 
   const baseCats =
     categories && categories.length > 0
@@ -107,22 +110,36 @@ export default function CategoryShowcaseSection({ section, categories, isDarkMod
 
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 xl:px-12">
         {/* Clean Section Header */}
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <h2
-            className={`text-xl sm:text-2xl font-semibold tracking-tight ${
-              isDarkMode ? "!text-white" : "!text-stone-900"
-            }`}
-          >
-            {headingHead ? (
-              <>
-                {headingHead}{" "}
-                <span className="text-orange-600">{headingTail}</span>
-              </>
-            ) : (
-              headingTail
+        {(showTitle || showSubtitle || showBadge) && (
+          <div className="flex flex-col gap-1.5 mb-6">
+            {showBadge && (
+              <span className="self-start px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-semibold">
+                {badge}
+              </span>
             )}
-          </h2>
-        </div>
+            {showTitle && (
+              <h2
+                className={`text-xl sm:text-2xl font-semibold tracking-tight ${
+                  isDarkMode ? "!text-white" : "!text-stone-900"
+                }`}
+              >
+                {headingHead ? (
+                  <>
+                    {headingHead}{" "}
+                    <span className="text-orange-600">{headingTail}</span>
+                  </>
+                ) : (
+                  headingTail
+                )}
+              </h2>
+            )}
+            {showSubtitle && (
+              <p className={`text-xs sm:text-sm ${isDarkMode ? "!text-zinc-400" : "!text-stone-600"}`}>
+                {subtitle}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Auto-Infinite Category Slider (pauses reliably on hover) */}
         <div

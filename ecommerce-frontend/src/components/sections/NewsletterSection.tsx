@@ -36,15 +36,21 @@ export default function NewsletterSection({ section, isDarkMode }: Props) {
           }`}
         >
           <div className="relative z-10 max-w-xl mx-auto text-center">
-            <span className="inline-block text-[10px] font-semibold tracking-wide uppercase text-slate-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded mb-3">
-              Special offers & updates
-            </span>
-            <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
-              {title || "Subscribe to our newsletter"}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed max-w-md mx-auto">
-              {subtitle || "Get curated updates, product drops, and exclusive discounts delivered to your inbox."}
-            </p>
+            {settings?.showBadge !== false && (
+              <span className="inline-block text-[10px] font-semibold tracking-wide uppercase text-slate-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded mb-3">
+                Special offers & updates
+              </span>
+            )}
+            {settings?.showTitle !== false && (
+              <h2 className="text-xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
+                {title || "Subscribe to our newsletter"}
+              </h2>
+            )}
+            {settings?.showSubtitle !== false && (
+              <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed max-w-md mx-auto">
+                {subtitle || "Get curated updates, product drops, and exclusive discounts delivered to your inbox."}
+              </p>
+            )}
 
             {isSubmitted ? (
               <div className="mt-5 p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center gap-2 text-emerald-300 text-xs font-semibold">

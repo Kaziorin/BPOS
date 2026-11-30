@@ -48,10 +48,12 @@ export default function BlogStoriesSection({ section, isDarkMode }: Props) {
         {/* Header */}
         <div className="flex items-end justify-between mb-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-              {title || "Latest From Our Blog"}
-            </h2>
-            {subtitle && (
+            {settings?.showTitle !== false && (
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                {title || "Latest From Our Blog"}
+              </h2>
+            )}
+            {settings?.showSubtitle !== false && subtitle && (
               <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">{subtitle}</p>
             )}
           </div>

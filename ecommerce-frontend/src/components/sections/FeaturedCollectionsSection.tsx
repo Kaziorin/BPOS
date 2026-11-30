@@ -135,21 +135,23 @@ export default function FeaturedCollectionsSection({ section, products = [], isD
         {/* Clean Section Header */}
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <h2
-              className={`text-xl sm:text-2xl font-semibold tracking-tight ${
-                isDarkMode ? "!text-white" : "!text-stone-900"
-              }`}
-            >
-              {headingHead ? (
-                <>
-                  {headingHead}{" "}
-                  <span className="text-orange-600">{headingTail}</span>
-                </>
-              ) : (
-                headingTail
-              )}
-            </h2>
-            {subtitle && (
+            {settings?.showTitle !== false && (
+              <h2
+                className={`text-xl sm:text-2xl font-semibold tracking-tight ${
+                  isDarkMode ? "!text-white" : "!text-stone-900"
+                }`}
+              >
+                {headingHead ? (
+                  <>
+                    {headingHead}{" "}
+                    <span className="text-orange-600">{headingTail}</span>
+                  </>
+                ) : (
+                  headingTail
+                )}
+              </h2>
+            )}
+            {settings?.showSubtitle !== false && subtitle && (
               <p className={`text-xs sm:text-sm mt-1 ${isDarkMode ? "!text-zinc-400" : "!text-stone-600"}`}>
                 {subtitle}
               </p>

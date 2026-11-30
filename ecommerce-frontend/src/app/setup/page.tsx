@@ -820,7 +820,7 @@ export default function SetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
+    <div className="h-screen overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
       
       {/* ── Top Visual Builder Navigation Bar ── */}
       <header className="h-16 bg-slate-900/90 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between z-40 shrink-0">
@@ -946,7 +946,7 @@ export default function SetupPage() {
       </header>
 
       {/* ── Main Workspace: Left Inspector Panel + Center Live Canvas ── */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         
         {/* ── LEFT PANEL (Tabs + Reorder List + Detailed Inspector + Library + Styles) ── */}
         <aside className="w-80 sm:w-[440px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden shadow-2xl">
@@ -1066,45 +1066,111 @@ export default function SetupPage() {
 
                       {/* Common Heading Title */}
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                          Heading Title
-                        </label>
-                        <input
-                          type="text"
-                          value={selectedSection.title || ""}
-                          onChange={(e) => handleUpdateSelected("title", e.target.value)}
-                          placeholder="Section Title"
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500"
-                        />
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-[11px] font-bold text-slate-400">
+                            Heading Title
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateSelected(
+                                "settings.showTitle",
+                                selectedSection.settings?.showTitle === false ? true : false
+                              )
+                            }
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                              selectedSection.settings?.showTitle !== false
+                                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                : "bg-slate-800 text-slate-400 border border-slate-700"
+                            }`}
+                          >
+                            {selectedSection.settings?.showTitle !== false ? "ON" : "OFF"}
+                          </button>
+                        </div>
+                        {selectedSection.settings?.showTitle !== false && (
+                          <input
+                            type="text"
+                            value={selectedSection.title || ""}
+                            onChange={(e) => handleUpdateSelected("title", e.target.value)}
+                            placeholder="Section Title"
+                            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500"
+                          />
+                        )}
                       </div>
 
                       {/* Common Subtitle */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                          Subtitle / Description
-                        </label>
-                        <textarea
-                          rows={2}
-                          value={selectedSection.subtitle || ""}
-                          onChange={(e) => handleUpdateSelected("subtitle", e.target.value)}
-                          placeholder="Supporting subtitle text..."
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500 resize-none"
-                        />
-                      </div>
+                      {(() => {
+                        const isSubtitleOn =
+                          selectedSection.type === "category_showcase"
+                            ? selectedSection.settings?.showSubtitle === true
+                            : selectedSection.settings?.showSubtitle !== false;
+                        return (
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[11px] font-bold text-slate-400">
+                                Subtitle / Description
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateSelected("settings.showSubtitle", !isSubtitleOn)}
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                                  isSubtitleOn
+                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                                }`}
+                              >
+                                {isSubtitleOn ? "ON" : "OFF"}
+                              </button>
+                            </div>
+                            {isSubtitleOn && (
+                              <textarea
+                                rows={2}
+                                value={selectedSection.subtitle || ""}
+                                onChange={(e) => handleUpdateSelected("subtitle", e.target.value)}
+                                placeholder="Supporting subtitle text..."
+                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500 resize-none"
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Common Badge Tag */}
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                          Badge Tag Label
-                        </label>
-                        <input
-                          type="text"
-                          value={selectedSection.badge || ""}
-                          onChange={(e) => handleUpdateSelected("badge", e.target.value)}
-                          placeholder="e.g. FLASH DEAL, NEW ARRIVAL, BESTSELLER"
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500"
-                        />
-                      </div>
+                      {(() => {
+                        const isBadgeOn =
+                          selectedSection.type === "category_showcase"
+                            ? selectedSection.settings?.showBadge === true
+                            : selectedSection.settings?.showBadge !== false;
+                        return (
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[11px] font-bold text-slate-400">
+                                Badge Tag Label
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateSelected("settings.showBadge", !isBadgeOn)}
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                                  isBadgeOn
+                                    ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                    : "bg-slate-800 text-slate-400 border border-slate-700"
+                                }`}
+                              >
+                                {isBadgeOn ? "ON" : "OFF"}
+                              </button>
+                            </div>
+                            {isBadgeOn && (
+                              <input
+                                type="text"
+                                value={selectedSection.badge || ""}
+                                onChange={(e) => handleUpdateSelected("badge", e.target.value)}
+                                placeholder="e.g. FLASH DEAL, NEW ARRIVAL, BESTSELLER"
+                                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-hidden focus:border-sky-500"
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* ── 1. PRODUCT GRID SETTINGS ── */}
                       {selectedSection.type === "product_grid" && (
@@ -3081,10 +3147,10 @@ export default function SetupPage() {
         </aside>
 
         {/* ── CENTER / RIGHT LIVE CANVAS PREVIEW ── */}
-        <main className="flex-1 bg-slate-950/90 overflow-y-auto p-4 sm:p-6 flex flex-col items-center">
+        <main className="flex-1 min-h-0 bg-slate-950/90 overflow-y-auto p-4 sm:p-6 flex flex-col items-center">
           
           <div
-            className={`transition-all duration-300 w-full rounded-3xl overflow-hidden shadow-2xl border ${
+            className={`shrink-0 transition-all duration-300 w-full rounded-3xl overflow-hidden shadow-2xl border ${
               viewport === "mobile"
                 ? "max-w-[400px] my-4 border-slate-700 ring-8 ring-slate-800"
                 : viewport === "tablet"
