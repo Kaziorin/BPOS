@@ -1824,89 +1824,65 @@ export default function SetupPage() {
                         </div>
                       )}
 
-                      {/* ── 6. TESTIMONIALS REPEATER ── */}
+                      {/* ── 6. TESTIMONIALS DESIGN SETTINGS (Dynamic Reviews from /admin/reviews) ── */}
                       {selectedSection.type === "testimonials" && (
                         <div className="space-y-3 pt-2 border-t border-slate-800/80">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-bold text-slate-400">Customer Testimonials</label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[11px] font-bold text-slate-400 mb-1">Columns</label>
+                              <select
+                                value={selectedSection.settings?.columns || 3}
+                                onChange={(e) => handleUpdateSelected("settings.columns", Number(e.target.value))}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              >
+                                <option value={2}>2 Columns</option>
+                                <option value={3}>3 Columns (Default)</option>
+                                <option value={4}>4 Columns</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-bold text-slate-400 mb-1">Max Reviews</label>
+                              <input
+                                type="number"
+                                min={1}
+                                max={24}
+                                value={selectedSection.settings?.limit || 6}
+                                onChange={(e) => handleUpdateSelected("settings.limit", Number(e.target.value))}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-[11px] font-bold text-slate-400">Write a Review Button</span>
                             <button
                               type="button"
-                              onClick={() => {
-                                const current = selectedSection.settings?.reviews || [];
-                                handleUpdateSelected("settings.reviews", [
-                                  ...current,
-                                  {
-                                    name: "Customer Name",
-                                    role: "Verified Buyer",
-                                    comment: "Super fast delivery and great quality!",
-                                    rating: 5,
-                                    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-                                  },
-                                ]);
-                              }}
-                              className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold hover:bg-sky-500/30 flex items-center gap-1"
+                              onClick={() =>
+                                handleUpdateSelected(
+                                  "settings.showWriteReview",
+                                  selectedSection.settings?.showWriteReview === false ? true : false
+                                )
+                              }
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                                selectedSection.settings?.showWriteReview !== false
+                                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                  : "bg-slate-800 text-slate-400 border border-slate-700"
+                              }`}
                             >
-                              <Plus className="w-3 h-3" />
-                              <span>Add Review</span>
+                              {selectedSection.settings?.showWriteReview !== false ? "ON" : "OFF"}
                             </button>
                           </div>
 
-                          <div className="space-y-2">
-                            {(selectedSection.settings?.reviews || [
-                              { name: "Tanzim Ahmed", role: "Verified Buyer", comment: "Super fast delivery and authentic products!", rating: 5 },
-                              { name: "Sabrina Rahman", role: "Loyal Customer", comment: "Best online shopping experience by far!", rating: 5 },
-                            ]).map((rev: any, i: number) => (
-                              <div key={i} className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                                <div className="flex items-center justify-between gap-2">
-                                  <input
-                                    type="text"
-                                    placeholder="Customer Name"
-                                    value={rev.name || ""}
-                                    onChange={(e) => {
-                                      const reviews = [...(selectedSection.settings?.reviews || [])];
-                                      reviews[i] = { ...reviews[i], name: e.target.value };
-                                      handleUpdateSelected("settings.reviews", reviews);
-                                    }}
-                                    className="flex-1 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white"
-                                  />
-                                  <select
-                                    value={rev.rating || 5}
-                                    onChange={(e) => {
-                                      const reviews = [...(selectedSection.settings?.reviews || [])];
-                                      reviews[i] = { ...reviews[i], rating: Number(e.target.value) };
-                                      handleUpdateSelected("settings.reviews", reviews);
-                                    }}
-                                    className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-amber-400 font-bold"
-                                  >
-                                    <option value={5}>5 Stars ★★★★★</option>
-                                    <option value={4}>4 Stars ★★★★☆</option>
-                                    <option value={3}>3 Stars ★★★☆☆</option>
-                                  </select>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const reviews = (selectedSection.settings?.reviews || []).filter((_: any, idx: number) => idx !== i);
-                                      handleUpdateSelected("settings.reviews", reviews);
-                                    }}
-                                    className="p-1 text-rose-400 hover:bg-rose-950 rounded"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-
-                                <textarea
-                                  rows={2}
-                                  placeholder="Customer Review Comment..."
-                                  value={rev.comment || ""}
-                                  onChange={(e) => {
-                                    const reviews = [...(selectedSection.settings?.reviews || [])];
-                                    reviews[i] = { ...reviews[i], comment: e.target.value };
-                                    handleUpdateSelected("settings.reviews", reviews);
-                                  }}
-                                  className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[11px] text-slate-300 resize-none"
-                                />
-                              </div>
-                            ))}
+                          <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-slate-300">
+                              Reviews load dynamically from Admin moderation.
+                            </span>
+                            <Link
+                              href="/admin/reviews"
+                              className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 text-[10px] font-bold shrink-0"
+                            >
+                              Manage Reviews
+                            </Link>
                           </div>
                         </div>
                       )}

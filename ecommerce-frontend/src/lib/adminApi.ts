@@ -268,3 +268,71 @@ export async function updateAdminStoreSettings(payload: {
   });
   return res.data?.data || res.data;
 }
+
+export interface AdminReviewItem {
+  id: string;
+  name: string;
+  role?: string;
+  rating: number;
+  comment: string;
+  productId?: string | null;
+  productName?: string | null;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  createdAt?: string;
+}
+
+export async function fetchAdminReviews(params?: {
+  search?: string;
+  status?: string;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: AdminReviewItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const res = await axios.get(`${API_BASE_URL}/admin/reviews`, {
+    params,
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function createAdminReview(payload: {
+  name: string;
+  role?: string;
+  rating: number;
+  comment: string;
+  status?: "PENDING" | "APPROVED" | "REJECTED";
+}) {
+  const res = await axios.post(`${API_BASE_URL}/admin/reviews`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function updateAdminReview(
+  reviewId: string,
+  payload: Partial<{
+    status: "PENDING" | "APPROVED" | "REJECTED";
+    name: string;
+    role: string;
+    rating: number;
+    comment: string;
+  }>
+) {
+  const res = await axios.patch(`${API_BASE_URL}/admin/reviews/${reviewId}`, payload, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}
+
+export async function deleteAdminReview(reviewId: string) {
+  const res = await axios.delete(`${API_BASE_URL}/admin/reviews/${reviewId}`, {
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}

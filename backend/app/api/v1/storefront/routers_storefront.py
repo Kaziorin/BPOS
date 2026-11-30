@@ -2119,5 +2119,238 @@ async def delete_admin_inquiry(
     return ok({"deleted": True, "id": inquiryId})
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 11. CUSTOMER REVIEWS (STOREFRONT + ADMIN MODERATION)
+# ─────────────────────────────────────────────────────────────────────────────
+
+async def _load_tenant_reviews(db: AsyncSession, tenant_id: str):
+    row = (await db.execute(
+        text("SELECT id, value FROM tenant_settings WHERE tenantId=:t AND settingKey='storefront_reviews' LIMIT 1"),
+        {"t": tenant_id},
+    )).first()
+    items = []
+    if row and row[1]:
+        try:
+            parsed = json.loads(row[1]) if isinstance(row[1], str) else row[1]
+            if isinstance(parsed, list):
+                items = parsed
+        except Exception:
+            items = []
+    return row[0] if row else None, items
+
+
+async def _save_tenant_reviews(db: AsyncSession, tenant_id: str, row_id, items: list):
+    payload = json.dumps(items, ensure_ascii=False)
+    if row_id:
+        await db.execute(
+            text("UPDATE tenant_settings SET value=:v, updatedAt=NOW() WHERE id=:id"),
+            {"v": payload, "id": row_id},
+        )
+    else:
+        await db.execute(
+            text("INSERT INTO tenant_settings (id, tenantId, settingKey, value, createdAt, updatedAt) VALUES (:id, :t, 'storefront_reviews', :v, NOW(), NOW())"),
+            {"id": _uid(), "t": tenant_id, "v": payload},
+        )
+    await db.commit()
+
+
+@router.get("/reviews")
+async def get_public_reviews(
+    productId: Optional[str] = None,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Returns approved customer reviews for the storefront (optionally filtered by productId)."""
+    _, reviews = await _load_tenant_reviews(db, tenantId)
+    approved = [r for r in reviews if str(r.get("status") or "").upper() == "APPROVED"]
+    if productId:
+        approved = [r for r in approved if str(r.get("productId") or "") == productId]
+    approved.sort(key=lambda x: str(x.get("createdAt") or ""), reverse=True)
+    return ok(approved)
+
+
+@router.post("/reviews")
+async def submit_public_review(
+    body: dict,
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Submits a customer review (starts as PENDING until Admin approves)."""
+    name = str(body.get("name") or "").strip()
+    comment = str(body.get("comment") or "").strip()
+    role = str(body.get("role") or "Verified Customer").strip()
+    product_id = str(body.get("productId") or "").strip() or None
+    product_name = str(body.get("productName") or "").strip() or None
+    try:
+        rating = min(5, max(1, int(body.get("rating") or 5)))
+    except Exception:
+        rating = 5
+
+    if not name or not comment:
+        return err("Name and review comment are required", 400)
+
+    row_id, reviews = await _load_tenant_reviews(db, tenantId)
+    new_review = {
+        "id": _uid(),
+        "name": name,
+        "role": role,
+        "rating": rating,
+        "comment": comment,
+        "productId": product_id,
+        "productName": product_name,
+        "status": "PENDING",
+        "createdAt": datetime.utcnow().isoformat() + "Z",
+    }
+    reviews.insert(0, new_review)
+    await _save_tenant_reviews(db, tenantId, row_id, reviews)
+    return ok(new_review)
+
+
+@router.get("/admin/reviews")
+async def get_admin_reviews(
+    search: Optional[str] = None,
+    status: Optional[str] = None,
+    sort: Optional[str] = "newest",
+    page: int = 1,
+    limit: int = 20,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Paginated list of all customer reviews for Admin moderation."""
+    active_tenant = user.tenantId or tenantId
+    page = max(1, page)
+    limit = min(max(1, limit), 100)
+    _, reviews = await _load_tenant_reviews(db, active_tenant)
+
+    if status and status.upper() != "ALL":
+        target_status = status.upper()
+        reviews = [r for r in reviews if str(r.get("status") or "PENDING").upper() == target_status]
+
+    if search and search.strip():
+        q = search.strip().lower()
+        reviews = [
+            r for r in reviews
+            if q in str(r.get("name", "")).lower()
+            or q in str(r.get("role", "")).lower()
+            or q in str(r.get("comment", "")).lower()
+        ]
+
+    if sort == "oldest":
+        reviews = sorted(reviews, key=lambda x: str(x.get("createdAt") or ""))
+    elif sort == "rating_desc":
+        reviews = sorted(reviews, key=lambda x: int(x.get("rating") or 5), reverse=True)
+    else:
+        reviews = sorted(reviews, key=lambda x: str(x.get("createdAt") or ""), reverse=True)
+
+    total = len(reviews)
+    total_pages = max(1, (total + limit - 1) // limit)
+    offset = (page - 1) * limit
+    paged = reviews[offset: offset + limit]
+
+    return ok({
+        "items": paged,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "totalPages": total_pages,
+    })
+
+
+@router.post("/admin/reviews")
+async def create_admin_review(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a review directly from Admin (defaults to APPROVED)."""
+    active_tenant = user.tenantId or tenantId
+    name = str(body.get("name") or "").strip()
+    comment = str(body.get("comment") or "").strip()
+    role = str(body.get("role") or "Verified Customer").strip()
+    status_val = str(body.get("status") or "APPROVED").strip().upper()
+    if status_val not in {"PENDING", "APPROVED", "REJECTED"}:
+        status_val = "APPROVED"
+    try:
+        rating = min(5, max(1, int(body.get("rating") or 5)))
+    except Exception:
+        rating = 5
+
+    if not name or not comment:
+        return err("Name and comment are required", 400)
+
+    row_id, reviews = await _load_tenant_reviews(db, active_tenant)
+    new_review = {
+        "id": _uid(),
+        "name": name,
+        "role": role,
+        "rating": rating,
+        "comment": comment,
+        "status": status_val,
+        "createdAt": datetime.utcnow().isoformat() + "Z",
+    }
+    reviews.insert(0, new_review)
+    await _save_tenant_reviews(db, active_tenant, row_id, reviews)
+    return ok(new_review)
+
+
+@router.patch("/admin/reviews/{reviewId}")
+async def update_admin_review(
+    reviewId: str,
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Approve, reject, or edit a review."""
+    active_tenant = user.tenantId or tenantId
+    row_id, reviews = await _load_tenant_reviews(db, active_tenant)
+    target = None
+    for r in reviews:
+        if str(r.get("id")) == reviewId:
+            if "status" in body:
+                st = str(body["status"]).strip().upper()
+                if st in {"PENDING", "APPROVED", "REJECTED"}:
+                    r["status"] = st
+            if "name" in body and str(body["name"]).strip():
+                r["name"] = str(body["name"]).strip()
+            if "role" in body:
+                r["role"] = str(body["role"]).strip()
+            if "comment" in body and str(body["comment"]).strip():
+                r["comment"] = str(body["comment"]).strip()
+            if "rating" in body:
+                try:
+                    r["rating"] = min(5, max(1, int(body["rating"])))
+                except Exception:
+                    pass
+            target = r
+            break
+
+    if not target:
+        return err("Review not found", 404)
+
+    await _save_tenant_reviews(db, active_tenant, row_id, reviews)
+    return ok(target)
+
+
+@router.delete("/admin/reviews/{reviewId}")
+async def delete_admin_review(
+    reviewId: str,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Delete a review by ID."""
+    active_tenant = user.tenantId or tenantId
+    row_id, reviews = await _load_tenant_reviews(db, active_tenant)
+    next_list = [r for r in reviews if str(r.get("id")) != reviewId]
+    if len(next_list) == len(reviews):
+        return err("Review not found", 404)
+    await _save_tenant_reviews(db, active_tenant, row_id, next_list)
+    return ok({"deleted": True, "id": reviewId})
+
+
+
 
 

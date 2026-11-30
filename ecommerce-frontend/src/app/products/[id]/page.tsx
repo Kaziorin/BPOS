@@ -95,7 +95,7 @@ export default function ProductDetailsPage() {
   const [imgFailed, setImgFailed] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"description" | "reviews">("description");
-  const [reviews, setReviews] = useState<ProductReview[]>(DEFAULT_REVIEWS);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [reviewAuthor, setReviewAuthor] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
@@ -106,6 +106,27 @@ export default function ProductDetailsPage() {
     setImgFailed(false);
     setActiveImage("");
     setQty(1);
+
+    StorefrontAPI.getReviews(productId)
+      .then((list) => {
+        if (!Array.isArray(list)) return;
+        setReviews(
+          list.map((r: any) => ({
+            id: r.id || `rev-${Math.random()}`,
+            author: r.name || "Verified Customer",
+            rating: Number(r.rating) || 5,
+            date: r.createdAt
+              ? new Date(r.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "Verified Purchase",
+            comment: r.comment || "",
+          }))
+        );
+      })
+      .catch(() => setReviews([]));
 
     StorefrontAPI.getProductById(productId)
       .then(async (data) => {
@@ -260,26 +281,27 @@ export default function ProductDetailsPage() {
     }
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewAuthor.trim() || !reviewComment.trim()) {
       toast.error("Please enter your name and review.");
       return;
     }
-    setReviews((prev) => [
-      {
-        id: `rev-${Date.now()}`,
-        author: reviewAuthor.trim(),
+    try {
+      await StorefrontAPI.submitReview({
+        name: reviewAuthor.trim(),
         rating: reviewRating,
-        date: "Just now",
         comment: reviewComment.trim(),
-      },
-      ...prev,
-    ]);
-    setReviewAuthor("");
-    setReviewComment("");
-    setReviewRating(5);
-    toast.success("Thank you for your review!");
+        productId,
+        productName: product?.name,
+      });
+      setReviewAuthor("");
+      setReviewComment("");
+      setReviewRating(5);
+      toast.success("Thank you! Your review will appear once approved by Admin.");
+    } catch {
+      toast.error("Failed to submit review");
+    }
   };
 
   return (

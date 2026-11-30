@@ -383,6 +383,25 @@ export const StorefrontAPI = {
     const res = await api.post(`/orders/${encodeURIComponent(orderId)}/cancel`);
     return res.data?.data || res.data;
   },
+
+  async getReviews(productId?: string) {
+    const res = await api.get("/reviews", {
+      params: productId ? { productId } : undefined,
+    });
+    return res.data?.data || res.data || [];
+  },
+
+  async submitReview(payload: {
+    name: string;
+    role?: string;
+    rating: number;
+    comment: string;
+    productId?: string;
+    productName?: string;
+  }) {
+    const res = await api.post("/reviews", payload);
+    return res.data?.data || res.data;
+  },
 };
 
 export default api;
