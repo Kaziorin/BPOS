@@ -622,11 +622,18 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
 
 function BottomNavLinks({ isDark }: { isDark: boolean }) {
   const pathname = usePathname();
+  const { theme } = useTheme();
 
-  const isHome = pathname === "/";
-  const isShop = pathname === "/products";
-  const isAbout = pathname === "/about";
-  const isContact = pathname === "/contact";
+  const defaultMenus = [
+    { id: "nav-home", label: "Home", href: "/", enabled: true },
+    { id: "nav-shop", label: "Shop", href: "/products", enabled: true },
+    { id: "nav-about", label: "About", href: "/about", enabled: true },
+    { id: "nav-contact", label: "Contact", href: "/contact", enabled: true },
+  ];
+
+  const menuItems = (
+    Array.isArray(theme.navMenus) && theme.navMenus.length > 0 ? theme.navMenus : defaultMenus
+  ).filter((m) => m.enabled !== false && m.label?.trim() && m.href?.trim());
 
   const linkClass = (active: boolean) =>
     `h-11 inline-flex items-center border-b-2 transition-colors text-xs ${
@@ -638,19 +645,12 @@ function BottomNavLinks({ isDark }: { isDark: boolean }) {
     }`;
 
   return (
-    <nav className="flex items-center gap-6">
-      <Link href="/" className={linkClass(isHome)}>
-        Home
-      </Link>
-      <Link href="/products" className={linkClass(isShop)}>
-        Shop
-      </Link>
-      <Link href="/about" className={linkClass(isAbout)}>
-        About
-      </Link>
-      <Link href="/contact" className={linkClass(isContact)}>
-        Contact
-      </Link>
+    <nav className="flex items-center gap-6 overflow-x-auto">
+      {menuItems.map((item) => (
+        <Link key={item.id} href={item.href} className={linkClass(pathname === item.href)}>
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 }

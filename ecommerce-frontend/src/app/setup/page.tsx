@@ -99,6 +99,7 @@ import AppDownloadSection from "@/components/sections/AppDownloadSection";
 import PharmacyUploadSection from "@/components/sections/PharmacyUploadSection";
 import RestaurantMenuSection from "@/components/sections/RestaurantMenuSection";
 import RichTextSection from "@/components/sections/RichTextSection";
+import StoreSectionRenderer from "@/components/sections/StoreSectionRenderer";
 import SidebarCategoryNav from "@/components/layout/SidebarCategoryNav";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -349,6 +350,9 @@ export default function SetupPage() {
   const [config, setConfig] = useState<StoreConfig | null>(null);
 
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
+  const [builderPage, setBuilderPage] = useState<"home" | "shop" | "pages_menus" | "custom_page">("home");
+  const [selectedCustomPageIdx, setSelectedCustomPageIdx] = useState(0);
+  const [editingCustomSlug, setEditingCustomSlug] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -927,10 +931,35 @@ export default function SetupPage() {
       {/* ── Main Workspace: Left Inspector Panel + Center Live Canvas ── */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
         
-        {/* ── LEFT PANEL (Tabs + Reorder List + Detailed Inspector + Library + Styles) ── */}
+        {/* ── LEFT PANEL (Page Switcher + Tabs + Inspector + Shop + Menus & Pages) ── */}
         <aside className="w-80 sm:w-[440px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden shadow-2xl">
           
-          {/* Main 4 Tabs */}
+          {/* Page Switcher */}
+          <div className="p-2 border-b border-slate-800 bg-slate-950/60 grid grid-cols-3 gap-1.5 shrink-0">
+            {(
+              [
+                { id: "home", label: "Home Page" },
+                { id: "shop", label: "Shop Page" },
+                { id: "pages_menus", label: "Menus & Pages" },
+              ] as const
+            ).map((pg) => (
+              <button
+                key={pg.id}
+                type="button"
+                onClick={() => setBuilderPage(pg.id)}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  builderPage === pg.id
+                    ? "bg-orange-600 text-white shadow-xs"
+                    : "bg-slate-900 text-slate-400 hover:text-white border border-slate-800"
+                }`}
+              >
+                {pg.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Main 4 Tabs (Home Page only) */}
+          {builderPage === "home" && (
           <div className="grid grid-cols-4 border-b border-slate-800 text-[11px] font-bold text-slate-400 shrink-0">
             <button
               type="button"
@@ -990,11 +1019,530 @@ export default function SetupPage() {
               }`}
             >
               <Palette className="w-4 h-4" />
-              <span>Theme & Header</span>
+              <span>Theme &amp; Header</span>
             </button>
           </div>
+          )}
 
           {/* Panel Scrollable Body */}
+          {builderPage === "shop" ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <h3 className="text-xs font-black uppercase text-orange-400">
+                  Shop Page Design (/products)
+                </h3>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Page Title</label>
+                  <input
+                    type="text"
+                    value={theme.shopPage?.title ?? "All Products"}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        shopPage: { ...theme.shopPage, title: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Subtitle (optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Browse our complete catalog..."
+                    value={theme.shopPage?.subtitle ?? ""}
+                    onChange={(e) =>
+                      updateLocalAndGlobalTheme({
+                        ...theme,
+                        shopPage: { ...theme.shopPage, subtitle: e.target.value },
+                      })
+                    }
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Grid Columns</label>
+                    <select
+                      value={theme.shopPage?.columns ?? 5}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, columns: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value={2}>2 Columns</option>
+                      <option value={3}>3 Columns</option>
+                      <option value={4}>4 Columns</option>
+                      <option value={5}>5 Columns (Default)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Per Page</label>
+                    <select
+                      value={theme.shopPage?.perPage ?? 15}
+                      onChange={(e) =>
+                        updateLocalAndGlobalTheme({
+                          ...theme,
+                          shopPage: { ...theme.shopPage, perPage: Number(e.target.value) },
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                    >
+                      <option value={12}>12 Products</option>
+                      <option value={15}>15 Products</option>
+                      <option value={20}>20 Products</option>
+                      <option value={24}>24 Products</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  {(
+                    [
+                      { key: "showSidebar", label: "Filter Sidebar" },
+                      { key: "showPriceFilter", label: "Price Range Filter" },
+                      { key: "showBrandFilter", label: "Brand Filter" },
+                      { key: "showSort", label: "Sort Dropdown" },
+                    ] as const
+                  ).map((item) => {
+                    const isOn = theme.shopPage?.[item.key] !== false;
+                    return (
+                      <div key={item.key} className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-slate-300">{item.label}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLocalAndGlobalTheme({
+                              ...theme,
+                              shopPage: { ...theme.shopPage, [item.key]: !isOn },
+                            })
+                          }
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                            isOn
+                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                              : "bg-slate-800 text-slate-400 border border-slate-700"
+                          }`}
+                        >
+                          {isOn ? "ON" : "OFF"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <Link
+                href="/products"
+                target="_blank"
+                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-400 flex items-center justify-center gap-1.5"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Open Live Shop Page</span>
+              </Link>
+            </div>
+          ) : builderPage === "pages_menus" ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {(() => {
+                const defaultMenus = [
+                  { id: "nav-home", label: "Home", href: "/", enabled: true },
+                  { id: "nav-shop", label: "Shop", href: "/products", enabled: true },
+                  { id: "nav-about", label: "About", href: "/about", enabled: true },
+                  { id: "nav-contact", label: "Contact", href: "/contact", enabled: true },
+                ];
+                const menus =
+                  Array.isArray(theme.navMenus) && theme.navMenus.length > 0
+                    ? theme.navMenus
+                    : defaultMenus;
+
+                const openMenuPageDesigner = (menuItem: { label: string; href: string }) => {
+                  const href = (menuItem.href || "").trim();
+                  if (href === "/") {
+                    setBuilderPage("home");
+                    return;
+                  }
+                  if (href === "/products") {
+                    setBuilderPage("shop");
+                    return;
+                  }
+                  const slug =
+                    href
+                      .replace(/^\/p\//, "")
+                      .replace(/^\//, "")
+                      .toLowerCase()
+                      .replace(/[^a-z0-9-]+/g, "-")
+                      .replace(/^-+|-+$/g, "") || `page-${Date.now()}`;
+                  const existingPages = Array.isArray(theme.customPages) ? theme.customPages : [];
+                  const found = existingPages.find((p) => p.slug.toLowerCase() === slug);
+                  if (!found) {
+                    const starterSections: SectionItem[] = [
+                      {
+                        id: `sec-rt-${Date.now()}`,
+                        type: "rich_text",
+                        title: menuItem.label || "Page Title",
+                        subtitle: "Custom page section",
+                        enabled: true,
+                        settings: {
+                          content: `Welcome to ${menuItem.label || "our store"}! Customize this page using the sections below.`,
+                        },
+                      },
+                      {
+                        id: `sec-pg-${Date.now() + 1}`,
+                        type: "product_grid",
+                        title: "Featured Products",
+                        subtitle: "Explore items from our store",
+                        enabled: true,
+                        settings: { columns: 4, limit: 8, showCategoryTabs: false },
+                      },
+                    ];
+                    updateLocalAndGlobalTheme({
+                      ...theme,
+                      navMenus: menus.map((m) =>
+                        m.href === href ? { ...m, href: `/p/${slug}` } : m
+                      ),
+                      customPages: [
+                        ...existingPages,
+                        {
+                          id: `pg-${Date.now()}`,
+                          title: menuItem.label || slug,
+                          slug,
+                          subtitle: "",
+                          content: "",
+                          published: true,
+                          sections: starterSections,
+                        },
+                      ],
+                    });
+                  } else if (!found.sections || found.sections.length === 0) {
+                    const starterSections: SectionItem[] = [
+                      {
+                        id: `sec-rt-${Date.now()}`,
+                        type: "rich_text",
+                        title: found.title || menuItem.label,
+                        subtitle: found.subtitle || "",
+                        enabled: true,
+                        settings: {
+                          content: found.content || `Welcome to ${found.title || menuItem.label}!`,
+                        },
+                      },
+                    ];
+                    updateLocalAndGlobalTheme({
+                      ...theme,
+                      customPages: existingPages.map((p) =>
+                        p.slug.toLowerCase() === slug ? { ...p, sections: starterSections } : p
+                      ),
+                    });
+                  }
+                  setEditingCustomSlug(slug);
+                  setBuilderPage("custom_page");
+                };
+
+                return (
+                  <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-black uppercase text-orange-400">
+                        Header Menus ({menus.length})
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const idx = menus.length + 1;
+                          const slug = `custom-page-${idx}`;
+                          const existingPages = Array.isArray(theme.customPages) ? theme.customPages : [];
+                          updateLocalAndGlobalTheme({
+                            ...theme,
+                            navMenus: [
+                              ...menus,
+                              { id: `nav-${Date.now()}`, label: `New Menu ${idx}`, href: `/p/${slug}`, enabled: true },
+                            ],
+                            customPages: [
+                              ...existingPages,
+                              {
+                                id: `pg-${Date.now()}`,
+                                title: `New Menu ${idx}`,
+                                slug,
+                                subtitle: "",
+                                content: "",
+                                published: true,
+                                sections: [
+                                  {
+                                    id: `sec-rt-${Date.now()}`,
+                                    type: "rich_text",
+                                    title: `New Menu ${idx}`,
+                                    subtitle: "Customize this page",
+                                    enabled: true,
+                                    settings: { content: "Add your content or products here." },
+                                  },
+                                ],
+                              },
+                            ],
+                          });
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" /> Add Menu
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                      {menus.map((m, idx) => (
+                        <div key={m.id || idx} className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <input
+                              type="text"
+                              placeholder="Menu Label"
+                              value={m.label}
+                              onChange={(e) => {
+                                const next = menus.map((item, i) =>
+                                  i === idx ? { ...item, label: e.target.value } : item
+                                );
+                                updateLocalAndGlobalTheme({ ...theme, navMenus: next });
+                              }}
+                              className="flex-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white font-semibold"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = menus.map((item, i) =>
+                                  i === idx ? { ...item, enabled: item.enabled === false ? true : false } : item
+                                );
+                                updateLocalAndGlobalTheme({ ...theme, navMenus: next });
+                              }}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                                m.enabled !== false
+                                  ? "bg-emerald-500/20 text-emerald-400"
+                                  : "bg-slate-800 text-slate-400"
+                              }`}
+                            >
+                              {m.enabled !== false ? "ON" : "OFF"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = menus.filter((_, i) => i !== idx);
+                                updateLocalAndGlobalTheme({ ...theme, navMenus: next });
+                              }}
+                              className="p-1 text-rose-400 hover:bg-rose-950 rounded cursor-pointer"
+                              title="Delete Menu"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              placeholder="Link URL (e.g. /p/offers or /products)"
+                              value={m.href}
+                              onChange={(e) => {
+                                const next = menus.map((item, i) =>
+                                  i === idx ? { ...item, href: e.target.value } : item
+                                );
+                                updateLocalAndGlobalTheme({ ...theme, navMenus: next });
+                              }}
+                              className="flex-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-sky-300 font-mono"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => openMenuPageDesigner(m)}
+                              className="px-2.5 py-1 rounded-lg bg-orange-600/20 hover:bg-orange-600/30 border border-orange-500/30 text-orange-300 text-[10px] font-bold shrink-0 cursor-pointer"
+                            >
+                              Design Page
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{isSaving ? "Saving..." : "Save Menus & Pages"}</span>
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : builderPage === "custom_page" && editingCustomSlug ? (
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {(() => {
+                const pages = Array.isArray(theme.customPages) ? theme.customPages : [];
+                const activePg = pages.find((p) => p.slug.toLowerCase() === editingCustomSlug.toLowerCase());
+                const pgSections = Array.isArray(activePg?.sections) ? activePg.sections : [];
+                const updatePageSections = (nextSections: SectionItem[]) => {
+                  updateLocalAndGlobalTheme({
+                    ...theme,
+                    customPages: pages.map((p) =>
+                      p.slug.toLowerCase() === editingCustomSlug.toLowerCase()
+                        ? { ...p, sections: nextSections }
+                        : p
+                    ),
+                  });
+                };
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setBuilderPage("pages_menus")}
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>Back to Menus</span>
+                      </button>
+                      <span className="text-[11px] font-mono text-sky-400 truncate">
+                        /p/{editingCustomSlug}
+                      </span>
+                    </div>
+
+                    {/* Add Section to this Menu Page */}
+                    <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+                      <span className="text-[10px] font-black uppercase text-sky-400 block">
+                        Add Section to Page
+                      </span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(
+                          [
+                            { type: "rich_text", label: "+ Text Block" },
+                            { type: "product_grid", label: "+ Product Grid" },
+                            { type: "hero_slider", label: "+ Hero Banner" },
+                            { type: "category_showcase", label: "+ Categories" },
+                            { type: "promotions_section", label: "+ Promotions" },
+                            { type: "testimonials", label: "+ Reviews" },
+                          ] as const
+                        ).map((opt) => (
+                          <button
+                            key={opt.type}
+                            type="button"
+                            onClick={() => {
+                              const newSec: SectionItem = {
+                                id: `sec-${opt.type}-${Date.now()}`,
+                                type: opt.type,
+                                title: opt.label.replace("+ ", ""),
+                                subtitle: "Customize this section",
+                                enabled: true,
+                                settings:
+                                  opt.type === "rich_text"
+                                    ? { content: "Write your custom content here..." }
+                                    : opt.type === "product_grid"
+                                    ? { columns: 4, limit: 8, showCategoryTabs: false }
+                                    : {},
+                              };
+                              updatePageSections([...pgSections, newSec]);
+                            }}
+                            className="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-semibold text-slate-200 text-left cursor-pointer"
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Existing Sections on this Menu Page */}
+                    <div className="space-y-2.5">
+                      {pgSections.map((sec, idx) => (
+                        <div key={sec.id} className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-black uppercase text-orange-400">
+                              {sec.type.replace(/_/g, " ")}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updatePageSections(
+                                    pgSections.map((s, i) =>
+                                      i === idx ? { ...s, enabled: !s.enabled } : s
+                                    )
+                                  )
+                                }
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer ${
+                                  sec.enabled !== false
+                                    ? "bg-emerald-500/20 text-emerald-400"
+                                    : "bg-slate-800 text-slate-400"
+                                }`}
+                              >
+                                {sec.enabled !== false ? "ON" : "OFF"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updatePageSections(pgSections.filter((_, i) => i !== idx))
+                                }
+                                className="p-1 text-rose-400 hover:bg-rose-950 rounded cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <input
+                            type="text"
+                            placeholder="Section Title"
+                            value={sec.title || ""}
+                            onChange={(e) =>
+                              updatePageSections(
+                                pgSections.map((s, i) =>
+                                  i === idx ? { ...s, title: e.target.value } : s
+                                )
+                              )
+                            }
+                            className="w-full px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Subtitle"
+                            value={sec.subtitle || ""}
+                            onChange={(e) =>
+                              updatePageSections(
+                                pgSections.map((s, i) =>
+                                  i === idx ? { ...s, subtitle: e.target.value } : s
+                                )
+                              )
+                            }
+                            className="w-full px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300"
+                          />
+                          {sec.type === "rich_text" && (
+                            <textarea
+                              rows={3}
+                              placeholder="Text content..."
+                              value={sec.settings?.content || ""}
+                              onChange={(e) =>
+                                updatePageSections(
+                                  pgSections.map((s, i) =>
+                                    i === idx
+                                      ? { ...s, settings: { ...s.settings, content: e.target.value } }
+                                      : s
+                                  )
+                                )
+                              }
+                              className="w-full px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-200 resize-none"
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{isSaving ? "Saving..." : "Save & Publish Page"}</span>
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : (
           <div ref={sidebarScrollRef} className="flex-1 overflow-y-auto p-4 space-y-5">
             
             {/* ════ TAB 1: SECTIONS LIST OR SINGLE SECTION DEDICATED EDITOR ════ */}
@@ -3050,6 +3598,7 @@ export default function SetupPage() {
             )}
 
           </div>
+          )}
         </aside>
 
         {/* ── CENTER / RIGHT LIVE CANVAS PREVIEW ── */}
@@ -3062,11 +3611,100 @@ export default function SetupPage() {
                 : viewport === "tablet"
                 ? "max-w-[768px] my-4 border-slate-700 ring-8 ring-slate-800"
                 : "max-w-[1720px] 2xl:max-w-[1800px] border-slate-800"
-            } ${theme.isDarkMode ? "bg-zinc-950 text-white" : "bg-white text-slate-900"}`}
+            } ${theme.isDarkMode ? "bg-zinc-950 text-white" : "bg-[#FAF8F5] text-slate-900"}`}
           >
             {/* Live Navbar Preview */}
             <Navbar isDarkMode={theme.isDarkMode} />
 
+            {builderPage === "shop" ? (
+              <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-6">
+                {theme.shopPage?.showSidebar !== false && (
+                  <div className="hidden md:block w-56 shrink-0 bg-white rounded-2xl border border-orange-200/80 p-4 space-y-4 h-fit">
+                    <div className="text-xs font-bold text-stone-800 border-b border-orange-100 pb-2">Filters</div>
+                    <div className="space-y-1.5 text-xs text-stone-600">
+                      <p className="font-semibold text-stone-800">Categories</p>
+                      {categories.slice(0, 5).map((c) => (
+                        <div key={c.id} className="truncate">{c.name}</div>
+                      ))}
+                    </div>
+                    {theme.shopPage?.showPriceFilter !== false && (
+                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">Price Range (Min – Max)</div>
+                    )}
+                    {theme.shopPage?.showBrandFilter !== false && (
+                      <div className="pt-2 border-t border-orange-100 text-xs text-stone-500">Brands Filter</div>
+                    )}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0 space-y-4">
+                  <div className="flex items-center justify-between border-b border-orange-200/70 pb-3">
+                    <div>
+                      <h1 className="text-lg font-bold text-orange-600">
+                        {theme.shopPage?.title || "All Products"}
+                      </h1>
+                      {theme.shopPage?.subtitle && (
+                        <p className="text-xs text-stone-500 mt-0.5">{theme.shopPage.subtitle}</p>
+                      )}
+                    </div>
+                    {theme.shopPage?.showSort !== false && (
+                      <div className="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-xs text-stone-700">
+                        Sort: Newest
+                      </div>
+                    )}
+                  </div>
+                  <div
+                    className={`grid gap-3.5 ${
+                      theme.shopPage?.columns === 2
+                        ? "grid-cols-2"
+                        : theme.shopPage?.columns === 3
+                        ? "grid-cols-2 sm:grid-cols-3"
+                        : theme.shopPage?.columns === 4
+                        ? "grid-cols-2 sm:grid-cols-4"
+                        : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+                    }`}
+                  >
+                    {products.slice(0, theme.shopPage?.perPage || 10).map((p) => (
+                      <div key={p.id} className="bg-white rounded-xl border border-orange-200/80 p-3 space-y-2">
+                        <div className="h-28 rounded-lg bg-[#FAF5EE] overflow-hidden">
+                          {p.imageUrl && (
+                            <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                          )}
+                        </div>
+                        <p className="text-xs font-semibold text-stone-800 truncate">{p.name}</p>
+                        <p className="text-xs font-bold text-orange-600">৳{Number(p.sellingPrice || 0).toLocaleString()}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : builderPage === "custom_page" && editingCustomSlug ? (
+              (() => {
+                const pages = Array.isArray(theme.customPages) ? theme.customPages : [];
+                const activePg = pages.find((p) => p.slug.toLowerCase() === editingCustomSlug.toLowerCase());
+                const pgSections = (activePg?.sections || []).filter((s) => s.enabled !== false);
+                return pgSections.length > 0 ? (
+                  <div className="space-y-4">
+                    {pgSections.map((sec) => (
+                      <StoreSectionRenderer
+                        key={sec.id}
+                        sec={sec}
+                        products={products}
+                        categories={categories}
+                        isDarkMode={theme.isDarkMode}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-16 text-center text-xs text-stone-500">
+                    Add sections on the left to design <strong>/p/{editingCustomSlug}</strong>.
+                  </div>
+                );
+              })()
+            ) : builderPage === "pages_menus" ? (
+              <div className="py-16 text-center text-xs text-stone-500">
+                Header menus preview is shown above. Click <strong>Design Page</strong> on any menu item to design its page.
+              </div>
+            ) : (
+            <>
             {/* Sections Canvas */}
             {theme.headerStyle === "sidebar_integrated" ? (
               <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex gap-6">
@@ -3261,6 +3899,8 @@ export default function SetupPage() {
 
             {/* Footer */}
             <Footer />
+            </>
+            )}
           </div>
         </main>
 

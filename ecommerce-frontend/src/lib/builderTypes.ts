@@ -70,6 +70,33 @@ export interface ThemeConfig {
   // WhatsApp Quick Order
   whatsappOrderEnabled?: boolean;
   whatsappOrderPhone?: string;
+  // Shop Page Design
+  shopPage?: {
+    title?: string;
+    subtitle?: string;
+    columns?: number;
+    perPage?: number;
+    showSidebar?: boolean;
+    showPriceFilter?: boolean;
+    showBrandFilter?: boolean;
+    showSort?: boolean;
+  };
+  // Dynamic Header Menus & Custom Pages
+  navMenus?: Array<{
+    id: string;
+    label: string;
+    href: string;
+    enabled: boolean;
+  }>;
+  customPages?: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    subtitle?: string;
+    content: string;
+    published: boolean;
+    sections?: SectionItem[];
+  }>;
   sections: SectionItem[];
 }
 

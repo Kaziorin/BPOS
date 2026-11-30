@@ -18,6 +18,7 @@ import {
 import { StorefrontAPI, ProductItem, CategoryItem } from "@/lib/api";
 import DynamicProductCard from "@/components/products/DynamicProductCard";
 import { useStoreConfig } from "@/context/StoreConfigContext";
+import { useTheme } from "@/context/ThemeContext";
 
 const PAGE_LIMIT = 15;
 
@@ -47,6 +48,23 @@ function ProductsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { storeName } = useStoreConfig();
+  const { theme } = useTheme();
+
+  const shopCfg = theme.shopPage || {};
+  const pageLimit = Number(shopCfg.perPage) || PAGE_LIMIT;
+  const gridCols = Number(shopCfg.columns) || 5;
+  const showSidebar = shopCfg.showSidebar !== false;
+  const showPriceFilter = shopCfg.showPriceFilter !== false;
+  const showBrandFilter = shopCfg.showBrandFilter !== false;
+  const showSort = shopCfg.showSort !== false;
+  const gridColsClass =
+    gridCols === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : gridCols === 3
+      ? "grid-cols-2 sm:grid-cols-3"
+      : gridCols === 4
+      ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -110,7 +128,7 @@ function ProductsContent() {
           inStock: inStockOnly || undefined,
           sort,
           page,
-          limit: PAGE_LIMIT,
+          limit: pageLimit,
         });
 
         setProducts(res.items || []);
@@ -124,7 +142,7 @@ function ProductsContent() {
     }
 
     fetchProducts();
-  }, [search, selectedCategory, selectedBrand, appliedMinPrice, appliedMaxPrice, sort, inStockOnly, page]);
+  }, [search, selectedCategory, selectedBrand, appliedMinPrice, appliedMaxPrice, sort, inStockOnly, page, pageLimit]);
 
   const applyPriceRange = (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,6 +281,7 @@ function ProductsContent() {
       </div>
 
       {/* Price Range Group */}
+      {showPriceFilter && (
       <div className="border-t border-orange-100 pt-3.5">
         <button
           type="button"
@@ -306,9 +325,10 @@ function ProductsContent() {
           </form>
         )}
       </div>
+      )}
 
       {/* Brands Group */}
-      {brands.length > 0 && (
+      {showBrandFilter && brands.length > 0 && (
         <div className="border-t border-orange-100 pt-3.5">
           <button
             type="button"
@@ -401,6 +421,7 @@ function ProductsContent() {
           </div>
 
           {/* Slim Desktop Filter Sidebar (~255px) */}
+          {showSidebar && (
           <aside className="hidden lg:block w-[255px] xl:w-[265px] shrink-0">
             <div className="bg-white rounded-2xl border border-orange-200/80 shadow-[0_2px_10px_-4px_rgba(234,88,12,0.06)] p-4 sticky top-24">
               <div className="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-orange-100">
@@ -423,17 +444,26 @@ function ProductsContent() {
               {renderFiltersPanel()}
             </div>
           </aside>
+          )}
 
           {/* Right Main Catalog Area */}
           <div className="flex-1 min-w-0 w-full space-y-5">
             {/* Top Bar: Clean Header + Sort Dropdown */}
             <div className="pb-4 border-b border-orange-200/70 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight !text-orange-600">
-                  {headingTitle}
-                </h1>
+                <div>
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight !text-orange-600">
+                    {!selectedCategory && !selectedBrand && !search && shopCfg.title
+                      ? shopCfg.title
+                      : headingTitle}
+                  </h1>
+                  {shopCfg.subtitle && (
+                    <p className="text-xs !text-stone-500 mt-0.5">{shopCfg.subtitle}</p>
+                  )}
+                </div>
 
                 {/* Custom Sort Dropdown */}
+                {showSort && (
                 <div className="relative self-start sm:self-auto">
                   <button
                     type="button"
@@ -485,6 +515,7 @@ function ProductsContent() {
                     </>
                   )}
                 </div>
+                )}
               </div>
 
               {/* Active Filter Chips */}
@@ -580,7 +611,7 @@ function ProductsContent() {
 
             {/* Product Grid */}
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+              <div className={`grid ${gridColsClass} gap-3.5`}>
                 {Array.from({ length: 10 }, (_, i) => (
                   <div key={i} className="h-[310px] bg-orange-100/50 animate-pulse rounded-xl" />
                 ))}
@@ -604,7 +635,7 @@ function ProductsContent() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+                <div className={`grid ${gridColsClass} gap-3.5`}>
                   {products.map((product) => (
                     <DynamicProductCard key={product.id} product={product} />
                   ))}
