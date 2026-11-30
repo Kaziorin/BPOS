@@ -2366,7 +2366,7 @@ async def get_admin_reports(
     """Comprehensive e-commerce reports scoped to the active tenant."""
     active_tenant = user.tenantId or tenantId
 
-    where_clauses = ["so.tenantId = :t", "so.orderNo LIKE 'WEB-%'"]
+    where_clauses = ["so.tenantId = :t", "so.source = 'WEBSITE'"]
     params: dict = {"t": active_tenant}
 
     if fromDate and fromDate.strip():
