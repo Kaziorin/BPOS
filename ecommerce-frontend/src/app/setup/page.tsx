@@ -1236,7 +1236,10 @@ export default function SetupPage() {
                             <label className="block text-[11px] font-bold text-slate-400 mb-1">Hero Banner Image URL</label>
                             <input
                               type="text"
-                              value={selectedSection.settings?.heroImage || ""}
+                              value={
+                                selectedSection.settings?.heroImage ??
+                                "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=80"
+                              }
                               onChange={(e) => handleUpdateSelected("settings.heroImage", e.target.value)}
                               placeholder="https://..."
                               className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono"
@@ -1432,32 +1435,176 @@ export default function SetupPage() {
                           </div>
 
                           <div className="pt-2 border-t border-slate-800/60 space-y-2">
-                            <span className="text-[10px] font-black uppercase text-amber-400 block">
-                              Side Deal Card
+                            <span className="text-[10px] font-black uppercase text-orange-400 block">
+                              Top-Right Coupon Card
                             </span>
                             <div className="grid grid-cols-2 gap-2">
                               <input
                                 type="text"
-                                placeholder="Side Title"
-                                value={selectedSection.settings?.sideDealTitle || ""}
+                                placeholder="Badge (e.g. Special Offer)"
+                                value={selectedSection.settings?.offerBadge ?? "Special Offer"}
+                                onChange={(e) => handleUpdateSelected("settings.offerBadge", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Coupon Code (e.g. SHOP2026)"
+                                value={selectedSection.settings?.couponCode ?? "SHOP2026"}
+                                onChange={(e) => handleUpdateSelected("settings.couponCode", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono uppercase"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="Card Title (e.g. Weekend Flash Sale)"
+                              value={selectedSection.settings?.offerTitle ?? "Weekend Flash Sale"}
+                              onChange={(e) => handleUpdateSelected("settings.offerTitle", e.target.value)}
+                              className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              placeholder="Subtitle (e.g. Instant discount at checkout)"
+                              value={selectedSection.settings?.offerSubtitle ?? "Instant discount at checkout"}
+                              onChange={(e) => handleUpdateSelected("settings.offerSubtitle", e.target.value)}
+                              className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                            />
+                            <div className="grid grid-cols-3 gap-2">
+                              <input
+                                type="text"
+                                placeholder="Label (Up to)"
+                                value={selectedSection.settings?.discountLabel ?? "Up to"}
+                                onChange={(e) => handleUpdateSelected("settings.discountLabel", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Value (60%)"
+                                value={selectedSection.settings?.discountValue ?? "60%"}
+                                onChange={(e) => handleUpdateSelected("settings.discountValue", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-bold"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Suffix (OFF)"
+                                value={selectedSection.settings?.discountSuffix ?? "OFF"}
+                                onChange={(e) => handleUpdateSelected("settings.discountSuffix", e.target.value)}
+                                className="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                placeholder="Button Text (Shop deals)"
+                                value={selectedSection.settings?.offerCta ?? "Shop deals"}
+                                onChange={(e) => handleUpdateSelected("settings.offerCta", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Button Link (/products)"
+                                value={selectedSection.settings?.offerLink ?? "/products?sort=newest"}
+                                onChange={(e) => handleUpdateSelected("settings.offerLink", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="pt-2 border-t border-slate-800/60 space-y-2">
+                            <span className="text-[10px] font-black uppercase text-amber-400 block">
+                              Bottom-Right Deal Card &amp; Timer
+                            </span>
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                placeholder="Side Title (Flash Deal)"
+                                value={selectedSection.settings?.sideDealTitle ?? "Flash Deal"}
                                 onChange={(e) => handleUpdateSelected("settings.sideDealTitle", e.target.value)}
                                 className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
                               />
                               <input
                                 type="text"
-                                placeholder="Discount Badge (e.g. 50% OFF)"
-                                value={selectedSection.settings?.sideDealBadge || ""}
+                                placeholder="Discount Badge (Up to 70% off)"
+                                value={selectedSection.settings?.sideDealBadge ?? "Up to 70% off"}
                                 onChange={(e) => handleUpdateSelected("settings.sideDealBadge", e.target.value)}
                                 className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
                               />
                             </div>
                             <input
                               type="text"
+                              placeholder="Subtitle (Limited-time bestsellers)"
+                              value={selectedSection.settings?.sideDealSubtitle ?? "Limited-time bestsellers"}
+                              onChange={(e) => handleUpdateSelected("settings.sideDealSubtitle", e.target.value)}
+                              className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[10px] text-slate-400 mb-0.5">Timer Hours</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  placeholder="8"
+                                  value={selectedSection.settings?.timerHours ?? "8"}
+                                  onChange={(e) => {
+                                    const h = Math.max(0, Number(e.target.value) || 0);
+                                    const m = Math.min(59, Math.max(0, Number(selectedSection.settings?.timerMinutes ?? 59) || 0));
+                                    const endsAt = new Date(Date.now() + (h * 3600 + m * 60) * 1000).toISOString();
+                                    handleUpdateSelected("settings", {
+                                      ...selectedSection.settings,
+                                      timerHours: e.target.value,
+                                      timerEndsAt: endsAt,
+                                    });
+                                  }}
+                                  className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] text-slate-400 mb-0.5">Timer Minutes</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={59}
+                                  placeholder="59"
+                                  value={selectedSection.settings?.timerMinutes ?? "59"}
+                                  onChange={(e) => {
+                                    const h = Math.max(0, Number(selectedSection.settings?.timerHours ?? 8) || 0);
+                                    const m = Math.min(59, Math.max(0, Number(e.target.value) || 0));
+                                    const endsAt = new Date(Date.now() + (h * 3600 + m * 60) * 1000).toISOString();
+                                    handleUpdateSelected("settings", {
+                                      ...selectedSection.settings,
+                                      timerMinutes: e.target.value,
+                                      timerEndsAt: endsAt,
+                                    });
+                                  }}
+                                  className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                                />
+                              </div>
+                            </div>
+                            <input
+                              type="text"
                               placeholder="Side Deal Image URL"
-                              value={selectedSection.settings?.sideDealImage || ""}
+                              value={
+                                selectedSection.settings?.sideDealImage ??
+                                "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&auto=format&fit=crop&q=80"
+                              }
                               onChange={(e) => handleUpdateSelected("settings.sideDealImage", e.target.value)}
                               className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono"
                             />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                placeholder="Button Text (Browse collection)"
+                                value={selectedSection.settings?.sideDealCta ?? "Browse collection"}
+                                onChange={(e) => handleUpdateSelected("settings.sideDealCta", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+                              />
+                              <input
+                                type="text"
+                                placeholder="Button Link (/products)"
+                                value={selectedSection.settings?.sideDealLink ?? "/products"}
+                                onChange={(e) => handleUpdateSelected("settings.sideDealLink", e.target.value)}
+                                className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono"
+                              />
+                            </div>
                           </div>
                         </div>
                       )}

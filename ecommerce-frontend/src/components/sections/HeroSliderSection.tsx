@@ -86,28 +86,65 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
   const [isPaused, setIsPaused] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
-  const initialFlashHours = Number(flashSaleSection?.settings?.hoursLeft) || 8;
-  const [flashTimeLeft, setFlashTimeLeft] = useState({
-    hours: initialFlashHours,
-    minutes: 59,
-    seconds: 9,
-  });
+  const initialFlashHours =
+    settings?.timerHours !== undefined && settings?.timerHours !== ""
+      ? Math.max(0, Number(settings.timerHours) || 0)
+      : Number(flashSaleSection?.settings?.hoursLeft) || 8;
+  const initialFlashMinutes =
+    settings?.timerMinutes !== undefined && settings?.timerMinutes !== ""
+      ? Math.min(59, Math.max(0, Number(settings.timerMinutes) || 0))
+      : 59;
+
+  const timerEndsAtMs = settings?.timerEndsAt ? new Date(settings.timerEndsAt).getTime() : NaN;
+  const hasValidEndsAt = !Number.isNaN(timerEndsAtMs);
+
+  const computeRemaining = () => {
+    if (hasValidEndsAt) {
+      const diffSec = Math.max(0, Math.floor((timerEndsAtMs - Date.now()) / 1000));
+      return {
+        hours: Math.floor(diffSec / 3600),
+        minutes: Math.floor((diffSec % 3600) / 60),
+        seconds: diffSec % 60,
+        expired: diffSec <= 0,
+      };
+    }
+    return {
+      hours: initialFlashHours,
+      minutes: initialFlashMinutes,
+      seconds: initialFlashHours === 0 && initialFlashMinutes === 0 ? 0 : 59,
+      expired: initialFlashHours === 0 && initialFlashMinutes === 0,
+    };
+  };
+
+  const [flashTimeLeft, setFlashTimeLeft] = useState(computeRemaining);
+
+  useEffect(() => {
+    setFlashTimeLeft(computeRemaining());
+  }, [settings?.timerEndsAt, initialFlashHours, initialFlashMinutes]);
 
   useEffect(() => {
     const countdown = setInterval(() => {
+      if (hasValidEndsAt) {
+        setFlashTimeLeft(computeRemaining());
+        return;
+      }
       setFlashTimeLeft((prev) => {
+        if (prev.expired) return prev;
         if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return { hours: initialFlashHours, minutes: 59, seconds: 59 };
+        if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
+        if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
+        return { hours: 0, minutes: 0, seconds: 0, expired: true };
       });
     }, 1000);
     return () => clearInterval(countdown);
-  }, [initialFlashHours]);
+  }, [settings?.timerEndsAt, initialFlashHours, initialFlashMinutes]);
 
+  const isOfferExpired = flashTimeLeft.expired;
+
+  const couponCode = settings?.couponCode || "SHOP2026";
   const handleCopyCode = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("SHOP2026").catch(() => {});
+      navigator.clipboard.writeText(couponCode).catch(() => {});
     }
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
@@ -134,10 +171,17 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
     );
   };
 
-  const offerBadge = noticeSection?.badge || "Special Offer";
-  const offerTitle = "Weekend Flash Sale";
-  const offerLink = noticeSection?.settings?.ctaLink || "/products?sort=newest";
-  const offerCta = noticeSection?.settings?.ctaText || "Shop deals";
+  const offerBadge = settings?.offerBadge || noticeSection?.badge || "Special Offer";
+  const offerTitle = settings?.offerTitle || "Weekend Flash Sale";
+  const offerSubtitle = settings?.offerSubtitle || "Instant discount at checkout";
+  const offerLink = settings?.offerLink || noticeSection?.settings?.ctaLink || "/products?sort=newest";
+  const offerCta = settings?.offerCta || noticeSection?.settings?.ctaText || "Shop deals";
+  const discountLabel = settings?.discountLabel || "Up to";
+  const discountValue = settings?.discountValue || "60%";
+  const discountSuffix = settings?.discountSuffix || "OFF";
+  const sideDealSubtitle = settings?.sideDealSubtitle || "Limited-time bestsellers";
+  const sideDealCta = settings?.sideDealCta || "Browse collection";
+  const sideDealLink = settings?.sideDealLink || "/products";
 
   return (
     <section className="relative overflow-hidden py-4 sm:py-6">
@@ -307,7 +351,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                     isDarkMode ? "!text-zinc-400" : "!text-stone-600"
                   }`}
                 >
-                  Instant discount at checkout
+                  {offerSubtitle}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2 mt-3.5">
@@ -323,7 +367,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                         : "bg-white border-orange-300 !text-stone-900 shadow-xs hover:border-orange-600 hover:!text-orange-600"
                     }`}
                   >
-                    <span>{copiedCode ? "Copied!" : "SHOP2026"}</span>
+                    <span>{copiedCode ? "Copied!" : couponCode}</span>
                     {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3 h-3 opacity-65" />}
                   </button>
 
@@ -344,13 +388,13 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                   className="pointer-events-none absolute -top-4 -right-4 w-12 h-12 rounded-full bg-white/15"
                 />
                 <span className="text-[10px] font-semibold tracking-widest uppercase text-orange-100 leading-none">
-                  Up to
+                  {discountLabel}
                 </span>
                 <span className="text-[28px] font-bold leading-none tracking-tight tabular-nums my-1 !text-white">
-                  60%
+                  {discountValue}
                 </span>
                 <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-orange-100 leading-none">
-                  OFF
+                  {discountSuffix}
                 </span>
               </div>
             </div>
@@ -379,20 +423,26 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
 
               {/* Top Row: Discount Pill & Unified Live Countdown Timer */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-600 !text-white text-xs font-semibold shadow-md">
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full !text-white text-xs font-semibold shadow-md ${isOfferExpired ? "bg-stone-600" : "bg-orange-600"}`}>
                   <Zap className="w-3.5 h-3.5 fill-current" />
-                  <span>{sideDealBadge}</span>
+                  <span>{isOfferExpired ? "Offer Ended" : sideDealBadge}</span>
                 </span>
 
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-950/85 backdrop-blur-md border border-white/20 shadow-md">
                   <Clock className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-                  <span className="font-mono text-xs sm:text-sm font-bold tabular-nums tracking-wide !text-white">
-                    {String(flashTimeLeft.hours).padStart(2, "0")}h
-                    <span className="text-orange-400 mx-1">:</span>
-                    {String(flashTimeLeft.minutes).padStart(2, "0")}m
-                    <span className="text-orange-400 mx-1">:</span>
-                    {String(flashTimeLeft.seconds).padStart(2, "0")}s
-                  </span>
+                  {isOfferExpired ? (
+                    <span className="font-mono text-xs sm:text-sm font-bold tracking-wide !text-rose-300">
+                      00h : 00m : 00s (Ended)
+                    </span>
+                  ) : (
+                    <span className="font-mono text-xs sm:text-sm font-bold tabular-nums tracking-wide !text-white">
+                      {String(flashTimeLeft.hours).padStart(2, "0")}h
+                      <span className="text-orange-400 mx-1">:</span>
+                      {String(flashTimeLeft.minutes).padStart(2, "0")}m
+                      <span className="text-orange-400 mx-1">:</span>
+                      {String(flashTimeLeft.seconds).padStart(2, "0")}s
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -403,17 +453,23 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                     {renderTwoToneTitle(sideDealTitle, 1, "text-orange-400")}
                   </h3>
                   <p className="mt-1 text-xs font-medium !text-stone-200">
-                    Limited-time bestsellers
+                    {sideDealSubtitle}
                   </p>
                 </div>
 
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 !text-white text-xs font-semibold shadow-sm transition-colors shrink-0"
-                >
-                  <span>Browse collection</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                {!isOfferExpired ? (
+                  <Link
+                    href={sideDealLink}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 !text-white text-xs font-semibold shadow-sm transition-colors shrink-0"
+                  >
+                    <span>{sideDealCta}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-stone-700/80 !text-stone-300 text-xs font-semibold shrink-0 cursor-not-allowed">
+                    Offer Expired
+                  </span>
+                )}
               </div>
             </div>
           </div>
