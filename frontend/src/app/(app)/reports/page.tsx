@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import {
   BarChart3,
   TrendingUp,
@@ -58,6 +59,7 @@ const currencyShort = (v: any) =>
   `৳${(Number(v) || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
 
 export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -477,7 +479,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                     className="bg-white/15 text-white border-white/30 hover:bg-white/25 rounded-sm"
                   >
                     <Save size={14} />
-                    <span>Save View</span>
+                    <span>{t("reports.saveView")}</span>
                   </CustomButton>
 
                   <CustomButton
@@ -486,7 +488,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                     className="bg-white text-sky-700 hover:bg-brand-50/50 shadow-2xs font-semibold rounded-sm"
                   >
                     <Download size={14} />
-                    <span>Export CSV</span>
+                    <span>{t("reports.exportCsv")}</span>
                   </CustomButton>
                 </div>
               </div>
@@ -502,7 +504,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {/* From Date */}
             <div className="flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 shadow-2xs hover:border-brand-primary transition-colors">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">From:</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("reports.dateFrom")}</span>
               <input
                 type="date"
                 value={startDate}
@@ -513,7 +515,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
 
             {/* To Date */}
             <div className="flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 py-1.5 shadow-2xs hover:border-brand-primary transition-colors">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">To:</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{t("reports.dateTo")}</span>
               <input
                 type="date"
                 value={endDate}
@@ -531,20 +533,20 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                   setEndDate("");
                 }}
                 className="inline-flex items-center gap-1 rounded-sm border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition"
-                title="Clear selected dates"
+                title={t("reports.clearDate")}
               >
                 <X size={13} />
-                <span>Clear Date</span>
+                <span>{t("reports.clearDate")}</span>
               </button>
             )}
 
             {/* Quick Date Presets */}
             <div className="flex items-center gap-1 border-l border-slate-200 pl-2">
               {[
-                { label: "Today", val: "today" },
-                { label: "This Week", val: "this_week" },
-                { label: "This Month", val: "this_month" },
-                { label: "All Time", val: "clear" },
+                { label: t("reports.today"), val: "today" },
+                { label: t("reports.thisWeek"), val: "this_week" },
+                { label: t("reports.thisMonth"), val: "this_month" },
+                { label: t("reports.allTime"), val: "clear" },
               ].map((p) => {
                 const isActive =
                   p.val === "clear"

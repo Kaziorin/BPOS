@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Lock, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -18,6 +19,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, subscription, loading } = useAuth();
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -60,24 +62,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Lock size={24} />
       </div>
       <h2 className="text-lg font-extrabold text-slate-800">
-        Access Restricted for Current Plan / Vertical
+        {t("access.restrictedTitle")}
       </h2>
       <p className="mt-1.5 max-w-md text-xs text-slate-600 leading-relaxed">
-        {accessCheck.reason || "This feature is not included in your current subscription tier or business type."}
+        {accessCheck.reason || t("access.restrictedFallback")}
       </p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
         <Link
           href={primaryTerminal}
           className="inline-flex items-center gap-1.5 rounded-sm bg-brand-primary px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark transition"
         >
-          <span>Open My POS Terminal</span>
+          <span>{t("access.openMyPos")}</span>
           <ArrowRight size={13} />
         </Link>
         <Link
           href="/settings?tab=subscription"
           className="inline-flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
         >
-          <span>View My Subscription</span>
+          <span>{t("access.viewSubscription")}</span>
         </Link>
       </div>
     </div>

@@ -30,6 +30,7 @@ import {
   getAccessiblePosTerminals,
   getTenantEntitlementContext,
 } from "@/lib/pos-terminals";
+import { LanguageToggle, useI18n } from "@/lib/i18n";
 
 export function Header() {
   const { user, subscription, logout } = useAuth();
@@ -78,6 +79,7 @@ export function Header() {
   const desktopMenuRef = useRef<HTMLDivElement>(null);
   const entCtx = getTenantEntitlementContext(user, subscription);
   const accessibleTerminals = getAccessiblePosTerminals(user, subscription);
+  const { t } = useI18n();
   const canAccessReports = checkRouteEntitlement("/reports", user, subscription).allowed;
   const terminalBadge =
     accessibleTerminals.length === 1
@@ -249,8 +251,9 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Mobile Right: Fullscreen + Avatar Pill */}
+          {/* Mobile Right: Language + Fullscreen + Avatar Pill */}
           <div className="relative flex items-center gap-2" ref={mobileMenuRef}>
+            <LanguageToggle />
             <button
               type="button"
               onClick={toggleFullscreen}
@@ -414,20 +417,21 @@ export function Header() {
               title="Quick Search (Ctrl + K)"
             >
               <Search size={14} className="text-brand-primary shrink-0" />
-              <span className="font-medium text-slate-400 truncate">Search pages, items, actions...</span>
+              <span className="font-medium text-slate-400 truncate">{t("header.searchPlaceholder")}</span>
             </button>
           </div>
 
-          {/* Right: Quick POS Terminal Button + User Profile Pill */}
+          {/* Right: Language Toggle + Quick POS Terminal Button + User Profile Pill */}
           <div className="flex items-center gap-3 shrink-0">
+            <LanguageToggle />
             {/* Quick AI Agent Button */}
             <Link
               href="/ai"
               className="flex items-center gap-1.5 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-sky-600 px-3.5 py-2 text-xs font-bold border border-brand-border/70 shadow-xs transition hover:shadow-md cursor-pointer shrink-0"
-              title="Open AI Business Agent"
+              title={t("header.aiAssistant")}
             >
               <Sparkles size={14} className="text-amber-500 fill-amber-400/30" />
-              <span>AI Agent</span>
+              <span>{t("header.aiAssistant")}</span>
               <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-amber-50 text-amber-700 border border-amber-200">
                 AI
               </span>
@@ -437,10 +441,10 @@ export function Header() {
             <button
               onClick={handlePosTerminalClick}
               className="flex items-center gap-2 rounded-full bg-brand-gradient px-4.5 py-2 text-xs font-bold text-white shadow-brand-button transition hover:brightness-105 active:scale-95 cursor-pointer shrink-0 border border-white/25"
-              title={accessibleTerminals.length === 1 ? accessibleTerminals[0].name : "Access POS Terminals"}
+              title={accessibleTerminals.length === 1 ? accessibleTerminals[0].name : t("header.posTerminal")}
             >
               <ShoppingCart size={14} className="stroke-[2.5]" />
-              <span>POS Terminal</span>
+              <span>{t("header.posTerminal")}</span>
               {accessibleTerminals.length === 1 ? (
                 <ArrowRight size={13} className="opacity-85 ml-0.5 shrink-0" />
               ) : (

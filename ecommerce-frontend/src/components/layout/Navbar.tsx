@@ -31,6 +31,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { LanguageToggle, useI18n } from "@/context/I18nContext";
 import { StorefrontAPI, CategoryItem } from "@/lib/api";
 import { resolveProductImage } from "@/components/products/DynamicProductCard";
 
@@ -51,6 +52,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
   const { customer, adminUser, isAdmin, logout } = useAuth();
   const { storeName, businessType, formatPrice } = useStoreConfig();
   const { theme, primaryColor, accentColor } = useTheme();
+  const { t } = useI18n();
 
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -186,7 +188,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchQuery.trim() && setShowSearchDropdown(true)}
-                  placeholder="Search products"
+                  placeholder={t("navbar.searchPlaceholder")}
                   className={`w-full bg-transparent text-xs sm:text-sm focus:outline-none ${
                     isDark ? "placeholder-zinc-500 text-white" : "placeholder-slate-400 text-slate-900"
                   }`}
@@ -347,8 +349,9 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
               )}
             </div>
 
-            {/* Right Action Icons: Wishlist, Notification, Cart, Sign In */}
+            {/* Right Action Icons: Language Toggle, Wishlist, Notification, Cart, Sign In */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <LanguageToggle className="hidden sm:inline-flex" />
               {/* Wishlist with Corner Count Badge */}
               <button
                 type="button"
@@ -453,7 +456,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                     className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition-colors shrink-0"
                   >
                     <User className="w-3.5 h-3.5" />
-                    <span>Sign In</span>
+                    <span>{t("navbar.signIn")}</span>
                   </Link>
                 )}
 
@@ -535,7 +538,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                       }`}
                     >
                       <Truck className="w-3.5 h-3.5 text-orange-600" />
-                      <span>Track Orders</span>
+                      <span>{t("navbar.trackOrder")}</span>
                     </Link>
 
                     <button

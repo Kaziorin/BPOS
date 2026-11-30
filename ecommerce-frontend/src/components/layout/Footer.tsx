@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useI18n } from "@/context/I18nContext";
 import { MEDIA_BASE_URL } from "@/lib/api";
 
 const SHOP_LINKS = [
@@ -107,6 +108,7 @@ function PaymentLogos() {
 export default function Footer() {
   const { config, storeName } = useStoreConfig();
   const { theme } = useTheme();
+  const { t } = useI18n();
 
   const rawBrand = theme.headerLogoText;
   const brandName = rawBrand && rawBrand !== "ShopEase" ? rawBrand : storeName || "SalePay";
@@ -224,7 +226,7 @@ export default function Footer() {
           {/* Shop Links */}
           <div className="md:col-span-2">
             <h4 className="text-xs font-bold uppercase tracking-wider !text-white mb-4">
-              Shop
+              {t("navbar.shop")}
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-[13px]">
               {SHOP_LINKS.map((item) => (
@@ -243,7 +245,7 @@ export default function Footer() {
           {/* Information Links */}
           <div className="md:col-span-2">
             <h4 className="text-xs font-bold uppercase tracking-wider !text-white mb-4">
-              Quick Links
+              {t("footer.quickLinks")}
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-[13px]">
               {infoLinks.map((item) => (
@@ -263,7 +265,7 @@ export default function Footer() {
           <div className="md:col-span-3 space-y-5">
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider !text-white mb-4">
-                Customer Support
+                {t("footer.customerService")}
               </h4>
               <ul className="space-y-3 text-xs sm:text-[13px]">
                 {phone && (

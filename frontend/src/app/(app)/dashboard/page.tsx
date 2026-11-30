@@ -14,17 +14,20 @@ import { SalesTrendChart } from "@/components/dashboard/SalesTrendChart";
 import { PosTerminalModal } from "@/components/layout/PosTerminalModal";
 import { money, dateTime } from "@/lib/format";
 import CustomButton from "@/components/custom/CustomButton";
+import { useI18n } from "@/lib/i18n";
 
 function useGreeting() {
+  const { t } = useI18n();
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return t("dashboard.goodMorning");
+  if (hour < 17) return t("dashboard.goodAfternoon");
+  return t("dashboard.goodEvening");
 }
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, subscription } = useAuth();
+  const { t } = useI18n();
   const greeting = useGreeting();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [trend, setTrend] = useState<TrendPoint[]>([]);
@@ -135,7 +138,7 @@ export default function DashboardPage() {
             {greeting}
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Welcome back{user?.name ? `, ${user.name.split(" ")[0]}` : ""}
+            {t("dashboard.welcomeBack")}{user?.name ? `, ${user.name.split(" ")[0]}` : ""}
           </h1>
         </div>
 
@@ -148,7 +151,7 @@ export default function DashboardPage() {
                 size="md"
                 leftIcon={<BarChart3 size={15} strokeWidth={2.5} className="shrink-0 text-white" />}
               >
-                Dashboard Builder
+                {t("dashboard.dashboardBuilder")}
               </CustomButton>
             </Link>
           )}
@@ -159,7 +162,7 @@ export default function DashboardPage() {
                 size="md"
                 leftIcon={<TrendingUp size={15} strokeWidth={2.5} className="shrink-0 text-white" />}
               >
-                Reports & Analytics
+                {t("dashboard.reportsAnalytics")}
               </CustomButton>
             </Link>
           )}

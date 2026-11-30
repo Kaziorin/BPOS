@@ -26,12 +26,14 @@ import {
 } from "@/lib/dynamic-nav";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 
 const STORAGE_KEY = "modernpos_sidebar_collapsed";
 
 export function Sidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { t, tNav } = useI18n();
   const { navGroups, loading } = useDynamicNav();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -187,7 +189,8 @@ export function Sidebar() {
               group.items.map((item, idx) => {
                 const Icon = item.icon;
                 const hasChildren = !!item.children?.length;
-                const active = isModuleActive(item, pathname, allHrefs);
+                const { tNav } = useI18n();
+  const active = isModuleActive(item, pathname, allHrefs);
                 const isFlyoutOpen = activeFlyout?.item.label === item.label;
 
                 if (item.isLocked) {
@@ -299,7 +302,7 @@ export function Sidebar() {
             <Search size={14} className="pointer-events-none absolute left-3 text-slate-400" />
             <input
               type="text"
-              placeholder="Search menu..."
+              placeholder={t("sidebar.searchMenu")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-md border border-slate-200 bg-slate-50/80 pl-8 pr-7 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-primary focus:bg-white focus:outline-none transition"
@@ -375,7 +378,7 @@ export function Sidebar() {
                             <SectionIcon size={13} />
                           </span>
                         )}
-                        <span className="truncate">{group.title}</span>
+                        <span className="truncate">{tNav(group.title)}</span>
                       </span>
                       <span className="flex items-center gap-1.5 shrink-0">
                         {group.isLocked && (
@@ -471,7 +474,7 @@ export function Sidebar() {
                   <div className="flex items-center gap-2">
                     <FlyoutIcon size={15} className="shrink-0 text-brand-primary" />
                     <span className="text-xs font-bold tracking-tight text-slate-800">
-                      {activeFlyout.item.label}
+                      {tNav(activeFlyout.item.label)}
                     </span>
                   </div>
                   {activeFlyout.item.badge && (
@@ -507,7 +510,7 @@ export function Sidebar() {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <ChildIcon size={13} className="shrink-0 text-slate-400" />
-                        <span className="truncate">{child.label}</span>
+                        <span className="truncate">{tNav(child.label)}</span>
                       </div>
                       <span className="flex items-center gap-1 text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
                         <Lock size={8} />
@@ -534,7 +537,7 @@ export function Sidebar() {
                           size={13}
                           className={cn("shrink-0", exactActive ? "text-white" : "text-slate-400")}
                         />
-                        <span className="truncate">{child.label}</span>
+                        <span className="truncate">{tNav(child.label)}</span>
                       </div>
                     </Link>
 
@@ -610,6 +613,7 @@ function ExpandedModuleRow({
   onToggleItem,
   onShowUpgrade,
 }: ExpandedModuleRowProps) {
+  const { tNav } = useI18n();
   const Icon = item.icon;
   const hasChildren = !!item.children?.length;
   const active = isModuleActive(item, pathname, allHrefs);
@@ -633,7 +637,7 @@ function ExpandedModuleRow({
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-slate-200/70 text-slate-500 group-hover:bg-amber-100 group-hover:text-amber-700">
             <Icon size={14} />
           </div>
-          <span className="truncate font-semibold">{item.label}</span>
+          <span className="truncate font-semibold">{tNav(item.label)}</span>
         </div>
         <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300/80 shrink-0">
           <Lock size={8} />
@@ -666,7 +670,7 @@ function ExpandedModuleRow({
           >
             <Icon size={14} />
           </div>
-          <span className="truncate">{item.label}</span>
+          <span className="truncate">{tNav(item.label)}</span>
         </div>
         {item.badge && (
           <span
@@ -720,7 +724,7 @@ function ExpandedModuleRow({
           >
             <Icon size={14} />
           </div>
-          <span className="truncate text-left">{item.label}</span>
+          <span className="truncate text-left">{tNav(item.label)}</span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0 ml-1">
@@ -779,6 +783,7 @@ function MenuItemRow({
   onShowUpgrade,
 }: MenuItemRowProps) {
   const ChildIcon = child.icon;
+  const { tNav } = useI18n();
   const hasSubChildren = !!child.children?.length;
   const active = isChildActive(child, pathname, allHrefs);
   const exactActive = isRouteActive(child.href, pathname, allHrefs);
@@ -803,7 +808,7 @@ function MenuItemRow({
               size={13}
               className={cn("shrink-0", active ? "text-brand-primary" : "text-slate-400")}
             />
-            <span className="truncate text-left">{child.label}</span>
+            <span className="truncate text-left">{tNav(child.label)}</span>
           </div>
           {child.isLocked ? (
             <Lock size={10} className="text-amber-600 shrink-0" />
@@ -887,7 +892,7 @@ function MenuItemRow({
       >
         <div className="flex items-center gap-2 min-w-0">
           <ChildIcon size={13} className="shrink-0 text-slate-500" />
-          <span className="truncate font-medium">{child.label}</span>
+          <span className="truncate font-medium">{tNav(child.label)}</span>
         </div>
         <span className="flex items-center gap-0.5 text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300/80 shrink-0">
           <Lock size={8} />
@@ -916,7 +921,7 @@ function MenuItemRow({
           exactActive ? "text-white" : "text-slate-500 group-hover:text-brand-primary"
         )}
       />
-      <span className="truncate">{child.label}</span>
+      <span className="truncate">{tNav(child.label)}</span>
     </Link>
   );
 }

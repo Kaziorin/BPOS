@@ -3,6 +3,7 @@
 import { useState, useRef, ChangeEvent, DragEvent } from "react";
 import { UploadCloud, Image as ImageIcon, X, Link as LinkIcon, RefreshCw, CheckCircle2, FileImage, Loader2 } from "lucide-react";
 import { axiosClient } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 
 interface ImageUploaderProps {
   value?: string;
@@ -19,6 +20,7 @@ export function ImageUploader({
   maxSizeMB = 5,
   className = "",
 }: ImageUploaderProps) {
+  const { t } = useI18n();
   const [isDragging, setIsDragging] = useState(false);
   const [mode, setMode] = useState<"FILE" | "URL">("FILE");
   const [uploading, setUploading] = useState(false);
@@ -114,7 +116,7 @@ export function ImageUploader({
                 : "text-slate-600 hover:text-brand-primary hover:bg-brand-50"
             }`}
           >
-            <UploadCloud className="h-3.5 w-3.5" /> Drag & Drop / File
+            <UploadCloud className="h-3.5 w-3.5" /> {t("imageUploader.dragDropTab")}
           </button>
           <button
             type="button"
@@ -125,7 +127,7 @@ export function ImageUploader({
                 : "text-slate-600 hover:text-brand-primary hover:bg-brand-50"
             }`}
           >
-            <LinkIcon className="h-3.5 w-3.5" /> Web Image URL
+            <LinkIcon className="h-3.5 w-3.5" /> {t("imageUploader.webUrlTab")}
           </button>
         </div>
       </div>

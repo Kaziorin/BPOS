@@ -4,9 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useI18n } from "@/context/I18nContext";
 
 export default function CartDrawer() {
   const { cart, cartCount, cartSubtotal, isDrawerOpen, setIsDrawerOpen, updateQty, removeFromCart } = useCart();
+  const { t } = useI18n();
 
   if (!isDrawerOpen) return null;
 
@@ -28,7 +30,7 @@ export default function CartDrawer() {
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-sky-600" />
-              <h2 className="text-lg font-bold text-slate-800">Your Shopping Cart</h2>
+              <h2 className="text-lg font-bold text-slate-800">{t("cart.title")}</h2>
               <span className="px-2 py-0.5 bg-sky-100 text-sky-700 text-xs font-bold rounded-full">
                 {cartCount}
               </span>
@@ -69,16 +71,16 @@ export default function CartDrawer() {
                   <ShoppingBag className="w-10 h-10" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-700">Your cart is empty</h3>
+                  <h3 className="text-base font-semibold text-slate-700">{t("cart.emptyTitle")}</h3>
                   <p className="text-xs text-slate-400 mt-1 max-w-xs">
-                    Browse our multi-category products and add items to your online order.
+                    {t("cart.emptySubtitle")}
                   </p>
                 </div>
                 <button
                   onClick={() => setIsDrawerOpen(false)}
                   className="px-5 py-2.5 bg-sky-600 text-white rounded-xl text-xs font-semibold shadow-xs hover:bg-sky-700 transition-colors"
                 >
-                  Start Shopping
+                  {t("cart.continueShopping")}
                 </button>
               </div>
             ) : (
@@ -144,7 +146,7 @@ export default function CartDrawer() {
             <div className="p-5 border-t border-slate-200 bg-slate-50/50 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs text-slate-500">
-                  <span>Subtotal</span>
+                  <span>{t("cart.subtotal")}</span>
                   <span className="font-semibold text-slate-700">৳{cartSubtotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-xs text-slate-500">
@@ -172,7 +174,7 @@ export default function CartDrawer() {
                   onClick={() => setIsDrawerOpen(false)}
                   className="py-3 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-700 hover:to-cyan-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20 transition-all"
                 >
-                  <span>Checkout</span>
+                  <span>{t("cart.checkout")}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

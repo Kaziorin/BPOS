@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { I18nProvider } from "@/context/I18nContext";
 import StoreLayoutShell from "@/components/layout/StoreLayoutShell";
 import { Toaster } from "react-hot-toast";
 
@@ -30,18 +31,20 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${inter.className} min-h-full flex flex-col bg-slate-50 text-slate-900 antialiased`}
       >
-        <ThemeProvider>
-          <StoreConfigProvider>
-            <AuthProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
-                  <StoreLayoutShell>{children}</StoreLayoutShell>
-                </WishlistProvider>
-              </CartProvider>
-            </AuthProvider>
-          </StoreConfigProvider>
-        </ThemeProvider>
+        <I18nProvider>
+          <ThemeProvider>
+            <StoreConfigProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+                    <StoreLayoutShell>{children}</StoreLayoutShell>
+                  </WishlistProvider>
+                </CartProvider>
+              </AuthProvider>
+            </StoreConfigProvider>
+          </ThemeProvider>
+        </I18nProvider>
       </body>
     </html>
   );
