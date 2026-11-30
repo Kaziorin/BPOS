@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/cn";
 import { CustomBadge, CustomButton, CustomStatCard } from "@/components/custom";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 import type { StatTone } from "@/components/custom/CustomStatCard";
 import type { WsCustomerProfile, WsStats } from "./wholesale-pos-types";
 
@@ -169,6 +170,7 @@ export function WholesalePOSHeader({
         </CustomButton>
 
         <div className="flex shrink-0 items-center gap-2.5 pl-1">
+          <LanguageToggle />
           <div className="hidden text-right sm:block">
             <p className={cn("text-[14px] font-extrabold leading-tight tabular-nums", darkMode ? "text-slate-100" : "text-gray-600")}>
               {timeStr}
