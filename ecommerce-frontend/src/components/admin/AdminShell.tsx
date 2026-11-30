@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Loader2,
   Star,
+  BarChart3,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -63,7 +64,7 @@ export default function AdminShell({
   }, [pathname]);
 
   useEffect(() => {
-    const routes = ["/admin", "/admin/orders", "/admin/customers", "/admin/inquiries", "/admin/reviews", "/admin/settings", "/setup"];
+    const routes = ["/admin", "/admin/orders", "/admin/customers", "/admin/inquiries", "/admin/reviews", "/admin/reports", "/admin/settings", "/setup"];
     routes.forEach((r) => {
       if (r !== pathname) router.prefetch(r);
     });
@@ -117,6 +118,11 @@ export default function AdminShell({
       href: "/admin/reviews",
       label: "Reviews",
       icon: <Star className="w-4 h-4" />,
+    },
+    {
+      href: "/admin/reports",
+      label: "Reports",
+      icon: <BarChart3 className="w-4 h-4" />,
     },
     { href: "/admin/settings", label: "Store Settings", icon: <Settings className="w-4 h-4" /> },
   ];

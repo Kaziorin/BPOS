@@ -336,3 +336,30 @@ export async function deleteAdminReview(reviewId: string) {
   });
   return res.data?.data || res.data;
 }
+
+export interface AdminReportsData {
+  summary: {
+    totalRevenue: number;
+    totalOrders: number;
+    activeOrders: number;
+    cancelledOrders: number;
+    cancelledValue: number;
+    avgOrderValue: number;
+    uniqueCustomers: number;
+  };
+  dailySales: Array<{ date: string; orders: number; revenue: number; cancelled: number }>;
+  statusBreakdown: Array<{ status: string; count: number; total: number }>;
+  productSales: Array<{ productId: string; productName: string; unitsSold: number; revenue: number }>;
+  topCustomers: Array<{ name: string; phone: string; email: string; ordersCount: number; totalSpent: number }>;
+}
+
+export async function fetchAdminReports(params?: {
+  fromDate?: string;
+  toDate?: string;
+}): Promise<AdminReportsData> {
+  const res = await axios.get(`${API_BASE_URL}/admin/reports`, {
+    params,
+    headers: adminHeaders(),
+  });
+  return res.data?.data || res.data;
+}

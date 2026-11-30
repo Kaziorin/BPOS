@@ -44,6 +44,16 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
     return sum + qty * price;
   }, 0);
   const grandTotal = Number(order.total ?? itemsSubtotal);
+  const shippingCost = Number(order.shippingCost ?? Math.max(0, grandTotal - itemsSubtotal));
+  const discountTotal = Number(order.discountTotal ?? 0);
+  const statusText = (order.status || "PENDING").toUpperCase();
+  const statusColor =
+    statusText === "DELIVERED" || statusText === "COMPLETED" || statusText === "CONFIRMED"
+      ? { bg: "#ecfdf5", text: "#047857", border: "#a7f3d0" }
+      : statusText === "CANCELLED"
+      ? { bg: "#fff1f2", text: "#be123c", border: "#fecdd3" }
+      : { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" };
+
   const dateStr = order.createdAt
     ? new Date(order.createdAt).toLocaleString("en-US", {
         month: "short",
@@ -58,13 +68,14 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
     .map((it, idx) => {
       const qty = Number(it.qtyOrdered ?? it.qty ?? 1);
       const unit = Number(it.unitPrice ?? it.price ?? 0);
+      const rowBg = idx % 2 === 1 ? "background:#fcfaf7;" : "";
       return `
-        <tr>
-          <td style="padding:10px 12px;border-bottom:1px solid #f3e8dc;">${idx + 1}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #f3e8dc;font-weight:600;">${escapeHtml(it.productName || "Item")}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #f3e8dc;text-align:center;">${qty}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #f3e8dc;text-align:right;">৳${unit.toLocaleString()}</td>
-          <td style="padding:10px 12px;border-bottom:1px solid #f3e8dc;text-align:right;font-weight:700;">৳${(qty * unit).toLocaleString()}</td>
+        <tr style="${rowBg}">
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;color:#78716c;font-weight:600;">${String(idx + 1).padStart(2, "0")}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;font-weight:600;color:#1c1917;">${escapeHtml(it.productName || "Item")}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:center;color:#44403c;">${qty}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;color:#57534e;">৳${unit.toLocaleString()}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;font-weight:700;color:#1c1917;">৳${(qty * unit).toLocaleString()}</td>
         </tr>
       `;
     })
@@ -76,100 +87,130 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
   <meta charset="utf-8" />
   <title>Invoice #${escapeHtml(order.orderNo)}</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1c1917; margin: 0; padding: 32px; background: #fff; }
-    .container { max-width: 780px; margin: 0 auto; border: 1px solid #fed7aa; border-radius: 16px; padding: 28px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #ffedd5; padding-bottom: 18px; margin-bottom: 20px; }
-    .brand { font-size: 22px; font-weight: 800; color: #ea580c; }
-    .meta { text-align: right; font-size: 12px; color: #57534e; }
-    .meta strong { font-size: 15px; color: #1c1917; display: block; font-family: monospace; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 12px; }
-    .box { background: #faf8f5; border: 1px solid #ffedd5; border-radius: 12px; padding: 14px; }
-    .box h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #ea580c; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px; }
-    th { background: #faf5ee; padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; color: #57534e; border-bottom: 1px solid #fed7aa; }
-    .totals { display: flex; justify-content: flex-end; }
-    .totals-box { width: 260px; font-size: 13px; }
-    .totals-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f5f5f4; }
-    .totals-grand { font-size: 16px; font-weight: 800; color: #ea580c; border-bottom: none; padding-top: 10px; }
-    .footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #ffedd5; font-size: 11px; color: #78716c; text-align: center; }
-    @media print { body { padding: 0; } .container { border: none; } }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1c1917; margin: 0; padding: 28px 16px; background: #faf8f5; }
+    .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-print { background: #ea580c; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-print:hover { background: #c2410c; }
+    .sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #fed7aa; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(28,25,23,0.06); }
+    .banner { background: linear-gradient(135deg, #1c1917 0%, #292524 65%, #7c2d12 100%); color: #fff; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub-brand { font-size: 12px; color: #fdba74; margin-top: 4px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .inv-badge { text-align: right; }
+    .inv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #d6d3d1; }
+    .inv-no { font-size: 20px; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 2px; color: #fff; }
+    .body { padding: 28px 32px; }
+    .meta-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px dashed #fed7aa; font-size: 12px; color: #57534e; }
+    .status-pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; background: ${statusColor.bg}; color: ${statusColor.text}; border: 1px solid ${statusColor.border}; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; font-size: 12px; }
+    .card { background: #faf8f5; border: 1px solid #f5e6d3; border-radius: 12px; padding: 15px 16px; }
+    .card h4 { margin: 0 0 8px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #ea580c; font-weight: 800; }
+    .card p { margin: 3px 0; color: #44403c; line-height: 1.5; }
+    .card strong { color: #1c1917; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 24px; border: 1px solid #f5e6d3; border-radius: 12px; overflow: hidden; }
+    th { background: #fff7ed; padding: 11px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #9a3412; border-bottom: 1px solid #fed7aa; }
+    .bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .note-box { flex: 1; min-width: 220px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px 14px; font-size: 11px; color: #7c2d12; }
+    .totals-box { width: 280px; background: #faf8f5; border: 1px solid #f5e6d3; border-radius: 12px; padding: 14px 16px; font-size: 12.5px; }
+    .totals-row { display: flex; justify-content: space-between; padding: 6px 0; color: #57534e; }
+    .totals-grand { margin-top: 8px; padding-top: 10px; border-top: 2px solid #fed7aa; font-size: 16px; font-weight: 800; color: #ea580c; }
+    .footer { background: #faf5ee; border-top: 1px solid #f5e6d3; padding: 16px 32px; display: flex; justify-content: space-between; font-size: 11px; color: #78716c; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { border: none; box-shadow: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
+  <div class="toolbar">
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="sheet">
+    <div class="banner">
       <div>
         <div class="brand">${escapeHtml(storeName)}</div>
-        <div style="font-size:12px;color:#78716c;margin-top:4px;">Official Order Invoice</div>
+        <div class="sub-brand">Official Sales Invoice</div>
       </div>
-      <div class="meta">
-        <strong>#${escapeHtml(order.orderNo)}</strong>
-        <div>Date: ${escapeHtml(dateStr)}</div>
-        <div>Status: ${escapeHtml((order.status || "PENDING").toUpperCase())}</div>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="box">
-        <h4>Customer Details</h4>
-        <div><strong>${escapeHtml(order.customerName || "Customer")}</strong></div>
-        <div>Phone: ${escapeHtml(order.customerPhone || "-")}</div>
-        ${order.customerEmail ? `<div>Email: ${escapeHtml(order.customerEmail)}</div>` : ""}
-      </div>
-      <div class="box">
-        <h4>Delivery &amp; Payment</h4>
-        <div>Address: ${escapeHtml(extractAddress(order.note))}</div>
-        ${order.paymentMethod ? `<div>Payment: ${escapeHtml(order.paymentMethod)}</div>` : ""}
+      <div class="inv-badge">
+        <div class="inv-label">Invoice Number</div>
+        <div class="inv-no">#${escapeHtml(order.orderNo)}</div>
       </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Product</th>
-          <th style="text-align:center;">Qty</th>
-          <th style="text-align:right;">Price</th>
-          <th style="text-align:right;">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml || `<tr><td colspan="5" style="padding:14px;text-align:center;color:#78716c;">No items</td></tr>`}
-      </tbody>
-    </table>
+    <div class="body">
+      <div class="meta-strip">
+        <div><strong>Issued Date:</strong> ${escapeHtml(dateStr)}</div>
+        <div><span class="status-pill">${escapeHtml(statusText)}</span></div>
+      </div>
 
-    <div class="totals">
-      <div class="totals-box">
-        <div class="totals-row">
-          <span>Items Subtotal</span>
-          <span>৳${itemsSubtotal.toLocaleString()}</span>
+      <div class="grid">
+        <div class="card">
+          <h4>Billed To</h4>
+          <p><strong>${escapeHtml(order.customerName || "Customer")}</strong></p>
+          <p>Phone: ${escapeHtml(order.customerPhone || "-")}</p>
+          ${order.customerEmail ? `<p>Email: ${escapeHtml(order.customerEmail)}</p>` : ""}
         </div>
-        ${
-          Number(order.shippingCost || 0) > 0
-            ? `<div class="totals-row"><span>Delivery Fee</span><span>৳${Number(order.shippingCost).toLocaleString()}</span></div>`
-            : ""
-        }
-        ${
-          Number(order.discountTotal || 0) > 0
-            ? `<div class="totals-row"><span>Discount</span><span>-৳${Number(order.discountTotal).toLocaleString()}</span></div>`
-            : ""
-        }
-        <div class="totals-row totals-grand">
-          <span>Grand Total</span>
-          <span>৳${grandTotal.toLocaleString()}</span>
+        <div class="card">
+          <h4>Shipping &amp; Payment</h4>
+          <p>Address: ${escapeHtml(extractAddress(order.note))}</p>
+          <p>Payment Method: <strong>${escapeHtml(order.paymentMethod || "COD")}</strong></p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>Item Description</th>
+            <th style="text-align:center;width:70px;">Qty</th>
+            <th style="text-align:right;width:110px;">Unit Price</th>
+            <th style="text-align:right;width:120px;">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || `<tr><td colspan="5" style="padding:16px;text-align:center;color:#78716c;">No items</td></tr>`}
+        </tbody>
+      </table>
+
+      <div class="bottom">
+        <div class="note-box">
+          <strong>Terms &amp; Notes:</strong><br/>
+          Thank you for your order. Please keep this invoice for warranty, returns, or order tracking inquiries.
+        </div>
+
+        <div class="totals-box">
+          <div class="totals-row">
+            <span>Items Subtotal</span>
+            <span>৳${itemsSubtotal.toLocaleString()}</span>
+          </div>
+          ${
+            shippingCost > 0
+              ? `<div class="totals-row"><span>Delivery Fee</span><span>৳${shippingCost.toLocaleString()}</span></div>`
+              : ""
+          }
+          ${
+            discountTotal > 0
+              ? `<div class="totals-row"><span>Discount</span><span>-৳${discountTotal.toLocaleString()}</span></div>`
+              : ""
+          }
+          <div class="totals-row totals-grand">
+            <span>Grand Total</span>
+            <span>৳${grandTotal.toLocaleString()}</span>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="footer">
-      Thank you for shopping with ${escapeHtml(storeName)}.
+      <span>${escapeHtml(storeName)} &bull; E-Commerce Invoice</span>
+      <span>Generated on ${escapeHtml(new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}</span>
     </div>
   </div>
-  <script>window.onload = function() { window.focus(); window.print(); };</script>
 </body>
 </html>`;
 
-  const win = window.open("", "_blank", "width=880,height=720");
+  const win = window.open("", "_blank", "width=920,height=780");
   if (!win) return;
   win.document.open();
   win.document.write(html);

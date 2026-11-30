@@ -2351,6 +2351,147 @@ async def delete_admin_review(
     return ok({"deleted": True, "id": reviewId})
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 12. ADMIN REPORTS (SALES, ORDERS, PRODUCTS, CUSTOMERS)
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/admin/reports")
+async def get_admin_reports(
+    fromDate: Optional[str] = None,
+    toDate: Optional[str] = None,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Comprehensive e-commerce reports scoped to the active tenant."""
+    active_tenant = user.tenantId or tenantId
+
+    where_clauses = ["so.tenantId = :t", "so.orderNo LIKE 'WEB-%'"]
+    params: dict = {"t": active_tenant}
+
+    if fromDate and fromDate.strip():
+        try:
+            params["from_dt"] = datetime.strptime(fromDate.strip()[:10], "%Y-%m-%d")
+            where_clauses.append("so.createdAt >= :from_dt")
+        except Exception:
+            pass
+    if toDate and toDate.strip():
+        try:
+            params["to_dt"] = datetime.strptime(toDate.strip()[:10], "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+            where_clauses.append("so.createdAt <= :to_dt")
+        except Exception:
+            pass
+
+    where_sql = " AND ".join(where_clauses)
+
+    orders = rows_to_dicts((await db.execute(
+        text(f"""
+            SELECT so.id, so.orderNo, so.customerId, so.status, so.total, so.createdAt,
+                   c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail
+            FROM sales_orders so
+            LEFT JOIN customers c ON c.id = so.customerId
+            WHERE {where_sql}
+            ORDER BY so.createdAt DESC
+        """),
+        params,
+    )).fetchall())
+
+    total_orders = len(orders)
+    non_cancelled = [o for o in orders if str(o.get("status") or "").upper() != "CANCELLED"]
+    cancelled_orders = [o for o in orders if str(o.get("status") or "").upper() == "CANCELLED"]
+
+    total_revenue = sum(float(o.get("total") or 0) for o in non_cancelled)
+    cancelled_value = sum(float(o.get("total") or 0) for o in cancelled_orders)
+    avg_order_value = (total_revenue / len(non_cancelled)) if non_cancelled else 0.0
+
+    # Daily Sales Breakdown
+    daily_map: dict = {}
+    status_map: dict = {}
+    customer_map: dict = {}
+
+    for o in orders:
+        st = str(o.get("status") or "PENDING").upper()
+        amt = float(o.get("total") or 0)
+        if st not in status_map:
+            status_map[st] = {"status": st, "count": 0, "total": 0.0}
+        status_map[st]["count"] += 1
+        status_map[st]["total"] += amt
+
+        dt_str = str(o.get("createdAt") or "")[:10] or "Unknown"
+        if dt_str not in daily_map:
+            daily_map[dt_str] = {"date": dt_str, "orders": 0, "revenue": 0.0, "cancelled": 0}
+        daily_map[dt_str]["orders"] += 1
+        if st == "CANCELLED":
+            daily_map[dt_str]["cancelled"] += 1
+        else:
+            daily_map[dt_str]["revenue"] += amt
+
+        if st != "CANCELLED":
+            ckey = str(o.get("customerPhone") or o.get("customerEmail") or o.get("customerName") or "Guest")
+            if ckey not in customer_map:
+                customer_map[ckey] = {
+                    "name": o.get("customerName") or "Customer",
+                    "phone": o.get("customerPhone") or "-",
+                    "email": o.get("customerEmail") or "-",
+                    "ordersCount": 0,
+                    "totalSpent": 0.0,
+                }
+            customer_map[ckey]["ordersCount"] += 1
+            customer_map[ckey]["totalSpent"] += amt
+
+    daily_sales = sorted(daily_map.values(), key=lambda x: x["date"], reverse=True)
+    status_breakdown = sorted(status_map.values(), key=lambda x: x["count"], reverse=True)
+    top_customers = sorted(customer_map.values(), key=lambda x: x["totalSpent"], reverse=True)
+
+    # Product Sales Breakdown
+    order_ids = [o["id"] for o in non_cancelled if o.get("id")]
+    product_sales = []
+    if order_ids:
+        item_rows = rows_to_dicts((await db.execute(
+            text(f"""
+                SELECT soi.productId, p.name AS productName, soi.qtyOrdered, soi.unitPrice
+                FROM sales_order_items soi
+                JOIN sales_orders so ON so.id = soi.salesOrderId
+                LEFT JOIN products p ON p.id = soi.productId
+                WHERE {where_sql}
+                  AND UPPER(COALESCE(so.status, 'PENDING')) != 'CANCELLED'
+            """),
+            params,
+        )).fetchall())
+        prod_map: dict = {}
+        for it in item_rows:
+            pid = str(it.get("productId") or it.get("productName") or "item")
+            qty = float(it.get("qtyOrdered") or 1)
+            price = float(it.get("unitPrice") or 0)
+            if pid not in prod_map:
+                prod_map[pid] = {
+                    "productId": pid,
+                    "productName": it.get("productName") or "Product",
+                    "unitsSold": 0,
+                    "revenue": 0.0,
+                }
+            prod_map[pid]["unitsSold"] += int(qty)
+            prod_map[pid]["revenue"] += qty * price
+        product_sales = sorted(prod_map.values(), key=lambda x: x["revenue"], reverse=True)
+
+    return ok({
+        "summary": {
+            "totalRevenue": round(total_revenue, 2),
+            "totalOrders": total_orders,
+            "activeOrders": len(non_cancelled),
+            "cancelledOrders": len(cancelled_orders),
+            "cancelledValue": round(cancelled_value, 2),
+            "avgOrderValue": round(avg_order_value, 2),
+            "uniqueCustomers": len(customer_map),
+        },
+        "dailySales": daily_sales,
+        "statusBreakdown": status_breakdown,
+        "productSales": product_sales,
+        "topCustomers": top_customers,
+    })
+
+
+
 
 
 
