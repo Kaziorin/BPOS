@@ -111,9 +111,17 @@ export default function CategoryShowcaseSection({ section, categories, isDarkMod
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 xl:px-12">
         {/* Clean Section Header */}
         {(showTitle || showSubtitle || showBadge) && (
-          <div className="flex flex-col gap-1.5 mb-6">
+          <div
+            className={`flex flex-col gap-1.5 mb-6 ${
+              settings?.headerAlign === "center"
+                ? "items-center text-center"
+                : settings?.headerAlign === "right"
+                ? "items-end text-right"
+                : "items-start text-left"
+            }`}
+          >
             {showBadge && (
-              <span className="self-start px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-semibold">
                 {badge}
               </span>
             )}

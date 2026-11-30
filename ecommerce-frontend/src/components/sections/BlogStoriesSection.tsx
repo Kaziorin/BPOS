@@ -46,7 +46,15 @@ export default function BlogStoriesSection({ section, isDarkMode }: Props) {
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="flex items-end justify-between mb-6">
+        <div
+          className={`flex items-end justify-between mb-6 ${
+            settings?.headerAlign === "center"
+              ? "flex-col items-center text-center gap-2"
+              : settings?.headerAlign === "right"
+              ? "flex-row-reverse text-right"
+              : ""
+          }`}
+        >
           <div>
             {settings?.showTitle !== false && (
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">

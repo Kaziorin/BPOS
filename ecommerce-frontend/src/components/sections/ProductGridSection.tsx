@@ -131,7 +131,15 @@ export default function ProductGridSection({
     <section className={`py-8 sm:py-10 ${sectionSurface}`}>
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 md:px-8 xl:px-12">
         {/* Clean Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div
+          className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 ${
+            settings?.headerAlign === "center"
+              ? "lg:flex-col lg:items-center text-center"
+              : settings?.headerAlign === "right"
+              ? "lg:flex-row-reverse text-right"
+              : ""
+          }`}
+        >
           <div>
             {settings?.showTitle !== false && (
               <h2

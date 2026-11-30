@@ -88,7 +88,7 @@ import FeaturedCollectionsSection from "@/components/sections/FeaturedCollection
 import ProductGridSection from "@/components/sections/ProductGridSection";
 import PromoSplitBannerSection from "@/components/sections/PromoSplitBannerSection";
 import PromotionsSection from "@/components/sections/PromotionsSection";
-import BrandsCarouselSection from "@/components/sections/BrandsCarouselSection";
+import BrandsCarouselSection, { DEFAULT_BRAND_PRESETS, resolveBrandLogoUrl } from "@/components/sections/BrandsCarouselSection";
 import CuratedRecommendationsSection from "@/components/sections/CuratedRecommendationsSection";
 import BlogStoriesSection from "@/components/sections/BlogStoriesSection";
 import NewsletterSection from "@/components/sections/NewsletterSection";
@@ -1151,6 +1151,32 @@ export default function SetupPage() {
                         );
                       })()}
 
+                      {/* Common Header Alignment (Left / Center / Right) */}
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                          Header Alignment
+                        </label>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(["left", "center", "right"] as const).map((align) => {
+                            const active = (selectedSection.settings?.headerAlign || "left") === align;
+                            return (
+                              <button
+                                key={align}
+                                type="button"
+                                onClick={() => handleUpdateSelected("settings.headerAlign", align)}
+                                className={`py-1.5 rounded-lg border text-[11px] font-bold capitalize transition-colors cursor-pointer ${
+                                  active
+                                    ? "bg-sky-600 text-white border-sky-500"
+                                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
+                                }`}
+                              >
+                                {align}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
                       {/* ── 1. PRODUCT GRID & FEATURED COLLECTIONS SETTINGS ── */}
                       {(selectedSection.type === "product_grid" || selectedSection.type === "featured_collections") && (
                         <div className="space-y-3 pt-2 border-t border-slate-800/80">
@@ -1954,59 +1980,110 @@ export default function SetupPage() {
                       )}
 
                       {/* ── 8. BRANDS CAROUSEL REPEATER ── */}
-                      {selectedSection.type === "brands_carousel" && (
+                      {selectedSection.type === "brands_carousel" && (() => {
+                        const brandsList =
+                          Array.isArray(selectedSection.settings?.brands) &&
+                          selectedSection.settings.brands.length > 0
+                            ? selectedSection.settings.brands
+                            : DEFAULT_BRAND_PRESETS;
+                        return (
                         <div className="space-y-3 pt-2 border-t border-slate-800/80">
                           <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-bold text-slate-400">Partner Brands</label>
+                            <label className="text-[11px] font-bold text-slate-400">Partner Brands ({brandsList.length})</label>
                             <button
                               type="button"
                               onClick={() => {
-                                const current = selectedSection.settings?.brands || [];
                                 handleUpdateSelected("settings.brands", [
-                                  ...current,
-                                  { name: "Brand Name", logo: "BRAND" },
+                                  ...brandsList,
+                                  { name: "New Brand", logo: "" },
                                 ]);
                               }}
-                              className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold hover:bg-sky-500/30 flex items-center gap-1"
+                              className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold hover:bg-sky-500/30 flex items-center gap-1 cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Add Brand</span>
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2">
-                            {(selectedSection.settings?.brands || [
-                              { name: "Apple", logo: "" },
-                              { name: "Samsung", logo: "SAMSUNG" },
-                              { name: "Nike", logo: "NIKE" },
-                              { name: "Adidas", logo: "adidas" },
-                            ]).map((b: any, i: number) => (
-                              <div key={i} className="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-1.5">
-                                <input
-                                  type="text"
-                                  value={b.name || ""}
-                                  onChange={(e) => {
-                                    const brands = [...(selectedSection.settings?.brands || [])];
-                                    brands[i] = { ...brands[i], name: e.target.value, logo: e.target.value };
-                                    handleUpdateSelected("settings.brands", brands);
-                                  }}
-                                  className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const brands = (selectedSection.settings?.brands || []).filter((_: any, idx: number) => idx !== i);
-                                    handleUpdateSelected("settings.brands", brands);
-                                  }}
-                                  className="p-1 text-rose-400 hover:bg-rose-950 rounded"
-                                >
-                                  <X className="w-3 h-3" />
-                                </button>
+                          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                            {brandsList.map((b: any, i: number) => {
+                              const resolvedLogo = resolveBrandLogoUrl(b);
+                              return (
+                              <div key={i} className="p-2 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                                <div className="flex items-center justify-between gap-1.5">
+                                  {resolvedLogo && (
+                                    <div className="w-8 h-7 rounded bg-white p-1 flex items-center justify-center shrink-0">
+                                      <img src={resolvedLogo} alt={b.name} className="max-h-full max-w-full object-contain" />
+                                    </div>
+                                  )}
+                                  <input
+                                    type="text"
+                                    placeholder="Brand Name"
+                                    value={b.name || ""}
+                                    onChange={(e) => {
+                                      const brands = brandsList.map((item: any, idx: number) =>
+                                        idx === i ? { ...item, name: e.target.value } : item
+                                      );
+                                      handleUpdateSelected("settings.brands", brands);
+                                    }}
+                                    className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const brands = brandsList.filter((_: any, idx: number) => idx !== i);
+                                      handleUpdateSelected("settings.brands", brands);
+                                    }}
+                                    className="p-1 text-rose-400 hover:bg-rose-950 rounded cursor-pointer"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="text"
+                                    placeholder="Logo Image URL (https://...)"
+                                    value={resolvedLogo}
+                                    onChange={(e) => {
+                                      const brands = brandsList.map((item: any, idx: number) =>
+                                        idx === i ? { ...item, logo: e.target.value } : item
+                                      );
+                                      handleUpdateSelected("settings.brands", brands);
+                                    }}
+                                    className="flex-1 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[10px] text-white font-mono"
+                                  />
+                                  <label className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-sky-300 cursor-pointer shrink-0">
+                                    Upload
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={async (e) => {
+                                        const file = e.target.files?.[0];
+                                        if (!file) return;
+                                        try {
+                                          const res = await StorefrontAPI.uploadImage(file);
+                                          if (res?.url) {
+                                            const brands = brandsList.map((item: any, idx: number) =>
+                                              idx === i ? { ...item, logo: res.url } : item
+                                            );
+                                            handleUpdateSelected("settings.brands", brands);
+                                            toast.success("Logo uploaded");
+                                          }
+                                        } catch {
+                                          toast.error("Upload failed");
+                                        }
+                                      }}
+                                    />
+                                  </label>
+                                </div>
                               </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
-                      )}
+                        );
+                      })()}
 
                       {/* ── 9. BLOG STORIES REPEATER ── */}
                       {selectedSection.type === "blog_stories" && (

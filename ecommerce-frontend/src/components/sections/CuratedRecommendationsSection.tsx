@@ -65,7 +65,15 @@ export default function CuratedRecommendationsSection({ section, products, isDar
       <div className="max-w-[1720px] 2xl:max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="flex items-end justify-between mb-6">
+        <div
+          className={`flex items-end justify-between mb-6 ${
+            settings?.headerAlign === "center"
+              ? "flex-col items-center text-center gap-2"
+              : settings?.headerAlign === "right"
+              ? "flex-row-reverse text-right"
+              : ""
+          }`}
+        >
           <div>
             {settings?.showBadge !== false && badge && (
               <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400 block mb-1">
