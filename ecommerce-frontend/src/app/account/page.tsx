@@ -22,9 +22,12 @@ import {
   Briefcase,
   X,
   Calendar,
+  Download,
 } from "lucide-react";
 import { StorefrontAPI } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useStoreConfig } from "@/context/StoreConfigContext";
+import { downloadOrderInvoice } from "@/lib/invoice";
 import FormInput from "@/components/ui/FormInput";
 import ActionButton from "@/components/ui/ActionButton";
 import toast from "react-hot-toast";
@@ -62,6 +65,7 @@ function AccountContent() {
   const tabParam = searchParams.get("tab") as AccountTab | null;
 
   const { customer, adminUser, isLoading: authLoading } = useAuth();
+  const { storeName } = useStoreConfig();
   const [activeTab, setActiveTab] = useState<AccountTab>(
     tabParam && ["profile", "address", "orders"].includes(tabParam) ? tabParam : "profile"
   );
@@ -743,6 +747,25 @@ function AccountContent() {
                                         {cancellingOrderId === ord.id ? "Cancelling..." : "Cancel Order"}
                                       </button>
                                     )}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        downloadOrderInvoice(
+                                          {
+                                            ...ord,
+                                            customerName: name || customer?.name,
+                                            customerPhone: phone || customer?.phone,
+                                            customerEmail: email || customer?.email,
+                                          },
+                                          storeName
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 border border-emerald-200 hover:border-emerald-600 text-xs font-semibold text-emerald-700 hover:!text-white transition-colors cursor-pointer"
+                                      title="Download Invoice"
+                                    >
+                                      <Download className="w-3 h-3" />
+                                      <span>Invoice</span>
+                                    </button>
                                     <Link
                                       href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
                                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] hover:bg-orange-600 border border-orange-200 hover:border-orange-600 text-xs font-semibold text-orange-700 hover:!text-white transition-colors"
@@ -804,6 +827,24 @@ function AccountContent() {
                                   {cancellingOrderId === ord.id ? "Cancelling..." : "Cancel"}
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  downloadOrderInvoice(
+                                    {
+                                      ...ord,
+                                      customerName: name || customer?.name,
+                                      customerPhone: phone || customer?.phone,
+                                      customerEmail: email || customer?.email,
+                                    },
+                                    "Online Store"
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700"
+                              >
+                                <Download className="w-3 h-3" />
+                                <span>Invoice</span>
+                              </button>
                               <Link
                                 href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
                                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF5EE] border border-orange-200 text-xs font-semibold text-orange-700"

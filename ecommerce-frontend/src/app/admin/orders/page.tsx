@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Eye,
   Truck,
+  Download,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import DataTable, { TableColumn } from "@/components/ui/DataTable";
@@ -20,6 +21,8 @@ import FormInput from "@/components/ui/FormInput";
 import FormSelect from "@/components/ui/FormSelect";
 import ActionButton from "@/components/ui/ActionButton";
 import { StorefrontAPI } from "@/lib/api";
+import { useStoreConfig } from "@/context/StoreConfigContext";
+import { downloadOrderInvoice } from "@/lib/invoice";
 import {
   ORDER_STATUSES,
   fetchAdminOrders,
@@ -53,6 +56,7 @@ function parseShippingAddress(note?: string) {
 }
 
 export default function AdminOrdersPage() {
+  const { storeName } = useStoreConfig();
   const [products, setProducts] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -335,6 +339,14 @@ export default function AdminOrdersPage() {
           >
             <Truck className="w-4 h-4" />
           </Link>
+          <button
+            type="button"
+            onClick={() => downloadOrderInvoice(ord, storeName)}
+            title="Download Invoice"
+            className="p-1.5 rounded-lg text-stone-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+          </button>
           <button
             type="button"
             disabled={deletingId === ord.id}
@@ -684,7 +696,7 @@ export default function AdminOrdersPage() {
       {/* Full Order Details Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-orange-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-5 sm:p-6 space-y-5">
+          <div className="bg-white rounded-2xl border border-orange-200 max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between border-b border-orange-100 pb-3">
               <div>
                 <h3 className="text-base sm:text-lg font-bold !text-stone-900 font-mono">
@@ -786,14 +798,24 @@ export default function AdminOrdersPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-orange-100">
-              <Link
-                href={`/track-order?orderNo=${encodeURIComponent(selectedOrder.orderNo)}`}
-                target="_blank"
-                className="h-9 px-4 rounded-xl bg-sky-50 hover:bg-sky-600 border border-sky-200 hover:border-sky-600 text-xs font-semibold text-sky-700 hover:!text-white inline-flex items-center gap-1.5 transition-colors"
-              >
-                <Truck className="w-3.5 h-3.5" />
-                <span>Open Order Tracking</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/track-order?orderNo=${encodeURIComponent(selectedOrder.orderNo)}`}
+                  target="_blank"
+                  className="h-9 px-4 rounded-xl bg-sky-50 hover:bg-sky-600 border border-sky-200 hover:border-sky-600 text-xs font-semibold text-sky-700 hover:!text-white inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Truck className="w-3.5 h-3.5" />
+                  <span>Open Order Tracking</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => downloadOrderInvoice(selectedOrder, storeName)}
+                  className="h-9 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 !text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Invoice</span>
+                </button>
+              </div>
 
               <div className="text-right">
                 <span className="text-xs !text-stone-500 mr-2">Grand Total:</span>
