@@ -113,6 +113,14 @@ interface SectionMeta {
   badge?: string;
 }
 
+const HIDDEN_HOME_SECTIONS = new Set<SectionType>([
+  "flash_sale",
+  "faq_section",
+  "special_notice",
+  "app_download",
+  "newsletter",
+]);
+
 const SECTION_LIBRARY: SectionMeta[] = [
   // Core
   {
@@ -135,13 +143,6 @@ const SECTION_LIBRARY: SectionMeta[] = [
     category: "core",
     icon: "📁",
     desc: "Visual category browser (Circles, Cards or Capsule Pills).",
-  },
-  {
-    type: "newsletter",
-    title: "Newsletter & VIP Signup",
-    category: "core",
-    icon: "✉️",
-    desc: "Email capture box for promotions, discount codes and updates.",
   },
 
   // Products
@@ -207,22 +208,7 @@ const SECTION_LIBRARY: SectionMeta[] = [
     desc: "Categorized food menu cards with prep time & quick order.",
     badge: "RESTAURANT",
   },
-  {
-    type: "app_download",
-    title: "Mobile App Download Banner",
-    category: "business",
-    icon: "📱",
-    desc: "Promote iOS & Android mobile shopping applications with QR code.",
-  },
-
   // Content
-  {
-    type: "special_notice",
-    title: "Announcement & Notice Bar",
-    category: "content",
-    icon: "📢",
-    desc: "Urgent top banner with customizable gradients and action buttons.",
-  },
   {
     type: "brands_carousel",
     title: "Brand Partners Carousel",
@@ -236,13 +222,6 @@ const SECTION_LIBRARY: SectionMeta[] = [
     category: "content",
     icon: "⭐",
     desc: "5-star customer testimonials with avatars and verified badges.",
-  },
-  {
-    type: "faq_section",
-    title: "FAQ Accordion Questions",
-    category: "content",
-    icon: "❓",
-    desc: "Collapsible frequently asked questions for policies & delivery.",
   },
   {
     type: "blog_stories",
@@ -1135,8 +1114,8 @@ export default function SetupPage() {
                         );
                       })()}
 
-                      {/* Common Badge Tag */}
-                      {(() => {
+                      {/* Common Badge Tag (only for sections that render a badge) */}
+                      {!["product_grid", "featured_collections", "feature_badges", "brands_carousel", "blog_stories", "testimonials"].includes(selectedSection.type) && (() => {
                         const isBadgeOn =
                           selectedSection.type === "category_showcase"
                             ? selectedSection.settings?.showBadge === true
@@ -1172,46 +1151,14 @@ export default function SetupPage() {
                         );
                       })()}
 
-                      {/* ── 1. PRODUCT GRID SETTINGS ── */}
-                      {selectedSection.type === "product_grid" && (
+                      {/* ── 1. PRODUCT GRID & FEATURED COLLECTIONS SETTINGS ── */}
+                      {(selectedSection.type === "product_grid" || selectedSection.type === "featured_collections") && (
                         <div className="space-y-3 pt-2 border-t border-slate-800/80">
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-400 mb-1.5">
-                              Display Layout Mode
-                            </label>
-                            <div className="grid grid-cols-2 gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateSelected("settings.layout", "grid")}
-                                className={`p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                                  (selectedSection.settings?.layout || "grid") === "grid"
-                                    ? "bg-sky-600 text-white border-sky-500 shadow-md font-black"
-                                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
-                                }`}
-                              >
-                                <Grid className="w-3.5 h-3.5" />
-                                <span>Grid View</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateSelected("settings.layout", "list")}
-                                className={`p-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                                  selectedSection.settings?.layout === "list"
-                                    ? "bg-sky-600 text-white border-sky-500 shadow-md font-black"
-                                    : "bg-slate-900 text-slate-400 border-slate-800 hover:text-white"
-                                }`}
-                              >
-                                <List className="w-3.5 h-3.5" />
-                                <span>List View</span>
-                              </button>
-                            </div>
-                          </div>
-
                           <div className="grid grid-cols-2 gap-2">
                             <div>
                               <label className="block text-[11px] font-bold text-slate-400 mb-1">Columns</label>
                               <select
-                                value={selectedSection.settings?.columns || 4}
+                                value={selectedSection.settings?.columns || (selectedSection.type === "featured_collections" ? 6 : 4)}
                                 onChange={(e) => handleUpdateSelected("settings.columns", Number(e.target.value))}
                                 className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
                               >
@@ -1228,7 +1175,7 @@ export default function SetupPage() {
                                 type="number"
                                 min={2}
                                 max={24}
-                                value={selectedSection.settings?.limit || 8}
+                                value={selectedSection.settings?.limit || (selectedSection.type === "featured_collections" ? 6 : 8)}
                                 onChange={(e) => handleUpdateSelected("settings.limit", Number(e.target.value))}
                                 className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
                               />
@@ -1251,25 +1198,24 @@ export default function SetupPage() {
                             </select>
                           </div>
 
-                          <div className="space-y-1.5 pt-1">
-                            <label className="flex items-center gap-2 text-[11px] text-slate-300 font-semibold cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={selectedSection.settings?.showRating !== false}
-                                onChange={(e) => handleUpdateSelected("settings.showRating", e.target.checked)}
-                                className="rounded bg-slate-900 border-slate-800 text-sky-600"
-                              />
-                              <span>Show Star Ratings</span>
-                            </label>
-                            <label className="flex items-center gap-2 text-[11px] text-slate-300 font-semibold cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={selectedSection.settings?.showStock !== false}
-                                onChange={(e) => handleUpdateSelected("settings.showStock", e.target.checked)}
-                                className="rounded bg-slate-900 border-slate-800 text-sky-600"
-                              />
-                              <span>Show In-Stock Badges</span>
-                            </label>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-[11px] font-bold text-slate-400">Category Filter Tabs</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateSelected(
+                                  "settings.showCategoryTabs",
+                                  selectedSection.settings?.showCategoryTabs === true ? false : true
+                                )
+                              }
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors cursor-pointer ${
+                                selectedSection.settings?.showCategoryTabs === true
+                                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                                  : "bg-slate-800 text-slate-400 border border-slate-700"
+                              }`}
+                            >
+                              {selectedSection.settings?.showCategoryTabs === true ? "ON" : "OFF"}
+                            </button>
                           </div>
                         </div>
                       )}
@@ -1762,101 +1708,7 @@ export default function SetupPage() {
                         </div>
                       )}
 
-                      {/* ── 4. FEATURED COLLECTIONS (BENTO CARDS REPEATER) ── */}
-                      {selectedSection.type === "featured_collections" && (
-                        <div className="space-y-3 pt-2 border-t border-slate-800/80">
-                          <div className="flex items-center justify-between">
-                            <label className="text-[11px] font-bold text-slate-400">Bento Cards</label>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const current = selectedSection.settings?.cards || [];
-                                handleUpdateSelected("settings.cards", [
-                                  ...current,
-                                  {
-                                    title: "New Collection",
-                                    subtitle: "Trending Picks",
-                                    cta: "Shop Now",
-                                    link: "/products",
-                                    image: "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?w=600&auto=format&fit=crop&q=80",
-                                  },
-                                ]);
-                              }}
-                              className="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded font-bold hover:bg-sky-500/30 flex items-center gap-1"
-                            >
-                              <Plus className="w-3 h-3" />
-                              <span>Add Card</span>
-                            </button>
-                          </div>
-
-                          <div className="space-y-2">
-                            {(selectedSection.settings?.cards || []).map((card: any, i: number) => (
-                              <div key={i} className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
-                                <div className="flex items-center justify-between gap-2">
-                                  <input
-                                    type="text"
-                                    placeholder="Card Title"
-                                    value={card.title || ""}
-                                    onChange={(e) => {
-                                      const cards = [...(selectedSection.settings?.cards || [])];
-                                      cards[i] = { ...cards[i], title: e.target.value };
-                                      handleUpdateSelected("settings.cards", cards);
-                                    }}
-                                    className="flex-1 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-xs text-white"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const cards = (selectedSection.settings?.cards || []).filter((_: any, idx: number) => idx !== i);
-                                      handleUpdateSelected("settings.cards", cards);
-                                    }}
-                                    className="p-1 text-rose-400 hover:bg-rose-950 rounded"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2">
-                                  <input
-                                    type="text"
-                                    placeholder="Subtitle"
-                                    value={card.subtitle || ""}
-                                    onChange={(e) => {
-                                      const cards = [...(selectedSection.settings?.cards || [])];
-                                      cards[i] = { ...cards[i], subtitle: e.target.value };
-                                      handleUpdateSelected("settings.cards", cards);
-                                    }}
-                                    className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[11px] text-white"
-                                  />
-                                  <input
-                                    type="text"
-                                    placeholder="Link (/products?cat=...)"
-                                    value={card.link || ""}
-                                    onChange={(e) => {
-                                      const cards = [...(selectedSection.settings?.cards || [])];
-                                      cards[i] = { ...cards[i], link: e.target.value };
-                                      handleUpdateSelected("settings.cards", cards);
-                                    }}
-                                    className="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[11px] text-white"
-                                  />
-                                </div>
-
-                                <input
-                                  type="text"
-                                  placeholder="Image URL"
-                                  value={card.image || ""}
-                                  onChange={(e) => {
-                                    const cards = [...(selectedSection.settings?.cards || [])];
-                                    cards[i] = { ...cards[i], image: e.target.value };
-                                    handleUpdateSelected("settings.cards", cards);
-                                  }}
-                                  className="w-full px-2 py-1 rounded bg-slate-950 border border-slate-800 text-[11px] text-white font-mono"
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      {/* ── 4. FEATURED COLLECTIONS (Uses Product Grid Settings above) ── */}
 
                       {/* ── 5. PROMOTIONS & VOUCHERS REPEATER ── */}
                       {selectedSection.type === "promotions_section" && (
@@ -2509,6 +2361,7 @@ export default function SetupPage() {
 
                     <div className="space-y-2">
                       {theme.sections.map((sec, idx) => {
+                        if (HIDDEN_HOME_SECTIONS.has(sec.type)) return null;
                         const isSelected = selectedSectionId === sec.id;
                         const isDragging = draggedIndex === idx;
                         const isOver = dragOverIndex === idx;
@@ -3167,7 +3020,7 @@ export default function SetupPage() {
                 <SidebarCategoryNav categories={categories} isDarkMode={theme.isDarkMode} />
                 <div className="flex-1 min-w-0 space-y-4">
                   {theme.sections.map((sec, idx) => {
-                    if (!sec.enabled) return null;
+                    if (!sec.enabled || HIDDEN_HOME_SECTIONS.has(sec.type)) return null;
                     const isSelected = selectedSectionId === sec.id;
 
                     return (
@@ -3261,7 +3114,7 @@ export default function SetupPage() {
             ) : (
               <div className="space-y-4">
                 {theme.sections.map((sec, idx) => {
-                  if (!sec.enabled) return null;
+                  if (!sec.enabled || HIDDEN_HOME_SECTIONS.has(sec.type)) return null;
                   const isSelected = selectedSectionId === sec.id;
 
                   return (
@@ -3377,9 +3230,9 @@ function renderSection(
     case "category_showcase":
       return <CategoryShowcaseSection section={sec} categories={categories} isDarkMode={isDarkMode} />;
     case "flash_sale":
-      return <FlashSaleSection section={sec} products={products} isDarkMode={isDarkMode} />;
+      return null;
     case "featured_collections":
-      return <FeaturedCollectionsSection section={sec} isDarkMode={isDarkMode} />;
+      return <FeaturedCollectionsSection section={sec} products={products} isDarkMode={isDarkMode} />;
     case "product_grid":
       return <ProductGridSection section={sec} products={products} isDarkMode={isDarkMode} />;
     case "promo_split_banner":
@@ -3395,19 +3248,16 @@ function renderSection(
     case "testimonials":
       return <TestimonialsSection section={sec} isDarkMode={isDarkMode} />;
     case "faq_section":
-      return <FaqSection section={sec} isDarkMode={isDarkMode} />;
     case "special_notice":
-      return <SpecialNoticeSection section={sec} isDarkMode={isDarkMode} />;
     case "app_download":
-      return <AppDownloadSection section={sec} isDarkMode={isDarkMode} />;
+    case "newsletter":
+      return null;
     case "pharmacy_upload":
       return <PharmacyUploadSection section={sec} isDarkMode={isDarkMode} />;
     case "restaurant_menu":
       return <RestaurantMenuSection section={sec} isDarkMode={isDarkMode} />;
     case "rich_text":
       return <RichTextSection section={sec} isDarkMode={isDarkMode} />;
-    case "newsletter":
-      return <NewsletterSection section={sec} isDarkMode={isDarkMode} />;
     default:
       return null;
   }

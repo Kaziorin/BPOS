@@ -177,13 +177,13 @@ function renderStoreSection(
             ...sec,
             settings: {
               ...sec.settings,
-              limit: 12,
-              columns: 6,
+              limit: sec.settings?.limit || 12,
+              columns: sec.settings?.columns || 6,
             },
           }}
           products={popularProducts.length > 0 ? popularProducts : products}
           isDarkMode={isDarkMode}
-          hideCategoryTabs
+          hideCategoryTabs={sec.settings?.showCategoryTabs !== true}
           surfaceClass={isDarkMode ? "bg-zinc-900 border-y border-zinc-800" : "bg-white border-y border-orange-100"}
         />
       );

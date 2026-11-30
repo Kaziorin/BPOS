@@ -30,12 +30,12 @@ export default function FeaturedCollectionsSection({ section, products = [], isD
           settings: {
             ...section.settings,
             limit: section.settings?.limit || 6,
-            columns: 6,
+            columns: section.settings?.columns || 6,
           },
         }}
         products={products}
         isDarkMode={isDarkMode}
-        hideCategoryTabs
+        hideCategoryTabs={section.settings?.showCategoryTabs !== true}
       />
     );
   }
