@@ -19,6 +19,7 @@ import {
   Loader2,
   Star,
   BarChart3,
+  Package,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -94,6 +95,7 @@ export default function AdminShell({
     label: string;
     icon: React.ReactNode;
     badge?: number;
+    external?: boolean;
   }> = [
     { href: "/admin", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
     {
@@ -101,6 +103,12 @@ export default function AdminShell({
       label: "Online Orders",
       icon: <ClipboardList className="w-4 h-4" />,
       badge: counts?.orders,
+    },
+    {
+      href: `${POS_APP_URL}/products${activeSlug ? `?store=${encodeURIComponent(activeSlug)}` : ""}`,
+      label: "Product List",
+      icon: <Package className="w-4 h-4" />,
+      external: true,
     },
     {
       href: "/admin/customers",
@@ -147,6 +155,24 @@ export default function AdminShell({
           E-Commerce Admin
         </p>
         {navLinks.map((item) => {
+          if (item.external) {
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setSidebarOpen(false)}
+                className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between transition-colors text-stone-300 hover:bg-stone-800/80 hover:text-white"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  {item.icon}
+                  <span>{item.label}</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+              </a>
+            );
+          }
           const active = pathname === item.href;
           const isPending = navigatingTo === item.href;
           return (
