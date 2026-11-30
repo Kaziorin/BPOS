@@ -63,20 +63,37 @@ function LandingContent() {
   return (
     <>
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* 1. DEEP NAVY ASYMMETRIC SPLIT HERO                                  */}
+      {/* 1. ANIMATED LIGHT STUDIO HERO + 3D POP-OUT MONITOR STAGE            */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-[#0A1628] text-white border-b border-slate-800">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F8FAFC] via-[#EDF4FF] to-[#F1F5F9] text-slate-900 border-b border-slate-200">
+        {/* Crisp Architectural Light Grid */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.12) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
+              "linear-gradient(to right, rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.045) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+            maskImage:
+              "radial-gradient(ellipse 85% 80% at 55% 45%, #000 50%, transparent 100%)",
           }}
         />
 
-        <div className="relative mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 pt-6 pb-8 lg:pt-10 lg:pb-11">
+        {/* Animated Soft Studio Light Washes for Natural 3D Stage Separation */}
+        <motion.div
+          aria-hidden
+          animate={{ x: [0, 36, -18, 0], y: [0, -24, 18, 0] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -top-28 right-[8%] h-[460px] w-[520px] rounded-full bg-sky-200/55 blur-3xl"
+        />
+        <motion.div
+          aria-hidden
+          animate={{ x: [0, -32, 20, 0], y: [0, 22, -16, 0] }}
+          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute -bottom-24 left-[12%] h-[380px] w-[440px] rounded-full bg-cyan-100/70 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 pt-6 pb-8 lg:pt-10 lg:pb-11">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -85,25 +102,25 @@ function LandingContent() {
               className="lg:col-span-5 space-y-5"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sky-700 shadow-2xs">
                   <Sparkles size={12} />
                   <span>Point of Sale &amp; ERP Platform</span>
                 </span>
                 <Link
                   href="/vat-compliance"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:bg-emerald-100 transition-colors"
                 >
                   <ShieldCheck size={12} />
                   <span>NBR Mushak 6.3 Ready</span>
                 </Link>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl xl:text-[50px] font-bold tracking-tight text-white leading-[1.08]">
-                <span className="text-sky-400">Unified POS Software</span> for
+              <h1 className="text-3xl sm:text-5xl xl:text-[50px] font-bold tracking-tight text-[#0A1628] leading-[1.08]">
+                <span className="text-sky-600">Unified POS Software</span> for
                 Retail, Restaurants &amp; Chains
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-300 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed max-w-xl">
                 Run offline-resilient counter billing, FEFO pharmacy batches,
                 live Kitchen KOT &amp; dual displays, automated Mushak 6.3 VAT
                 receipts, B2B credit ledgers, and 5 native mobile POS apps.
@@ -113,25 +130,25 @@ function LandingContent() {
                 <button
                   type="button"
                   onClick={() => openCheckoutModal({ mode: "trial" })}
-                  className="rounded-lg bg-sky-600 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-sky-500 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-sky-950/30"
+                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
                 >
                   <span>Book a Free Demo</span>
                   <ArrowRight size={17} />
                 </button>
                 <Link
                   href="/features"
-                  className="rounded-lg border border-white/20 bg-white/5 px-5 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-white/10 transition-colors"
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-slate-800 hover:bg-slate-50 transition-colors shadow-2xs"
                 >
                   Explore All Features
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-400 pt-1">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-500 pt-1">
                 <a
                   href={telHref}
-                  className="inline-flex items-center gap-1.5 font-medium text-slate-200 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-800 hover:text-sky-700 transition-colors"
                 >
-                  <Phone size={14} className="text-sky-400" />
+                  <Phone size={14} className="text-sky-600" />
                   <span>Call {siteConfig.supportPhone}</span>
                 </a>
                 <span aria-hidden>•</span>
@@ -139,7 +156,7 @@ function LandingContent() {
                   Existing store?{" "}
                   <Link
                     href="/login"
-                    className="font-semibold text-sky-400 hover:text-sky-300 underline underline-offset-4"
+                    className="font-semibold text-sky-700 hover:text-sky-800 underline underline-offset-4"
                   >
                     Sign in to workspace
                   </Link>
@@ -150,6 +167,7 @@ function LandingContent() {
             <div className="lg:col-span-7 flex justify-center lg:justify-end">
               <div className="w-full max-w-[780px] xl:max-w-[840px]">
                 <DashboardShowcaseVFX
+                  surfaceTone="light"
                   onSelectVertical={(businessType) =>
                     openCheckoutModal({ mode: "trial", businessType })
                   }
@@ -158,13 +176,13 @@ function LandingContent() {
             </div>
           </div>
 
-          <div className="mt-8 border-t border-white/10 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-8 border-t border-slate-200/80 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {HERO_METRICS.map((item) => (
               <div key={item.value} className="space-y-1">
-                <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-[#0A1628] tabular-nums">
                   {item.value}
                 </p>
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {item.label}
                 </p>
               </div>

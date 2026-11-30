@@ -6,22 +6,28 @@ import {
   Building2,
   Calculator,
   ChefHat,
+  Clock,
   CreditCard,
   Croissant,
   Factory,
   FileCheck2,
+  HelpCircle,
   Layers,
+  LogIn,
   Monitor,
   Package,
   Pill,
   Printer,
+  QrCode,
   Receipt,
   Scissors,
   ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Smartphone,
+  Sparkles,
   Truck,
+  UserPlus,
   Users,
   UtensilsCrossed,
   Warehouse,
@@ -34,6 +40,13 @@ export interface NavDropdownItem {
   label: string;
   desc?: string;
   href: string;
+  icon: LucideIcon;
+}
+
+export interface MegaMenuSection {
+  heading: string;
+  cols?: 1 | 2;
+  items: NavDropdownItem[];
 }
 
 export interface HeaderMenuGroup {
@@ -42,6 +55,14 @@ export interface HeaderMenuGroup {
   href: string;
   cols?: 1 | 2;
   items: NavDropdownItem[];
+  sections: MegaMenuSection[];
+  promo: {
+    badge: string;
+    title: string;
+    description: string;
+    ctaLabel: string;
+    footnote: string;
+  };
 }
 
 export interface IndustrySpec {
@@ -311,22 +332,38 @@ export const HEADER_MENUS: HeaderMenuGroup[] = [
     label: "NBR & Tax",
     href: "/vat-compliance",
     items: [
+      { label: "NBR VAT & Mushak 6.3", desc: "Automated tax invoices & receipts", href: "/vat-compliance", icon: Receipt },
+      { label: "BIN / TIN & QR Verification", desc: "Merchant BIN & scannable QR codes", href: "/vat-compliance#qr-invoices", icon: QrCode },
+      { label: "Mushak 6.1 & 6.2 Registers", desc: "Input purchase VAT & output sales books", href: "/vat-compliance#ledger-sync", icon: FileCheck2 },
+      { label: "Double-Entry Tax Ledger", desc: "Real-time payable tax postings", href: "/features#accounting", icon: Calculator },
+    ],
+    sections: [
       {
-        label: "NBR VAT & Mushak 6.3",
-        desc: "Automated tax calculation and compliant VAT invoices",
-        href: "/vat-compliance",
+        heading: "NBR VAT ENGINE",
+        cols: 1,
+        items: [
+          { label: "Mushak 6.3 Tax Invoices", desc: "Compliant POS & thermal VAT slips", href: "/vat-compliance", icon: Receipt },
+          { label: "BIN / TIN & QR Verification", desc: "Scannable verification on every print", href: "/vat-compliance#qr-invoices", icon: QrCode },
+          { label: "Mushak 6.1 & 6.2 Sync", desc: "Input VAT GRNs & output registers", href: "/vat-compliance#ledger-sync", icon: FileCheck2 },
+        ],
       },
       {
-        label: "BIN / TIN & QR Verification",
-        desc: "Embed merchant BIN and scannable QR codes on receipts",
-        href: "/vat-compliance#qr-invoices",
-      },
-      {
-        label: "Automated Accounting Journals",
-        desc: "Real-time output VAT and tax ledger postings",
-        href: "/vat-compliance#ledger-sync",
+        heading: "ACCOUNTING AUTOMATION",
+        cols: 1,
+        items: [
+          { label: "Automated Tax Journals", desc: "Every sale posts balanced entries", href: "/features#accounting", icon: Calculator },
+          { label: "Offline Queue Compliance", desc: "Zero-gap sequence during outages", href: "/vat-compliance#audit-trail", icon: WifiOff },
+          { label: "Tax & VAT FAQ", desc: "How branches stay audit-ready", href: "/resources#faq", icon: HelpCircle },
+        ],
       },
     ],
+    promo: {
+      badge: "NBR READY",
+      title: "Automatic Mushak 6.3 on every checkout",
+      description: "Configure store BIN once and print verified thermal VAT receipts without manual spreadsheets.",
+      ctaLabel: "Book a Free Demo",
+      footnote: "10 POS Counters • Double-Entry Ledger",
+    },
   },
   {
     id: "industries",
@@ -337,110 +374,189 @@ export const HEADER_MENUS: HeaderMenuGroup[] = [
       label: ind.name,
       desc: ind.headline.split(",")[0],
       href: `/industries/${ind.slug}`,
+      icon: ind.icon,
     })),
+    sections: [
+      {
+        heading: "RETAIL, FOOD & HEALTHCARE POS",
+        cols: 2,
+        items: INDUSTRY_SPECS.slice(0, 6).map((ind) => ({
+          label: ind.name,
+          desc: ind.shortName,
+          href: `/industries/${ind.slug}`,
+          icon: ind.icon,
+        })),
+      },
+      {
+        heading: "B2B, SERVICES & CHAINS",
+        cols: 1,
+        items: INDUSTRY_SPECS.slice(6).map((ind) => ({
+          label: ind.name,
+          desc: ind.shortName,
+          href: `/industries/${ind.slug}`,
+          icon: ind.icon,
+        })),
+      },
+    ],
+    promo: {
+      badge: "10 VERTICALS",
+      title: "Built around how your industry works",
+      description: "From Restaurant Kitchen KOT and Pharmacy FEFO expiry to Repair job cards and Franchise HQ.",
+      ctaLabel: "Book a Free Demo",
+      footnote: "10 Dedicated UIs • Shared Cloud ERP",
+    },
   },
   {
     id: "software",
     label: "Software",
     href: "/software",
     items: [
+      { label: "Web Cloud POS (10 Counters)", desc: "Browser & offline POS terminals", href: "/software#web-pos", icon: Monitor },
+      { label: "5 Flutter Mobile POS Apps", desc: "Bluetooth thermal print & mobile sync", href: "/software#mobile-pos", icon: Smartphone },
+      { label: "KOT & Customer Displays", desc: "Live kitchen boards & QR monitors", href: "/software#counter-displays", icon: ChefHat },
+      { label: "Offline Sync Architecture", desc: "IndexedDB billing during Wi-Fi drops", href: "/software#offline-engine", icon: WifiOff },
+    ],
+    sections: [
       {
-        label: "10 Web POS Counters",
-        desc: "Browser-based cloud & IndexedDB offline POS suite",
-        href: "/software#web-pos",
+        heading: "POS BY BUSINESS",
+        cols: 2,
+        items: INDUSTRY_SPECS.slice(0, 8).map((ind) => ({
+          label: ind.name,
+          href: `/industries/${ind.slug}`,
+          icon: ind.icon,
+        })),
       },
       {
-        label: "5 Flutter Mobile POS Apps",
-        desc: "Retail, Restaurant, Pharmacy, Grocery & Wholesaler",
-        href: "/software#mobile-pos",
-      },
-      {
-        label: "KOT & Customer Displays",
-        desc: "Kitchen routing screens and dynamic Pay QR monitors",
-        href: "/software#counter-displays",
-      },
-      {
-        label: "Offline Sync Architecture",
-        desc: "Zero-downtime local queue during Wi-Fi outages",
-        href: "/software#offline-engine",
+        heading: "ECOSYSTEM & COUNTERS",
+        cols: 1,
+        items: [
+          { label: "10 Web POS Counters", href: "/software#web-pos", icon: Monitor },
+          { label: "5 Flutter Mobile Apps", href: "/software#mobile-pos", icon: Smartphone },
+          { label: "KOT & Customer Displays", href: "/software#counter-displays", icon: ChefHat },
+          { label: "Offline IndexedDB Sync", href: "/software#offline-engine", icon: WifiOff },
+        ],
       },
     ],
+    promo: {
+      badge: "FREE DEMO",
+      title: "One system for your whole business",
+      description: "Web POS, Kitchen KOT, Flutter Mobile Apps, Inventory and Accounting unified cleanly.",
+      ctaLabel: "Book a Free Demo",
+      footnote: "10 Web Counters • 5 Native Mobile Apps",
+    },
   },
   {
     id: "features",
     label: "Features",
     href: "/features",
     items: [
+      { label: "Full ERP Feature Directory", desc: "Explore all 6 operational suites", href: "/features", icon: Layers },
+      { label: "Inventory, Warehouses & Batches", desc: "FEFO expiry, transfers & BOM", href: "/features#inventory", icon: Warehouse },
+      { label: "Purchasing, CRM & B2B Ledger", desc: "GRNs, credit limits & EMI", href: "/features#commerce", icon: CreditCard },
+      { label: "Finance, HRM & BI Analytics", desc: "Journals, payroll & margins", href: "/features#analytics", icon: BarChart3 },
+    ],
+    sections: [
       {
-        label: "Full ERP Feature Directory",
-        desc: "Explore all 8 operational modules built into SalePay",
-        href: "/features",
+        heading: "OPERATIONS & COMMERCE",
+        cols: 2,
+        items: [
+          { label: "POS Counters & Offline", desc: "Hold, split tender & receipts", href: "/features#pos", icon: Monitor },
+          { label: "Inventory & FEFO Stock", desc: "Batches, transfers & BOM", href: "/features#inventory", icon: Warehouse },
+          { label: "Purchasing & GRN Intake", desc: "POs & landed cost allocation", href: "/features#purchasing", icon: Package },
+          { label: "CRM, Credit & EMI Plans", desc: "Dealer limits & loyalty", href: "/features#commerce", icon: Users },
+        ],
       },
       {
-        label: "Inventory, Warehouses & Batches",
-        desc: "Transfers, physical stock counts, serials & landed cost",
-        href: "/features#inventory",
-      },
-      {
-        label: "Purchasing, CRM & Credit Ledger",
-        desc: "POs, GRNs, dealer limits, installments & RMA",
-        href: "/features#commerce",
-      },
-      {
-        label: "Finance, HRM & BI Analytics",
-        desc: "Double-entry ledger, payroll, commissions & AI picks",
-        href: "/features#analytics",
+        heading: "FINANCE & INSIGHTS",
+        cols: 1,
+        items: [
+          { label: "Double-Entry Accounting", href: "/features#accounting", icon: Calculator },
+          { label: "HRM & Commissions", href: "/features#analytics", icon: Activity },
+          { label: "BI Analytics & Reports", href: "/features#analytics", icon: BarChart3 },
+        ],
       },
     ],
+    promo: {
+      badge: "FULL ERP SUITE",
+      title: "No disconnected tools or spreadsheets",
+      description: "Inventory, GRN purchasing, customer credit, payroll and journals stay synced in real time.",
+      ctaLabel: "Book a Free Demo",
+      footnote: "6 Integrated Modules • Role Permissions",
+    },
   },
   {
     id: "pricing",
     label: "Pricing",
     href: "/pricing",
     items: [
+      { label: "Plans & Quotas Catalog", desc: "Starter, Advance & Enterprise plans", href: "/pricing", icon: CreditCard },
+      { label: "Monthly & Annual Savings", desc: "Compare monthly vs yearly billing", href: "/pricing#plans", icon: Sparkles },
+      { label: "Add-Ons & Architecture", desc: "Modular industry extensions", href: "/pricing#addons", icon: Layers },
+      { label: "SalePay vs Generic POS", desc: "Platform capability benchmark", href: "/pricing#comparison", icon: ShieldCheck },
+    ],
+    sections: [
       {
-        label: "Plans & Add-ons Catalog",
-        desc: "Starter, Advance & Enterprise quotas compared clearly",
-        href: "/pricing",
+        heading: "PLANS & BILLING",
+        cols: 1,
+        items: [
+          { label: "Starter, Advance & Enterprise", desc: "Scale cleanly by branches & counters", href: "/pricing#plans", icon: CreditCard },
+          { label: "Monthly & Annual Savings", desc: "Save when billed annually", href: "/pricing#plans", icon: Sparkles },
+          { label: "Modular Add-Ons Catalog", desc: "KDS, Ecommerce, WhatsApp & more", href: "/pricing#addons", icon: Layers },
+        ],
       },
       {
-        label: "Monthly & Annual Savings",
-        desc: "Save 2 months free on yearly billing cycles",
-        href: "/pricing#comparison",
-      },
-      {
-        label: "Online SSLCommerz Activation",
-        desc: "Pay via Card, bKash, Nagad or request a Free Trial",
-        href: "/pricing#plans",
+        heading: "BENCHMARKS & ACTIVATION",
+        cols: 1,
+        items: [
+          { label: "SalePay vs Generic POS", desc: "See full feature comparison", href: "/pricing#comparison", icon: ShieldCheck },
+          { label: "14-Day Guided Free Trial", desc: "Test live with your SKU catalog", href: "/pricing", icon: Clock },
+        ],
       },
     ],
+    promo: {
+      badge: "14-DAY TRIAL",
+      title: "Start with a free guided trial workspace",
+      description: "Activate online anytime via SSLCommerz (Card, bKash, Nagad) or guided onboarding.",
+      ctaLabel: "Start Free Trial",
+      footnote: "Zero Hardware Lock-in • Fast Setup",
+    },
   },
   {
     id: "resources",
     label: "Resources",
     href: "/resources",
     items: [
+      { label: "Setup & Onboarding Timeline", desc: "Go live in 1–3 days cleanly", href: "/resources#onboarding", icon: Clock },
+      { label: "POS Hardware Compatibility", desc: "80mm/58mm printers & scales", href: "/resources#hardware", icon: Printer },
+      { label: "Frequently Asked Questions", desc: "Offline billing, VAT & branches", href: "/resources#faq", icon: HelpCircle },
+      { label: "Workspace Login & Register", desc: "Access or provision an outlet", href: "/login", icon: LogIn },
+    ],
+    sections: [
       {
-        label: "Setup & Onboarding Timeline",
-        desc: "How stores go live in 1–3 days with catalog import",
-        href: "/resources#onboarding",
+        heading: "DEPLOYMENT & HARDWARE",
+        cols: 1,
+        items: [
+          { label: "1–3 Days Go-Live Guide", desc: "CSV import & cashier training", href: "/resources#onboarding", icon: Clock },
+          { label: "Supported POS Hardware", desc: "Thermal printers, scanners & scales", href: "/resources#hardware", icon: Printer },
+          { label: "Platform FAQ", desc: "Answers on offline & VAT workflows", href: "/resources#faq", icon: HelpCircle },
+        ],
       },
       {
-        label: "POS Hardware Compatibility",
-        desc: "80mm/58mm printers, barcode scales & cash drawers",
-        href: "/resources#hardware",
-      },
-      {
-        label: "Frequently Asked Questions",
-        desc: "Answers on offline billing, VAT & multi-branch setup",
-        href: "/resources#faq",
-      },
-      {
-        label: "Workspace Login & Registration",
-        desc: "Sign in to an existing outlet or register online",
-        href: "/login",
+        heading: "PORTAL ACCESS",
+        cols: 1,
+        items: [
+          { label: "Workspace Login", desc: "Sign in to your store dashboard", href: "/login", icon: LogIn },
+          { label: "Register New Outlet", desc: "Provision a fresh cloud tenant", href: "/register", icon: UserPlus },
+        ],
       },
     ],
+    promo: {
+      badge: "FAST ROLLOUT",
+      title: "From SKU import to live counter in 1–3 days",
+      description: "Our onboarding checklist covers catalog upload, thermal print setup and BIN VAT configuration.",
+      ctaLabel: "Schedule Onboarding",
+      footnote: "Assisted Setup • Direct Support",
+    },
   },
 ];
 

@@ -54,6 +54,7 @@ function SoftwareContent() {
           </div>
 
           <DashboardShowcaseVFX
+            surfaceTone="dark"
             onSelectVertical={(businessType) =>
               openCheckoutModal({ mode: "trial", businessType })
             }

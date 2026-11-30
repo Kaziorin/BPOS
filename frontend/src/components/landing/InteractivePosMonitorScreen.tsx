@@ -23,8 +23,21 @@ interface CartLine {
   qty: number;
 }
 
+interface SettledReceiptSnapshot {
+  invoiceNo: string;
+  items: CartLine[];
+  subtotal: number;
+  vat: number;
+  total: number;
+  tendered: number;
+  change: number;
+  method: PaymentMethod;
+}
+
 type PaymentMethod = "CASH" | "CARD" | "MFS";
 type CheckoutStep = "cart" | "confirm" | "done";
+
+const BARCODE_BARS = [2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 3, 1, 1, 2, 1, 3, 2, 1, 2];
 
 export function InteractivePosMonitorScreen({
   spec,
@@ -45,12 +58,14 @@ export function InteractivePosMonitorScreen({
   const [tenderedInput, setTenderedInput] = useState("");
   const [todaySales, setTodaySales] = useState(14250);
   const [ordersCount, setOrdersCount] = useState(18);
-  const [lastInvoiceNo, setLastInvoiceNo] = useState("INV-408019");
-  const [lastSettledTotal, setLastSettledTotal] = useState(0);
+  const [receipt, setReceipt] = useState<SettledReceiptSnapshot | null>(null);
 
-  // Subtle animation target states when Auto-Demo runs
-  const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
-  const [highlightedAction, setHighlightedAction] = useState<"process" | "confirm" | null>(null);
+  const [highlightedProductId, setHighlightedProductId] = useState<string | null>(
+    null
+  );
+  const [highlightedAction, setHighlightedAction] = useState<
+    "process" | "confirm" | null
+  >(null);
 
   const cycleCompleteRef = useRef(onCycleComplete);
   cycleCompleteRef.current = onCycleComplete;
@@ -63,11 +78,12 @@ export function InteractivePosMonitorScreen({
     setCheckoutStep("cart");
     setPaymentMethod("CASH");
     setTenderedInput("");
+    setReceipt(null);
     setHighlightedProductId(null);
     setHighlightedAction(null);
   }, [spec.id]);
 
-  // Animated Auto-Pilot walkthrough: taps products -> opens Process Sale -> hits Confirm Sale
+  // Animated Auto-Pilot walkthrough: taps products -> Process Sale -> Confirm Sale -> Live Thermal Invoice
   useEffect(() => {
     if (!autoPlay) {
       setHighlightedProductId(null);
@@ -84,23 +100,23 @@ export function InteractivePosMonitorScreen({
     const p2 = spec.products[3] ?? spec.products[1];
     const p3 = spec.products[2] ?? spec.products[1];
 
-    // Ensure fresh demo run starts cleanly in Cart view
     setCart([]);
     setCheckoutStep("cart");
     setActiveCategory("All");
     setPaymentMethod("CASH");
+    setReceipt(null);
 
     if (p1) {
-      queue(450, () => setHighlightedProductId(p1.id));
-      queue(850, () => {
+      queue(420, () => setHighlightedProductId(p1.id));
+      queue(800, () => {
         setCart([{ product: p1, qty: 1 }]);
         setHighlightedProductId(null);
       });
     }
 
     if (p2) {
-      queue(1500, () => setHighlightedProductId(p2.id));
-      queue(1900, () => {
+      queue(1420, () => setHighlightedProductId(p2.id));
+      queue(1800, () => {
         setCart((prev) => {
           const exists = prev.find((c) => c.product.id === p2.id);
           if (exists) {
@@ -115,8 +131,8 @@ export function InteractivePosMonitorScreen({
     }
 
     if (p3) {
-      queue(2550, () => setHighlightedProductId(p3.id));
-      queue(2950, () => {
+      queue(2420, () => setHighlightedProductId(p3.id));
+      queue(2800, () => {
         setCart((prev) => {
           const exists = prev.find((c) => c.product.id === p3.id);
           if (exists) {
@@ -130,30 +146,47 @@ export function InteractivePosMonitorScreen({
       });
     }
 
-    // Highlight Process Sale button then open Confirm Sale panel
-    queue(3650, () => setHighlightedAction("process"));
-    queue(4100, () => {
+    queue(3450, () => setHighlightedAction("process"));
+    queue(3900, () => {
       setHighlightedAction(null);
       setCheckoutStep("confirm");
     });
 
-    // Highlight Confirm Sale button then finalize sale
-    queue(5250, () => setHighlightedAction("confirm"));
-    queue(5750, () => {
+    queue(4950, () => setHighlightedAction("confirm"));
+    queue(5400, () => {
       setHighlightedAction(null);
-      const demoTotal = (() => {
-        const sub = (p1?.price ?? 0) + (p2?.price ?? 0) + (p3?.price ?? 0);
-        return sub + Math.round(sub * spec.vatRate);
-      })();
-      setLastSettledTotal(demoTotal);
-      setLastInvoiceNo(`INV-${Math.floor(408100 + Math.random() * 800)}`);
-      setTodaySales((s) => s + demoTotal);
+      const demoLines: CartLine[] = [];
+      for (const item of [p1, p2, p3]) {
+        if (!item) continue;
+        const found = demoLines.find((d) => d.product.id === item.id);
+        if (found) found.qty += 1;
+        else demoLines.push({ product: item, qty: 1 });
+      }
+      const sub = demoLines.reduce(
+        (sum, line) => sum + line.product.price * line.qty,
+        0
+      );
+      const vat = Math.round(sub * spec.vatRate);
+      const total = sub + vat;
+      const invoiceNo = `INV-${Math.floor(408100 + Math.random() * 800)}A`;
+
+      setReceipt({
+        invoiceNo,
+        items: demoLines,
+        subtotal: sub,
+        vat,
+        total,
+        tendered: total,
+        change: 0,
+        method: "CASH",
+      });
+      setTodaySales((s) => s + total);
       setOrdersCount((n) => n + 1);
       setCheckoutStep("done");
     });
 
-    // Show receipt confirmation briefly, then rotate to next POS vertical
-    queue(7900, () => {
+    // Display the live printed thermal invoice cleanly before moving to next vertical
+    queue(8600, () => {
       cycleCompleteRef.current();
     });
 
@@ -224,8 +257,20 @@ export function InteractivePosMonitorScreen({
   const handleConfirmSale = () => {
     if (cart.length === 0) return;
     pauseAutoIfRunning();
-    setLastSettledTotal(grandTotal);
-    setLastInvoiceNo(`INV-${Math.floor(408100 + Math.random() * 899)}`);
+    const paid = Number(tenderedInput) || grandTotal;
+    const change = Math.max(0, paid - grandTotal);
+    const invoiceNo = `INV-${Math.floor(408100 + Math.random() * 899)}B`;
+
+    setReceipt({
+      invoiceNo,
+      items: cart.map((line) => ({ ...line })),
+      subtotal,
+      vat: vatAmount,
+      total: grandTotal,
+      tendered: paid,
+      change,
+      method: paymentMethod,
+    });
     setTodaySales((s) => s + grandTotal);
     setOrdersCount((n) => n + 1);
     setCheckoutStep("done");
@@ -235,13 +280,14 @@ export function InteractivePosMonitorScreen({
     pauseAutoIfRunning();
     setCart([]);
     setTenderedInput("");
+    setReceipt(null);
     setCheckoutStep("cart");
   };
 
   const SpecIcon = spec.icon;
 
   return (
-    <div className="relative w-full h-[380px] sm:h-[415px] bg-[#F8FAFC] text-slate-900 flex flex-col overflow-hidden select-none">
+    <div className="relative w-full h-[400px] sm:h-[430px] bg-[#F8FAFC] text-slate-900 flex flex-col overflow-hidden select-none">
       {/* Authentic SalePay POS Top App Header */}
       <div className="flex items-center justify-between gap-2 bg-white border-b border-slate-200 px-3 py-1.5 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -277,7 +323,7 @@ export function InteractivePosMonitorScreen({
           />
         </div>
 
-        {/* Live Telemetry counters that increment on Confirm Sale */}
+        {/* Live Telemetry counters */}
         <div className="hidden md:flex items-center gap-2 shrink-0 text-[10px]">
           <div className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5">
             <span className="text-slate-400 mr-1">Sales:</span>
@@ -294,9 +340,9 @@ export function InteractivePosMonitorScreen({
         </div>
       </div>
 
-      {/* Main Split Body: Left Product Catalog | Right Current Sale Cart */}
+      {/* Main Split Body: Left Product Cards with Images | Right Current Sale Cart */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
-        {/* LEFT 7 COLS: Categories + Interactive Product Cards */}
+        {/* LEFT 7 COLS: Categories + Interactive Product Cards with Real Photos */}
         <div className="md:col-span-7 p-2.5 flex flex-col gap-2 min-h-0 overflow-hidden bg-[#F4F6FA]">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
             {spec.categories.map((cat) => {
@@ -338,7 +384,7 @@ export function InteractivePosMonitorScreen({
                       : { scale: 1, y: 0 }
                   }
                   transition={{ duration: 0.16 }}
-                  className={`group relative rounded-lg border bg-white p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-2 min-h-[104px] hover:border-slate-300 hover:shadow-sm ${
+                  className={`group relative rounded-lg border bg-white p-1.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 hover:border-slate-300 hover:shadow-sm ${
                     isAutoTapped
                       ? `ring-2 ring-offset-1 ${spec.accentBorderClass} shadow-md`
                       : inCartQty > 0
@@ -346,44 +392,44 @@ export function InteractivePosMonitorScreen({
                       : "border-slate-200"
                   }`}
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[9px] font-mono text-slate-400">
-                        {prod.sku}
-                      </span>
+                  <div>
+                    {/* Real Product Photo Frame */}
+                    <div className="relative h-14 sm:h-[62px] w-full rounded-md overflow-hidden bg-slate-100 border border-slate-100 mb-1.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={prod.image}
+                        alt={prod.name}
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                      />
                       {inCartQty > 0 ? (
                         <span
-                          className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white ${spec.accentBgClass}`}
+                          className={`absolute top-1 right-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white shadow-xs ${spec.accentBgClass}`}
                         >
                           {inCartQty}×
                         </span>
                       ) : prod.badge ? (
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${spec.accentSoftBgClass} ${spec.accentTextClass}`}
-                        >
+                        <span className="absolute top-1 left-1 rounded bg-white/95 px-1.5 py-0.5 text-[8px] font-bold text-slate-800 shadow-2xs">
                           {prod.badge}
                         </span>
                       ) : null}
                     </div>
 
-                    <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-2">
+                    <p className="text-[11px] font-bold text-slate-900 leading-tight line-clamp-1 px-0.5">
                       {prod.name}
+                    </p>
+                    <p className="text-[9px] text-slate-400 px-0.5">
+                      {prod.sku} • {prod.stock} {prod.unit}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-100">
-                    <div>
-                      <p className="text-xs font-bold text-slate-900 tabular-nums">
-                        ৳{prod.price.toLocaleString()}
-                      </p>
-                      <p className="text-[9px] text-slate-400">
-                        {prod.stock} {prod.unit}
-                      </p>
-                    </div>
+                  <div className="flex items-center justify-between gap-1 pt-1 px-0.5 border-t border-slate-100">
+                    <span className="text-[11px] font-bold text-slate-900 tabular-nums">
+                      ৳{prod.price.toLocaleString()}
+                    </span>
                     <span
-                      className={`flex h-6 w-6 items-center justify-center rounded-md text-white transition-transform group-hover:scale-105 ${spec.accentBgClass}`}
+                      className={`flex h-5 w-5 items-center justify-center rounded text-white transition-transform group-hover:scale-105 ${spec.accentBgClass}`}
                     >
-                      <Plus size={13} strokeWidth={2.5} />
+                      <Plus size={12} strokeWidth={2.5} />
                     </span>
                   </div>
                 </motion.button>
@@ -394,7 +440,6 @@ export function InteractivePosMonitorScreen({
 
         {/* RIGHT 5 COLS: Live Cart + Payment + Process Sale Button */}
         <div className="md:col-span-5 bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col justify-between min-h-0">
-          {/* Cart Header */}
           <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-1.5">
               <ShoppingBag size={13} className={spec.accentTextClass} />
@@ -419,8 +464,7 @@ export function InteractivePosMonitorScreen({
             )}
           </div>
 
-          {/* Cart Line Items */}
-          <div className="flex-1 overflow-y-auto px-3 py-1.5 divide-y divide-slate-100">
+          <div className="flex-1 overflow-y-auto px-3 py-1 divide-y divide-slate-100">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-6 px-3 text-slate-400 space-y-1">
                 <ShoppingBag size={22} className="text-slate-300" />
@@ -428,7 +472,7 @@ export function InteractivePosMonitorScreen({
                   Cart is empty
                 </p>
                 <p className="text-[10px] text-slate-400">
-                  Tap any item on the left to start billing
+                  Tap any product card to add to cart
                 </p>
               </div>
             ) : (
@@ -442,13 +486,21 @@ export function InteractivePosMonitorScreen({
                     transition={{ duration: 0.18 }}
                     className="py-1.5 flex items-center justify-between gap-2"
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-semibold text-slate-800 truncate">
-                        {line.product.name}
-                      </p>
-                      <p className="text-[10px] text-slate-400 tabular-nums">
-                        ৳{line.product.price.toLocaleString()} / {line.product.unit}
-                      </p>
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={line.product.image}
+                        alt=""
+                        className="h-7 w-7 rounded object-cover border border-slate-200 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold text-slate-800 truncate">
+                          {line.product.name}
+                        </p>
+                        <p className="text-[10px] text-slate-400 tabular-nums">
+                          ৳{line.product.price.toLocaleString()} / {line.product.unit}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
@@ -460,7 +512,7 @@ export function InteractivePosMonitorScreen({
                       >
                         <Minus size={10} />
                       </button>
-                      <span className="w-5 text-center text-[11px] font-bold text-slate-900 tabular-nums">
+                      <span className="w-4 text-center text-[11px] font-bold text-slate-900 tabular-nums">
                         {line.qty}
                       </span>
                       <button
@@ -492,7 +544,6 @@ export function InteractivePosMonitorScreen({
             )}
           </div>
 
-          {/* Cart Footer: Customer + Summary + Payment Pills + Process Sale */}
           <div className="border-t border-slate-200 bg-slate-50/70 px-3 py-2 space-y-2 shrink-0">
             <div className="flex items-center justify-between text-[10px] text-slate-500">
               <span className="truncate font-medium text-slate-700">
@@ -518,7 +569,6 @@ export function InteractivePosMonitorScreen({
               </div>
             </div>
 
-            {/* Quick Payment Switch */}
             <div className="grid grid-cols-3 gap-1">
               {(
                 [
@@ -571,7 +621,7 @@ export function InteractivePosMonitorScreen({
         </div>
       </div>
 
-      {/* IN-MONITOR PROCESS SALE -> CONFIRM SALE & PRINT RECEIPT OVERLAY */}
+      {/* IN-MONITOR PROCESS SALE -> CONFIRM SALE -> REAL THERMAL POS INVOICE */}
       <AnimatePresence>
         {checkoutStep !== "cart" && (
           <motion.div
@@ -579,16 +629,16 @@ export function InteractivePosMonitorScreen({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute inset-0 z-20 bg-slate-950/55 backdrop-blur-[2px] flex items-center justify-center p-3"
+            className="absolute inset-0 z-20 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-2.5 sm:p-3 overflow-y-auto"
           >
             {checkoutStep === "confirm" ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.96, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-4 shadow-2xl space-y-3.5"
+                className="w-full max-w-sm my-auto rounded-xl border border-slate-200 bg-white p-4 shadow-2xl space-y-3"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       Settle Counter Invoice
@@ -610,7 +660,7 @@ export function InteractivePosMonitorScreen({
                   </button>
                 </div>
 
-                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1 text-xs">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-1 text-xs">
                   <div className="flex justify-between text-slate-500">
                     <span>Items ({totalQty})</span>
                     <span className="tabular-nums">৳{subtotal.toLocaleString()}</span>
@@ -619,7 +669,7 @@ export function InteractivePosMonitorScreen({
                     <span>{spec.vatLabel} (Mushak 6.3)</span>
                     <span className="tabular-nums">৳{vatAmount.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-base font-bold text-slate-900 pt-1.5 border-t border-slate-200">
+                  <div className="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-200">
                     <span>Net Payable</span>
                     <span className="text-rose-600 tabular-nums">
                       ৳{grandTotal.toLocaleString()}
@@ -638,7 +688,7 @@ export function InteractivePosMonitorScreen({
                         pauseAutoIfRunning();
                         setPaymentMethod(e.target.value as PaymentMethod);
                       }}
-                      className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                      className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800"
                     >
                       <option value="CASH">Cash Counter</option>
                       <option value="CARD">POS Card</option>
@@ -695,39 +745,149 @@ export function InteractivePosMonitorScreen({
                 </div>
               </motion.div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 8 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="w-full max-w-sm rounded-xl border border-emerald-200 bg-white p-5 shadow-2xl text-center space-y-3"
-              >
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600">
-                  <CheckCircle2 size={24} />
-                </div>
-                <div className="space-y-1">
-                  <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-mono font-bold text-emerald-700">
-                    {lastInvoiceNo} • {paymentMethod}
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {spec.confirmedHeadline}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Total Paid:{" "}
-                    <span className="font-bold text-slate-900 tabular-nums">
-                      ৳{lastSettledTotal.toLocaleString()}
-                    </span>{" "}
-                    • {spec.vatLabel} synced to ledger
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleStartNewSale}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A1628] hover:bg-slate-800 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              receipt && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="w-full max-w-[600px] my-auto flex flex-col sm:flex-row items-center justify-center gap-3.5"
                 >
-                  <RotateCcw size={13} />
-                  <span>Start New Sale</span>
-                </button>
-              </motion.div>
+                  {/* Left: Confirmation Summary + Start New Sale */}
+                  <div className="w-full sm:w-[235px] shrink-0 rounded-xl bg-white border border-emerald-200 p-4 shadow-2xl space-y-2.5 text-left">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600">
+                      <CheckCircle2 size={20} />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="inline-block rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-mono font-bold text-emerald-700">
+                        {receipt.invoiceNo}
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-900 leading-snug">
+                        {spec.confirmedHeadline}
+                      </h3>
+                      <p className="text-[11px] text-slate-500 leading-snug">
+                        Mushak 6.3 tax split &amp; inventory stock deducted automatically.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleStartNewSale}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A1628] hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      <RotateCcw size={13} />
+                      <span>Start New Sale</span>
+                    </button>
+                  </div>
+
+                  {/* Right: Authentic Live Printed SalePay 80mm Thermal POS Invoice */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full sm:w-[335px] shrink-0 max-h-[385px] overflow-y-auto rounded-lg border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-2xl font-mono text-[10px] leading-tight"
+                  >
+                    <div className="text-center space-y-0.5 pb-1.5 border-b border-dashed border-slate-300">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/logos/salepay-logo-blue.png"
+                        alt="SalePay"
+                        className="h-4 w-auto mx-auto object-contain"
+                      />
+                      <p className="text-[11px] font-bold tracking-[0.18em] text-slate-900">
+                        SALEPAY POS
+                      </p>
+                      <p className="text-[9px] text-slate-500">
+                        Dhaka Flagship • BIN: 002938194-0101 • Mushak-6.3
+                      </p>
+                    </div>
+
+                    <div className="py-1.5 border-b border-dashed border-slate-300 text-[9px] text-slate-600 space-y-0.5">
+                      <div className="flex justify-between gap-2">
+                        <span>Order: {receipt.invoiceNo}</span>
+                        <span>Src: {spec.businessType}</span>
+                      </div>
+                      <div className="truncate">Cust: {spec.customerDefault}</div>
+                    </div>
+
+                    <div className="py-1.5 border-b border-dashed border-slate-300 space-y-1">
+                      <div className="flex justify-between font-bold text-[9px] text-slate-500 border-b border-slate-200 pb-0.5">
+                        <span>ITEM</span>
+                        <span>QTY × RATE</span>
+                        <span>TOTAL</span>
+                      </div>
+                      {receipt.items.map((line) => (
+                        <div key={line.product.id} className="flex justify-between gap-2 text-[9.5px]">
+                          <span className="truncate max-w-[135px] font-semibold text-slate-800">
+                            {line.product.name}
+                          </span>
+                          <span className="text-slate-500 shrink-0 tabular-nums">
+                            {line.qty}×{line.product.price.toLocaleString()}
+                          </span>
+                          <span className="font-bold text-slate-900 shrink-0 tabular-nums">
+                            ৳{(line.qty * line.product.price).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="py-1.5 space-y-0.5 text-[9.5px] text-slate-600 border-b border-slate-300">
+                      <div className="flex justify-between">
+                        <span>Subtotal:</span>
+                        <span className="tabular-nums">৳{receipt.subtotal.toLocaleString()}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>{spec.vatLabel}:</span>
+                        <span className="tabular-nums">৳{receipt.vat.toLocaleString()}</span>
+                      </div>
+                    </div>
+
+                    <div className="py-1.5 flex items-center justify-between text-xs font-bold border-b border-slate-300">
+                      <span>Net Payable:</span>
+                      <span className="text-red-600 tabular-nums">
+                        ৳{receipt.total.toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="py-1.5 space-y-0.5 text-[9px] text-slate-600 border-b border-dashed border-slate-300">
+                      <div className="flex justify-between">
+                        <span>Tender Method:</span>
+                        <span className="font-bold text-slate-800">{receipt.method}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Received / Paid:</span>
+                        <span className="tabular-nums">৳{receipt.tendered.toLocaleString()}</span>
+                      </div>
+                      {receipt.change > 0 && (
+                        <div className="flex justify-between text-emerald-700 font-bold">
+                          <span>Change Return:</span>
+                          <span className="tabular-nums">৳{receipt.change.toLocaleString()}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Barcode & Footer Attribution */}
+                    <div className="pt-1.5 text-center space-y-0.5">
+                      <div className="flex items-center justify-center gap-[1.5px] h-4" aria-hidden>
+                        {BARCODE_BARS.map((w, i) => (
+                          <span
+                            key={i}
+                            className="bg-slate-900 inline-block h-full"
+                            style={{ width: `${w}px` }}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-[8.5px] tracking-widest text-slate-500">
+                        *{receipt.invoiceNo}*
+                      </p>
+                      <p className="text-[9px] font-semibold text-slate-700">
+                        Thank you for your business!
+                      </p>
+                      <p className="text-[8px] text-slate-400">
+                        Software By Blue Oceans Technologies Ltd
+                      </p>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              )
             )}
           </motion.div>
         )}

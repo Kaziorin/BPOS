@@ -41,8 +41,10 @@ const MONITOR_SLIDE_VARIANTS = {
 
 export function DashboardShowcaseVFX({
   onSelectVertical,
+  surfaceTone = "light",
 }: {
   onSelectVertical?: (businessType: string) => void;
+  surfaceTone?: "light" | "dark";
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -51,7 +53,9 @@ export function DashboardShowcaseVFX({
   );
   const [autoPlay, setAutoPlay] = useState(true);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
+  const isLightBackdrop = surfaceTone === "light";
   const current = POS_VERTICAL_SPECS[activeIndex];
   const CurrentIcon = current.icon;
 
@@ -90,21 +94,55 @@ export function DashboardShowcaseVFX({
     setActiveIndex((prev) => (prev + 1) % POS_VERTICAL_SPECS.length);
   };
 
+  const isPoppedLevel = hovered || displayMode === "screenshots";
+
   return (
     <>
-      <div className="relative w-full select-none pt-1 pb-2">
-        {/* Dynamic Studio Ambience Backlight behind Monitor */}
+      <div className="relative w-full select-none pt-2 pb-2">
+        {/* Dynamic Studio Ambience Backlight behind 3D Monitor */}
         <motion.div
           aria-hidden
-          animate={{ backgroundColor: current.accentHex }}
-          transition={{ duration: 0.75, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-x-6 top-4 bottom-24 rounded-3xl opacity-[0.2] blur-3xl"
+          animate={{
+            backgroundColor: current.accentHex,
+            scale: hovered ? 1.06 : 1,
+          }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className={`pointer-events-none absolute inset-x-4 top-4 bottom-24 rounded-3xl blur-3xl ${
+            isLightBackdrop ? "opacity-[0.22]" : "opacity-[0.26]"
+          }`}
         />
 
-        {/* Sculpted Flat-Plane Desktop POS Monitor */}
-        <div className="relative">
-          {/* OUTER MONITOR HOUSING & ANODIZED BEZEL */}
-          <div className="relative rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#233044] via-[#131C2B] to-[#0A101B] p-[6px] sm:p-[9px] pb-0 sm:pb-0 shadow-[0_32px_80px_-16px_rgba(2,6,23,0.9)] ring-1 ring-white/15">
+        {/* 3D Perspective Pop-Out Monitor Hardware Assembly */}
+        <div
+          className="relative [perspective:1400px]"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 34, scale: 0.9, rotateX: 8, rotateY: -9 }}
+            animate={
+              isPoppedLevel
+                ? { opacity: 1, y: -6, scale: 1.022, rotateX: 0, rotateY: 0 }
+                : { opacity: 1, y: 0, scale: 1, rotateX: 2.4, rotateY: -4.2 }
+            }
+            transition={{
+              type: "spring",
+              stiffness: 200,
+              damping: 22,
+              mass: 0.9,
+            }}
+            style={{ transformStyle: "preserve-3d" }}
+            className="relative"
+          >
+            {/* OUTER 3D EXTRUDED MONITOR HOUSING & METALLIC RIM */}
+            <div
+              className="relative rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#283548] via-[#131C2B] to-[#0A101B] p-[7px] sm:p-[10px] pb-0 sm:pb-0 ring-1 ring-slate-500/40 transition-shadow duration-300"
+              style={{
+                boxShadow: isPoppedLevel
+                  ? "0 8px 0 #334155, 0 10px 0 #0f172a, 0 42px 85px -16px rgba(15,23,42,0.48)"
+                  : "6px 9px 0 #334155, 7px 11px 0 #0f172a, 0 32px 70px -14px rgba(15,23,42,0.42)",
+              }}
+            >
             {/* Top Camera Sensor Notch Dot */}
             <div
               aria-hidden
@@ -229,7 +267,7 @@ export function DashboardShowcaseVFX({
                   <div
                     onClick={() => setZoomOpen(true)}
                     title="Click to inspect full 1:1 HD resolution"
-                    className="group relative w-full h-[380px] sm:h-[415px] bg-white overflow-hidden cursor-zoom-in"
+                    className="group relative w-full h-[400px] sm:h-[430px] bg-white overflow-hidden cursor-zoom-in"
                   >
                     <AnimatePresence initial={false} custom={direction}>
                       <motion.div
@@ -310,18 +348,38 @@ export function DashboardShowcaseVFX({
             </div>
           </div>
 
-          {/* SCULPTED BRUSHED-ALUMINUM MONITOR NECK & BASE */}
-          <div className="relative mx-auto flex flex-col items-center" aria-hidden>
-            <div className="h-6 sm:h-8 w-20 sm:w-28 bg-gradient-to-b from-slate-700 via-slate-400 to-slate-500 border-x border-slate-600/50 shadow-inner relative">
-              <div className="absolute inset-x-0 top-0 h-2 bg-slate-950/60" />
+            {/* SCULPTED BRUSHED-ALUMINUM MONITOR NECK & BASE */}
+            <div className="relative mx-auto flex flex-col items-center" aria-hidden>
+              <div className="h-6 sm:h-8 w-20 sm:w-28 bg-gradient-to-b from-slate-700 via-slate-300 to-slate-500 border-x border-slate-400/70 shadow-inner relative">
+                <div className="absolute inset-x-0 top-0 h-2 bg-slate-950/60" />
+              </div>
+              <div className="h-2 sm:h-2.5 w-44 sm:w-56 rounded-t-md rounded-b-sm bg-gradient-to-b from-slate-200 via-slate-400 to-slate-600 border-t border-white/70 shadow-[0_14px_28px_rgba(15,23,42,0.4)]" />
+              <motion.div
+                animate={{
+                  scaleX: hovered ? 1.08 : 0.96,
+                  opacity: isLightBackdrop
+                    ? hovered
+                      ? 0.34
+                      : 0.22
+                    : hovered
+                    ? 0.65
+                    : 0.45,
+                }}
+                transition={{ duration: 0.35 }}
+                className="h-2.5 w-56 sm:w-72 rounded-full bg-slate-950 blur-md -mt-0.5"
+              />
             </div>
-            <div className="h-2 sm:h-2.5 w-44 sm:w-56 rounded-t-md rounded-b-sm bg-gradient-to-b from-slate-300 via-slate-400 to-slate-600 border-t border-white/50 shadow-[0_12px_26px_rgba(2,6,23,0.95)]" />
-            <div className="h-1.5 w-52 sm:w-68 rounded-full bg-black/50 blur-md -mt-0.5" />
-          </div>
+          </motion.div>
         </div>
 
         {/* Sleek Monitor Switcher Pill Rail below Stand */}
-        <div className="mt-3 rounded-xl border border-slate-800 bg-[#0D192C]/90 p-1.5 backdrop-blur-md">
+        <div
+          className={`mt-3 rounded-xl border p-1.5 backdrop-blur-md transition-colors ${
+            isLightBackdrop
+              ? "border-slate-200/90 bg-white/95 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.12)]"
+              : "border-slate-800 bg-[#0D192C]/90"
+          }`}
+        >
           <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {POS_VERTICAL_SPECS.map((s, idx) => {
               const active = idx === activeIndex;
@@ -333,7 +391,11 @@ export function DashboardShowcaseVFX({
                   onClick={() => selectIndex(idx)}
                   className={`relative rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1.5 ${
                     active
-                      ? "text-slate-950 font-semibold"
+                      ? isLightBackdrop
+                        ? "text-white font-semibold"
+                        : "text-slate-950 font-semibold"
+                      : isLightBackdrop
+                      ? "text-slate-600 hover:text-slate-950"
                       : "text-slate-400 hover:text-slate-100"
                   }`}
                 >
@@ -341,7 +403,9 @@ export function DashboardShowcaseVFX({
                     <motion.span
                       layoutId="monitor-dock-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-white shadow-sm"
+                      className={`absolute inset-0 rounded-lg shadow-sm ${
+                        isLightBackdrop ? "bg-[#0A1628]" : "bg-white"
+                      }`}
                     />
                   )}
                   <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -359,23 +423,37 @@ export function DashboardShowcaseVFX({
         </div>
 
         {/* Clean Footer Caption + Industry Link */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
+        <div
+          className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs px-1 ${
+            isLightBackdrop ? "text-slate-600" : "text-slate-400"
+          }`}
+        >
           <p className="flex items-center gap-2 truncate">
             <CurrentIcon
               size={14}
               style={{ color: current.accentHex }}
               className="shrink-0"
             />
-            <span className="text-slate-100 font-semibold">
+            <span
+              className={`font-semibold ${
+                isLightBackdrop ? "text-[#0A1628]" : "text-slate-100"
+              }`}
+            >
               {current.terminalName}
             </span>
-            <span className="text-slate-600">—</span>
+            <span className={isLightBackdrop ? "text-slate-300" : "text-slate-600"}>
+              —
+            </span>
             <span className="truncate">{current.tagline}</span>
           </p>
 
           <Link
             href={`/industries/${current.slug}`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors shrink-0"
+            className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors shrink-0 ${
+              isLightBackdrop
+                ? "text-sky-700 hover:text-sky-800"
+                : "text-sky-400 hover:text-sky-300"
+            }`}
           >
             <span>Open {current.shortLabel} Page</span>
             <ArrowUpRight size={13} />
