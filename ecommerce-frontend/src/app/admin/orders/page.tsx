@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Truck,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import DataTable, { TableColumn } from "@/components/ui/DataTable";
@@ -60,6 +61,7 @@ export default function AdminOrdersPage() {
 
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
 
   // Server-side Search, Filter, Sort, Pagination
   const [searchQuery, setSearchQuery] = useState("");
@@ -317,13 +319,21 @@ export default function AdminOrdersPage() {
       className: "whitespace-nowrap",
       render: (ord) => (
         <div className="inline-flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedOrder(ord)}
+            title="View Full Order Details"
+            className="p-1.5 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors cursor-pointer"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
           <Link
             href={`/track-order?orderNo=${encodeURIComponent(ord.orderNo)}`}
             target="_blank"
-            title="View Order Tracking"
-            className="p-1.5 rounded-lg text-stone-500 hover:text-orange-600 hover:bg-orange-50 transition-colors"
+            title="Track Order"
+            className="p-1.5 rounded-lg text-stone-500 hover:text-sky-600 hover:bg-sky-50 transition-colors"
           >
-            <Eye className="w-4 h-4" />
+            <Truck className="w-4 h-4" />
           </Link>
           <button
             type="button"
@@ -667,6 +677,131 @@ export default function AdminOrdersPage() {
                 </ActionButton>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Full Order Details Modal */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-orange-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-orange-100 pb-3">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold !text-stone-900 font-mono">
+                  Order #{selectedOrder.orderNo}
+                </h3>
+                <p className="text-xs !text-stone-500 mt-0.5">
+                  {selectedOrder.createdAt
+                    ? new Date(selectedOrder.createdAt).toLocaleString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "Recent Order"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                className="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-orange-100 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-orange-600">
+                  Customer Info
+                </p>
+                <p className="font-bold !text-stone-900">{selectedOrder.customerName || "Customer"}</p>
+                <p className="!text-stone-600">Phone: {selectedOrder.customerPhone || "-"}</p>
+                {selectedOrder.customerEmail && (
+                  <p className="!text-stone-600">Email: {selectedOrder.customerEmail}</p>
+                )}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-orange-100 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-orange-600">
+                  Delivery &amp; Payment
+                </p>
+                <p className="!text-stone-700">
+                  <span className="font-semibold">Status:</span>{" "}
+                  <span className="font-bold uppercase">{selectedOrder.status || "PENDING"}</span>
+                </p>
+                <p className="!text-stone-700">
+                  <span className="font-semibold">Address:</span>{" "}
+                  {parseShippingAddress(selectedOrder.note)}
+                </p>
+                {selectedOrder.paymentMethod && (
+                  <p className="!text-stone-700">
+                    <span className="font-semibold">Payment:</span> {selectedOrder.paymentMethod}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {selectedOrder.note && (
+              <div className="p-3 rounded-xl bg-[#FFF1E0]/60 border border-orange-200/70 text-xs !text-stone-700">
+                <span className="font-semibold !text-stone-900">Order Note: </span>
+                {selectedOrder.note}
+              </div>
+            )}
+
+            <div className="border border-orange-200/80 rounded-xl overflow-hidden">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#FAF5EE] border-b border-orange-100 text-[11px] font-semibold !text-stone-600">
+                    <th className="py-2.5 px-4">Product</th>
+                    <th className="py-2.5 px-3 text-center">Qty</th>
+                    <th className="py-2.5 px-3 text-right">Price</th>
+                    <th className="py-2.5 px-4 text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-orange-100">
+                  {(selectedOrder.items || []).map((it: any, idx: number) => {
+                    const qty = Number(it.qtyOrdered || it.qty || 1);
+                    const unit = Number(it.unitPrice || it.price || 0);
+                    return (
+                      <tr key={it.id || idx}>
+                        <td className="py-2.5 px-4 font-semibold !text-stone-800">
+                          {it.productName || "Item"}
+                        </td>
+                        <td className="py-2.5 px-3 text-center tabular-nums !text-stone-700">
+                          {qty}
+                        </td>
+                        <td className="py-2.5 px-3 text-right tabular-nums !text-stone-600">
+                          ৳{unit.toLocaleString()}
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-bold tabular-nums !text-stone-900">
+                          ৳{(qty * unit).toLocaleString()}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-orange-100">
+              <Link
+                href={`/track-order?orderNo=${encodeURIComponent(selectedOrder.orderNo)}`}
+                target="_blank"
+                className="h-9 px-4 rounded-xl bg-sky-50 hover:bg-sky-600 border border-sky-200 hover:border-sky-600 text-xs font-semibold text-sky-700 hover:!text-white inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Truck className="w-3.5 h-3.5" />
+                <span>Open Order Tracking</span>
+              </Link>
+
+              <div className="text-right">
+                <span className="text-xs !text-stone-500 mr-2">Grand Total:</span>
+                <span className="text-lg font-bold text-orange-600 tabular-nums">
+                  ৳{Number(selectedOrder.total || 0).toLocaleString()}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       )}
