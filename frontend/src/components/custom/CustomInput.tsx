@@ -31,10 +31,10 @@ export interface CustomInputProps extends InputHTMLAttributes<HTMLInputElement> 
 const ROUNDED_CLASSES: Record<string, string> = {
   none: "rounded-none",
   sm: "rounded-sm",
-  md: "rounded-sm",
-  lg: "rounded-sm",
-  xl: "rounded-sm",
-  "2xl": "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
   full: "rounded-full",
 };
 

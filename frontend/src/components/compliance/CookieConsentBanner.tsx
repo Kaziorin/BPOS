@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ShieldCheck, Cookie } from "lucide-react";
 import { axiosClient } from "@/lib/api";
 import { CustomButton, CustomSwitch } from "@/components/custom";
@@ -9,6 +10,7 @@ import { CustomButton, CustomSwitch } from "@/components/custom";
 const CONSENT_KEY = "salepay_cookie_consent_v1";
 
 export function CookieConsentBanner() {
+  const pathname = usePathname() || "";
   const [visible, setVisible] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -35,7 +37,8 @@ export function CookieConsentBanner() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  const isPosTerminal = pathname.includes("/pos") || pathname.includes("retail-pos") || pathname.includes("customer-display");
+  if (!visible || isPosTerminal) return null;
 
   return (
     <div
