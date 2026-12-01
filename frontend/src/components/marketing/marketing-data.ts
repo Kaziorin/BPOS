@@ -641,6 +641,446 @@ export const ERP_MODULE_SUITES: ErpModuleCategory[] = [
   },
 ];
 
+export interface HardwareMachineSpec {
+  id: string;
+  index: string;
+  name: string;
+  category:
+    | "POS Terminals & Screens"
+    | "Printers & Labels"
+    | "Scanning, Scales & Cash";
+  badge: string;
+  image: string;
+  connection: string;
+  summary: string;
+  howItWorks: { title: string; detail: string }[];
+  specs: string[];
+  icon: LucideIcon;
+}
+
+export const HARDWARE_MACHINES: HardwareMachineSpec[] = [
+  {
+    id: "pos-terminal",
+    index: "01",
+    name: "Touchscreen POS Terminal",
+    category: "POS Terminals & Screens",
+    badge: "ALL-IN-ONE POS MACHINE",
+    image: "/hardware/pos-terminal.jpg",
+    connection: "Windows / Linux / macOS / Chrome",
+    summary:
+      "All-in-one capacitive touchscreen POS counter machine or desktop monitor running SalePay's 10 specialized industry billing screens at full speed.",
+    howItWorks: [
+      {
+        title: "Full-Screen Web POS Workspace",
+        detail:
+          "Runs directly inside Chrome or Edge on any 15.6\"–24\" touchscreen POS terminal or desktop PC with zero heavy desktop installations.",
+      },
+      {
+        title: "10 Industry Counter Modes",
+        detail:
+          "Switches seamlessly between Restaurant table maps, Retail variants, Pharmacy FEFO batches, Grocery quick lanes, Wholesale B2B, and Salon/Repair desks.",
+      },
+      {
+        title: "IndexedDB Offline Safety Net",
+        detail:
+          "Caches your entire SKU catalog, customer balances, and prices locally on the terminal so billing never stops if internet drops.",
+      },
+      {
+        title: "Central Peripheral Hub",
+        detail:
+          "Connects simultaneously to your USB/LAN Receipt Printer, Barcode Scanner, Customer Display, and RJ11 Cash Drawer from one counter terminal.",
+      },
+    ],
+    specs: ["15.6\"–24\" Touch & PC", "Offline IndexedDB Mode", "All 10 Vertical UIs"],
+    icon: Monitor,
+  },
+  {
+    id: "customer-display",
+    index: "02",
+    name: "Customer Display",
+    category: "POS Terminals & Screens",
+    badge: "CUSTOMER FACING",
+    image: "/hardware/customer-display.jpg",
+    connection: "USB / Serial VFD · Dual Browser",
+    summary:
+      "Displays live scanned items, unit rates, discounts, net payable total, and dynamic payment QR codes directly facing the shopper at checkout.",
+    howItWorks: [
+      {
+        title: "Zero-Driver Dual-Screen Sync",
+        detail:
+          "Open SalePay's Customer Display view on a second countertop monitor or tablet—every item added, quantity edit, or discount updates live in real time.",
+      },
+      {
+        title: "2×20 Pole Display (VFD / LCD)",
+        detail:
+          "Supports standard USB-to-Serial (COM port) pole displays to show store welcome messages, running line totals, and exact change due.",
+      },
+      {
+        title: "Dynamic Payment QR & Confirmation",
+        detail:
+          "Automatically presents a scannable bKash / Nagad / BanglaQR payment screen at checkout and flips to Payment Confirmed once settled.",
+      },
+      {
+        title: "Offline Counter Continuity",
+        detail:
+          "Synced locally through counter browser state so the customer screen continues working smoothly even if store broadband disconnects.",
+      },
+    ],
+    specs: ["2×20 VFD / LCD Pole", "Second Monitor / Tablet", "Live Cart + QR Sync"],
+    icon: Monitor,
+  },
+  {
+    id: "kitchen-display",
+    index: "03",
+    name: "Kitchen Display Monitor (KDS)",
+    category: "POS Terminals & Screens",
+    badge: "KOT BOARD & QUEUE TV",
+    image: "/hardware/kitchen-display.png?v=2",
+    connection: "Wi-Fi / LAN Browser · Wall VESA",
+    summary:
+      "Commercial wall-mounted or counter kitchen monitor and overhead customer pickup TV displaying real-time station-routed KOT tickets.",
+    howItWorks: [
+      {
+        title: "Instant Station Ticket Routing",
+        detail:
+          "When cashiers or waiters fire an order in SalePay Restaurant POS, items route automatically to Kitchen, Grill, Bar, and Dessert display screens.",
+      },
+      {
+        title: "Live Queued → Preparing → Ready",
+        detail:
+          "Chefs tap or click tickets to update prep progress with live elapsed timers—eliminating lost paper KOT slips during peak rush hours.",
+      },
+      {
+        title: "Overhead Pickup Queue TV Sync",
+        detail:
+          "Pair any standard smart TV or monitor to display Preparing and Now Ready token numbers automatically for fast-casual & bakery counters.",
+      },
+      {
+        title: "Runs on Any Monitor or Tablet",
+        detail:
+          "No expensive proprietary KDS hardware—open SalePay KDS in full-screen browser mode on any 22\"–43\" monitor, Android TV, or iPad.",
+      },
+    ],
+    specs: ["22\"–43\" Monitor / TV", "Station KOT Routing", "Pickup Queue TV Sync"],
+    icon: ChefHat,
+  },
+  {
+    id: "handheld-pos",
+    index: "04",
+    name: "Handheld Android POS & Tablet",
+    category: "POS Terminals & Screens",
+    badge: "5 FLUTTER MOBILE APPS",
+    image: "/hardware/handheld-pos.png?v=2",
+    connection: "Android / iOS · Built-In 58mm Print",
+    summary:
+      "Pocket handheld Android POS devices (Sunmi, iMin) and smartphones/tablets running SalePay's 5 native Flutter Mobile POS apps anywhere on the floor.",
+    howItWorks: [
+      {
+        title: "5 Vertical Native Flutter Apps",
+        detail:
+          "Dedicated native Android & iOS POS apps for Retail, Restaurant (table-side KOT), Pharmacy, Grocery, and Wholesale field/van billing.",
+      },
+      {
+        title: "Built-In & Bluetooth Thermal Print",
+        detail:
+          "Prints directly on Sunmi/iMin built-in 58mm printers or pairs wirelessly with portable 58mm/80mm Bluetooth thermal printers.",
+      },
+      {
+        title: "Camera Barcode & Live Sales History",
+        detail:
+          "Use the device camera or built-in laser scanner to ring up items, switch between English and বাংলা UI, and reprint receipts anytime.",
+      },
+      {
+        title: "Offline Pocket Billing Queue",
+        detail:
+          "Continue taking table orders or basement market sales without Wi-Fi—transactions sync automatically to your cloud dashboard on reconnect.",
+      },
+    ],
+    specs: ["Sunmi / iMin / Android", "Built-in 58mm / BT Print", "EN & বাংলা Offline App"],
+    icon: Smartphone,
+  },
+  {
+    id: "self-checkout-kiosk",
+    index: "05",
+    name: "Self-Checkout Kiosk",
+    category: "POS Terminals & Screens",
+    badge: "SELF-ORDER TERMINAL",
+    image: "/hardware/self-checkout-kiosk.png?v=2",
+    connection: "Touchscreen Kiosk · QR + 80mm Print",
+    summary:
+      "Portrait touchscreen self-service kiosk where guests browse visual menus, scan retail barcodes, pay via dynamic QR, and collect printed order tokens.",
+    howItWorks: [
+      {
+        title: "Guided Touch Self-Ordering",
+        detail:
+          "Customers select dishes, modifiers, or scan product barcodes directly on SalePay's clean kiosk mode—cutting peak-hour counter queues by half.",
+      },
+      {
+        title: "Dynamic bKash, Nagad & Card QR",
+        detail:
+          "Generates exact order payment QR codes right on the kiosk screen with automatic payment confirmation before firing the order.",
+      },
+      {
+        title: "Direct KDS & Token Slip Dispatch",
+        detail:
+          "Paid kiosk orders fire instantly to the Kitchen Display Monitor (KDS) and print a numbered token slip from the kiosk's built-in 80mm printer.",
+      },
+      {
+        title: "Real-Time Stock & Menu Sync",
+        detail:
+          "Out-of-stock items and price updates from SalePay Back Office reflect on every self-checkout kiosk instantly.",
+      },
+    ],
+    specs: ["21\"–27\" Portrait Touch", "Built-in 2D QR & 80mm", "Direct KDS & Token Sync"],
+    icon: QrCode,
+  },
+  {
+    id: "card-payment-machine",
+    index: "06",
+    name: "Card Payment Machine",
+    category: "Scanning, Scales & Cash",
+    badge: "EDC & CONTACTLESS",
+    image: "/hardware/card-payment-machine.jpg",
+    connection: "Wi-Fi / 4G / LAN · Split Tender",
+    summary:
+      "Accept Visa, Mastercard, Amex, EMV chip, and contactless NFC tap payments seamlessly alongside Cash, bKash, and Nagad on a single bill.",
+    howItWorks: [
+      {
+        title: "Split-Tender Checkout Engine",
+        detail:
+          "Cashiers can split one invoice across Card + Cash + bKash/Nagad (e.g. ৳2,000 Card + ৳500 Cash) with automatic exact balance tracking.",
+      },
+      {
+        title: "Approval & RRN Reference Logging",
+        detail:
+          "Captures bank EDC terminal approval codes and card last-4 digits directly on the SalePay invoice and daily shift close summary.",
+      },
+      {
+        title: "Automated Bank Ledger Posting",
+        detail:
+          "Every card sale posts directly into your Bank / POS Clearing account in double-entry accounting so end-of-day settlement matches bank statements.",
+      },
+      {
+        title: "Any Bank EDC Supported",
+        detail:
+          "Works cleanly with all Bangladesh bank card machines (City, EBL, BRAC, DBBL, Islami Bank) with zero proprietary hardware lock-in.",
+      },
+    ],
+    specs: ["EMV Chip & NFC Tap", "Split Card + Cash + MFS", "Auto Bank Reconciliation"],
+    icon: CreditCard,
+  },
+  {
+    id: "receipt-printer",
+    index: "07",
+    name: "Receipt Printer",
+    category: "Printers & Labels",
+    badge: "80MM / 58MM THERMAL",
+    image: "/hardware/receipt-printer.jpg",
+    connection: "USB / LAN / Bluetooth ESC/POS",
+    summary:
+      "Prints high-speed, auto-cut thermal customer invoices with your store logo, itemized quantities, scannable order barcodes, and kitchen KOT tickets.",
+    howItWorks: [
+      {
+        title: "Instant Web POS & Direct ESC/POS",
+        detail:
+          "Generates pixel-crisp 80mm or 58mm receipts straight from SalePay Web POS over USB or LAN with zero alignment drift.",
+      },
+      {
+        title: "Bluetooth Printing for 5 Mobile Apps",
+        detail:
+          "All 5 SalePay Flutter Mobile POS apps pair directly with portable 58mm & 80mm Bluetooth printers for table-side or field delivery receipts.",
+      },
+      {
+        title: "Multi-Station Kitchen KOT Routing",
+        detail:
+          "Restaurants can route orders automatically to dedicated LAN printers in Kitchen, Grill, and Bar stations simultaneously.",
+      },
+      {
+        title: "Auto-Cutter & Cash Drawer Kick",
+        detail:
+          "Triggers built-in paper auto-cutters and sends the RJ11 electronic kick pulse to open your Cash Drawer on cash settlement.",
+      },
+    ],
+    specs: ["80mm & 58mm ESC/POS", "USB / LAN / Bluetooth", "Auto-Cutter + RJ11 Kick"],
+    icon: Printer,
+  },
+  {
+    id: "barcode-scanner",
+    index: "08",
+    name: "Barcode Scanner",
+    category: "Scanning, Scales & Cash",
+    badge: "1D LASER / 2D QR",
+    image: "/hardware/barcode-scanner.jpg",
+    connection: "USB HID / 2.4G Wireless / Camera",
+    summary:
+      "Scans product barcodes, pharmacy batch codes, electronics IMEI serials, and supermarket weighing-scale labels directly into SalePay at full speed.",
+    howItWorks: [
+      {
+        title: "True Plug-and-Play USB HID",
+        detail:
+          "Plug any USB or 2.4G wireless scanner into your billing PC—SalePay captures scans straight into the active POS cart with zero extra drivers.",
+      },
+      {
+        title: "Variant, FEFO Batch & Serial Capture",
+        detail:
+          "Automatically matches apparel size/color variants, selects FEFO pharmacy expiry batches, or logs IMEI/serial numbers during checkout & GRN intake.",
+      },
+      {
+        title: "Weighing-Scale EAN Barcode Decoding",
+        detail:
+          "Grocery, produce, and meat counters scan weight-embedded scale barcodes and SalePay automatically parses exact grams and line price.",
+      },
+      {
+        title: "Hands-Free Stand & Mobile Camera",
+        detail:
+          "Supports continuous countertop auto-sensing stands for supermarket lanes plus native phone camera scanning on Flutter Mobile POS.",
+      },
+    ],
+    specs: ["1D EAN / Code128 & 2D QR", "Zero-Driver USB HID", "Scale & IMEI Ready"],
+    icon: Barcode,
+  },
+  {
+    id: "thermal-printer",
+    index: "09",
+    name: "Thermal Printer",
+    category: "Printers & Labels",
+    badge: "BARCODE LABEL PRINTER",
+    image: "/hardware/thermal-printer.jpg",
+    connection: "USB / LAN · TSPL / ZPL / Browser",
+    summary:
+      "Dedicated desktop thermal sticker printer that prints sharp product barcode tags, MRP price stickers, pharmacy expiry labels, and courier stickers.",
+    howItWorks: [
+      {
+        title: "Built-In SalePay Barcode Generator",
+        detail:
+          "Open Inventory → Barcode Labels, select individual SKUs or an entire received GRN purchase batch, and print exact label counts in one click.",
+      },
+      {
+        title: "Auto-Formatted Product & Batch Info",
+        detail:
+          "Prints Store Name, Product Title, Code128/EAN Barcode, Selling MRP (৳), Size/Variant, and Expiry Date cleanly fitted to your sticker size.",
+      },
+      {
+        title: "Zero Ink Direct Thermal Printing",
+        detail:
+          "Uses heat-sensitive direct thermal heads with no ink ribbons or cartridges required—ideal for high-volume retail, apparel, and pharmacy stock rooms.",
+      },
+      {
+        title: "Standard Market Printer Support",
+        detail:
+          "Works effortlessly with Xprinter, Rongta, TSC, Godex, and Zebra desktop barcode label printers through standard OS printer drivers.",
+      },
+    ],
+    specs: ["38×25mm / 50×30mm / 4×6\"", "GRN Batch Auto-Print", "Inkless Direct Thermal"],
+    icon: Layers,
+  },
+  {
+    id: "label-roll",
+    index: "10",
+    name: "Label Roll",
+    category: "Printers & Labels",
+    badge: "THERMAL STICKER & PAPER",
+    image: "/hardware/label-roll.jpg",
+    connection: "Direct Thermal Die-Cut Media",
+    summary:
+      "Universal adhesive barcode sticker rolls and BPA-free 80mm/58mm thermal receipt paper rolls pre-calibrated for SalePay's built-in print layouts.",
+    howItWorks: [
+      {
+        title: "Pre-Calibrated Bangladesh Market Sizes",
+        detail:
+          "SalePay includes ready-to-print presets for 38×25mm apparel/retail tags, 50×30mm pharmacy/grocery labels, and 4×6\" delivery courier stickers.",
+      },
+      {
+        title: "Crisp 80mm & 58mm Receipt Layout",
+        detail:
+          "SalePay's thermal slip engine scales columns, Taka alignment, and barcode width automatically so text never clips on either 80mm or 58mm rolls.",
+      },
+      {
+        title: "Precision Gap-Sensor Alignment",
+        detail:
+          "Die-cut self-adhesive rolls align cleanly with thermal printer optical gap sensors so every single sticker prints sharp and centered.",
+      },
+      {
+        title: "Zero Vendor Cartridge Lock-In",
+        detail:
+          "Buy standard off-the-shelf thermal sticker rolls and receipt paper rolls from any local stationery or hardware supplier at lowest unit cost.",
+      },
+    ],
+    specs: ["38×25mm & 50×30mm Stickers", "80mm & 58mm Receipt Rolls", "Local Market Standard"],
+    icon: Receipt,
+  },
+  {
+    id: "weighing-scale",
+    index: "11",
+    name: "Digital Barcode Weighing Scale",
+    category: "Scanning, Scales & Cash",
+    badge: "GROCERY & BAKERY SCALE",
+    image: "/hardware/weighing-scale.jpg",
+    connection: "EAN-13 Weight Barcode / Serial",
+    summary:
+      "Commercial price-computing weighing scale for supermarkets, fresh produce, meat, sweets, and bakeries that prints weight-encoded barcode stickers.",
+    howItWorks: [
+      {
+        title: "Weight-Embedded EAN-13 Decoding",
+        detail:
+          "Weigh fresh fruits, fish, meat, or sweets on the scale to print an EAN-13 sticker—SalePay Grocery POS scans it and auto-fills exact kg/grams and total price.",
+      },
+      {
+        title: "PLU Catalog Sync & Export",
+        detail:
+          "Assign numeric PLU codes inside SalePay Inventory and keep per-kg pricing aligned across your weighing stations and checkout lanes.",
+      },
+      {
+        title: "Fractional Decimal Stock Deduction",
+        detail:
+          "Deducts exact fractional weights (e.g. 0.450 kg or 1.250 kg) straight from bulk warehouse stock with accurate COGS calculation.",
+      },
+      {
+        title: "Compatible with Popular Market Scales",
+        detail:
+          "Works smoothly with Rongta, DIGI, CAS, Aclas, and standard EAN-13 label-printing scales used across Bangladesh super shops.",
+      },
+    ],
+    specs: ["EAN-13 Weight & Price", "Decimal Stock Deduction", "Grocery / Sweet / Meat"],
+    icon: Calculator,
+  },
+  {
+    id: "cash-drawer",
+    index: "12",
+    name: "Cash Drawer",
+    category: "Scanning, Scales & Cash",
+    badge: "AUTOMATED STEEL TILL",
+    image: "/hardware/cash-drawer.jpg",
+    connection: "RJ11 Printer Kick · 3-Position Key",
+    summary:
+      "Heavy-duty steel cash drawer with 5 spring-clip banknote slots and coin trays that pops open automatically on cash checkouts and syncs with Shift Close.",
+    howItWorks: [
+      {
+        title: "Automatic RJ11 Kick-Open on Cash Sale",
+        detail:
+          "Connects directly to your Receipt Printer's RJ11 (DK) port—the moment a cashier completes a Cash sale or Cash refund in SalePay, the drawer slides open automatically.",
+      },
+      {
+        title: "RBAC Permission & No-Sale Audit Log",
+        detail:
+          "Manual drawer opens require cashier permission and log user + timestamp into the audit trail, protecting counters from unauthorized cash access.",
+      },
+      {
+        title: "Opening Float & Blind Shift Close",
+        detail:
+          "SalePay's Cash Register module tracks opening float, petty cash payouts, expected closing cash, and over/short variance at every shift handover.",
+      },
+      {
+        title: "3-Position Lock & BDT Note Clips",
+        detail:
+          "Durable steel chassis with 3-position key lock (Locked, Manual, Auto-Kick) and 5 heavy spring clips sized cleanly for Bangladesh Taka (৳) denominations.",
+      },
+    ],
+    specs: ["5-Bill Steel Note Clips", "RJ11 Auto-Kick Pulse", "Shift Close & Audit Log"],
+    icon: ShieldCheck,
+  },
+];
+
 export const HARDWARE_SUPPORT = [
   {
     icon: Printer,

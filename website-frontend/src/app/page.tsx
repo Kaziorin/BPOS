@@ -6,7 +6,9 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Clock,
   Gem,
+  MapPin,
   Quote,
   ShieldCheck,
   Star,
@@ -39,9 +41,13 @@ export default function HomePage() {
       {/* Premium 3D + VFX / Auto-Sliding Banner Hero */}
       <section
         className="relative w-full overflow-hidden pt-20 pb-28 sm:pt-28 sm:pb-36 text-white"
-        style={{
-          background: `radial-gradient(circle at 80% 20%, ${site.accent}55 0%, transparent 45%), linear-gradient(135deg, #060913 0%, #0f172a 50%, ${site.accent} 100%)`,
-        }}
+        style={
+          isSliderActive
+            ? { backgroundColor: "#090d1a" }
+            : {
+                background: `radial-gradient(circle at 80% 20%, ${site.accent}45 0%, transparent 45%), linear-gradient(135deg, #060913 0%, #0f172a 55%, ${site.accent} 100%)`,
+              }
+        }
       >
         {isSliderActive ? (
           <>
@@ -57,16 +63,11 @@ export default function HomePage() {
                 </div>
               );
             })}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-950/40 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-transparent pointer-events-none" />
           </>
         ) : (
           <HeroVfxCanvas variant={site.heroBgStyle} accent={site.accent} />
         )}
-        <div
-          className="vfx-orb absolute -top-28 -right-24 w-[420px] h-[420px] rounded-full blur-3xl pointer-events-none opacity-40"
-          style={{ backgroundColor: site.accent }}
-        />
-        <div className="vfx-orb absolute -bottom-32 -left-24 w-[360px] h-[360px] rounded-full blur-3xl pointer-events-none bg-sky-400/20" />
 
         <div className="relative z-10 max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="max-w-3xl space-y-6">
@@ -163,92 +164,244 @@ export default function HomePage() {
 
       {/* Editorial Brand Story Section */}
       <section className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pb-16">
-        <div className="bg-white rounded-[32px] border border-slate-200/90 p-8 sm:p-12 shadow-sm grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5">
-            <div
-              className="card-3d rounded-[28px] p-7 sm:p-8 text-white space-y-6 shadow-2xl relative overflow-hidden border border-white/15"
-              style={{
-                background: `radial-gradient(circle at 90% 10%, rgba(255,255,255,0.22) 0%, transparent 45%), linear-gradient(145deg, #090d1a 0%, #0f172a 45%, ${site.accent} 100%)`,
-              }}
-            >
-              <div className="flex items-center justify-between gap-3 relative z-10">
-                <img
-                  src={site.logoUrl || "/logos/salepay-logo-blue.png"}
-                  alt={site.storeName}
-                  onError={(e) => {
-                    e.currentTarget.src = "/logos/salepay-logo-blue.png";
+        {(() => {
+          const displayTags =
+            categories.length > 0
+              ? categories.slice(0, 5).map((c) => c.name)
+              : site.highlights.map((h) => h[0]);
+
+          return (
+            <div className="bg-white rounded-[32px] border border-slate-200/90 p-6 sm:p-10 lg:p-12 shadow-[0_18px_50px_-28px_rgba(15,23,42,0.12)] grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left: Clean Light Architectural Brand Identity Panel (Zero external image dependency) */}
+              <div className="lg:col-span-6">
+                <div
+                  className="relative rounded-[26px] border border-slate-200/90 p-4 sm:p-5 space-y-3 overflow-hidden"
+                  style={{
+                    background: `radial-gradient(circle at 100% 0%, ${site.accent}1A 0%, transparent 55%), linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%)`,
                   }}
-                  className="h-10 w-auto max-w-[130px] object-contain rounded-xl bg-white px-2.5 py-1.5 shadow-md"
-                />
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-[11px] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Trusted Brand
-                </span>
+                >
+                  {/* Main White Identity & Brand Promise Card */}
+                  <div className="relative rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-[0_10px_28px_-18px_rgba(15,23,42,0.14)] overflow-hidden space-y-5">
+                    {/* Subtle Accent Top-Right Glow & Left Accent Bar */}
+                    <div
+                      className="pointer-events-none absolute top-0 left-0 bottom-0 w-1.5"
+                      style={{ backgroundColor: site.accent }}
+                    />
+                    <div
+                      className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full blur-3xl opacity-15"
+                      style={{ backgroundColor: site.accent }}
+                    />
+
+                    {/* Top Row: Clean Logo + Verified Status Pill */}
+                    <div className="relative z-10 flex items-center justify-between gap-3">
+                      <img
+                        src={site.logoUrl || "/logos/salepay-logo-blue.png"}
+                        alt={site.storeName}
+                        onError={(e) => {
+                          e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                        }}
+                        className="h-9 sm:h-10 w-auto max-w-[150px] object-contain"
+                      />
+                      <span
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold border"
+                        style={{
+                          color: site.accent,
+                          backgroundColor: `${site.accent}12`,
+                          borderColor: `${site.accent}30`,
+                        }}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Trusted Brand</span>
+                      </span>
+                    </div>
+
+                    {/* Brand Name & Tagline */}
+                    <div className="relative z-10 space-y-1">
+                      <div
+                        className="text-[11px] font-extrabold uppercase tracking-[0.14em]"
+                        style={{ color: site.accent }}
+                      >
+                        {site.tagline}
+                      </div>
+                      <div className="text-2xl sm:text-[28px] font-black text-slate-950 tracking-tight leading-tight">
+                        {site.storeName}
+                      </div>
+                    </div>
+
+                    {/* Clean 3-Point Brand Promises (from site.highlights) */}
+                    <div className="relative z-10 divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4">
+                      {site.highlights.slice(0, 3).map((h, i) => (
+                        <div
+                          key={i}
+                          className="py-2.5 flex items-start gap-2.5"
+                        >
+                          <CheckCircle2
+                            className="w-4 h-4 mt-0.5 shrink-0"
+                            style={{ color: site.accent }}
+                          />
+                          <div className="min-w-0 leading-snug">
+                            <span className="text-xs font-bold text-slate-900">
+                              {h[0]}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              {" "}
+                              — {h[1]}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Crisp 3-Column Metrics Strip */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs flex items-center gap-2.5">
+                      <span
+                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: `${site.accent}15`,
+                          color: site.accent,
+                        }}
+                      >
+                        <Award className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-base sm:text-lg font-black text-slate-950 leading-none">
+                          {site.years}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500 mt-1 truncate">
+                          Experience
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs flex items-center gap-2.5">
+                      <span
+                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: `${site.accent}15`,
+                          color: site.accent,
+                        }}
+                      >
+                        <Gem className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-base sm:text-lg font-black text-slate-950 leading-none">
+                          {products.length > 0 ? products.length : "50+"}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500 mt-1 truncate">
+                          Offerings
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs flex items-center gap-2.5">
+                      <span
+                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: `${site.accent}15`,
+                          color: site.accent,
+                        }}
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-base sm:text-lg font-black text-slate-950 leading-none">
+                          {categories.length > 0 ? categories.length : "100%"}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500 mt-1 truncate">
+                          {categories.length > 0 ? "Categories" : "Authentic"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Clean Store Hours & Location Footer Bar */}
+                  {(site.hours || site.address) && (
+                    <div className="rounded-xl border border-slate-200/80 bg-white/95 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-600">
+                      {site.hours && (
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <Clock
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={{ color: site.accent }}
+                          />
+                          <span className="truncate">{site.hours}</span>
+                        </span>
+                      )}
+                      {site.address && (
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <MapPin
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={{ color: site.accent }}
+                          />
+                          <span className="truncate max-w-[240px]">
+                            {site.address}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="relative z-10">
-                <div className="text-[11px] uppercase tracking-widest text-white/75 font-bold">
-                  {site.tagline}
-                </div>
-                <div className="text-2xl sm:text-3xl font-black mt-1 tracking-tight">{site.storeName}</div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 relative z-10">
-                <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5">
-                  <div className="text-xl font-black text-white">{site.years}</div>
-                  <div className="text-[11px] text-white/75 font-semibold">Years Experience</div>
-                </div>
-                <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/15 p-3.5">
-                  <div className="text-xl font-black text-white">{products.length > 0 ? products.length : "50+"}</div>
-                  <div className="text-[11px] text-white/75 font-semibold">Signature Offerings</div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 relative z-10">
-                {(categories.length > 0
-                  ? categories.slice(0, 4).map((c) => c.name)
-                  : site.highlights.map((h) => h[0])
-                ).map((label, idx) => (
+              {/* Right: Editorial Brand Narrative */}
+              <div className="lg:col-span-6 space-y-5">
+                <div
+                  className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest"
+                  style={{
+                    color: site.accent,
+                    backgroundColor: `${site.accent}10`,
+                    borderColor: `${site.accent}30`,
+                  }}
+                >
                   <span
-                    key={idx}
-                    className="px-3 py-1 rounded-full bg-black/25 border border-white/15 text-[11px] font-semibold text-white/90"
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: site.accent }}
+                  />
+                  <span>About {site.storeName}</span>
+                </div>
+
+                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-[1.12] tracking-tight">
+                  {site.aboutTitle}
+                </h2>
+
+                <p className="text-base text-slate-600 leading-relaxed">
+                  {site.aboutText}
+                </p>
+
+                {/* Interactive Category Pills */}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {displayTags.map((label, idx) => (
+                    <Link
+                      key={idx}
+                      href="/showcase"
+                      className="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-xs font-semibold text-slate-700 transition"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Link
+                    href="/showcase"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-95 transition"
+                    style={{ backgroundColor: site.accent }}
                   >
-                    {label}
-                  </span>
-                ))}
+                    <span>Explore Showcase ({products.length})</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href="/about"
+                    className="px-6 py-3.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm hover:bg-slate-50 transition"
+                  >
+                    Read Full Story
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-5">
-            <div
-              className="text-xs font-extrabold uppercase tracking-widest"
-              style={{ color: site.accent }}
-            >
-              About {site.storeName}
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-              {site.aboutTitle}
-            </h2>
-            <p className="text-base text-slate-600 leading-relaxed">{site.aboutText}</p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/showcase"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-95 transition"
-                style={{ backgroundColor: site.accent }}
-              >
-                <span>Explore Showcase ({products.length})</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/about"
-                className="px-6 py-3.5 rounded-xl bg-slate-100 text-slate-900 font-bold text-sm hover:bg-slate-200 transition"
-              >
-                Read Full Story
-              </Link>
-            </div>
-          </div>
-        </div>
+          );
+        })()}
       </section>
 
       {/* Featured Showcase Preview */}

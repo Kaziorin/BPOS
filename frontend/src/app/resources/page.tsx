@@ -17,9 +17,10 @@ import {
   useMarketingModal,
 } from "@/components/marketing/MarketingShell";
 import {
-  HARDWARE_SUPPORT,
   LANDING_FAQS,
+  SHOW_VAT_MUSHAK_PUBLIC,
 } from "@/components/marketing/marketing-data";
+import { HardwareShowcaseSection } from "@/components/marketing/HardwareShowcaseSection";
 
 const ONBOARDING_STEPS = [
   {
@@ -121,49 +122,8 @@ function ResourcesContent() {
         </div>
       </section>
 
-      {/* Hardware Compatibility */}
-      <section
-        id="hardware"
-        className="bg-[#F8FAFC] py-20 sm:py-24 text-slate-900 border-b border-slate-200 scroll-mt-24"
-      >
-        <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 space-y-10">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
-              Verified Peripherals
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-              Works with standard USB, LAN &amp; Bluetooth POS hardware
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              No proprietary lock-in required—use standard 80mm/58mm thermal
-              printers, HID scanners, grocery scale barcodes, and existing browser
-              screens.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {HARDWARE_SUPPORT.map((hw) => {
-              const Icon = hw.icon;
-              return (
-                <div
-                  key={hw.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 border border-sky-200 text-sky-700">
-                    <Icon size={20} strokeWidth={1.75} />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {hw.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    {hw.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* Hardware Compatibility — 7 Individual Machines with Studio Photos & Guides */}
+      <HardwareShowcaseSection id="hardware" surface="tinted" />
 
       {/* Complete FAQ Accordion & Support Contact */}
       <section
@@ -212,7 +172,7 @@ function ResourcesContent() {
                 </Link>
                 <Link
                   href="/register"
-                  className="text-center rounded-lg bg-[#0A1628] px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+                  className="text-center rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-700 transition-colors"
                 >
                   Create Account
                 </Link>
@@ -221,7 +181,10 @@ function ResourcesContent() {
           </div>
 
           <div className="lg:col-span-7 space-y-3">
-            {LANDING_FAQS.map((faq, idx) => {
+            {(SHOW_VAT_MUSHAK_PUBLIC
+              ? LANDING_FAQS
+              : LANDING_FAQS.filter((f) => !/vat|mushak/i.test(f.q))
+            ).map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
                 <div
