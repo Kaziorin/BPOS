@@ -25,12 +25,15 @@ html[lang="bn"] * {
 /* Ensure micro Tailwind arbitrary font sizes remain legible in Bangla */
 html[lang="bn"] [class*="text-[8px]"],
 html[lang="bn"] [class*="text-[9px]"],
-html[lang="bn"] [class*="text-[10px]"] {
+html[lang="bn"] [class*="text-[9.5px]"],
+html[lang="bn"] [class*="text-[10px]"],
+html[lang="bn"] [class*="text-[10.5px]"] {
   font-size: 12px !important;
   line-height: 1.45 !important;
 }
 
 html[lang="bn"] [class*="text-[11px]"],
+html[lang="bn"] [class*="text-[11.5px]"],
 html[lang="bn"] [class*="text-[12px]"] {
   font-size: 13px !important;
   line-height: 1.45 !important;
