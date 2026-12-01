@@ -31,6 +31,7 @@ import {
 } from "@/lib/customer-display";
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
+import { LanguageToggle } from "@/lib/i18n";
 
 const FOOD_EMOJIS = ["🍛", "🍜", "🥘", "🍗", "🥩", "🍱", "🥗", "🍲", "🍔", "🍕", "🧆", "🥙", "🍣", "🥞"];
 
@@ -247,6 +248,7 @@ export default function RestaurantCustomerDisplayPage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <LanguageToggle />
               <Link
                 href="/restaurant/pos"
                 className="flex items-center gap-1.5 h-9 px-3 rounded-sm border border-slate-200 bg-white text-gray-600 hover:text-orange-600 hover:border-orange-200 text-xs font-bold transition shadow-xs cursor-pointer"

@@ -329,7 +329,6 @@ export const DEFAULT_MASTER_NAV: NavGroup[] = [
           { label: "Held Carts / Orders", href: "/pos/holds", icon: PauseCircle },
           { label: "Price & Barcode Checker", href: "/pos/price-checker", icon: Search },
           { label: "Self-Checkout Kiosk", href: "/pos/self-checkout", icon: Monitor, requiredPlan: "BUSINESS" },
-          { label: "Customer Facing Display", href: "/customer-display", icon: Monitor },
           { label: "Retail Customer Display", href: "/retail-pos/customer-display", icon: Monitor },
           { label: "Restaurant Customer Display", href: "/restaurant/customer-display", icon: Monitor, requiredAddon: "restaurant" },
         ],

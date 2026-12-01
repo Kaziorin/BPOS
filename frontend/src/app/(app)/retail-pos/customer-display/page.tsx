@@ -36,6 +36,7 @@ import {
 } from "@/lib/customer-display";
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
+import { LanguageToggle } from "@/lib/i18n";
 
 const RETAIL_EMOJIS = ["📦", "🛍️", "🧴", "🥤", "🍫", "🧃", "🧹", "💊", "🪥", "📱", "👕", "🔌"];
 
@@ -248,6 +249,7 @@ export default function RetailCustomerDisplayPage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <LanguageToggle />
               <Link
                 href="/retail-pos"
                 className="flex items-center gap-1.5 h-9 px-3 rounded-sm border border-slate-200 bg-white text-gray-600 hover:text-brand-primary hover:border-brand-border text-xs font-bold transition shadow-xs cursor-pointer"
