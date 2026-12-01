@@ -2674,6 +2674,29 @@ async def list_consignments(user: AuthUser = Depends(require_auth), tenantId: st
     return ok(rows)
 
 
+@router.get("/api/v1/inventory/consignments/{con_id}")
+async def get_consignment_detail(con_id: str, user: AuthUser = Depends(require_auth),
+                                 tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db)):
+    row = (await db.execute(text(
+        "SELECT c.*, s.name AS supplierName, w.name AS warehouseName, w.code AS warehouseCode FROM consignments c "
+        "JOIN suppliers s ON s.id=c.supplierId JOIN warehouses w ON w.id=c.warehouseId "
+        "WHERE c.tenantId=:t AND c.id=:id"), {"t": tenantId, "id": con_id})).mappings().first()
+    if not row:
+        return err("Consignment not found", 404)
+    r = dict(row)
+    r["supplier"] = {"id": r.pop("supplierId"), "name": r.pop("supplierName")}
+    r["warehouse"] = {"id": r.pop("warehouseId"), "name": r.pop("warehouseName"), "code": r.pop("warehouseCode", "") or ""}
+    item_rows = rows_to_dicts((await db.execute(text(
+        "SELECT ci.*, p.name AS productName, p.sku AS productSku FROM consignment_items ci "
+        "JOIN products p ON p.id=ci.productId WHERE ci.consignmentId=:id"), {"id": con_id})).fetchall())
+    for it in item_rows:
+        it["product"] = {"name": it.pop("productName", "Item"), "sku": it.pop("productSku", "") or ""}
+    r["items"] = item_rows
+    r["_count"] = {"items": len(item_rows)}
+    r["settlement"] = None
+    return ok(r)
+
+
 @router.post("/api/v1/inventory/consignments")
 async def create_consignment(body: dict, user: AuthUser = Depends(require_auth),
                              tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db)):

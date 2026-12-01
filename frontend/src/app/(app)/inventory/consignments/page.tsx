@@ -64,8 +64,13 @@ export default function ConsignmentsPage() {
   useEffect(() => { load(); }, [page]);
 
   async function openDetail(c: Consignment) {
-    const detail = await api.get<ConsignmentDetail>(`/api/v1/inventory/consignments/${c.id}`);
-    setSelected(detail);
+    try {
+      const res = await api.get<any>(`/api/v1/inventory/consignments/${c.id}`);
+      const detail = res?.data ?? res;
+      if (detail) setSelected(detail);
+    } catch (e: any) {
+      alert(e?.message || "Failed to load consignment details");
+    }
   }
 
   async function receive() {
