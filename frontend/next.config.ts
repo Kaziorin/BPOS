@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
    * the UI can build and deploy; fix the debt page-by-page afterwards.
    */
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
+  },
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
   },
   async rewrites() {
     return [

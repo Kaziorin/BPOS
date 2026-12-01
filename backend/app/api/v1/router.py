@@ -43,6 +43,9 @@ from app.api.v1.audit import router as audit_router
 from app.api.v1.system import router as system_router
 from app.api.v1.labels import router as labels_router
 from app.api.v1.storefront import router as storefront_router
+from app.api.v1.payments import router as payments_router
+from app.api.v1.compliance import router as compliance_router
+from app.api.v1.auth.routers_security import router as auth_security_router
 
 api_v1_router = APIRouter()
 
@@ -78,6 +81,9 @@ MODULE_ROUTERS = [
     audit_router,
     system_router,
     storefront_router,
+    payments_router,
+    compliance_router,
+    auth_security_router,
 ]
 
 ROUTER_MODULE_REQUIREMENTS = {

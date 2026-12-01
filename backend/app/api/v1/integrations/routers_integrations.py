@@ -33,11 +33,27 @@ DEFAULT_INTEGRATIONS = [
     {"code": "NEXMO", "name": "Vonage (Nexmo)", "category": "SMS", "description": "Global SMS and voice API", "icon": "vonage", "docsUrl": "https://vonage.com/docs"},
     {"code": "SMS_BANGLADESH", "name": "SMS Gateway BD", "category": "SMS", "description": "Local Bangladeshi SMS gateway", "icon": "sms-bd", "docsUrl": "#"},
     # Email
+    {"code": "AWS_SES", "name": "Amazon SES", "category": "EMAIL", "description": "High-deliverability email with SPF/DKIM/DMARC", "icon": "aws", "docsUrl": "https://docs.aws.amazon.com/ses"},
+    {"code": "POSTMARK", "name": "Postmark", "category": "EMAIL", "description": "Fast transactional email with DMARC/DKIM", "icon": "postmark", "docsUrl": "https://postmarkapp.com/developer"},
     {"code": "SENDGRID", "name": "SendGrid", "category": "EMAIL", "description": "Transactional and marketing email", "icon": "sendgrid", "docsUrl": "https://docs.sendgrid.com"},
     {"code": "MAILGUN", "name": "Mailgun", "category": "EMAIL", "description": "Email API for developers", "icon": "mailgun", "docsUrl": "https://documentation.mailgun.com"},
+    # WhatsApp
+    {"code": "META_WHATSAPP", "name": "Meta WhatsApp Cloud API", "category": "MESSAGING", "description": "Official WhatsApp Business receipts & alerts", "icon": "whatsapp", "docsUrl": "https://developers.facebook.com/docs/whatsapp"},
     # Accounting
-    {"code": "QUICKBOOKS", "name": "QuickBooks", "category": "ACCOUNTING", "description": "Sync invoices, expenses, journal entries", "icon": "quickbooks", "docsUrl": "https://developer.intuit.com"},
-    {"code": "XERO", "name": "Xero", "category": "ACCOUNTING", "description": "Cloud accounting integration", "icon": "xero", "docsUrl": "https://developer.xero.com"},
+    {"code": "QUICKBOOKS", "name": "QuickBooks Online", "category": "ACCOUNTING", "description": "Auto-sync daily sales, tax & payments", "icon": "quickbooks", "docsUrl": "https://developer.intuit.com"},
+    {"code": "XERO", "name": "Xero", "category": "ACCOUNTING", "description": "Cloud accounting auto-sync", "icon": "xero", "docsUrl": "https://developer.xero.com"},
+    {"code": "ZOHO_BOOKS", "name": "Zoho Books", "category": "ACCOUNTING", "description": "Automated invoices, tax & ledger sync", "icon": "zoho", "docsUrl": "https://www.zoho.com/books/api/v3"},
+    # Delivery Aggregators
+    {"code": "UBEREATS", "name": "UberEats", "category": "DELIVERY_AGGREGATOR", "description": "Restaurant order & menu sync", "icon": "ubereats", "docsUrl": "https://developer.uber.com"},
+    {"code": "DOORDASH", "name": "DoorDash", "category": "DELIVERY_AGGREGATOR", "description": "DoorDash Drive & Marketplace orders", "icon": "doordash", "docsUrl": "https://developer.doordash.com"},
+    {"code": "DELIVEROO", "name": "Deliveroo", "category": "DELIVERY_AGGREGATOR", "description": "UK/EU/GCC restaurant delivery orders", "icon": "deliveroo", "docsUrl": "https://developers.deliveroo.com"},
+    {"code": "TALABAT", "name": "Talabat", "category": "DELIVERY_AGGREGATOR", "description": "MENA/GCC food delivery aggregator", "icon": "talabat", "docsUrl": "https://www.talabat.com"},
+    {"code": "JAHEZ", "name": "Jahez", "category": "DELIVERY_AGGREGATOR", "description": "Saudi Arabia food delivery aggregator", "icon": "jahez", "docsUrl": "https://www.jahez.net"},
+    # International Shipping
+    {"code": "DHL", "name": "DHL Express", "category": "SHIPPING", "description": "International parcel rates, labels & tracking", "icon": "dhl", "docsUrl": "https://developer.dhl.com"},
+    {"code": "ARAMEX", "name": "Aramex", "category": "SHIPPING", "description": "Middle East & global express shipping", "icon": "aramex", "docsUrl": "https://www.aramex.com/developers"},
+    {"code": "FEDEX", "name": "FedEx", "category": "SHIPPING", "description": "Global air & ground shipping API", "icon": "fedex", "docsUrl": "https://developer.fedex.com"},
+    {"code": "SHIPPO", "name": "Shippo", "category": "SHIPPING", "description": "Multi-carrier shipping aggregator", "icon": "shippo", "docsUrl": "https://docs.goshippo.com"},
     # Marketplace
     {"code": "SHOPIFY", "name": "Shopify", "category": "MARKETPLACE", "description": "Sync products, orders, inventory with Shopify store", "icon": "shopify", "docsUrl": "https://shopify.dev"},
     {"code": "WOOCOMMERCE", "name": "WooCommerce", "category": "MARKETPLACE", "description": "WordPress e-commerce integration", "icon": "woocommerce", "docsUrl": "https://woocommerce.github.io"},

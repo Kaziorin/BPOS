@@ -3,6 +3,7 @@ import { Hind_Siliguri } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { I18nProvider } from "@/lib/i18n";
+import { CookieConsentBanner } from "@/components/compliance/CookieConsentBanner";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -38,7 +39,10 @@ export default function RootLayout({
       >
         <I18nProvider>
           <ThemeProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              {children}
+              <CookieConsentBanner />
+            </AuthProvider>
           </ThemeProvider>
         </I18nProvider>
       </body>

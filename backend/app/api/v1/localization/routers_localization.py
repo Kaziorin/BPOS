@@ -22,7 +22,6 @@ router = APIRouter()
 SUPPORTED_LOCALES = [
     {"code": "en", "name": "English", "nativeName": "English", "rtl": False},
     {"code": "bn", "name": "Bengali", "nativeName": "বাংলা", "rtl": False},
-    {"code": "ar", "name": "Arabic", "nativeName": "العربية", "rtl": True},
 ]
 
 # Pre-seeded UI translations for English and Bengali

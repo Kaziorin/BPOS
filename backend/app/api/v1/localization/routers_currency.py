@@ -21,7 +21,7 @@ from util import ok, err, rows_to_dicts
 
 router = APIRouter()
 
-# Pre-seeded currencies
+# Pre-seeded currencies (with exact ISO 4217 decimal places: 0, 2, or 3)
 DEFAULT_CURRENCIES = [
     ("BDT", "Bangladeshi Taka", "৳", 2),
     ("USD", "US Dollar", "$", 2),
@@ -30,8 +30,14 @@ DEFAULT_CURRENCIES = [
     ("INR", "Indian Rupee", "₹", 2),
     ("SAR", "Saudi Riyal", "﷼", 2),
     ("AED", "UAE Dirham", "د.إ", 2),
+    ("QAR", "Qatari Riyal", "ر.ق", 2),
+    ("KWD", "Kuwaiti Dinar", "د.ك", 3),
+    ("BHD", "Bahraini Dinar", ".د.ب", 3),
+    ("OMR", "Omani Rial", "ر.ع.", 3),
     ("JPY", "Japanese Yen", "¥", 0),
     ("CNY", "Chinese Yuan", "¥", 2),
+    ("CAD", "Canadian Dollar", "C$", 2),
+    ("AUD", "Australian Dollar", "A$", 2),
 ]
 
 

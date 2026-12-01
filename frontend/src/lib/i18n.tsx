@@ -1,13 +1,30 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import en from "@/locales/en.json";
 import bn from "@/locales/bn.json";
 
 export type Locale = "en" | "bn";
 
+export const RTL_LOCALES: ReadonlySet<Locale> = new Set();
+
+export const SUPPORTED_LOCALES: ReadonlyArray<{
+  code: Locale;
+  shortLabel: string;
+  nativeName: string;
+  rtl: boolean;
+}> = [
+  { code: "en", shortLabel: "EN", nativeName: "English", rtl: false },
+  { code: "bn", shortLabel: "বাংলা", nativeName: "বাংলা", rtl: false },
+];
+
 const DICTIONARIES: Record<Locale, Record<string, any>> = { en, bn };
 const STORAGE_KEY = "salepay_locale";
+
+function isSupportedLocale(val: string | null): val is Locale {
+  return val === "en" || val === "bn";
+}
 
 function lookupKey(dict: Record<string, any>, key: string): string | undefined {
   if (!key) return undefined;
@@ -28,8 +45,7 @@ function interpolate(text: string, params?: Record<string, string | number>): st
   return text.replace(/\{(\w+)\}/g, (_, k) => (k in params ? String(params[k]) : `{${k}}`));
 }
 
-// Build normalized phrase lookup map for global DOM translation
-const PHRASE_MAP: Map<string, string> = (() => {
+function buildPhraseMap(dict: Record<string, any>): Map<string, string> {
   const map = new Map<string, string>();
   const addObj = (obj: Record<string, any> | undefined) => {
     if (!obj || typeof obj !== "object") return;
@@ -39,34 +55,38 @@ const PHRASE_MAP: Map<string, string> = (() => {
       }
     }
   };
-  addObj((bn as any).nav);
-  addObj((bn as any).phrases);
+  addObj(dict.nav);
+  addObj(dict.phrases);
   return map;
-})();
+}
+
+const PHRASE_MAPS: Record<Locale, Map<string, string>> = {
+  en: new Map(),
+  bn: buildPhraseMap(bn),
+};
 
 const originalTextMap = new WeakMap<Text, string>();
 const originalAttrMap = new WeakMap<Element, Record<string, string>>();
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "PRE", "SVG", "NOSCRIPT"]);
 const ATTRS = ["placeholder", "title", "aria-label"] as const;
 
-function translateString(raw: string): string | null {
+function translateString(raw: string, phraseMap: Map<string, string>): string | null {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length < 2) return null;
   const lead = raw.match(/^\s*/)?.[0] || "";
   const trail = raw.match(/\s*$/)?.[0] || "";
 
   const directNorm = trimmed.toLowerCase().replace(/\s+/g, " ");
-  const directHit = PHRASE_MAP.get(directNorm);
+  const directHit = phraseMap.get(directNorm);
   if (directHit) {
     return `${lead}${directHit}${trail}`;
   }
 
-  // Strip leading emoji/symbol prefix (e.g. "🍳 ", "⚡ ", "✓ ", "🌱 ") and preserve it
-  const prefixMatch = trimmed.match(/^([^\w\u0980-\u09FF]+)\s*(.+)$/);
+  const prefixMatch = trimmed.match(/^([^\w\u0600-\u06FF\u0980-\u09FF]+)\s*(.+)$/);
   if (prefixMatch) {
     const [, prefix, rest] = prefixMatch;
     const restNorm = rest.trim().toLowerCase().replace(/\s+/g, " ");
-    const restHit = PHRASE_MAP.get(restNorm);
+    const restHit = phraseMap.get(restNorm);
     if (restHit) {
       return `${lead}${prefix.trim()} ${restHit}${trail}`;
     }
@@ -77,86 +97,86 @@ function translateString(raw: string): string | null {
 function applyDomTranslation(locale: Locale, root?: Node) {
   if (typeof document === "undefined" || !document.body) return;
   const targetRoot = root ?? document.body;
+  const phraseMap = PHRASE_MAPS[locale];
+
+  const handleTextNode = (tNode: Text) => {
+    const parent = tNode.parentElement;
+    if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest("[data-no-translate]")) return;
+
+    if (locale !== "en") {
+      const current = tNode.nodeValue || "";
+      const orig = originalTextMap.get(tNode) ?? current;
+      if (!/[A-Za-z]{2,}/.test(orig)) return;
+      const translated = translateString(orig, phraseMap);
+      if (translated) {
+        if (!originalTextMap.has(tNode)) originalTextMap.set(tNode, orig);
+        if (current !== translated) tNode.nodeValue = translated;
+      } else if (originalTextMap.has(tNode) && current !== orig) {
+        tNode.nodeValue = orig;
+      }
+    } else if (originalTextMap.has(tNode)) {
+      const orig = originalTextMap.get(tNode)!;
+      originalTextMap.delete(tNode);
+      if (tNode.nodeValue !== orig) tNode.nodeValue = orig;
+    }
+  };
 
   if (targetRoot.nodeType === Node.TEXT_NODE) {
-    const tNode = targetRoot as Text;
-    const parent = tNode.parentElement;
-    if (parent && !SKIP_TAGS.has(parent.tagName) && !parent.closest("[data-no-translate]")) {
-      if (locale === "bn") {
-        const current = tNode.nodeValue || "";
-        if (current && /[A-Za-z]{2,}/.test(current)) {
-          const orig = originalTextMap.get(tNode) ?? current;
-          const translated = translateString(orig);
-          if (translated) {
-            if (!originalTextMap.has(tNode)) originalTextMap.set(tNode, orig);
-            if (current !== translated) tNode.nodeValue = translated;
-          }
-        }
-      } else if (originalTextMap.has(tNode)) {
-        const orig = originalTextMap.get(tNode)!;
-        originalTextMap.delete(tNode);
-        if (tNode.nodeValue !== orig) tNode.nodeValue = orig;
-      }
-    }
+    handleTextNode(targetRoot as Text);
     return;
   }
 
-  const walker = document.createTreeWalker(targetRoot, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(
+    targetRoot,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    {
+      acceptNode(n) {
+        if (n.nodeType === Node.ELEMENT_NODE) {
+          const el = n as Element;
+          if (SKIP_TAGS.has(el.tagName) || el.hasAttribute("data-no-translate")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    }
+  );
   let node = walker.nextNode() as Text | null;
   while (node) {
-    const parent = node.parentElement;
-    if (parent && !SKIP_TAGS.has(parent.tagName) && !parent.closest("[data-no-translate]")) {
-      if (locale === "bn") {
-        const current = node.nodeValue || "";
-        if (current && /[A-Za-z]{2,}/.test(current)) {
-          const orig = originalTextMap.get(node) ?? current;
-          const translated = translateString(orig);
-          if (translated) {
-            if (!originalTextMap.has(node)) {
-              originalTextMap.set(node, orig);
-            }
-            if (current !== translated) {
-              node.nodeValue = translated;
-            }
-          }
-        }
-      } else if (originalTextMap.has(node)) {
-        const orig = originalTextMap.get(node)!;
-        originalTextMap.delete(node);
-        if (node.nodeValue !== orig) {
-          node.nodeValue = orig;
-        }
-      }
-    }
+    handleTextNode(node);
     node = walker.nextNode() as Text | null;
   }
 
   if (targetRoot instanceof Element) {
     const attrNodes: Element[] = [];
-    if (targetRoot.hasAttribute("placeholder") || targetRoot.hasAttribute("title") || targetRoot.hasAttribute("aria-label")) {
+    if (
+      targetRoot.hasAttribute("placeholder") ||
+      targetRoot.hasAttribute("title") ||
+      targetRoot.hasAttribute("aria-label")
+    ) {
       attrNodes.push(targetRoot);
     }
     targetRoot.querySelectorAll("[placeholder], [title], [aria-label]").forEach((el) => attrNodes.push(el));
     for (const el of attrNodes) {
       if (el.closest("[data-no-translate]")) continue;
       let saved = originalAttrMap.get(el);
-      if (locale === "bn") {
+      if (locale !== "en") {
         for (const attr of ATTRS) {
           const current = el.getAttribute(attr);
-          if (current === null || !/[A-Za-z]{2,}/.test(current)) continue;
+          if (current === null) continue;
           const orig = saved?.[attr] ?? current;
-          const translated = translateString(orig);
+          if (!/[A-Za-z]{2,}/.test(orig)) continue;
+          const translated = translateString(orig, phraseMap);
           if (translated) {
             if (!saved) {
               saved = {};
               originalAttrMap.set(el, saved);
             }
-            if (!(attr in saved)) {
-              saved[attr] = orig;
-            }
-            if (current !== translated) {
-              el.setAttribute(attr, translated);
-            }
+            if (!(attr in saved)) saved[attr] = orig;
+            if (current !== translated) el.setAttribute(attr, translated);
+          } else if (saved && attr in saved && current !== saved[attr]) {
+            el.setAttribute(attr, saved[attr]);
           }
         }
       } else if (saved) {
@@ -173,32 +193,46 @@ function applyDomTranslation(locale: Locale, root?: Node) {
 
 interface I18nContextValue {
   locale: Locale;
+  isRtl: boolean;
   setLocale: (next: Locale) => void;
   toggleLocale: () => void;
-  t: (key: string, fallbackOrParams?: string | Record<string, string | number>, params?: Record<string, string | number>) => string;
+  t: (
+    key: string,
+    fallbackOrParams?: string | Record<string, string | number>,
+    params?: Record<string, string | number>
+  ) => string;
   tNav: (label: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | undefined>(undefined);
 
+function syncDocumentDirection(loc: Locale) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = loc;
+  document.documentElement.dir = RTL_LOCALES.has(loc) ? "rtl" : "ltr";
+}
+
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
+  const hasTranslatedRef = useRef(false);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === "bn" || saved === "en") {
+      if (isSupportedLocale(saved)) {
         setLocaleState(saved);
-        document.documentElement.lang = saved;
+        syncDocumentDirection(saved);
+      } else {
+        syncDocumentDirection("en");
       }
     } catch {}
   }, []);
 
   useEffect(() => {
+    syncDocumentDirection(locale);
     if (typeof document === "undefined" || !document.body) return;
     let applying = false;
     let rafId = 0;
-
     const pendingNodes = new Set<Node>();
 
     const flush = () => {
@@ -227,9 +261,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    runFull();
+    if (locale !== "en") {
+      hasTranslatedRef.current = true;
+      runFull();
+    } else if (hasTranslatedRef.current) {
+      runFull();
+    }
 
-    if (locale !== "bn") return;
+    if (locale === "en") return;
 
     const observer = new MutationObserver((mutations) => {
       if (applying) return;
@@ -262,7 +301,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
-      document.documentElement.lang = next;
+      syncDocumentDirection(next);
     } catch {}
   }, []);
 
@@ -305,8 +344,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     [locale]
   );
 
+  const isRtl = RTL_LOCALES.has(locale);
+
   return (
-    <I18nContext.Provider value={{ locale, setLocale, toggleLocale, t, tNav }}>
+    <I18nContext.Provider value={{ locale, isRtl, setLocale, toggleLocale, t, tNav }}>
       {children}
     </I18nContext.Provider>
   );
@@ -322,35 +363,101 @@ export function useI18n() {
 
 export function LanguageToggle({ className = "" }: { className?: string }) {
   const { locale, setLocale } = useI18n();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const current = SUPPORTED_LOCALES.find((l) => l.code === locale) || SUPPORTED_LOCALES[0];
+
   return (
     <div
+      ref={containerRef}
       data-no-translate="true"
-      className={`relative z-10 shrink-0 inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5 text-[11px] font-bold shadow-xs ${className}`}
-      role="group"
-      aria-label="Language switcher"
+      className={`relative z-30 shrink-0 ${className}`}
     >
       <button
         type="button"
-        onClick={() => setLocale("en")}
-        className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-          locale === "en"
-            ? "bg-brand-primary text-white"
-            : "text-slate-600 hover:text-slate-900"
-        }`}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Language switcher"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand-border/70 bg-white/95 px-3 text-xs font-bold text-slate-700 shadow-xs transition-all hover:border-brand-border hover:bg-white hover:text-brand-primary focus:border-brand-primary focus:outline-none cursor-pointer"
       >
-        EN
+        <Globe className="h-3.5 w-3.5 text-brand-primary shrink-0" />
+        <span>{current.shortLabel}</span>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
       </button>
-      <button
-        type="button"
-        onClick={() => setLocale("bn")}
-        className={`px-2 py-1 rounded transition-colors cursor-pointer ${
-          locale === "bn"
-            ? "bg-brand-primary text-white"
-            : "text-slate-600 hover:text-slate-900"
-        }`}
-      >
-        বাংলা
-      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Select language"
+          className="absolute end-0 mt-1.5 w-48 origin-top-right rounded-xl border border-slate-200 bg-white p-1 shadow-lg ring-1 ring-slate-900/5"
+        >
+          {SUPPORTED_LOCALES.map((item) => {
+            const active = item.code === locale;
+            return (
+              <button
+                key={item.code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  setLocale(item.code);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                  active
+                    ? "bg-brand-primary/10 text-brand-primary font-semibold"
+                    : "text-slate-700 hover:bg-slate-50 font-medium"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex h-5 w-6 items-center justify-center rounded text-[10px] font-bold uppercase ${
+                      active
+                        ? "bg-brand-primary text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {item.code}
+                  </span>
+                  <span>{item.nativeName}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  {item.rtl && (
+                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">
+                      RTL
+                    </span>
+                  )}
+                  {active && <Check className="h-3.5 w-3.5 text-brand-primary" />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

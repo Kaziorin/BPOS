@@ -350,7 +350,7 @@ export default function ProductDetailsPage() {
                               : "border-orange-200/70 hover:border-orange-400"
                           }`}
                         >
-                          <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                          <img src={imgUrl} alt="" className="w-full h-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
                         </button>
                       ))}
                     </div>

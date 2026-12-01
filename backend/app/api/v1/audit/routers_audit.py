@@ -386,3 +386,128 @@ async def security_event_types():
         "INVALID_TOKEN", "EXPIRED_TOKEN", "SESSION_HIJACK",
         "FILE_UPLOAD_VIOLATION", "CSRF_ATTEMPT", "SUSPICIOUS_ACTIVITY",
     ])
+
+
+# ═══════════════ CRYPTOGRAPHIC IMMUTABLE AUDIT TRAIL ═══════════════
+
+import hashlib as _hashlib
+
+GENESIS_HASH = "0" * 64
+
+
+def compute_audit_hash(
+    seq_no: int,
+    tenant_id: str,
+    actor_id: str,
+    action_type: str,
+    entity_type: str,
+    entity_id: str,
+    before_json: str | None,
+    after_json: str | None,
+    prev_hash: str,
+) -> str:
+    payload = "|".join([
+        str(seq_no),
+        tenant_id,
+        actor_id,
+        action_type,
+        entity_type,
+        entity_id,
+        before_json or "",
+        after_json or "",
+        prev_hash,
+    ])
+    return _hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+@router.post("/api/v1/audit/immutable")
+async def append_immutable_audit(
+    body: dict,
+    db: AsyncSession = Depends(get_db),
+    user: AuthUser = Depends(require_auth),
+):
+    tid = resolve_tenant(user)
+    action_type = str(body.get("actionType") or "").strip().upper()
+    entity_type = str(body.get("entityType") or "sale").strip()
+    entity_id = str(body.get("entityId") or "").strip()
+    if not action_type or not entity_id:
+        return err("actionType and entityId are required", 400)
+
+    last = (await db.execute(
+        text("SELECT seqNo, entryHash FROM immutable_audit_trail WHERE tenantId=:tid ORDER BY seqNo DESC LIMIT 1"),
+        {"tid": tid},
+    )).first()
+    seq_no = (int(last[0]) + 1) if last else 1
+    prev_hash = str(last[1]) if last else GENESIS_HASH
+
+    before_json = json.dumps(body.get("before"), sort_keys=True) if body.get("before") is not None else None
+    after_json = json.dumps(body.get("after"), sort_keys=True) if body.get("after") is not None else None
+    entry_hash = compute_audit_hash(
+        seq_no, tid, user.id, action_type, entity_type, entity_id, before_json, after_json, prev_hash
+    )
+    entry_id = _uid()
+    await db.execute(
+        text("""INSERT INTO immutable_audit_trail
+                (id, seqNo, tenantId, branchId, actorId, actorRole, actionType, entityType, entityId,
+                 reason, beforeJson, afterJson, prevHash, entryHash)
+                VALUES (:id, :seq, :tid, :bid, :aid, :role, :act, :et, :eid, :rsn, :bj, :aj, :ph, :eh)"""),
+        {
+            "id": entry_id, "seq": seq_no, "tid": tid, "bid": body.get("branchId") or user.branch_id,
+            "aid": user.id, "role": user.role, "act": action_type, "et": entity_type,
+            "eid": entity_id, "rsn": body.get("reason"), "bj": before_json, "aj": after_json,
+            "ph": prev_hash, "eh": entry_hash,
+        },
+    )
+    await db.commit()
+    return ok({"id": entry_id, "seqNo": seq_no, "prevHash": prev_hash, "entryHash": entry_hash}, 201)
+
+
+@router.get("/api/v1/audit/immutable")
+async def list_immutable_audit(
+    actionType: str = "",
+    limit: int = 100,
+    db: AsyncSession = Depends(get_db),
+    user: AuthUser = Depends(require_auth),
+):
+    tid = resolve_tenant(user)
+    where = "WHERE tenantId=:tid"
+    params: dict = {"tid": tid, "lim": min(max(limit, 1), 500)}
+    if actionType:
+        where += " AND actionType=:act"
+        params["act"] = actionType.upper()
+    rows = rows_to_dicts((await db.execute(
+        text(f"SELECT * FROM immutable_audit_trail {where} ORDER BY seqNo DESC LIMIT :lim"),
+        params,
+    )).fetchall())
+    return ok(rows)
+
+
+@router.get("/api/v1/audit/immutable/verify")
+async def verify_immutable_audit_chain(
+    db: AsyncSession = Depends(get_db),
+    user: AuthUser = Depends(require_auth),
+):
+    tid = resolve_tenant(user)
+    rows = rows_to_dicts((await db.execute(
+        text("SELECT * FROM immutable_audit_trail WHERE tenantId=:tid ORDER BY seqNo ASC"),
+        {"tid": tid},
+    )).fetchall())
+
+    expected_prev = GENESIS_HASH
+    for r in rows:
+        recomputed = compute_audit_hash(
+            int(r["seqNo"]),
+            str(r["tenantId"]),
+            str(r["actorId"]),
+            str(r["actionType"]),
+            str(r["entityType"]),
+            str(r["entityId"]),
+            r.get("beforeJson"),
+            r.get("afterJson"),
+            str(r["prevHash"]),
+        )
+        if r["prevHash"] != expected_prev or r["entryHash"] != recomputed:
+            return ok({"valid": False, "tamperedAtSeq": r["seqNo"], "checkedEntries": len(rows)})
+        expected_prev = r["entryHash"]
+
+    return ok({"valid": True, "checkedEntries": len(rows), "headHash": expected_prev})

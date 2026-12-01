@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 # Ensure root backend dir is on path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -60,6 +61,9 @@ def create_app() -> FastAPI:
             route = getattr(request.scope.get("route"), "path", None)
             record_latency(route or request.url.path, (time.perf_counter() - t0) * 1000, status)
         return response
+
+    # GZip compression for large JSON payloads (catalogs, reports, ledgers)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     # CORS Middleware — MUST be outermost (added last) so all responses get CORS headers
     app.add_middleware(
