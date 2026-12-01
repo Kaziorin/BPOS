@@ -75,7 +75,26 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
         </Link>
 
         {/* Desktop Navigation Tabs — Click to Animate Full Mega-Menu */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
+        <nav className="hidden lg:flex items-center gap-1.5 xl:gap-3">
+          <Link
+            href="/"
+            onClick={() => setOpenMenu(null)}
+            className={`relative inline-flex items-center rounded-lg py-2 px-3 text-sm font-medium transition-all duration-150 whitespace-nowrap ${
+              pathname === "/" && !openMenu
+                ? "text-sky-700 bg-sky-50/70 font-semibold"
+                : "text-slate-700 hover:text-sky-700 hover:bg-sky-50"
+            }`}
+          >
+            <span>Home</span>
+            {pathname === "/" && !openMenu && (
+              <motion.span
+                layoutId="header-active-underline"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-sky-600"
+              />
+            )}
+          </Link>
+
           {HEADER_MENUS.map((group) => {
             const isOpen = openMenu === group.id;
             const isActivePage =
@@ -90,12 +109,12 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
                 onClick={() =>
                   setOpenMenu((prev) => (prev === group.id ? null : group.id))
                 }
-                className={`relative inline-flex items-center gap-1.5 py-2.5 px-1 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`group relative inline-flex items-center gap-1.5 rounded-lg py-2 px-3 text-sm font-medium transition-all duration-150 cursor-pointer whitespace-nowrap ${
                   isOpen
-                    ? "text-sky-700 font-semibold"
+                    ? "text-sky-700 bg-sky-50 font-semibold"
                     : isActivePage
-                    ? "text-sky-700"
-                    : "text-slate-700 hover:text-slate-950"
+                    ? "text-sky-700 bg-sky-50/60 hover:bg-sky-50"
+                    : "text-slate-700 hover:text-sky-700 hover:bg-sky-50"
                 }`}
               >
                 <span>{group.label}</span>
@@ -103,14 +122,16 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
                   size={14}
                   strokeWidth={2}
                   className={`transition-transform duration-200 ${
-                    isOpen ? "rotate-180 text-sky-600" : "text-slate-400"
+                    isOpen
+                      ? "rotate-180 text-sky-600"
+                      : "text-slate-400 group-hover:text-sky-600"
                   }`}
                 />
                 {isOpen && (
                   <motion.span
                     layoutId="header-active-underline"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-sky-600"
+                    className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-sky-600"
                   />
                 )}
               </button>
@@ -357,6 +378,19 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
             className="lg:hidden border-t border-slate-200 bg-white overflow-hidden"
           >
             <div className="px-4 py-4 space-y-4 max-h-[82vh] overflow-y-auto">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  pathname === "/"
+                    ? "bg-sky-50 text-sky-700"
+                    : "text-slate-800 hover:bg-slate-50"
+                }`}
+              >
+                <span>Home</span>
+                <ArrowRight size={12} />
+              </Link>
+
               {HEADER_MENUS.map((group) => (
                 <div key={group.id} className="space-y-1.5">
                   <Link

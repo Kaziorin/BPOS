@@ -49,7 +49,7 @@ export function PricingComparisonSection({
               className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 billingCycle === "MONTHLY"
                   ? "bg-[#0A1628] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
               }`}
             >
               Monthly Billing
@@ -60,7 +60,7 @@ export function PricingComparisonSection({
               className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-2 ${
                 billingCycle === "YEARLY"
                   ? "bg-[#0A1628] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
               }`}
             >
               <span>Annual Billing</span>
@@ -85,10 +85,10 @@ export function PricingComparisonSection({
             return (
               <div
                 key={plan.code}
-                className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 transition-all ${
+                className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-1 ${
                   isPopular
-                    ? "bg-[#0A1628] text-white border-2 border-sky-500 shadow-[0_24px_60px_-20px_rgba(10,22,40,0.35)]"
-                    : "bg-[#F8FAFC] text-slate-900 border border-slate-200"
+                    ? "bg-[#0A1628] text-white border-2 border-sky-500 shadow-[0_24px_60px_-20px_rgba(10,22,40,0.35)] hover:border-sky-400 hover:shadow-[0_28px_68px_-18px_rgba(2,132,199,0.4)]"
+                    : "bg-[#F8FAFC] text-slate-900 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/30 hover:shadow-[0_20px_48px_-20px_rgba(2,132,199,0.22)]"
                 }`}
               >
                 <div className="space-y-5">
@@ -243,7 +243,7 @@ export function PricingComparisonSection({
                     className={`w-full rounded-lg px-4 py-3 text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2 ${
                       isPopular
                         ? "bg-sky-600 text-white hover:bg-sky-500"
-                        : "bg-[#0A1628] text-white hover:bg-slate-800"
+                        : "bg-[#0A1628] text-white hover:bg-sky-700"
                     }`}
                   >
                     <span>Activate {plan.name}</span>
@@ -260,8 +260,8 @@ export function PricingComparisonSection({
                     }
                     className={`w-full rounded-lg px-4 py-2.5 text-xs font-semibold border transition-colors cursor-pointer ${
                       isPopular
-                        ? "border-white/20 text-slate-200 hover:bg-white/10"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-white/20 text-slate-200 hover:border-sky-400/50 hover:bg-sky-500/20 hover:text-white"
+                        : "border-slate-300 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
                     }`}
                   >
                     Start 14-Day Free Trial
@@ -274,7 +274,7 @@ export function PricingComparisonSection({
 
         {/* Link to full comparison page when shown on / */}
         {showComparisonLink && !showComparisonTable && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] px-6 py-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] px-6 py-4 hover:border-sky-300 hover:bg-sky-50/40 transition-colors">
             <p className="text-sm text-slate-700">
               Need specialized add-ons (WhatsApp Invoices, Ecommerce Storefront, KDS) or side-by-side platform benchmarks?
             </p>

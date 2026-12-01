@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  CheckCircle2,
   ChevronDown,
   Phone,
   ShieldCheck,
@@ -130,14 +131,14 @@ function LandingContent() {
                 <button
                   type="button"
                   onClick={() => openCheckoutModal({ mode: "trial" })}
-                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
+                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
                 >
                   <span>Book a Free Demo</span>
                   <ArrowRight size={17} />
                 </button>
                 <Link
                   href="/features"
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-slate-800 hover:bg-slate-50 transition-colors shadow-2xs"
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors shadow-2xs"
                 >
                   Explore All Features
                 </Link>
@@ -176,10 +177,13 @@ function LandingContent() {
             </div>
           </div>
 
-          <div className="mt-8 border-t border-slate-200/80 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-8 border-t border-slate-200/80 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {HERO_METRICS.map((item) => (
-              <div key={item.value} className="space-y-1">
-                <p className="text-xl sm:text-2xl font-bold text-[#0A1628] tabular-nums">
+              <div
+                key={item.value}
+                className="group space-y-1 rounded-xl border border-transparent p-3 -m-1 hover:border-sky-200/80 hover:bg-sky-50/70 transition-all"
+              >
+                <p className="text-xl sm:text-2xl font-bold text-[#0A1628] group-hover:text-sky-700 transition-colors tabular-nums">
                   {item.value}
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -225,7 +229,7 @@ function LandingContent() {
             </div>
             <Link
               href="/industries"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors shrink-0 self-start"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors shrink-0 self-start"
             >
               <span>Browse All 10 Industries</span>
               <ArrowRight size={16} />
@@ -239,7 +243,7 @@ function LandingContent() {
                 <Link
                   key={ind.slug}
                   href={`/industries/${ind.slug}`}
-                  className="group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-sky-300 hover:shadow-md transition-all"
+                  className="group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-sky-400 hover:bg-sky-50/40 hover:shadow-[0_14px_34px_-14px_rgba(2,132,199,0.28)] hover:-translate-y-0.5 transition-all"
                 >
                   <div>
                     <div className="relative aspect-[16/10] w-full bg-slate-100 border-b border-slate-200 overflow-hidden">
@@ -292,90 +296,189 @@ function LandingContent() {
       />
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* 6. EXECUTIVE FAQ PREVIEW + CTA BAND                                 */}
+      {/* 6. EXECUTIVE FAQ PREVIEW + ROLLOUT READINESS                        */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <section className="bg-[#F8FAFC] py-20 sm:py-24 text-slate-900">
-        <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-5">
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
-                Deployment &amp; Resources
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-                Questions store owners ask before going live
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Explore hardware compatibility checklists, 1–3 day migration onboarding steps,
-                and offline counter architecture.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[#0A1628] text-white p-6 space-y-4">
-              <h3 className="text-lg font-bold">
-                Ready for a personalized live walkthrough?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Schedule a 15-minute live session configured with your exact industry POS
-                terminal, printer setup, and VAT structure.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => openCheckoutModal({ mode: "trial" })}
-                  className="rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-500 transition-colors cursor-pointer"
-                >
-                  Book a Free Demo
-                </button>
-                <Link
-                  href="/resources"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-300 hover:text-sky-200"
-                >
-                  <span>Full Resources &amp; FAQ</span>
-                  <ArrowRight size={15} />
-                </Link>
+      <section className="bg-[#F8FAFC] py-20 sm:py-28 text-slate-900 border-t border-slate-200/80">
+        <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row gap-10 xl:gap-16 items-start">
+            {/* Left Column: Editorial Intro + 3-Day Rollout Strip + Light Walkthrough Card */}
+            <div className="w-full lg:w-[440px] xl:w-[480px] shrink-0 space-y-6">
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-700">
+                  Deployment &amp; Resources
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 leading-[1.12]">
+                  Questions store owners ask before going live
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  Hardware checklists, 1–3 day migration onboarding, Mushak 6.3 setup, and
+                  offline-first counter architecture—answered upfront.
+                </p>
               </div>
-            </div>
-          </div>
 
-          <div className="lg:col-span-7 space-y-3">
-            {LANDING_FAQS.slice(0, 4).map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div
-                  key={faq.q}
-                  className="rounded-xl border border-slate-200 bg-white overflow-hidden"
-                >
+              {/* 3-Step Rollout Timeline Strip */}
+              <div className="grid grid-cols-3 gap-2.5">
+                {[
+                  { day: "Day 1", title: "Catalog & BIN", sub: "CSV SKU + VAT import" },
+                  { day: "Day 2", title: "Hardware", sub: "80mm thermal & KOT" },
+                  { day: "Day 3", title: "Go Live", sub: "Cashier & branch sync" },
+                ].map((step) => (
+                  <div
+                    key={step.day}
+                    className="rounded-xl border border-slate-200/90 bg-white p-3.5 hover:border-sky-300 hover:bg-sky-50/40 transition-colors"
+                  >
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-sky-700">
+                      {step.day}
+                    </span>
+                    <p className="text-xs sm:text-sm font-bold text-slate-950 mt-1 leading-tight">
+                      {step.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                      {step.sub}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Crisp Light Ocean-Tinted Walkthrough Card */}
+              <div className="rounded-2xl border border-sky-200/90 bg-gradient-to-br from-white via-[#F5FAFF] to-[#EBF4FF] p-6 space-y-4 shadow-[0_18px_46px_-22px_rgba(2,132,199,0.25)]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700">
+                    <CheckCircle2 size={12} className="text-emerald-600" />
+                    <span>15-Min Live Walkthrough</span>
+                  </span>
+                  <span className="font-mono text-[11px] font-medium text-slate-500">
+                    Zero obligation
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold tracking-tight text-slate-950">
+                    Want a tailored demo on your exact store workflow?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Our implementation engineer configures your industry POS terminal, printer
+                    layout, and VAT structure live in one call.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 transition-colors"
+                    onClick={() => openCheckoutModal({ mode: "trial" })}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer"
                   >
-                    <span className="text-sm sm:text-base font-semibold text-slate-900">
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      size={18}
-                      className={`shrink-0 text-slate-500 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-sky-700" : ""
-                      }`}
-                    />
+                    <span>Book a Free Demo</span>
+                    <ArrowRight size={14} />
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
+                  <a
+                    href={telHref}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+                  >
+                    <Phone size={13} className="text-sky-600" />
+                    <span className="tabular-nums">{siteConfig.supportPhone}</span>
+                  </a>
                 </div>
-              );
-            })}
+              </div>
+            </div>
 
-            <div className="pt-2">
+            {/* Right Column: Smooth Animated Numbered FAQ Accordion */}
+            <div style={{ flex: "1 1 0%", minWidth: 0 }} className="w-full space-y-3">
+              {LANDING_FAQS.slice(0, 5).map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div
+                    key={faq.q}
+                    className={`rounded-2xl border bg-white overflow-hidden transition-all ${
+                      isOpen
+                        ? "border-sky-300 shadow-[0_14px_34px_-18px_rgba(2,132,199,0.22)]"
+                        : "border-slate-200/90 hover:border-sky-300 hover:shadow-xs"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className={`group w-full px-5 sm:px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer transition-colors ${
+                        isOpen ? "bg-sky-50/40" : "hover:bg-sky-50/60"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-colors ${
+                            isOpen
+                              ? "bg-sky-600 text-white"
+                              : "bg-slate-100 text-slate-500 group-hover:bg-sky-100 group-hover:text-sky-700"
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <span
+                          className={`text-sm sm:text-base font-semibold leading-snug transition-colors ${
+                            isOpen
+                              ? "text-slate-950"
+                              : "text-slate-900 group-hover:text-sky-800"
+                          }`}
+                        >
+                          {faq.q}
+                        </span>
+                      </div>
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          isOpen
+                            ? "bg-sky-100 text-sky-700"
+                            : "bg-slate-100 text-slate-500 group-hover:bg-sky-100 group-hover:text-sky-700"
+                        }`}
+                      >
+                        <ChevronDown
+                          size={15}
+                          className={`transition-transform duration-200 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="faq-body"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.22, ease: "easeOut" }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 sm:px-6 pb-5 pt-1 pl-[62px] sm:pl-[68px] text-sm text-slate-600 leading-relaxed border-t border-slate-100/90">
+                            {faq.a}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+
+              {/* Clean Resource Hub Shortcut Strip */}
               <Link
                 href="/resources#faq"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-sky-800"
+                className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-5 py-4 hover:border-sky-300 hover:bg-sky-50/50 transition-all"
               >
-                <span>See all FAQs, supported hardware &amp; rollout timeline</span>
-                <ArrowRight size={15} />
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-slate-950 group-hover:text-sky-800 transition-colors">
+                    Explore full FAQ, hardware compatibility &amp; rollout guide
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Thermal printers, barcode scanners, cash drawers &amp; multi-branch migration
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sky-700 shrink-0">
+                  <span>Open Resources</span>
+                  <ArrowRight
+                    size={15}
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
               </Link>
             </div>
           </div>
