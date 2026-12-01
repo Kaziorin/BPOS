@@ -66,5 +66,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Used to connect to Bluetooth ESC/POS thermal receipt printers.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Used to connect to Bluetooth POS peripherals.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Used to print receipts to Wi-Fi and LAN thermal printers on your store network.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Used to scan product barcodes at the POS counter.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

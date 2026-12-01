@@ -564,3 +564,127 @@ async def run_migration(
     await db.commit()
 
     return ok({"imported": total_imported, "tables": len(tables), "status": "COMPLETED"})
+
+
+# ═══════════════ 1-CLICK POS MIGRATION (SHOPIFY / SQUARE / LIGHTSPEED / CSV) ═══════════════
+
+MIGRATION_PRESETS: dict[str, dict[str, dict[str, str]]] = {
+    "shopify": {
+        "PRODUCTS": {"Title": "name", "Variant SKU": "sku", "Variant Barcode": "barcode", "Variant Price": "salePrice", "Cost per item": "costPrice", "Variant Inventory Qty": "stockQty"},
+        "CUSTOMERS": {"First Name": "firstName", "Last Name": "lastName", "Email": "email", "Phone": "phone"},
+        "STOCK": {"Variant SKU": "sku", "Variant Inventory Qty": "stockQty"},
+    },
+    "square": {
+        "PRODUCTS": {"Item Name": "name", "SKU": "sku", "GTIN": "barcode", "Price": "salePrice", "Default Unit Cost": "costPrice", "Current Quantity": "stockQty"},
+        "CUSTOMERS": {"Given Name": "firstName", "Family Name": "lastName", "Email Address": "email", "Phone Number": "phone"},
+        "STOCK": {"SKU": "sku", "Current Quantity": "stockQty"},
+    },
+    "lightspeed": {
+        "PRODUCTS": {"Description": "name", "System SKU": "sku", "UPC": "barcode", "Price": "salePrice", "Default Cost": "costPrice", "Qty on Hand": "stockQty"},
+        "CUSTOMERS": {"First Name": "firstName", "Last Name": "lastName", "Email": "email", "Phone": "phone"},
+        "STOCK": {"System SKU": "sku", "Qty on Hand": "stockQty"},
+    },
+    "csv": {
+        "PRODUCTS": {"name": "name", "sku": "sku", "barcode": "barcode", "salePrice": "salePrice", "costPrice": "costPrice", "stockQty": "stockQty"},
+        "CUSTOMERS": {"name": "name", "email": "email", "phone": "phone"},
+        "STOCK": {"sku": "sku", "stockQty": "stockQty"},
+    },
+}
+
+
+def parse_migration_csv(source: str, entity_type: str, csv_text: str) -> list[dict]:
+    """Normalize CSV rows from Shopify, Square, Lightspeed, or generic Excel/CSV into canonical dicts."""
+    src = source.strip().lower()
+    et = entity_type.strip().upper()
+    mapping = MIGRATION_PRESETS.get(src, MIGRATION_PRESETS["csv"]).get(et, {})
+    reader = csv.DictReader(io.StringIO(csv_text.strip()))
+    normalized: list[dict] = []
+    for raw_row in reader:
+        item: dict = {}
+        for col, val in raw_row.items():
+            if col is None:
+                continue
+            target = mapping.get(col.strip()) or mapping.get(col.strip().lower()) or col.strip()
+            item[target] = val.strip() if isinstance(val, str) else val
+        if et == "CUSTOMERS" and not item.get("name"):
+            full = f"{item.get('firstName', '')} {item.get('lastName', '')}".strip()
+            if full:
+                item["name"] = full
+        if item:
+            normalized.append(item)
+    return normalized
+
+
+@router.get("/api/v1/import/presets")
+async def get_migration_presets():
+    return ok({"sources": list(MIGRATION_PRESETS.keys()), "presets": MIGRATION_PRESETS})
+
+
+@router.post("/api/v1/import/one-click")
+async def one_click_pos_migration(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    source = str(body.get("source") or "csv").lower()
+    entity_type = str(body.get("entityType") or "PRODUCTS").upper()
+    csv_text = str(body.get("csvText") or "").strip()
+    if not csv_text:
+        return err("csvText is required", 400)
+
+    rows = parse_migration_csv(source, entity_type, csv_text)
+    imported = 0
+    errors: list[str] = []
+
+    for idx, r in enumerate(rows, start=1):
+        try:
+            if entity_type == "PRODUCTS":
+                name = str(r.get("name") or "").strip()
+                if not name:
+                    continue
+                sku = str(r.get("sku") or f"MIG-{uuid.uuid4().hex[:6].upper()}")
+                price = float(r.get("salePrice") or 0)
+                cost = float(r.get("costPrice") or 0)
+                pid = str(uuid.uuid4())
+                await db.execute(
+                    text("""INSERT INTO products (id, tenantId, name, sku, barcode, salePrice, costPrice, isActive)
+                            VALUES (:id, :tid, :nm, :sku, :bc, :sp, :cp, 1)
+                            ON DUPLICATE KEY UPDATE name=:nm, salePrice=:sp, costPrice=:cp"""),
+                    {"id": pid, "tid": tenantId, "nm": name, "sku": sku, "bc": r.get("barcode"), "sp": price, "cp": cost},
+                )
+                imported += 1
+            elif entity_type == "CUSTOMERS":
+                name = str(r.get("name") or "").strip()
+                if not name:
+                    continue
+                cid = str(uuid.uuid4())
+                await db.execute(
+                    text("""INSERT INTO customers (id, tenantId, name, email, phone, isActive)
+                            VALUES (:id, :tid, :nm, :em, :ph, 1)"""),
+                    {"id": cid, "tid": tenantId, "nm": name, "em": r.get("email"), "ph": r.get("phone")},
+                )
+                imported += 1
+            elif entity_type == "STOCK":
+                sku = str(r.get("sku") or "").strip()
+                qty = float(r.get("stockQty") or 0)
+                if sku:
+                    await db.execute(
+                        text("""UPDATE stock s
+                                JOIN products p ON p.id = s.productId
+                                SET s.quantity = :qty
+                                WHERE p.tenantId=:tid AND p.sku=:sku"""),
+                        {"qty": qty, "tid": tenantId, "sku": sku},
+                    )
+                    imported += 1
+        except Exception as exc:
+            errors.append(f"Row {idx}: {exc}")
+
+    await db.commit()
+    return ok({
+        "source": source,
+        "entityType": entity_type,
+        "totalRows": len(rows),
+        "imported": imported,
+        "errors": errors[:20],
+    })

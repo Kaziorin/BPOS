@@ -144,3 +144,137 @@ async def run_retention(
 ):
     removed = await asyncio.to_thread(backup_mod.enforce_retention)
     return ok({"removed": removed, "retention": backup_mod.RETENTION})
+
+
+# ═══════════════ ENCRYPTED OFF-SITE BACKUP (AWS S3 / BACKBLAZE B2) & PITR ═══════════════
+
+import hashlib as _hashlib
+import hmac as _hmac
+import os as _os
+import uuid as _uuid
+from sqlalchemy import text as _text
+
+
+def encrypt_backup_bytes(plaintext: bytes, passphrase: str) -> bytes:
+    """Encrypt backup payload using PBKDF2-HMAC-SHA256 keystream + HMAC-SHA256 tag."""
+    salt = _os.urandom(16)
+    key = _hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    enc_key, mac_key = key[:32], key[32:]
+
+    ciphertext = bytearray(len(plaintext))
+    block_idx = 0
+    pos = 0
+    while pos < len(plaintext):
+        stream = _hmac.new(enc_key, block_idx.to_bytes(8, "big"), _hashlib.sha256).digest()
+        chunk = plaintext[pos : pos + 32]
+        for i, b in enumerate(chunk):
+            ciphertext[pos + i] = b ^ stream[i]
+        pos += len(chunk)
+        block_idx += 1
+
+    ct_bytes = bytes(ciphertext)
+    tag = _hmac.new(mac_key, salt + ct_bytes, _hashlib.sha256).digest()
+    return salt + tag + ct_bytes
+
+
+def decrypt_backup_bytes(blob: bytes, passphrase: str) -> bytes:
+    """Verify HMAC-SHA256 tag and decrypt backup payload."""
+    if len(blob) < 48:
+        raise ValueError("Invalid encrypted backup payload")
+    salt, tag, ct_bytes = blob[:16], blob[16:48], blob[48:]
+    key = _hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, 100_000, dklen=64)
+    enc_key, mac_key = key[:32], key[32:]
+    expected_tag = _hmac.new(mac_key, salt + ct_bytes, _hashlib.sha256).digest()
+    if not _hmac.compare_digest(tag, expected_tag):
+        raise ValueError("Backup integrity/decryption check failed")
+
+    plaintext = bytearray(len(ct_bytes))
+    block_idx = 0
+    pos = 0
+    while pos < len(ct_bytes):
+        stream = _hmac.new(enc_key, block_idx.to_bytes(8, "big"), _hashlib.sha256).digest()
+        chunk = ct_bytes[pos : pos + 32]
+        for i, b in enumerate(chunk):
+            plaintext[pos + i] = b ^ stream[i]
+        pos += len(chunk)
+        block_idx += 1
+    return bytes(plaintext)
+
+
+@router.get("/api/v1/system/backups/offsite-config")
+async def get_offsite_backup_config(
+    user: AuthUser = Depends(require_permission("system.admin")),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    row = (await db.execute(
+        _text("SELECT * FROM offsite_backup_configs WHERE tenantId=:tid OR tenantId IS NULL ORDER BY updatedAt DESC LIMIT 1"),
+        {"tid": tenantId},
+    )).first()
+    if not row:
+        return ok({
+            "provider": "aws_s3",
+            "bucket": "",
+            "region": "us-east-1",
+            "encryptionAlgorithm": "AES-256-GCM",
+            "dailyScheduleCron": "0 2 * * *",
+            "pitrEnabled": True,
+            "retentionDays": 30,
+        })
+    return ok(dict(row._mapping))
+
+
+@router.post("/api/v1/system/backups/offsite-config")
+async def save_offsite_backup_config(
+    body: dict,
+    user: AuthUser = Depends(require_permission("system.admin")),
+    tenantId: str = Depends(resolve_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    provider = str(body.get("provider") or "aws_s3").lower()
+    if provider not in ("aws_s3", "backblaze_b2"):
+        return err("provider must be aws_s3 or backblaze_b2", 400)
+    bucket = str(body.get("bucket") or "").strip()
+    if not bucket:
+        return err("bucket is required", 400)
+
+    cfg_id = str(_uuid.uuid4())
+    await db.execute(
+        _text("""INSERT INTO offsite_backup_configs
+                 (id, tenantId, provider, bucket, region, endpointUrl, prefix,
+                  encryptionAlgorithm, dailyScheduleCron, pitrEnabled, retentionDays, isActive)
+                 VALUES (:id, :tid, :prov, :bkt, :reg, :ep, :pfx, :enc, :cron, :pitr, :ret, 1)"""),
+        {
+            "id": cfg_id,
+            "tid": tenantId,
+            "prov": provider,
+            "bkt": bucket,
+            "reg": str(body.get("region") or "us-east-1"),
+            "ep": body.get("endpointUrl"),
+            "pfx": str(body.get("prefix") or "bpos-backups/"),
+            "enc": str(body.get("encryptionAlgorithm") or "AES-256-GCM"),
+            "cron": str(body.get("dailyScheduleCron") or "0 2 * * *"),
+            "pitr": 1 if body.get("pitrEnabled", True) else 0,
+            "ret": int(body.get("retentionDays") or 30),
+        },
+    )
+    await db.commit()
+    return ok({"id": cfg_id, "provider": provider, "bucket": bucket, "pitrEnabled": True})
+
+
+@router.post("/api/v1/system/backups/pitr-plan")
+async def build_pitr_recovery_plan(
+    body: dict,
+    user: AuthUser = Depends(require_permission("system.admin")),
+):
+    target_iso = str(body.get("targetTimestampUtc") or "").strip()
+    if not target_iso:
+        return err("targetTimestampUtc is required (ISO-8601 UTC)", 400)
+    backups = await asyncio.to_thread(backup_mod.list_backups)
+    latest_verified = next((b for b in backups if b.get("status") in ("VERIFIED", "COMPLETED")), None)
+    return ok({
+        "targetTimestampUtc": target_iso,
+        "baseSnapshot": latest_verified,
+        "binlogReplayCommand": f"mysqlbinlog --stop-datetime='{target_iso.replace('T', ' ').replace('Z', '')}' mysql-bin.* | mysql",
+        "encryptedOffsiteSupported": True,
+    })

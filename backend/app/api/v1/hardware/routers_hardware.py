@@ -479,3 +479,45 @@ async def hardware_stats(
         "totalDevices": devices, "onlineDevices": online,
         "jobsToday": jobs_today, "failedJobs": failed_jobs,
     })
+
+
+@router.get("/api/v1/hardware/capabilities")
+async def hardware_capabilities():
+    return ok({
+        "printers": ["epson_escpos", "star_micronics_starprnt"],
+        "transports": ["webusb", "webserial", "bluetooth_spp", "lan_raw_9100", "browser_print"],
+        "peripherals": ["cash_drawer_kick", "weight_scale_webserial", "barcode_hid_serial", "vfd_pole_display_2x20"],
+        "offlineLocalPrint": True,
+    })
+
+
+@router.post("/api/v1/hardware/print/lan")
+async def print_raw_lan_9100(
+    body: dict,
+    user: AuthUser = Depends(require_auth),
+):
+    import base64 as _b64
+    import socket as _socket
+
+    host = str(body.get("host") or "").strip()
+    port = int(body.get("port") or 9100)
+    raw_b64 = str(body.get("rawBase64") or "")
+    if not host or not raw_b64:
+        return err("host and rawBase64 are required", 400)
+    if not (1 <= port <= 65535):
+        return err("Invalid port", 400)
+
+    try:
+        raw_bytes = _b64.b64decode(raw_b64)
+    except Exception:
+        return err("Invalid base64 payload", 400)
+
+    def _send_tcp() -> None:
+        with _socket.create_connection((host, port), timeout=3.0) as sock:
+            sock.sendall(raw_bytes)
+
+    try:
+        await asyncio.to_thread(_send_tcp)
+        return ok({"sent": True, "host": host, "port": port, "bytes": len(raw_bytes)})
+    except OSError as exc:
+        return err(f"LAN printer unreachable ({host}:{port}): {exc}", 502)
