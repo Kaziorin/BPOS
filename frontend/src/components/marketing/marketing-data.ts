@@ -36,6 +36,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+/**
+ * Single switch to show/hide all VAT & Mushak sections and nav links on public pages.
+ * Set to `true` whenever ready to make VAT & Mushak visible again.
+ */
+export const SHOW_VAT_MUSHAK_PUBLIC = false;
+
 export interface NavDropdownItem {
   label: string;
   desc?: string;

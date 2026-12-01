@@ -22,7 +22,11 @@ import {
 } from "@/components/marketing/MarketingShell";
 import { VatComplianceSection } from "@/components/marketing/VatComplianceSection";
 import { PricingComparisonSection } from "@/components/marketing/PricingComparisonSection";
-import { INDUSTRY_SPECS, LANDING_FAQS } from "@/components/marketing/marketing-data";
+import {
+  INDUSTRY_SPECS,
+  LANDING_FAQS,
+  SHOW_VAT_MUSHAK_PUBLIC,
+} from "@/components/marketing/marketing-data";
 
 const HERO_METRICS = [
   {
@@ -107,13 +111,15 @@ function LandingContent() {
                   <Sparkles size={12} />
                   <span>Point of Sale &amp; ERP Platform</span>
                 </span>
-                <Link
-                  href="/vat-compliance"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:bg-emerald-100 transition-colors"
-                >
-                  <ShieldCheck size={12} />
-                  <span>VAT &amp; Mushak 6.3 Ready</span>
-                </Link>
+                {SHOW_VAT_MUSHAK_PUBLIC && (
+                  <Link
+                    href="/vat-compliance"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:bg-emerald-100 transition-colors"
+                  >
+                    <ShieldCheck size={12} />
+                    <span>VAT &amp; Mushak 6.3 Ready</span>
+                  </Link>
+                )}
               </div>
 
               <h1 className="text-3xl sm:text-5xl xl:text-[50px] font-bold tracking-tight text-[#0A1628] leading-[1.08]">
@@ -198,11 +204,13 @@ function LandingContent() {
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* 2. AUTOMATIC VAT & MUSHAK 6.3 COMPLIANCE ENGINE                      */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <VatComplianceSection
-        onGetStarted={() => openCheckoutModal({ mode: "trial" })}
-        ctaLabel="Explore VAT & Mushak Engine"
-        ctaHref="/vat-compliance"
-      />
+      {SHOW_VAT_MUSHAK_PUBLIC && (
+        <VatComplianceSection
+          onGetStarted={() => openCheckoutModal({ mode: "trial" })}
+          ctaLabel="Explore VAT & Mushak Engine"
+          ctaHref="/vat-compliance"
+        />
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* 3. INTERACTIVE FULL ERP SUITE + LIVE KOT + 5 MOBILE POS APPS        */}
@@ -384,7 +392,14 @@ function LandingContent() {
 
             {/* Right Column: Smooth Animated Numbered FAQ Accordion */}
             <div style={{ flex: "1 1 0%", minWidth: 0 }} className="w-full space-y-3">
-              {LANDING_FAQS.slice(0, 5).map((faq, idx) => {
+              {(SHOW_VAT_MUSHAK_PUBLIC
+                ? LANDING_FAQS
+                : LANDING_FAQS.filter(
+                    (f) => !/vat|mushak/i.test(f.q)
+                  )
+              )
+                .slice(0, 5)
+                .map((faq, idx) => {
                 const isOpen = openFaqIdx === idx;
                 return (
                   <div

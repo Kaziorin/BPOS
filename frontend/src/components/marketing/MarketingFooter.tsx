@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { INDUSTRY_SPECS } from "./marketing-data";
+import { INDUSTRY_SPECS, SHOW_VAT_MUSHAK_PUBLIC } from "./marketing-data";
 
 export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
   const currentYear = new Date().getFullYear();
@@ -60,10 +60,12 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
                 <MapPin size={14} className="text-[#0B4F8A]/70 shrink-0" />
                 <span>Dhaka, Bangladesh · Built for BDT (৳) &amp; Multi-Outlet Retail</span>
               </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
-                <span>Mushak 6.3, 6.1 &amp; 6.2 Automated VAT Architecture</span>
-              </div>
+              {SHOW_VAT_MUSHAK_PUBLIC && (
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
+                  <span>Mushak 6.3, 6.1 &amp; 6.2 Automated VAT Architecture</span>
+                </div>
+              )}
             </div>
 
             <div className="pt-1">
@@ -95,11 +97,13 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
                     ERP Feature Suite
                   </Link>
                 </li>
-                <li>
-                  <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
-                    VAT &amp; Mushak 6.3
-                  </Link>
-                </li>
+                {SHOW_VAT_MUSHAK_PUBLIC && (
+                  <li>
+                    <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
+                      VAT &amp; Mushak 6.3
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link href="/pricing" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Pricing &amp; Plans
@@ -190,11 +194,13 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
                     </button>
                   </li>
                 )}
-                <li>
-                  <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
-                    Mushak Compliance Guide
-                  </Link>
-                </li>
+                {SHOW_VAT_MUSHAK_PUBLIC && (
+                  <li>
+                    <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
+                      Mushak Compliance Guide
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <a href={telHref} className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Contact Sales
