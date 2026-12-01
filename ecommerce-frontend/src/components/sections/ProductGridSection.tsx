@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Heart, ChevronRight, Check } from "lucide-react";
+import { ShoppingCart, Heart, ChevronRight, Check, Package } from "lucide-react";
 import { ProductItem } from "@/lib/api";
+import { resolveProductImage } from "@/components/products/DynamicProductCard";
 import { SectionItem } from "@/lib/builderTypes";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -31,6 +32,7 @@ export default function ProductGridSection({
   const { formatPrice } = useStoreConfig();
 
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
+  const [failedImgs, setFailedImgs] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
 
   const toggleWishlist = (p: ProductItem, e: React.MouseEvent, idx = 0) => {
@@ -72,7 +74,10 @@ export default function ProductGridSection({
 
   const handleAdd = (p: ProductItem, e: React.MouseEvent, idx = 0) => {
     e.preventDefault();
-    if (p.totalStock !== undefined && Number(p.totalStock) <= 0) return;
+    const isService =
+      String(p.productType || "").toUpperCase() === "SERVICE" ||
+      String(p.categoryName || "").toLowerCase().includes("service");
+    if (!isService && p.totalStock !== undefined && Number(p.totalStock) <= 0) return;
 
     addToCart({
       productId: p.id,
@@ -82,7 +87,7 @@ export default function ProductGridSection({
       imageUrl: getProductImage(p, idx),
       sku: p.sku,
       unitName: p.unitName,
-      maxStock: p.totalStock,
+      maxStock: isService ? undefined : p.totalStock,
     });
     setAddedMap((prev) => ({ ...prev, [p.id]: true }));
     setTimeout(() => {
@@ -91,30 +96,7 @@ export default function ProductGridSection({
   };
 
   const getProductImage = (p: ProductItem, idx: number) => {
-    if (p.imageUrl && !p.imageUrl.includes("photo-1523275335684-37898b6baf30")) return p.imageUrl;
-    const n = (p.name || "").toLowerCase();
-    if (n.includes("bread") || n.includes("wheat") || n.includes("loaf")) {
-      return "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80";
-    }
-    if (n.includes("chip") || n.includes("lays") || n.includes("snack") || n.includes("potato")) {
-      return "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=600&auto=format&fit=crop&q=80";
-    }
-    if (n.includes("coca") || n.includes("cola") || n.includes("drink") || n.includes("soda") || n.includes("beverage")) {
-      return "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600&auto=format&fit=crop&q=80";
-    }
-    if (n.includes("cake") || n.includes("croissant") || n.includes("pastry") || n.includes("bakery")) {
-      return "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600&auto=format&fit=crop&q=80";
-    }
-    if (n.includes("bun") || n.includes("burger")) {
-      return "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=600&auto=format&fit=crop&q=80";
-    }
-    const generalCurated = [
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=600&auto=format&fit=crop&q=80",
-    ];
-    return generalCurated[idx % generalCurated.length];
+    return resolveProductImage(p, (failedImgs[p.id] || 0) > 0);
   };
 
   const GRID_COLS_BY_COUNT: Record<number, string> = {
@@ -213,7 +195,11 @@ export default function ProductGridSection({
           {displayProducts.map((p, idx) => {
             const isAdded = addedMap[p.id];
             const isSaved = isWishlisted(p.id);
-            const inStock = p.totalStock === undefined || Number(p.totalStock) > 0;
+            const isService =
+              String(p.productType || "").toUpperCase() === "SERVICE" ||
+              String(p.categoryName || "").toLowerCase().includes("service");
+            const inStock = isService || p.totalStock === undefined || Number(p.totalStock) > 0;
+            const failCount = failedImgs[p.id] || 0;
 
             return (
               <article
@@ -231,12 +217,22 @@ export default function ProductGridSection({
                   }`}
                 >
                   <Link href={`/products/${p.id}`} className="block w-full h-full">
-                    <img
-                      src={getProductImage(p, idx)}
-                      alt={p.name}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
+                    {failCount >= 2 ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-orange-400/80">
+                        <Package className="w-10 h-10" strokeWidth={1.5} />
+                        <span className="text-[11px] font-medium text-stone-400 px-3 text-center line-clamp-1">{p.name}</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={getProductImage(p, idx)}
+                        alt={p.name}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                        onError={() =>
+                          setFailedImgs((prev) => ({ ...prev, [p.id]: (prev[p.id] || 0) + 1 }))
+                        }
+                      />
+                    )}
                   </Link>
                 </div>
 
