@@ -201,7 +201,7 @@ export function VatComplianceSection({
                       href={card.href}
                       onClick={(e) => e.stopPropagation()}
                       aria-label={`Open ${card.code}`}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-[#0A1628] hover:border-[#0A1628] hover:text-white transition-colors"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-sky-600 hover:border-sky-600 hover:text-white transition-colors"
                     >
                       <ArrowRight size={13} />
                     </Link>
@@ -220,7 +220,7 @@ export function VatComplianceSection({
               <button
                 type="button"
                 onClick={onGetStarted}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors cursor-pointer shadow-lg shadow-slate-900/15"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#0B4F8A] to-[#0284C7] hover:from-[#094173] hover:to-[#0369A1] px-5 py-3 text-sm font-semibold text-white transition-all cursor-pointer shadow-lg shadow-sky-700/20"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight size={15} />
@@ -228,7 +228,7 @@ export function VatComplianceSection({
             ) : (
               <Link
                 href={ctaHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors shadow-lg shadow-slate-900/15"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#0B4F8A] to-[#0284C7] hover:from-[#094173] hover:to-[#0369A1] px-5 py-3 text-sm font-semibold text-white transition-all shadow-lg shadow-sky-700/20"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight size={15} />

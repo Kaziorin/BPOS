@@ -48,7 +48,7 @@ export function PricingComparisonSection({
               onClick={() => setBillingCycle("MONTHLY")}
               className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 billingCycle === "MONTHLY"
-                  ? "bg-[#0A1628] text-white shadow-xs"
+                  ? "bg-sky-600 text-white shadow-xs"
                   : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
               }`}
             >
@@ -59,7 +59,7 @@ export function PricingComparisonSection({
               onClick={() => setBillingCycle("YEARLY")}
               className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-2 ${
                 billingCycle === "YEARLY"
-                  ? "bg-[#0A1628] text-white shadow-xs"
+                  ? "bg-sky-600 text-white shadow-xs"
                   : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
               }`}
             >
@@ -243,7 +243,7 @@ export function PricingComparisonSection({
                     className={`w-full rounded-lg px-4 py-3 text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2 ${
                       isPopular
                         ? "bg-sky-600 text-white hover:bg-sky-500"
-                        : "bg-[#0A1628] text-white hover:bg-sky-700"
+                        : "bg-sky-600 text-white hover:bg-sky-700"
                     }`}
                   >
                     <span>Activate {plan.name}</span>

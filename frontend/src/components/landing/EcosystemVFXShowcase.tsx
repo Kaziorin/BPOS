@@ -818,7 +818,7 @@ export function EcosystemVFXShowcase({
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   href="/features"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors shadow-xs"
                 >
                   <span>Explore All Features</span>
                   <ArrowRight size={15} />
@@ -926,7 +926,7 @@ export function EcosystemVFXShowcase({
                   <div className="flex flex-wrap items-center gap-4 pt-1">
                     <Link
                       href={`/features#${activeSuite.id}`}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors shadow-xs"
                     >
                       <span>Explore {activeSuite.label.split("&")[0].trim()}</span>
                       <ArrowRight size={15} />
@@ -982,7 +982,7 @@ export function EcosystemVFXShowcase({
                   onClick={() => setSyncStage(idx as SyncStage)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     syncStage === idx
-                      ? "bg-[#0A1628] text-white"
+                      ? "bg-sky-600 text-white"
                       : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
                   }`}
                 >
