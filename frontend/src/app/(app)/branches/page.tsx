@@ -8,6 +8,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { StatusBadge } from "@/components/custom/CustomBadge";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
+import { CustomTable, type CustomTableColumn } from "@/components/custom/CustomTable";
 
 interface Branch {
   id: string;
@@ -166,144 +167,145 @@ export default function BranchesPage() {
 
       {/* Search & Filter Bar */}
       <div className="flex items-center gap-3 bg-white p-3 rounded-sm border border-gray-200">
-        <div className="relative flex-1">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
+        <div className="flex-1">
+          <CustomInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            leftIcon={<Search size={16} />}
             placeholder="Search branches by name, code, or location..."
-            className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-sm focus:outline-none focus:ring-2 focus:ring-brand-border focus:border-transparent"
           />
         </div>
       </div>
 
       {/* Table Section */}
-      <div className="rounded-sm border border-gray-200 bg-white shadow-xs overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-brand-primary" />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50/75">
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Branch Code</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Branch Name</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Company</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Contact Info</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Address</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Linked Resources</th>
-                  <th className="px-6 py-3.5 text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3.5 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredBranches.map((branch) => (
-                  <tr key={branch.id} className="hover:bg-gray-50/80 transition-colors">
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-mono font-semibold bg-gray-100 text-gray-600">
-                        {branch.code}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <div className="p-1.5 bg-brand-50 text-brand-primary rounded-sm">
-                          <Building2 size={16} />
-                        </div>
-                        <span className="text-sm font-semibold text-gray-600">{branch.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      {branch.company?.name || "Main Company"}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      <div className="space-y-0.5">
-                        {branch.phone && (
-                          <div className="flex items-center gap-1.5 text-xs text-gray-600">
-                            <Phone size={12} className="text-gray-400" />
-                            {branch.phone}
-                          </div>
-                        )}
-                        {branch.email && (
-                          <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                            <Mail size={12} className="text-gray-400" />
-                            {branch.email}
-                          </div>
-                        )}
-                        {!branch.phone && !branch.email && <span className="text-xs text-gray-400">—</span>}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600 max-w-xs truncate">
-                      {branch.address ? (
-                        <div className="flex items-center gap-1 text-xs text-gray-600">
-                          <MapPin size={12} className="text-gray-400 shrink-0" />
-                          <span className="truncate">{branch.address}</span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-sm font-medium" title="Warehouses">
-                          {branch._count?.warehouses ?? 0} WH
-                        </span>
-                        <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-sm font-medium" title="Users">
-                          {branch._count?.userAccounts ?? 0} Users
-                        </span>
-                        <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-sm font-medium" title="Terminals">
-                          {branch._count?.devices ?? 0} POS
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <StatusBadge status={branch.status || "ACTIVE"} />
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleOpenEdit(branch)}
-                          className="p-1.5 text-gray-500 hover:text-brand-primary hover:bg-brand-50 rounded-sm transition-colors"
-                          title="Edit Branch"
-                        >
-                          <Edit size={16} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(branch)}
-                          disabled={deletingId === branch.id}
-                          className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-sm transition-colors disabled:opacity-50"
-                          title="Delete / Deactivate Branch"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-
-                {filteredBranches.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
-                      <Building2 size={36} className="mx-auto text-gray-300 mb-2" />
-                      <p className="font-medium text-gray-600">No branches found</p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        {search ? "No branches matching your search." : "Get started by adding your first branch or outlet."}
-                      </p>
-                      {!search && (
-                        <CustomButton onClick={handleOpenCreate} className="mt-4">
-                          <Plus size={14} className="mr-1.5" /> Add Branch
-                        </CustomButton>
-                      )}
-                    </td>
-                  </tr>
+      <CustomTable<any>
+        data={filteredBranches}
+        rowKey={(b) => b.id}
+        loading={loading}
+        emptyIcon={Building2}
+        emptyMessage={search ? "No branches matching your search." : "No branches found"}
+        columns={[
+          {
+            key: "code",
+            header: "Branch Code",
+            sortable: true,
+            getSortValue: (b) => b.code || "",
+            render: (branch) => (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-mono font-semibold bg-gray-100 text-gray-600">
+                {branch.code}
+              </span>
+            ),
+          },
+          {
+            key: "name",
+            header: "Branch Name",
+            sortable: true,
+            getSortValue: (b) => b.name || "",
+            render: (branch) => (
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 bg-brand-50 text-brand-primary rounded-sm">
+                  <Building2 size={16} />
+                </div>
+                <span className="text-sm font-semibold text-gray-600">{branch.name}</span>
+              </div>
+            ),
+          },
+          {
+            key: "company",
+            header: "Company",
+            sortable: true,
+            getSortValue: (b) => b.company?.name || "Main Company",
+            render: (branch) => (
+              <span className="text-sm text-gray-600">{branch.company?.name || "Main Company"}</span>
+            ),
+          },
+          {
+            key: "contact",
+            header: "Contact Info",
+            render: (branch) => (
+              <div className="space-y-0.5">
+                {branch.phone && (
+                  <div className="flex items-center gap-1.5 text-xs text-gray-600">
+                    <Phone size={12} className="text-gray-400" />
+                    {branch.phone}
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                {branch.email && (
+                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                    <Mail size={12} className="text-gray-400" />
+                    {branch.email}
+                  </div>
+                )}
+                {!branch.phone && !branch.email && <span className="text-xs text-gray-400">—</span>}
+              </div>
+            ),
+          },
+          {
+            key: "address",
+            header: "Address",
+            render: (branch) =>
+              branch.address ? (
+                <div className="flex items-center gap-1 text-xs text-gray-600 max-w-xs truncate">
+                  <MapPin size={12} className="text-gray-400 shrink-0" />
+                  <span className="truncate">{branch.address}</span>
+                </div>
+              ) : (
+                <span className="text-xs text-gray-400">—</span>
+              ),
+          },
+          {
+            key: "resources",
+            header: "Linked Resources",
+            render: (branch) => (
+              <div className="flex items-center gap-2 text-xs">
+                <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-sm font-medium" title="Warehouses">
+                  {branch._count?.warehouses ?? 0} WH
+                </span>
+                <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-sm font-medium" title="Users">
+                  {branch._count?.userAccounts ?? 0} Users
+                </span>
+                <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-sm font-medium" title="Terminals">
+                  {branch._count?.devices ?? 0} POS
+                </span>
+              </div>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            sortable: true,
+            getSortValue: (b) => b.status || "ACTIVE",
+            render: (branch) => <StatusBadge status={branch.status || "ACTIVE"} />,
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "right",
+            render: (branch) => (
+              <div className="flex items-center justify-end gap-1.5">
+                <CustomButton
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => handleOpenEdit(branch)}
+                  title="Edit Branch"
+                >
+                  <Edit size={15} />
+                </CustomButton>
+                <CustomButton
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => handleDelete(branch)}
+                  disabled={deletingId === branch.id}
+                  className="text-red-500 hover:text-red-600 hover:bg-red-50"
+                  title="Delete / Deactivate Branch"
+                >
+                  <Trash2 size={15} />
+                </CustomButton>
+              </div>
+            ),
+          },
+        ] satisfies CustomTableColumn<any>[]}
+      />
 
       {/* Add / Edit Branch Modal */}
       <CustomModal

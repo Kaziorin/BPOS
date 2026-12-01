@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth, ApiError } from "@/lib/auth";
+import { api } from "@/lib/api";
 import { LanguageToggle } from "@/lib/i18n";
 import {
   Building,

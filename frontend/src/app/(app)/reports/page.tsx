@@ -64,17 +64,20 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
   const router = useRouter();
 
   const tabParam = (initialTab || (searchParams.get("tab") as TabType)) || "sales";
+  const viewParam = (searchParams.get("view") || "").toLowerCase();
   const [activeTab, setActiveTab] = useState<TabType>(
     ["sales", "inventory", "financial", "commission", "installments", "saved", "scheduled"].includes(tabParam)
       ? tabParam
       : "sales"
   );
+  const [activeView, setActiveView] = useState<string>(viewParam);
 
   useEffect(() => {
     const current = (initialTab || (searchParams.get("tab") as TabType)) || "sales";
     if (["sales", "inventory", "financial", "commission", "installments", "saved", "scheduled"].includes(current)) {
       setActiveTab(current);
     }
+    setActiveView((searchParams.get("view") || "").toLowerCase());
   }, [initialTab, searchParams]);
 
   const [loading, setLoading] = useState(true);
@@ -133,8 +136,10 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
 
   const switchTab = (tab: TabType) => {
     setActiveTab(tab);
+    setActiveView("");
     const params = new URLSearchParams(searchParams.toString());
     params.delete("tab");
+    params.delete("view");
     const qStr = params.toString() ? `?${params.toString()}` : "";
     router.push(`/reports/${tab}${qStr}`);
   };
@@ -685,8 +690,10 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
               </div>
 
               {/* Grid: Sales By Product & Sales By Category */}
-              <div className="grid gap-6 lg:grid-cols-2">
+              {(!activeView || activeView === "product" || activeView === "category") && (
+              <div className={`grid gap-6 ${!activeView ? "lg:grid-cols-2" : "grid-cols-1"}`}>
                 {/* Sales by Product */}
+                {(!activeView || activeView === "product") && (
                 <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -726,8 +733,10 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                     </table>
                   </div>
                 </div>
+                )}
 
                 {/* Sales by Category */}
+                {(!activeView || activeView === "category") && (
                 <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -767,9 +776,12 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                     </table>
                   </div>
                 </div>
+                )}
               </div>
+              )}
 
               {/* Payment Method Distribution */}
+              {(!activeView || activeView === "payment") && (
               <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -791,6 +803,49 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                   )}
                 </div>
               </div>
+              )}
+
+              {/* Cashier & Staff Sales View */}
+              {activeView === "cashier" && (
+                <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-gray-600">Cashier & Staff Sales</h3>
+                      <p className="text-xs text-slate-500">Staff sales performance and order volume</p>
+                    </div>
+                    <button
+                      onClick={() => switchTab("sales")}
+                      className="text-xs font-semibold text-sky-600 hover:text-sky-700 cursor-pointer"
+                    >
+                      View All Sales
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-brand-50/40 font-bold uppercase text-slate-500 text-[10px]">
+                          <th className="py-2.5 px-3">Date</th>
+                          <th className="py-2.5 px-3 text-right">Orders Invoiced</th>
+                          <th className="py-2.5 px-3 text-right">Total Revenue</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {salesSummary.length === 0 ? (
+                          <tr><td colSpan={3} className="py-8 text-center text-slate-400">No sales records found.</td></tr>
+                        ) : (
+                          salesSummary.map((r: any, i: number) => (
+                            <tr key={i} className="hover:bg-brand-50/50">
+                              <td className="py-2.5 px-3 font-semibold text-gray-600">{r.date || r.period || "—"}</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-slate-600">{r.orderCount || r.count || 0}</td>
+                              <td className="py-2.5 px-3 text-right font-bold text-gray-600">{currency(r.totalRevenue || r.total || 0)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -868,7 +923,8 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                 </div>
               </div>
 
-              {/* Stock Valuation Table */}
+              {/* Stock Valuation Table (Default or Valuation View) */}
+              {(!activeView || activeView === "valuation") && (
               <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -912,6 +968,132 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                   </table>
                 </div>
               </div>
+              )}
+
+              {activeView === "low_stock" && (
+                <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-gray-600">Low Stock Alerts</h3>
+                      <p className="text-xs text-slate-500">SKUs below reorder point</p>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-brand-50/40 font-bold uppercase text-slate-500 text-[10px]">
+                          <th className="py-2.5 px-3">Product Name</th>
+                          <th className="py-2.5 px-3">Warehouse</th>
+                          <th className="py-2.5 px-3 text-right">Qty On Hand</th>
+                          <th className="py-2.5 px-3 text-right">Reorder Alert</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {lowStock.length === 0 ? (
+                          <tr><td colSpan={4} className="py-8 text-center text-slate-400">No low stock alerts</td></tr>
+                        ) : (
+                          lowStock.map((r: any, i: number) => (
+                            <tr key={i} className="hover:bg-brand-50/50">
+                              <td className="py-2.5 px-3 font-semibold text-gray-600">{r.productName || r.name}</td>
+                              <td className="py-2.5 px-3 text-slate-600">{r.warehouseName || "Main HQ"}</td>
+                              <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-700">{r.qtyOnHand ?? r.stockQty ?? 0}</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-slate-500">{r.lowStockThreshold ?? r.reorderLevel ?? 5}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeView === "aging" && (
+                <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-600">Inventory Aging</h3>
+                    <p className="text-xs text-slate-500">Stock age and cost valuation</p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-brand-50/40 font-bold uppercase text-slate-500 text-[10px]">
+                          <th className="py-2.5 px-3">Product Name</th>
+                          <th className="py-2.5 px-3 text-right">Qty On Hand</th>
+                          <th className="py-2.5 px-3 text-right">Cost Valuation</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {(aging.items || []).length === 0 ? (
+                          <tr><td colSpan={3} className="py-8 text-center text-slate-400">No inventory aging records</td></tr>
+                        ) : (
+                          (aging.items || []).slice(0, 25).map((r: any, i: number) => (
+                            <tr key={i} className="hover:bg-brand-50/50">
+                              <td className="py-2.5 px-3 font-semibold text-gray-600">{r.productName || r.name}</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-slate-600">{r.qtyOnHand ?? 0}</td>
+                              <td className="py-2.5 px-3 text-right font-bold text-gray-600">{currency(r.stockValue || r.costValue || 0)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeView === "expiry" && (
+                <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-gray-600">Expiry Date Tracking</h3>
+                    <p className="text-xs text-slate-500">FEFO priority liquidation</p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-100 bg-brand-50/40 font-bold uppercase text-slate-500 text-[10px]">
+                          <th className="py-2.5 px-3">Product Name</th>
+                          <th className="py-2.5 px-3">Batch #</th>
+                          <th className="py-2.5 px-3">Expiry</th>
+                          <th className="py-2.5 px-3 text-right">Qty On Hand</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {(expiry.items || []).length === 0 ? (
+                          <tr><td colSpan={4} className="py-8 text-center text-slate-400">No expiring batches found</td></tr>
+                        ) : (
+                          (expiry.items || []).slice(0, 25).map((r: any, i: number) => (
+                            <tr key={i} className="hover:bg-brand-50/50">
+                              <td className="py-2.5 px-3 font-semibold text-gray-600">{r.productName || r.name}</td>
+                              <td className="py-2.5 px-3 font-mono text-slate-600">{r.batchNo || "—"}</td>
+                              <td className="py-2.5 px-3 text-rose-600 font-semibold">{r.expiryDate ? new Date(r.expiryDate).toLocaleDateString() : "—"}</td>
+                              <td className="py-2.5 px-3 text-right font-mono text-gray-600">{r.qtyOnHand ?? r.qty ?? 0}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeView === "movements" && (
+                <div className="rounded-sm border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-gray-600">Stock Movements</h3>
+                      <p className="text-xs text-slate-500">Inbound, outbound, transfer, and adjustment audit trail</p>
+                    </div>
+                    <button
+                      onClick={() => router.push("/inventory/movements")}
+                      className="rounded-sm bg-brand-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark cursor-pointer"
+                    >
+                      Stock Movements & Audit
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    {stockValuation.length} SKUs currently tracked across warehouses.
+                  </p>
+                </div>
+              )}
             </>
           )}
 
@@ -1103,6 +1285,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                   </table>
                 </div>
               </div>
+
             </>
           )}
 
@@ -1151,6 +1334,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
                   </table>
                 </div>
               </div>
+
             </>
           )}
 
