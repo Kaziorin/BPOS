@@ -1,15 +1,23 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import type { HeroBgStyle } from "@/context/WebsiteContext";
+import { useWebsite, type HeroBgStyle } from "@/context/WebsiteContext";
+import { resolveIndustryHeroTheme } from "@/lib/hero-themes";
 
 interface HeroVfxCanvasProps {
   variant?: HeroBgStyle;
+  industryKey?: string;
   accent?: string;
 }
 
-export default function HeroVfxCanvas({ variant = "constellation", accent = "#38bdf8" }: HeroVfxCanvasProps) {
+export default function HeroVfxCanvas({
+  variant = "auto",
+  industryKey,
+}: HeroVfxCanvasProps) {
+  const { site } = useWebsite();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const theme = resolveIndustryHeroTheme(variant, industryKey || site.key);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -27,51 +35,71 @@ export default function HeroVfxCanvas({ variant = "constellation", accent = "#38
     resize();
     window.addEventListener("resize", resize);
 
-    const dots = Array.from({ length: 40 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 2.5 + 1,
-      vx: (Math.random() - 0.5) * 0.55,
-      vy: (Math.random() - 0.5) * 0.55,
+    const w0 = Math.max(canvas.width, 800);
+    const h0 = Math.max(canvas.height, 400);
+
+    // Subtle industry-specific particle/light pools
+    const particles = Array.from({ length: 28 }, () => ({
+      x: Math.random() * w0,
+      y: Math.random() * h0,
+      r: Math.random() * 2.4 + 0.9,
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: -(Math.random() * 0.42 + 0.14),
+      alpha: Math.random() * 0.45 + 0.15,
+      phase: Math.random() * Math.PI * 2,
     }));
 
-    const orbs = Array.from({ length: 18 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 34 + 14,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -(Math.random() * 0.45 + 0.15),
-      alpha: Math.random() * 0.2 + 0.08,
+    const bokehOrbs = Array.from({ length: 12 }, () => ({
+      x: Math.random() * w0,
+      y: Math.random() * h0,
+      r: Math.random() * 38 + 18,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: -(Math.random() * 0.18 + 0.06),
+      alpha: Math.random() * 0.14 + 0.05,
+    }));
+
+    const pulses = Array.from({ length: 4 }, (_, idx) => ({
+      x: w0 * (0.58 + idx * 0.1),
+      y: h0 * (0.28 + (idx % 2) * 0.36),
+      phase: idx * 0.25,
     }));
 
     const tick = () => {
-      time += 0.015;
+      time += 0.012;
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      if (variant === "aurora") {
-        for (let band = 0; band < 3; band++) {
-          ctx.beginPath();
-          const baseY = h * (0.32 + band * 0.18);
-          ctx.moveTo(0, h);
-          for (let x = 0; x <= w; x += 24) {
-            const y =
-              baseY +
-              Math.sin(x * 0.004 + time + band * 1.4) * 42 +
-              Math.cos(x * 0.009 - time * 0.8) * 20;
-            ctx.lineTo(x, y);
+      const mode = theme.motion;
+
+      if (mode === "embers" || mode === "flour") {
+        // Warm rising restaurant candlelight embers / golden bakery oven dust
+        for (const p of particles) {
+          p.x += p.vx + Math.sin(time + p.phase) * 0.22;
+          p.y += p.vy;
+          if (p.y < -12) {
+            p.y = h + 12;
+            p.x = Math.random() * w;
           }
-          ctx.lineTo(w, h);
-          ctx.closePath();
-          const grad = ctx.createLinearGradient(0, baseY - 60, 0, h);
-          grad.addColorStop(0, band === 1 ? `${accent}44` : "rgba(255,255,255,0.14)");
-          grad.addColorStop(1, "rgba(255,255,255,0)");
-          ctx.fillStyle = grad;
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.4);
+          glow.addColorStop(
+            0,
+            mode === "embers"
+              ? `rgba(255,210,140,${p.alpha})`
+              : `rgba(255,235,195,${p.alpha * 0.9})`
+          );
+          glow.addColorStop(1, "rgba(255,190,100,0)");
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = glow;
           ctx.fill();
         }
-      } else if (variant === "particles") {
-        for (const o of orbs) {
+      } else if (mode === "bokeh" || mode === "dew") {
+        // Soft luxury salon rose-gold bokeh / fresh grocery morning dew orbs
+        for (const o of bokehOrbs) {
           o.x += o.vx;
           o.y += o.vy;
           if (o.y < -o.r * 2) {
@@ -80,60 +108,84 @@ export default function HeroVfxCanvas({ variant = "constellation", accent = "#38
           }
           if (o.x < -o.r * 2 || o.x > w + o.r * 2) o.vx *= -1;
           const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-          grad.addColorStop(0, `rgba(255,255,255,${o.alpha})`);
-          grad.addColorStop(0.55, `${accent}33`);
+          grad.addColorStop(
+            0,
+            mode === "bokeh"
+              ? `rgba(253,210,232,${o.alpha})`
+              : `rgba(209,250,229,${o.alpha})`
+          );
           grad.addColorStop(1, "rgba(255,255,255,0)");
           ctx.beginPath();
           ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
         }
-      } else if (variant === "grid") {
-        const horizon = h * 0.38;
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 1;
-        const cols = 16;
-        for (let i = -cols; i <= cols; i++) {
-          const xTop = w * 0.5 + i * 38;
-          const xBot = w * 0.5 + i * 165;
+      } else if (mode === "pulse") {
+        // Pharmacy & Healthcare: calm expanding sterile clinical pulse rings
+        for (const ring of pulses) {
+          const progress = (time * 0.22 + ring.phase) % 1;
+          const radius = 14 + progress * 110;
+          const alpha = (1 - progress) * 0.22;
           ctx.beginPath();
-          ctx.moveTo(xTop, horizon);
-          ctx.lineTo(xBot, h);
+          ctx.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(94,234,212,${alpha})`;
+          ctx.lineWidth = 1.25;
           ctx.stroke();
         }
-        const offset = (time * 36) % 45;
-        for (let row = 0; row < 10; row++) {
-          const p = (row * 45 + offset) / 450;
-          const y = horizon + Math.pow(p, 1.55) * (h - horizon);
+      } else if (mode === "circuit") {
+        // Tech Repair: subtle precision horizontal/vertical micro-circuit traces on right side
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+          const y = h * (0.18 + i * 0.13);
+          const sweep = ((time * 95 + i * 160) % (w * 0.65)) + w * 0.35;
+          const grad = ctx.createLinearGradient(sweep - 110, y, sweep, y);
+          grad.addColorStop(0, "rgba(251,191,36,0)");
+          grad.addColorStop(0.85, "rgba(251,191,36,0.28)");
+          grad.addColorStop(1, "rgba(255,255,255,0.55)");
+          ctx.strokeStyle = grad;
           ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
-          ctx.strokeStyle = `rgba(255,255,255,${0.05 + p * 0.16})`;
+          ctx.moveTo(sweep - 110, y);
+          ctx.lineTo(sweep, y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sweep, y, 2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(254,243,199,0.65)";
+          ctx.fill();
+        }
+      } else if (mode === "routes") {
+        // Wholesale B2B: flowing supply-chain lane lines
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const y = h * (0.2 + i * 0.16);
+          const xStart = ((time * 70 + i * 210) % (w + 260)) - 260;
+          const grad = ctx.createLinearGradient(xStart, y, xStart + 200, y);
+          grad.addColorStop(0, "rgba(96,165,250,0)");
+          grad.addColorStop(0.5, "rgba(147,197,253,0.22)");
+          grad.addColorStop(1, "rgba(96,165,250,0)");
+          ctx.strokeStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(xStart, y);
+          ctx.lineTo(xStart + 200, y);
           ctx.stroke();
         }
       } else {
-        // Default: Constellation Network
-        for (let i = 0; i < dots.length; i++) {
-          const d = dots[i];
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0 || d.x > w) d.vx *= -1;
-          if (d.y < 0 || d.y > h) d.vy *= -1;
+        // Retail flagship spotlight shimmer / Enterprise Franchise architectural skyline beams
+        const beamCount = 3;
+        for (let i = 0; i < beamCount; i++) {
+          const cx = w * (0.52 + i * 0.18) + Math.sin(time * 0.55 + i * 1.9) * 55;
+          const grad = ctx.createLinearGradient(cx - 80, 0, cx + 110, h);
+          grad.addColorStop(0, "rgba(255,255,255,0.09)");
+          grad.addColorStop(0.5, "rgba(255,255,255,0.03)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255,0.5)";
+          ctx.moveTo(cx - 35, 0);
+          ctx.lineTo(cx + 45, 0);
+          ctx.lineTo(cx + 150, h);
+          ctx.lineTo(cx + 30, h);
+          ctx.closePath();
           ctx.fill();
-
-          for (let j = i + 1; j < dots.length; j++) {
-            const dist = Math.hypot(d.x - dots[j].x, d.y - dots[j].y);
-            if (dist < 135) {
-              ctx.beginPath();
-              ctx.moveTo(d.x, d.y);
-              ctx.lineTo(dots[j].x, dots[j].y);
-              ctx.strokeStyle = `rgba(255,255,255,${0.16 * (1 - dist / 135)})`;
-              ctx.stroke();
-            }
-          }
         }
       }
 
@@ -145,12 +197,53 @@ export default function HeroVfxCanvas({ variant = "constellation", accent = "#38
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
-  }, [variant, accent]);
+  }, [theme.motion]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none"
-    />
+    <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+      {/* Layer 1: High-Res Industry Editorial Photography with Subtle Ken Burns Motion */}
+      <img
+        key={theme.image}
+        src={theme.image}
+        alt={theme.label}
+        className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+        style={{
+          objectPosition: theme.objectPosition,
+          animation: "salepayHeroSlowPan 24s ease-in-out infinite alternate",
+        }}
+      />
+
+      {/* Layer 2: Industry-Matched Directional Editorial Contrast Scrim */}
+      <div
+        className="absolute inset-0"
+        style={{ background: theme.scrim }}
+      />
+
+      {/* Layer 3: Subtle Bottom Grounding Scrim for Floating Highlight Cards */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-28"
+        style={{
+          background:
+            "linear-gradient(to top, rgba(6,9,19,0.52) 0%, rgba(6,9,19,0) 100%)",
+        }}
+      />
+
+      {/* Layer 4: Whisper-Subtle Industry-Tuned Ambient Canvas Motion */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 w-full h-full opacity-85"
+      />
+
+      <style jsx>{`
+        @keyframes salepayHeroSlowPan {
+          0% {
+            transform: scale(1) translate3d(0, 0, 0);
+          }
+          100% {
+            transform: scale(1.06) translate3d(-1.2%, -0.6%, 0);
+          }
+        }
+      `}</style>
+    </div>
   );
 }

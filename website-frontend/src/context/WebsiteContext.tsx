@@ -2,11 +2,20 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { INDUSTRY_PRESETS, IndustryPreset } from "@/lib/presets";
+import { INDUSTRY_HERO_THEMES, type IndustryHeroKey } from "@/lib/hero-themes";
 
 const API_ROOT = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 const API = `${API_ROOT}/v1/storefront`;
 
-export type HeroBgStyle = "constellation" | "aurora" | "particles" | "grid" | "slider";
+export type HeroBgStyle = "auto" | IndustryHeroKey | "slider";
+
+function normalizeHeroBgStyle(raw?: string): HeroBgStyle {
+  if (!raw) return "auto";
+  const lower = raw.toLowerCase();
+  if (lower === "slider" || lower === "auto") return lower;
+  if (lower in INDUSTRY_HERO_THEMES) return lower as IndustryHeroKey;
+  return "auto";
+}
 
 export interface WebsiteConfig {
   businessName?: string;
@@ -253,7 +262,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
       storeName: activeConfig.businessName ?? tenantMeta.name ?? "SalePay Business",
       tagline: (configMatchesIndustry ? activeConfig.tagline : undefined) ?? preset.label,
       logoUrl: activeConfig.logoUrl ?? tenantMeta.logoUrl ?? "/logos/salepay-logo-blue.png",
-      heroBgStyle: activeConfig.heroBgStyle || "constellation",
+      heroBgStyle: normalizeHeroBgStyle(activeConfig.heroBgStyle),
       heroImages: Array.isArray(activeConfig.heroImages) ? activeConfig.heroImages.filter(Boolean) : [],
       pill: (configMatchesIndustry ? activeConfig.heroPill : undefined) ?? preset.pill,
       title: (configMatchesIndustry ? activeConfig.heroTitle : undefined) ?? preset.title,
@@ -294,6 +303,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     setSavedConfig((prev) => ({
       ...prev,
       industry,
+      heroBgStyle: "auto",
       accentColor: undefined,
       heroPill: undefined,
       heroTitle: undefined,
