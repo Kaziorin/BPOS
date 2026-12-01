@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { LanguageToggle } from "@/lib/i18n";
 import {
   ChefHat,
   Flame,
@@ -542,6 +543,9 @@ export default function KitchenManagementPage() {
             >
               <RefreshCw size={16} className={loading ? "animate-spin text-orange-500" : ""} />
             </button>
+
+            {/* Language Toggle */}
+            <LanguageToggle />
 
             {/* Fullscreen Button */}
             <button

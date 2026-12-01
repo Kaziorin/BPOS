@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth, ApiError } from "@/lib/auth";
+import { LanguageToggle } from "@/lib/i18n";
 import {
   Building,
   User,
@@ -531,6 +532,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="flex items-center gap-4 text-xs text-slate-500">
+            <LanguageToggle />
             <span>Already have an account?</span>
             <Link
               href="/login"
