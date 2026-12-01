@@ -130,14 +130,14 @@ function LandingContent() {
                 <button
                   type="button"
                   onClick={() => openCheckoutModal({ mode: "trial" })}
-                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
+                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
                 >
                   <span>Book a Free Demo</span>
                   <ArrowRight size={17} />
                 </button>
                 <Link
                   href="/features"
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-slate-800 hover:bg-slate-50 transition-colors shadow-2xs"
+                  className="rounded-lg border border-slate-300 bg-white px-5 py-3.5 text-sm sm:text-base font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors shadow-2xs"
                 >
                   Explore All Features
                 </Link>
@@ -176,10 +176,13 @@ function LandingContent() {
             </div>
           </div>
 
-          <div className="mt-8 border-t border-slate-200/80 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-8 border-t border-slate-200/80 pt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {HERO_METRICS.map((item) => (
-              <div key={item.value} className="space-y-1">
-                <p className="text-xl sm:text-2xl font-bold text-[#0A1628] tabular-nums">
+              <div
+                key={item.value}
+                className="group space-y-1 rounded-xl border border-transparent p-3 -m-1 hover:border-sky-200/80 hover:bg-sky-50/70 transition-all"
+              >
+                <p className="text-xl sm:text-2xl font-bold text-[#0A1628] group-hover:text-sky-700 transition-colors tabular-nums">
                   {item.value}
                 </p>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -225,7 +228,7 @@ function LandingContent() {
             </div>
             <Link
               href="/industries"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors shrink-0 self-start"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors shrink-0 self-start"
             >
               <span>Browse All 10 Industries</span>
               <ArrowRight size={16} />
@@ -239,7 +242,7 @@ function LandingContent() {
                 <Link
                   key={ind.slug}
                   href={`/industries/${ind.slug}`}
-                  className="group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-sky-300 hover:shadow-md transition-all"
+                  className="group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-sky-400 hover:bg-sky-50/40 hover:shadow-[0_14px_34px_-14px_rgba(2,132,199,0.28)] hover:-translate-y-0.5 transition-all"
                 >
                   <div>
                     <div className="relative aspect-[16/10] w-full bg-slate-100 border-b border-slate-200 overflow-hidden">
@@ -343,20 +346,22 @@ function LandingContent() {
               return (
                 <div
                   key={faq.q}
-                  className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                  className="rounded-xl border border-slate-200 bg-white overflow-hidden hover:border-sky-300 hover:shadow-xs transition-all"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 transition-colors"
+                    className="group w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-sky-50/70 transition-colors"
                   >
-                    <span className="text-sm sm:text-base font-semibold text-slate-900">
+                    <span className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-sky-800 transition-colors">
                       {faq.q}
                     </span>
                     <ChevronDown
                       size={18}
-                      className={`shrink-0 text-slate-500 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-sky-700" : ""
+                      className={`shrink-0 transition-transform duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-sky-700"
+                          : "text-slate-500 group-hover:text-sky-600"
                       }`}
                     />
                   </button>

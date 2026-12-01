@@ -818,14 +818,14 @@ export function EcosystemVFXShowcase({
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
                   href="/features"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors"
                 >
                   <span>Explore All Features</span>
                   <ArrowRight size={15} />
                 </Link>
                 <Link
                   href="/industries"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors"
                 >
                   <span>10 Industry Counters</span>
                 </Link>
@@ -843,17 +843,19 @@ export function EcosystemVFXShowcase({
                       key={suite.id}
                       type="button"
                       onClick={() => setActiveSuiteId(suite.id)}
-                      className={`relative flex items-center gap-2.5 px-3 py-3.5 text-left transition-colors cursor-pointer ${
+                      className={`group relative flex items-center gap-2.5 rounded-t-lg px-3 py-3.5 text-left transition-colors cursor-pointer ${
                         isSelected
-                          ? "text-slate-950"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "text-sky-700 bg-sky-50/50"
+                          : "text-slate-600 hover:text-sky-700 hover:bg-sky-50/80"
                       }`}
                     >
                       <Icon
                         size={16}
                         strokeWidth={isSelected ? 2 : 1.75}
                         className={`shrink-0 transition-colors ${
-                          isSelected ? "text-sky-700" : "text-slate-400"
+                          isSelected
+                            ? "text-sky-700"
+                            : "text-slate-400 group-hover:text-sky-600"
                         }`}
                       />
                       <span className="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2">
@@ -863,7 +865,7 @@ export function EcosystemVFXShowcase({
                         <motion.span
                           layoutId="erp-suite-underline"
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                          className="absolute inset-x-0 -bottom-px h-[2px] bg-[#0A1628]"
+                          className="absolute inset-x-0 -bottom-px h-[2px] bg-sky-600"
                         />
                       )}
                     </button>
@@ -895,17 +897,20 @@ export function EcosystemVFXShowcase({
 
                   <div className="divide-y divide-slate-200/80 border-y border-slate-200/80">
                     {activeSuite.highlights.map((item) => (
-                      <div key={item.title} className="py-4 flex items-start gap-3.5">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700">
+                      <div
+                        key={item.title}
+                        className="group py-4 px-2.5 -mx-2.5 rounded-lg flex items-start gap-3.5 hover:bg-sky-50/70 transition-colors"
+                      >
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-700 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                           <CheckCircle2 size={14} strokeWidth={2.2} />
                         </span>
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm sm:text-[15px] font-semibold text-slate-950 leading-snug">
+                            <h4 className="text-sm sm:text-[15px] font-semibold text-slate-950 group-hover:text-sky-800 transition-colors leading-snug">
                               {item.title}
                             </h4>
                             {item.badge && (
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+                              <span className="rounded bg-slate-100 group-hover:bg-sky-100 group-hover:text-sky-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600 transition-colors">
                                 {item.badge}
                               </span>
                             )}
@@ -921,14 +926,14 @@ export function EcosystemVFXShowcase({
                   <div className="flex flex-wrap items-center gap-4 pt-1">
                     <Link
                       href={`/features#${activeSuite.id}`}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors"
                     >
                       <span>Explore {activeSuite.label.split("&")[0].trim()}</span>
                       <ArrowRight size={15} />
                     </Link>
                     <Link
                       href="/pricing"
-                      className="text-sm font-semibold text-slate-600 hover:text-slate-950 transition-colors"
+                      className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors"
                     >
                       See included plans
                     </Link>
@@ -978,7 +983,7 @@ export function EcosystemVFXShowcase({
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     syncStage === idx
                       ? "bg-[#0A1628] text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      : "text-slate-600 hover:bg-sky-50 hover:text-sky-700"
                   }`}
                 >
                   {idx + 1}. {status.charAt(0) + status.slice(1).toLowerCase()}
@@ -1302,12 +1307,12 @@ export function EcosystemVFXShowcase({
                   return (
                     <div
                       key={feat.title}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2"
+                      className="group rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2 hover:border-sky-300 hover:bg-sky-50/60 hover:shadow-sm hover:-translate-y-0.5 transition-all"
                     >
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sky-700">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-sky-700 group-hover:border-sky-300 group-hover:bg-sky-600 group-hover:text-white transition-colors">
                         <Icon size={17} strokeWidth={1.75} />
                       </div>
-                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
+                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-sky-800 transition-colors">
                         {feat.title}
                       </h3>
                       <p className="text-xs text-slate-600 leading-relaxed">

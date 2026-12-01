@@ -177,7 +177,7 @@ export function VatComplianceSection({
                   className={`group rounded-2xl border p-4 transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                     selected
                       ? tone.activeBorder
-                      : "border-slate-200/90 bg-white/85 hover:border-slate-300 hover:bg-white shadow-2xs"
+                      : "border-slate-200/90 bg-white/85 hover:border-sky-300 hover:bg-sky-50/50 hover:shadow-sm hover:-translate-y-0.5 shadow-2xs"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -220,7 +220,7 @@ export function VatComplianceSection({
               <button
                 type="button"
                 onClick={onGetStarted}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition-colors cursor-pointer shadow-lg shadow-slate-900/15"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors cursor-pointer shadow-lg shadow-slate-900/15"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight size={15} />
@@ -228,7 +228,7 @@ export function VatComplianceSection({
             ) : (
               <Link
                 href={ctaHref}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-slate-800 px-5 py-3 text-sm font-semibold text-white transition-colors shadow-lg shadow-slate-900/15"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] hover:bg-sky-700 px-5 py-3 text-sm font-semibold text-white transition-colors shadow-lg shadow-slate-900/15"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight size={15} />
@@ -237,7 +237,7 @@ export function VatComplianceSection({
 
             <Link
               href="/vat-compliance"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 px-4 py-3 text-sm font-semibold text-slate-800 transition-colors shadow-2xs"
             >
               <span>View Mushak Guide</span>
               <ArrowRight size={14} />

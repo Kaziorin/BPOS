@@ -26,65 +26,8 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
         }}
       />
 
-      {/* Elevated Signature SalePay Ocean-Blue CTA Card */}
-      <div className="relative mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 pt-12 sm:pt-14">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B4F8A] via-[#0D5EA3] to-[#0284C7] px-6 py-9 sm:px-10 sm:py-11 text-white shadow-[0_24px_56px_-22px_rgba(11,79,138,0.45)]">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-72 rounded-full bg-sky-300/15 blur-2xl"
-          />
-
-          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200">
-                Ready to modernize operations
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
-                Run every counter, warehouse, and VAT ledger on SalePay.
-              </h2>
-              <p className="text-sm text-sky-100/90 leading-relaxed">
-                Launch across single or multi-branch outlets with offline checkout, Kitchen KOT,
-                5 Flutter mobile apps, and automated Mushak 6.3 compliance.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              {onBookDemo ? (
-                <button
-                  type="button"
-                  onClick={onBookDemo}
-                  className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#0B4F8A] shadow-sm hover:bg-sky-50 transition-colors cursor-pointer"
-                >
-                  <span>Book a Free Demo</span>
-                  <ArrowRight size={15} />
-                </button>
-              ) : (
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#0B4F8A] shadow-sm hover:bg-sky-50 transition-colors"
-                >
-                  <span>Start Free Workspace</span>
-                  <ArrowRight size={15} />
-                </Link>
-              )}
-
-              <Link
-                href="/pricing"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition-colors"
-              >
-                <span>Compare Plans</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Main Directory Grid */}
-      <div className="relative mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 py-14">
+      <div className="relative mx-auto w-full max-w-[1760px] px-4 sm:px-8 lg:px-12 py-14 sm:py-16">
         <div className="flex flex-col lg:flex-row gap-12 xl:gap-16 items-start">
           {/* Brand, Contact & Compliance Summary */}
           <div className="w-full lg:w-[340px] xl:w-[380px] shrink-0 space-y-5">
@@ -141,29 +84,29 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
                 Platform
               </p>
-              <ul className="space-y-2.5 text-sm text-[#334E68]">
+              <ul className="space-y-1.5 text-sm text-[#334E68]">
                 <li>
-                  <Link href="/software" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/software" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Software &amp; Mobile Apps
                   </Link>
                 </li>
                 <li>
-                  <Link href="/features" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/features" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     ERP Feature Suite
                   </Link>
                 </li>
                 <li>
-                  <Link href="/vat-compliance" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     VAT &amp; Mushak 6.3
                   </Link>
                 </li>
                 <li>
-                  <Link href="/pricing" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/pricing" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Pricing &amp; Plans
                   </Link>
                 </li>
                 <li>
-                  <Link href="/resources" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/resources" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Resources &amp; FAQ
                   </Link>
                 </li>
@@ -175,12 +118,12 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
                 Retail &amp; Food POS
               </p>
-              <ul className="space-y-2.5 text-sm text-[#334E68]">
+              <ul className="space-y-1.5 text-sm text-[#334E68]">
                 {primaryIndustries.map((ind) => (
                   <li key={ind.slug}>
                     <Link
                       href={`/industries/${ind.slug}`}
-                      className="hover:text-[#0B4F8A] transition-colors"
+                      className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all"
                     >
                       {ind.name}
                     </Link>
@@ -194,12 +137,12 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
                 Trade &amp; Services
               </p>
-              <ul className="space-y-2.5 text-sm text-[#334E68]">
+              <ul className="space-y-1.5 text-sm text-[#334E68]">
                 {secondaryIndustries.map((ind) => (
                   <li key={ind.slug}>
                     <Link
                       href={`/industries/${ind.slug}`}
-                      className="hover:text-[#0B4F8A] transition-colors"
+                      className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all"
                     >
                       {ind.name}
                     </Link>
@@ -208,7 +151,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
                 <li className="pt-1">
                   <Link
                     href="/industries"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#0B4F8A] hover:text-[#0284C7] transition-colors"
+                    className="inline-flex items-center gap-1 rounded-md px-2 -mx-2 py-1 text-xs font-bold text-[#0B4F8A] hover:bg-white/80 hover:text-[#0284C7] transition-all"
                   >
                     <span>All 10 industry counters</span>
                     <ArrowRight size={12} />
@@ -222,17 +165,17 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B2545]">
                 Workspace
               </p>
-              <ul className="space-y-2.5 text-sm text-[#334E68]">
+              <ul className="space-y-1.5 text-sm text-[#334E68]">
                 <li>
                   <Link
                     href="/login"
-                    className="font-bold text-[#0B4F8A] hover:text-[#0284C7] transition-colors"
+                    className="inline-block rounded-md px-2 -mx-2 py-1 font-bold text-[#0B4F8A] hover:bg-white/80 hover:text-[#0284C7] transition-all"
                   >
                     Sign In to Workspace
                   </Link>
                 </li>
                 <li>
-                  <Link href="/register" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/register" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Register Organization
                   </Link>
                 </li>
@@ -241,19 +184,19 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
                     <button
                       type="button"
                       onClick={onBookDemo}
-                      className="hover:text-[#0B4F8A] transition-colors cursor-pointer text-left"
+                      className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all cursor-pointer text-left"
                     >
                       Book a Free Demo
                     </button>
                   </li>
                 )}
                 <li>
-                  <Link href="/vat-compliance" className="hover:text-[#0B4F8A] transition-colors">
+                  <Link href="/vat-compliance" className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Mushak Compliance Guide
                   </Link>
                 </li>
                 <li>
-                  <a href={telHref} className="hover:text-[#0B4F8A] transition-colors">
+                  <a href={telHref} className="inline-block rounded-md px-2 -mx-2 py-1 hover:bg-white/80 hover:text-[#0284C7] transition-all">
                     Contact Sales
                   </a>
                 </li>
