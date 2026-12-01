@@ -126,7 +126,22 @@ function applyDomTranslation(locale: Locale, root?: Node) {
     return;
   }
 
-  const walker = document.createTreeWalker(targetRoot, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(
+    targetRoot,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    {
+      acceptNode(n) {
+        if (n.nodeType === Node.ELEMENT_NODE) {
+          const el = n as Element;
+          if (SKIP_TAGS.has(el.tagName) || el.hasAttribute("data-no-translate")) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    }
+  );
   let node = walker.nextNode() as Text | null;
   while (node) {
     handleTextNode(node);
@@ -199,6 +214,7 @@ function syncDocumentDirection(loc: Locale) {
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
+  const hasTranslatedRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -245,7 +261,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    runFull();
+    if (locale !== "en") {
+      hasTranslatedRef.current = true;
+      runFull();
+    } else if (hasTranslatedRef.current) {
+      runFull();
+    }
 
     if (locale === "en") return;
 
