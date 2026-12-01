@@ -131,7 +131,7 @@ function LandingContent() {
                 <button
                   type="button"
                   onClick={() => openCheckoutModal({ mode: "trial" })}
-                  className="rounded-lg bg-[#0A1628] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-slate-900/15"
+                  className="rounded-lg bg-gradient-to-r from-[#0B4F8A] to-[#0284C7] hover:from-[#094173] hover:to-[#0369A1] px-6 py-3.5 text-sm sm:text-base font-semibold text-white transition-all cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-sky-700/25"
                 >
                   <span>Book a Free Demo</span>
                   <ArrowRight size={17} />
@@ -366,7 +366,7 @@ function LandingContent() {
                   <button
                     type="button"
                     onClick={() => openCheckoutModal({ mode: "trial" })}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#0A1628] px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700 transition-colors cursor-pointer shadow-sm"
                   >
                     <span>Book a Free Demo</span>
                     <ArrowRight size={14} />
