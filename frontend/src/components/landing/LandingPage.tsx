@@ -22,6 +22,7 @@ import {
 } from "@/components/marketing/MarketingShell";
 import { VatComplianceSection } from "@/components/marketing/VatComplianceSection";
 import { PricingComparisonSection } from "@/components/marketing/PricingComparisonSection";
+import { WebCommerceShowcaseSection } from "@/components/marketing/WebCommerceShowcaseSection";
 import {
   INDUSTRY_SPECS,
   LANDING_FAQS,
@@ -216,6 +217,11 @@ function LandingContent() {
       {/* 3. INTERACTIVE FULL ERP SUITE + LIVE KOT + 5 MOBILE POS APPS        */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <EcosystemVFXShowcase />
+
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/* 3B. DYNAMIC BUSINESS WEBSITE & E-COMMERCE ONLINE STOREFRONT         */}
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      <WebCommerceShowcaseSection id="web-commerce" />
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
       {/* 4. 10 SPECIALIZED INDUSTRY POS TERMINALS (DEDICATED SUB-PAGES)      */}

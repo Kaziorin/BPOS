@@ -140,6 +140,25 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
               </button>
             );
           })}
+
+          <Link
+            href="/pos-hardware"
+            onClick={() => setOpenMenu(null)}
+            className={`relative inline-flex items-center rounded-lg py-2 px-3 text-sm font-medium transition-all duration-150 whitespace-nowrap ${
+              pathname === "/pos-hardware" && !openMenu
+                ? "text-sky-700 bg-sky-50/70 font-semibold"
+                : "text-slate-700 hover:text-sky-700 hover:bg-sky-50"
+            }`}
+          >
+            <span>Hardware</span>
+            {pathname === "/pos-hardware" && !openMenu && (
+              <motion.span
+                layoutId="header-active-underline"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-sky-600"
+              />
+            )}
+          </Link>
         </nav>
 
         {/* Right Call Us + Sign In + Book a Free Demo */}
@@ -431,6 +450,19 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
                   </div>
                 </div>
               ))}
+
+              <Link
+                href="/pos-hardware"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  pathname === "/pos-hardware"
+                    ? "bg-sky-50 text-sky-700"
+                    : "text-slate-800 hover:bg-sky-50 hover:text-sky-700"
+                }`}
+              >
+                <span>Hardware</span>
+                <ArrowRight size={12} />
+              </Link>
               <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
                 <a href={telHref} className="text-xs font-semibold text-slate-800">
                   {siteConfig.supportPhone}
