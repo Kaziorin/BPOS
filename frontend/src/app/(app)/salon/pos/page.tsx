@@ -60,6 +60,7 @@ import type { SaleResult } from "../../retail-pos/pos-types";
 import { fetchAllProducts } from "@/lib/catalog";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 
 // --- Types ---
 interface SalonItem {
@@ -701,6 +702,7 @@ export default function SalonPOSPage() {
             </div>
           </div>
 
+          <LanguageToggle />
           <button onClick={() => { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }} className="w-10 h-10 rounded-sm bg-slate-50 hover:bg-slate-100 text-slate-500 flex items-center justify-center shadow-sm border border-slate-200 transition-all active:scale-95">
             <Maximize size={20} />
           </button>
@@ -821,7 +823,29 @@ export default function SalonPOSPage() {
                         "relative rounded-sm overflow-hidden bg-slate-50 shrink-0",
                         viewMode === "grid" ? "aspect-[4/3] w-full mb-6" : "h-32 w-44"
                       )}>
-                        <img src={s.image} alt={s.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
+                        {(() => {
+                          const raw = String(s.image || "");
+                          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+                          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+                          return (
+                            <>
+                              <img
+                                src={src}
+                                alt={s.name}
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  img.style.display = "none";
+                                  const fb = img.nextElementSibling as HTMLElement | null;
+                                  if (fb) fb.style.display = "flex";
+                                }}
+                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000"
+                              />
+                              <div style={{ display: "none" }} className="w-full h-full items-center justify-center bg-rose-50/70 text-rose-400">
+                                <Scissors size={28} />
+                              </div>
+                            </>
+                          );
+                        })()}
                         <div className="absolute inset-0 bg-gradient-to-t from-rose-900/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
                         {s.badge && (

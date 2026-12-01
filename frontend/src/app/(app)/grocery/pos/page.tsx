@@ -20,6 +20,7 @@ import { CustomButton } from "@/components/custom/CustomButton";
 import { publishCart } from "@/lib/customer-display";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 
 interface TenantInfo {
   branch: { id: string; name: string } | null;
@@ -984,6 +985,7 @@ export default function GroceryPOSPage() {
               </div>
             ))}
 
+            <LanguageToggle />
             {/* Fullscreen + 3-dot */}
             <button
               onClick={toggleFullscreen}
@@ -1149,15 +1151,29 @@ export default function GroceryPOSPage() {
                       <div className={`w-full h-20 sm:h-22 aspect-square flex items-center justify-center rounded-sm text-[38px] leading-none mb-2 select-none transition-all duration-200 border border-gray-100 bg-white relative overflow-hidden shrink-0 shadow-2xs ${
                         !isOutOfStock ? "group-hover:scale-108" : "grayscale-[40%]"
                       }`}>
-                        {p.imageUrl ? (
-                          <img
-                            src={p.imageUrl}
-                            alt={p.name}
-                            className="w-full h-full object-cover rounded-sm"
-                          />
-                        ) : (
-                          <span className="relative z-10 drop-shadow-xs select-none">{emoji}</span>
-                        )}
+                        {(() => {
+                          const raw = p.imageUrl || "";
+                          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+                          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+                          return src ? (
+                            <>
+                              <img
+                                src={src}
+                                alt={p.name}
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  img.style.display = "none";
+                                  const fb = img.nextElementSibling as HTMLElement | null;
+                                  if (fb) fb.style.display = "inline";
+                                }}
+                                className="w-full h-full object-cover rounded-sm"
+                              />
+                              <span style={{ display: "none" }} className="relative z-10 drop-shadow-xs select-none">{emoji}</span>
+                            </>
+                          ) : (
+                            <span className="relative z-10 drop-shadow-xs select-none">{emoji}</span>
+                          );
+                        })()}
                       </div>
 
                       <div className="flex-1 flex flex-col justify-between min-w-0">
