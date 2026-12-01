@@ -1133,46 +1133,56 @@ export function collectNavHrefs(navGroups: NavGroup[]): Set<string> {
   return set;
 }
 
+const activeRouteCache = new WeakMap<Set<string>, { key: string; map: Map<string, boolean> }>();
+
 export function isRouteActive(href: string, pathname: string, allHrefs: Set<string>): boolean {
   if (!href || href === "#") return false;
 
   const search = typeof window !== "undefined" ? window.location.search || "" : "";
+  const cacheKey = `${pathname}|${search}`;
+  let entry = activeRouteCache.get(allHrefs);
+  if (!entry || entry.key !== cacheKey) {
+    const map = new Map<string, boolean>();
+    const currentNorm = normalizeNavRoute(pathname + search);
+    const parsedAll = Array.from(allHrefs).map((h) => ({ h, norm: normalizeNavRoute(h) }));
+
+    const exactQueryMatchExists = Boolean(currentNorm.query) && parsedAll.some(
+      ({ norm }) => norm.path === currentNorm.path && norm.query === currentNorm.query
+    );
+
+    for (const { h, norm: hrefNorm } of parsedAll) {
+      let active = false;
+      if (hrefNorm.query) {
+        active = currentNorm.path === hrefNorm.path && currentNorm.query === hrefNorm.query;
+      } else if (currentNorm.path === hrefNorm.path) {
+        active = !exactQueryMatchExists;
+      } else if (currentNorm.path.startsWith(hrefNorm.path + "/")) {
+        const longerExists = parsedAll.some(({ norm: otherNorm }) => {
+          if (otherNorm.path === currentNorm.path) return true;
+          return (
+            otherNorm.path.startsWith(hrefNorm.path + "/") &&
+            currentNorm.path.startsWith(otherNorm.path + "/") &&
+            otherNorm.path.length > hrefNorm.path.length
+          );
+        });
+        active = !longerExists;
+      }
+      map.set(h, active);
+    }
+    entry = { key: cacheKey, map };
+    activeRouteCache.set(allHrefs, entry);
+  }
+
+  const hit = entry.map.get(href);
+  if (hit !== undefined) return hit;
+
+  // Fallback for hrefs not in allHrefs
   const currentNorm = normalizeNavRoute(pathname + search);
   const hrefNorm = normalizeNavRoute(href);
-
   if (hrefNorm.query) {
     return currentNorm.path === hrefNorm.path && currentNorm.query === hrefNorm.query;
   }
-
-  if (currentNorm.path === hrefNorm.path) {
-    if (currentNorm.query) {
-      const exactQueryMatchExists = Array.from(allHrefs).some((other) => {
-        const otherNorm = normalizeNavRoute(other);
-        return (
-          otherNorm.path === currentNorm.path &&
-          Boolean(otherNorm.query) &&
-          otherNorm.query === currentNorm.query
-        );
-      });
-      if (exactQueryMatchExists) return false;
-    }
-    return true;
-  }
-
-  if (currentNorm.path.startsWith(hrefNorm.path + "/")) {
-    const exactOrLongerMatchExists = Array.from(allHrefs).some((other) => {
-      const otherNorm = normalizeNavRoute(other);
-      if (otherNorm.path === currentNorm.path) return true;
-      return (
-        otherNorm.path.startsWith(hrefNorm.path + "/") &&
-        currentNorm.path.startsWith(otherNorm.path + "/") &&
-        otherNorm.path.length > hrefNorm.path.length
-      );
-    });
-    return !exactOrLongerMatchExists;
-  }
-
-  return false;
+  return currentNorm.path === hrefNorm.path || currentNorm.path.startsWith(hrefNorm.path + "/");
 }
 
 export function isModuleActive(item: NavItem, pathname: string, allHrefs: Set<string>): boolean {

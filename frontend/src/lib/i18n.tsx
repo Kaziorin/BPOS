@@ -74,24 +74,50 @@ function translateString(raw: string): string | null {
   return null;
 }
 
-function applyDomTranslation(locale: Locale) {
+function applyDomTranslation(locale: Locale, root?: Node) {
   if (typeof document === "undefined" || !document.body) return;
+  const targetRoot = root ?? document.body;
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  if (targetRoot.nodeType === Node.TEXT_NODE) {
+    const tNode = targetRoot as Text;
+    const parent = tNode.parentElement;
+    if (parent && !SKIP_TAGS.has(parent.tagName) && !parent.closest("[data-no-translate]")) {
+      if (locale === "bn") {
+        const current = tNode.nodeValue || "";
+        if (current && /[A-Za-z]{2,}/.test(current)) {
+          const orig = originalTextMap.get(tNode) ?? current;
+          const translated = translateString(orig);
+          if (translated) {
+            if (!originalTextMap.has(tNode)) originalTextMap.set(tNode, orig);
+            if (current !== translated) tNode.nodeValue = translated;
+          }
+        }
+      } else if (originalTextMap.has(tNode)) {
+        const orig = originalTextMap.get(tNode)!;
+        originalTextMap.delete(tNode);
+        if (tNode.nodeValue !== orig) tNode.nodeValue = orig;
+      }
+    }
+    return;
+  }
+
+  const walker = document.createTreeWalker(targetRoot, NodeFilter.SHOW_TEXT);
   let node = walker.nextNode() as Text | null;
   while (node) {
     const parent = node.parentElement;
     if (parent && !SKIP_TAGS.has(parent.tagName) && !parent.closest("[data-no-translate]")) {
       if (locale === "bn") {
         const current = node.nodeValue || "";
-        const orig = originalTextMap.get(node) ?? current;
-        const translated = translateString(orig);
-        if (translated) {
-          if (!originalTextMap.has(node)) {
-            originalTextMap.set(node, orig);
-          }
-          if (current !== translated) {
-            node.nodeValue = translated;
+        if (current && /[A-Za-z]{2,}/.test(current)) {
+          const orig = originalTextMap.get(node) ?? current;
+          const translated = translateString(orig);
+          if (translated) {
+            if (!originalTextMap.has(node)) {
+              originalTextMap.set(node, orig);
+            }
+            if (current !== translated) {
+              node.nodeValue = translated;
+            }
           }
         }
       } else if (originalTextMap.has(node)) {
@@ -105,38 +131,44 @@ function applyDomTranslation(locale: Locale) {
     node = walker.nextNode() as Text | null;
   }
 
-  const els = document.body.querySelectorAll("[placeholder], [title], [aria-label]");
-  els.forEach((el) => {
-    if (el.closest("[data-no-translate]")) return;
-    let saved = originalAttrMap.get(el);
-    if (locale === "bn") {
-      for (const attr of ATTRS) {
-        const current = el.getAttribute(attr);
-        if (current === null) continue;
-        const orig = saved?.[attr] ?? current;
-        const translated = translateString(orig);
-        if (translated) {
-          if (!saved) {
-            saved = {};
-            originalAttrMap.set(el, saved);
-          }
-          if (!(attr in saved)) {
-            saved[attr] = orig;
-          }
-          if (current !== translated) {
-            el.setAttribute(attr, translated);
-          }
-        }
-      }
-    } else if (saved) {
-      for (const attr of ATTRS) {
-        if (attr in saved && el.getAttribute(attr) !== saved[attr]) {
-          el.setAttribute(attr, saved[attr]);
-        }
-      }
-      originalAttrMap.delete(el);
+  if (targetRoot instanceof Element) {
+    const attrNodes: Element[] = [];
+    if (targetRoot.hasAttribute("placeholder") || targetRoot.hasAttribute("title") || targetRoot.hasAttribute("aria-label")) {
+      attrNodes.push(targetRoot);
     }
-  });
+    targetRoot.querySelectorAll("[placeholder], [title], [aria-label]").forEach((el) => attrNodes.push(el));
+    for (const el of attrNodes) {
+      if (el.closest("[data-no-translate]")) continue;
+      let saved = originalAttrMap.get(el);
+      if (locale === "bn") {
+        for (const attr of ATTRS) {
+          const current = el.getAttribute(attr);
+          if (current === null || !/[A-Za-z]{2,}/.test(current)) continue;
+          const orig = saved?.[attr] ?? current;
+          const translated = translateString(orig);
+          if (translated) {
+            if (!saved) {
+              saved = {};
+              originalAttrMap.set(el, saved);
+            }
+            if (!(attr in saved)) {
+              saved[attr] = orig;
+            }
+            if (current !== translated) {
+              el.setAttribute(attr, translated);
+            }
+          }
+        }
+      } else if (saved) {
+        for (const attr of ATTRS) {
+          if (attr in saved && el.getAttribute(attr) !== saved[attr]) {
+            el.setAttribute(attr, saved[attr]);
+          }
+        }
+        originalAttrMap.delete(el);
+      }
+    }
+  }
 }
 
 interface I18nContextValue {
@@ -167,24 +199,53 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     let applying = false;
     let rafId = 0;
 
-    const run = () => {
-      if (applying) return;
+    const pendingNodes = new Set<Node>();
+
+    const flush = () => {
+      if (applying || pendingNodes.size === 0) return;
       applying = true;
       try {
-        applyDomTranslation(locale);
+        const nodes = Array.from(pendingNodes);
+        pendingNodes.clear();
+        for (const n of nodes) {
+          if (document.body.contains(n)) {
+            applyDomTranslation(locale, n);
+          }
+        }
       } finally {
         applying = false;
       }
     };
 
-    run();
+    const runFull = () => {
+      if (applying) return;
+      applying = true;
+      try {
+        applyDomTranslation(locale, document.body);
+      } finally {
+        applying = false;
+      }
+    };
+
+    runFull();
 
     if (locale !== "bn") return;
 
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((mutations) => {
       if (applying) return;
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(run);
+      for (const m of mutations) {
+        if (m.type === "childList") {
+          m.addedNodes.forEach((n) => {
+            if (n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.TEXT_NODE) {
+              pendingNodes.add(n);
+            }
+          });
+        }
+      }
+      if (pendingNodes.size > 0) {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(flush);
+      }
     });
     observer.observe(document.body, {
       childList: true,
