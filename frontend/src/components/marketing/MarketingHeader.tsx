@@ -5,9 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, Menu, Phone, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { HEADER_MENUS } from "./marketing-data";
+import { HEADER_MENUS, SHOW_VAT_MUSHAK_PUBLIC } from "./marketing-data";
 
 export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
   const pathname = usePathname();
@@ -47,7 +47,10 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
     };
   }, []);
 
-  const activeGroup = HEADER_MENUS.find((g) => g.id === openMenu) ?? null;
+  const visibleMenus = SHOW_VAT_MUSHAK_PUBLIC
+    ? HEADER_MENUS
+    : HEADER_MENUS.filter((g) => g.id !== "vat");
+  const activeGroup = visibleMenus.find((g) => g.id === openMenu) ?? null;
   const telHref = `tel:${siteConfig.supportPhone.replace(/[^+\d]/g, "")}`;
 
   return (
@@ -95,7 +98,7 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
             )}
           </Link>
 
-          {HEADER_MENUS.map((group) => {
+          {visibleMenus.map((group) => {
             const isOpen = openMenu === group.id;
             const isActivePage =
               pathname === group.href ||
@@ -139,11 +142,11 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
           })}
         </nav>
 
-        {/* Right Call Us + Book a Free Demo */}
-        <div className="hidden md:flex items-center gap-4 xl:gap-5 shrink-0">
+        {/* Right Call Us + Sign In + Book a Free Demo */}
+        <div className="hidden md:flex items-center gap-3 xl:gap-4 shrink-0">
           <a
             href={telHref}
-            className="hidden xl:flex items-center gap-2.5 group pr-1"
+            className="hidden 2xl:flex items-center gap-2.5 group pr-1"
             title={`Call ${siteConfig.name} Support`}
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 border border-sky-200/80 text-sky-600 group-hover:bg-sky-100 transition-colors shrink-0">
@@ -158,6 +161,15 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
               </span>
             </span>
           </a>
+
+          <Link
+            href="/login"
+            onClick={() => setOpenMenu(null)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors whitespace-nowrap"
+          >
+            <LogIn size={15} strokeWidth={2} />
+            <span>Sign In</span>
+          </Link>
 
           <button
             type="button"
@@ -391,7 +403,7 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
                 <ArrowRight size={12} />
               </Link>
 
-              {HEADER_MENUS.map((group) => (
+              {visibleMenus.map((group) => (
                 <div key={group.id} className="space-y-1.5">
                   <Link
                     href={group.href}
@@ -419,20 +431,30 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
                   </div>
                 </div>
               ))}
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
                 <a href={telHref} className="text-xs font-semibold text-slate-800">
                   {siteConfig.supportPhone}
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onBookDemo();
-                  }}
-                  className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Book a Free Demo
-                </button>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+                  >
+                    <LogIn size={13} />
+                    <span>Sign In</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onBookDemo();
+                    }}
+                    className="rounded-lg bg-sky-600 hover:bg-sky-700 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Book a Free Demo
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>
