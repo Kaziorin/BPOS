@@ -754,8 +754,7 @@ export function EcosystemVFXShowcase({
   showMobileApp?: boolean;
 } = {}) {
   const [syncStage, setSyncStage] = useState<SyncStage>(0);
-  const [mobileIdx, setMobileIdx] = useState(0);
-  const [mobilePaused, setMobilePaused] = useState(false);
+  const [mobileIdx, setMobileIdx] = useState(1);
   const [activeSuiteId, setActiveSuiteId] = useState<string>(
     ERP_MODULE_SUITES[0]?.id ?? "pos-suite"
   );
@@ -775,21 +774,15 @@ export function EcosystemVFXShowcase({
   }, []);
 
   useEffect(() => {
-    if (mobilePaused) return;
-    const id = window.setInterval(() => {
+    if (!showMobileApp) return;
+    const id = window.setTimeout(() => {
       setMobileIdx((prev) => (prev + 1) % MOBILE_POS_SCREENS.length);
-    }, 3300);
-    return () => window.clearInterval(id);
-  }, [mobilePaused]);
+    }, 3000);
+    return () => window.clearTimeout(id);
+  }, [mobileIdx, showMobileApp]);
 
   const stage = SYNC_STAGES[syncStage];
-  const prevMobile =
-    MOBILE_POS_SCREENS[
-      (mobileIdx - 1 + MOBILE_POS_SCREENS.length) % MOBILE_POS_SCREENS.length
-    ];
   const activeMobile = MOBILE_POS_SCREENS[mobileIdx];
-  const nextMobile =
-    MOBILE_POS_SCREENS[(mobileIdx + 1) % MOBILE_POS_SCREENS.length];
   const activeSuiteIndex = Math.max(
     0,
     ERP_MODULE_SUITES.findIndex((suite) => suite.id === activeSuiteId)
@@ -1326,71 +1319,98 @@ export function EcosystemVFXShowcase({
               </div>
             </div>
 
-            <div
-              className="xl:col-span-7 flex flex-col items-center justify-center space-y-5"
-              onMouseEnter={() => setMobilePaused(true)}
-              onMouseLeave={() => setMobilePaused(false)}
-            >
-              <div className="relative flex items-center justify-center gap-4 sm:gap-6 w-full py-2">
-                <motion.div
-                  key={`left-${prevMobile.id}`}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 0.8, x: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="hidden md:block -mr-10 lg:-mr-6"
-                >
-                  <MobilePhoneFrame
-                    screen={prevMobile}
-                    variant="side"
-                    onClick={() =>
-                      setMobileIdx(
-                        (mobileIdx - 1 + MOBILE_POS_SCREENS.length) %
-                          MOBILE_POS_SCREENS.length
-                      )
-                    }
-                  />
-                </motion.div>
+            <div className="xl:col-span-7 flex flex-col items-center justify-center space-y-5">
+              {/* Continuous 3D Coverflow Mobile Carousel */}
+              <div
+                className="relative flex items-center justify-center w-full h-[540px] sm:h-[600px] overflow-hidden"
+                style={{ perspective: "1200px" }}
+              >
+                {MOBILE_POS_SCREENS.map((screen, idx) => {
+                  const total = MOBILE_POS_SCREENS.length;
+                  let offset = (idx - mobileIdx + total) % total;
+                  if (offset > Math.floor(total / 2)) offset -= total;
 
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`center-${activeMobile.id}`}
-                    initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -16, scale: 0.96 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative z-20"
-                  >
-                    <MobilePhoneFrame screen={activeMobile} variant="center" />
-                  </motion.div>
-                </AnimatePresence>
+                  const isCenter = offset === 0;
+                  const isLeft = offset === -1;
+                  const isRight = offset === 1;
+                  const isVisible = isCenter || isLeft || isRight;
 
-                <motion.div
-                  key={`right-${nextMobile.id}`}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 0.8, x: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="hidden md:block -ml-10 lg:-ml-6"
-                >
-                  <MobilePhoneFrame
-                    screen={nextMobile}
-                    variant="side"
-                    onClick={() =>
-                      setMobileIdx((mobileIdx + 1) % MOBILE_POS_SCREENS.length)
-                    }
-                  />
-                </motion.div>
+                  const targetX = isCenter
+                    ? 0
+                    : isLeft
+                    ? -225
+                    : isRight
+                    ? 225
+                    : offset < 0
+                    ? -380
+                    : 380;
+
+                  const targetScale = isCenter ? 1 : isVisible ? 0.78 : 0.62;
+                  const targetRotateY = isCenter
+                    ? 0
+                    : isLeft
+                    ? 14
+                    : isRight
+                    ? -14
+                    : offset < 0
+                    ? 22
+                    : -22;
+                  const targetOpacity = isCenter ? 1 : isVisible ? 0.78 : 0;
+                  const targetZ = isCenter ? 30 : isVisible ? 20 : 10;
+
+                  return (
+                    <motion.div
+                      key={screen.id}
+                      initial={false}
+                      animate={{
+                        x: targetX,
+                        scale: targetScale,
+                        rotateY: targetRotateY,
+                        opacity: targetOpacity,
+                      }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 210,
+                        damping: 26,
+                        mass: 0.9,
+                      }}
+                      style={{
+                        zIndex: targetZ,
+                        pointerEvents: isVisible ? "auto" : "none",
+                      }}
+                      className={`absolute ${
+                        !isCenter ? "hidden md:block cursor-pointer" : "block"
+                      }`}
+                    >
+                      <MobilePhoneFrame
+                        screen={screen}
+                        variant="center"
+                        onClick={!isCenter ? () => setMobileIdx(idx) : undefined}
+                      />
+                    </motion.div>
+                  );
+                })}
               </div>
 
-              <div className="flex flex-col items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-medium text-slate-700">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: activeMobile.accent }}
-                  />
-                  <span className="font-semibold text-slate-900">{activeMobile.title}</span>
-                  <span className="text-slate-400">•</span>
-                  <span className="text-slate-500">{activeMobile.subtitle}</span>
-                </div>
+              <div className="flex flex-col items-center gap-3">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeMobile.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-medium text-slate-700"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: activeMobile.accent }}
+                    />
+                    <span className="font-semibold text-slate-900">{activeMobile.title}</span>
+                    <span className="text-slate-400">•</span>
+                    <span className="text-slate-500">{activeMobile.subtitle}</span>
+                  </motion.div>
+                </AnimatePresence>
 
                 <div className="flex items-center gap-2">
                   {MOBILE_POS_SCREENS.map((s, idx) => (

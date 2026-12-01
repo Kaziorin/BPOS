@@ -76,6 +76,25 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
 
         {/* Desktop Navigation Tabs — Click to Animate Full Mega-Menu */}
         <nav className="hidden lg:flex items-center gap-4 xl:gap-7">
+          <Link
+            href="/"
+            onClick={() => setOpenMenu(null)}
+            className={`relative inline-flex items-center py-2.5 px-1 text-sm font-medium transition-colors whitespace-nowrap ${
+              pathname === "/" && !openMenu
+                ? "text-sky-700 font-semibold"
+                : "text-slate-700 hover:text-slate-950"
+            }`}
+          >
+            <span>Home</span>
+            {pathname === "/" && !openMenu && (
+              <motion.span
+                layoutId="header-active-underline"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-sky-600"
+              />
+            )}
+          </Link>
+
           {HEADER_MENUS.map((group) => {
             const isOpen = openMenu === group.id;
             const isActivePage =
@@ -357,6 +376,19 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
             className="lg:hidden border-t border-slate-200 bg-white overflow-hidden"
           >
             <div className="px-4 py-4 space-y-4 max-h-[82vh] overflow-y-auto">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  pathname === "/"
+                    ? "bg-sky-50 text-sky-700"
+                    : "text-slate-800 hover:bg-slate-50"
+                }`}
+              >
+                <span>Home</span>
+                <ArrowRight size={12} />
+              </Link>
+
               {HEADER_MENUS.map((group) => (
                 <div key={group.id} className="space-y-1.5">
                   <Link
