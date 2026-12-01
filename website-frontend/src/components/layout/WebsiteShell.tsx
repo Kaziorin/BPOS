@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AlertCircle, ArrowUpRight, CheckCircle2, Clock, Info, Mail, MapPin, Phone, X } from "lucide-react";
 import { HeroBgStyle, useWebsite } from "@/context/WebsiteContext";
 import { INDUSTRY_PRESETS } from "@/lib/presets";
+import { INDUSTRY_HERO_LIST, resolveIndustryHeroTheme } from "@/lib/hero-themes";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -710,18 +711,48 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div>
-                  <label className="font-bold text-slate-700">Hero Background / Animation Style</label>
+                  <label className="font-bold text-slate-700">Hero Background / Industry Theme</label>
                   <select
                     value={heroBgStyle}
                     onChange={(e) => setHeroBgStyle(e.target.value as HeroBgStyle)}
                     className="mt-1 w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white font-semibold"
                   >
-                    <option value="constellation">Constellation Network (3D VFX)</option>
-                    <option value="aurora">Aurora Waves (Animated VFX)</option>
-                    <option value="particles">3D Floating Orbs (VFX)</option>
-                    <option value="grid">Cyber 3D Perspective Grid (VFX)</option>
-                    <option value="slider">Banner Image Slider (Auto-Slide)</option>
+                    <option value="auto">Auto-Match Industry Theme (Recommended)</option>
+                    <optgroup label="9 Industry Premium Hero Backgrounds">
+                      {INDUSTRY_HERO_LIST.map((theme) => (
+                        <option key={theme.id} value={theme.id}>
+                          {theme.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Custom Banners">
+                      <option value="slider">Custom Banner Image Slider (Auto-Slide)</option>
+                    </optgroup>
                   </select>
+                  {heroBgStyle !== "slider" && (() => {
+                    const previewTheme = resolveIndustryHeroTheme(heroBgStyle, industry);
+                    return (
+                      <div className="mt-2 relative h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
+                        <img
+                          src={previewTheme.image}
+                          alt={previewTheme.label}
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          className="absolute inset-0"
+                          style={{ background: previewTheme.scrim }}
+                        />
+                        <div className="absolute inset-0 px-3 flex flex-col justify-center text-white">
+                          <span className="text-[11px] font-bold leading-tight truncate">
+                            {previewTheme.label}
+                          </span>
+                          <span className="text-[10px] text-white/80 truncate">
+                            {previewTheme.vibe}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div>
                   <label className="font-bold text-slate-700">

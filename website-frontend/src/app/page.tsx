@@ -38,16 +38,10 @@ export default function HomePage() {
 
   return (
     <div className="page-enter w-full">
-      {/* Premium 3D + VFX / Auto-Sliding Banner Hero */}
+      {/* Premium 9-Industry Editorial Hero / Custom Banner Slider */}
       <section
         className="relative w-full overflow-hidden pt-20 pb-28 sm:pt-28 sm:pb-36 text-white"
-        style={
-          isSliderActive
-            ? { backgroundColor: "#090d1a" }
-            : {
-                background: `radial-gradient(circle at 80% 20%, ${site.accent}45 0%, transparent 45%), linear-gradient(135deg, #060913 0%, #0f172a 55%, ${site.accent} 100%)`,
-              }
-        }
+        style={{ backgroundColor: "#090d1a" }}
       >
         {isSliderActive ? (
           <>
@@ -66,7 +60,11 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/50 to-transparent pointer-events-none" />
           </>
         ) : (
-          <HeroVfxCanvas variant={site.heroBgStyle} accent={site.accent} />
+          <HeroVfxCanvas
+            variant={site.heroBgStyle}
+            industryKey={site.key}
+            accent={site.accent}
+          />
         )}
 
         <div className="relative z-10 max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
