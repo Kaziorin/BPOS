@@ -25,6 +25,7 @@ import {
 } from "@/lib/customer-display";
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
+import { LanguageToggle } from "@/lib/i18n";
 
 // ── Currency Formatter ──
 function fmt(n: number): string {
@@ -341,6 +342,7 @@ export default function PatientDisplayPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              <LanguageToggle />
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-brand-border bg-brand-50 text-brand-dark text-xs font-bold">
                 <ShieldCheck size={13} />
                 <span>FEFO Verified</span>
