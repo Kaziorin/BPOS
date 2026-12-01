@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -9,8 +9,6 @@ import {
   Calculator,
   CheckCircle2,
   FileSpreadsheet,
-  Pause,
-  Play,
   Printer,
   Receipt,
   ShieldCheck,
@@ -70,17 +68,7 @@ export function VatComplianceSection({
   ctaHref?: string;
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [autoCycle, setAutoCycle] = useState(true);
   const [printCycle, setPrintCycle] = useState(0);
-
-  useEffect(() => {
-    if (!autoCycle) return;
-    const id = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % QUICK_VAT_CARDS.length);
-      setPrintCycle((c) => c + 1);
-    }, 4600);
-    return () => window.clearInterval(id);
-  }, [autoCycle]);
 
   const handleSelectCard = (idx: number) => {
     setActiveIdx(idx);
@@ -250,53 +238,28 @@ export function VatComplianceSection({
         {/* ═════════════════════════════════════════════════════════════════ */}
         <div className="lg:col-span-6">
           <div className="rounded-3xl border border-slate-200/90 bg-white/90 backdrop-blur-md p-5 sm:p-6 shadow-[0_28px_70px_-20px_rgba(15,23,42,0.14)] space-y-4">
-            {/* Stage Top Telemetry Bar + Cycle Progress + Play/Pause */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                  </span>
-                  <span>Real-Time Tax &amp; Journal Posting</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[10px] font-mono font-bold ${activeTone.pill}`}
-                  >
-                    {activeCard.code}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPrintCycle((c) => c + 1)}
-                    title="Reprint thermal slip animation"
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700 transition-colors cursor-pointer"
-                  >
-                    <Printer size={11} />
-                    <span className="hidden sm:inline">Reprint</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAutoCycle((prev) => !prev)}
-                    aria-label={autoCycle ? "Pause animation" : "Resume animation"}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
-                  >
-                    {autoCycle ? <Pause size={11} /> : <Play size={11} />}
-                  </button>
-                </div>
+            {/* Stage Top Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span>Real-Time Tax &amp; Journal Posting</span>
               </div>
 
-              {/* Live Cycle Progress Bar */}
-              <div className="h-[2.5px] w-full rounded-full bg-slate-100 overflow-hidden">
-                <motion.div
-                  key={`vat-progress-${activeIdx}-${printCycle}-${autoCycle}`}
-                  initial={{ width: "0%" }}
-                  animate={{ width: autoCycle ? "100%" : "35%" }}
-                  transition={{ duration: autoCycle ? 4.6 : 0.25, ease: "linear" }}
-                  style={{ backgroundColor: activeTone.barColor }}
-                  className="h-full"
-                />
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-md border px-2 py-0.5 text-[10px] font-mono font-bold ${activeTone.pill}`}
+                >
+                  {activeCard.code}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPrintCycle((c) => c + 1)}
+                  title="Reprint thermal slip preview"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  <Printer size={11} />
+                  <span>Reprint</span>
+                </button>
               </div>
             </div>
 
