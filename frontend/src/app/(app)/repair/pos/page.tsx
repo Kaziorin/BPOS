@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
+import { LanguageToggle } from "@/lib/i18n";
 import {
   Wrench,
   Search,
@@ -81,7 +82,11 @@ const mapSparePart = (p: any): SparePart => ({
   sellingPrice: Number(p.sellingPrice || 0),
   stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 0),
   categoryName: p.category?.name || p.categoryName || "",
-  imageUrl: p.imageUrl || p.images?.[0]?.url || "",
+  imageUrl: (() => {
+    const raw = String(p.imageUrl || p.images?.[0]?.url || "");
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+    return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+  })(),
   unit: p.unit?.name || "pcs",
 });
 
@@ -281,20 +286,46 @@ export default function RepairPOSPage() {
     notes,
   ]);
 
-  // ── Load Data ────────────────────────────────────────────────────────
-  const loadData = useCallback(async () => {
+  // ── Load Data (Server-Side Paginated Parts) ──────────────────────────
+  const [partsPage, setPartsPage] = useState(1);
+  const [totalPartsCount, setTotalPartsCount] = useState(0);
+  const [totalPartsPages, setTotalPartsPages] = useState(1);
+  const PARTS_PAGE_SIZE = 24;
+
+  const loadParts = useCallback(async (pageArg = partsPage, searchArg = searchFilter) => {
     setLoadingParts(true);
     try {
-      const [partsRes, cusRes, techRes] = await Promise.allSettled([
-        api.get("/products?limit=300&status=ACTIVE"),
+      const qs = new URLSearchParams({
+        page: String(pageArg),
+        limit: String(PARTS_PAGE_SIZE),
+        status: "ACTIVE",
+      });
+      if (searchArg && searchArg.trim()) qs.set("search", searchArg.trim());
+      const res: any = await api.get(`/products?${qs.toString()}`);
+      const pData = res?.data?.data ?? res?.data ?? [];
+      const pag = res?.data?.pagination ?? res?.pagination ?? res?.meta;
+      setParts(Array.isArray(pData) ? pData.map(mapSparePart) : []);
+      if (pag) {
+        setTotalPartsCount(Number(pag.total ?? pData.length ?? 0));
+        setTotalPartsPages(Math.max(1, Number(pag.totalPages ?? Math.ceil((pag.total ?? pData.length ?? 1) / PARTS_PAGE_SIZE))));
+      } else {
+        setTotalPartsCount(Array.isArray(pData) ? pData.length : 0);
+        setTotalPartsPages(1);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingParts(false);
+    }
+  }, [partsPage, searchFilter]);
+
+  const loadData = useCallback(async () => {
+    try {
+      const [, cusRes, techRes] = await Promise.allSettled([
+        loadParts(partsPage, searchFilter),
         api.get("/customers?limit=200"),
         api.get("/v1/salon/staff"),
       ]);
-
-      if (partsRes.status === "fulfilled") {
-        const pData = ((partsRes as any).value.data as any)?.data ?? ((partsRes as any).value.data as any) ?? [];
-        setParts(Array.isArray(pData) ? pData.map(mapSparePart) : []);
-      }
 
       if (cusRes.status === "fulfilled") {
         const cData = ((cusRes as any).value.data as any)?.data ?? ((cusRes as any).value.data as any) ?? [];
@@ -353,16 +384,19 @@ export default function RepairPOSPage() {
       .slice(0, 10);
   }, [customers, customerSearch]);
 
-  const filteredParts = useMemo(() => {
-    const q = searchFilter.toLowerCase().trim();
-    if (!q) return parts;
-    return parts.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        (p.categoryName && p.categoryName.toLowerCase().includes(q))
-    );
-  }, [parts, searchFilter]);
+  useEffect(() => {
+    setPartsPage(1);
+  }, [searchFilter]);
+
+  useEffect(() => {
+    const tId = setTimeout(() => {
+      loadParts(partsPage, searchFilter);
+    }, 150);
+    return () => clearTimeout(tId);
+  }, [partsPage, searchFilter, loadParts]);
+
+  const filteredParts = parts;
+  const paginatedParts = parts;
 
   const partsTotal = cart.filter((i) => i.type === "PART").reduce((acc, i) => acc + i.lineTotal, 0);
   const laborTotal = cart.filter((i) => i.type !== "PART").reduce((acc, i) => acc + i.lineTotal, 0);
@@ -878,6 +912,8 @@ export default function RepairPOSPage() {
               ))}
             </select>
 
+            <LanguageToggle />
+
             <button
               onClick={toggleFullscreen}
               className="p-2 rounded-sm text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition ml-1"
@@ -904,7 +940,7 @@ export default function RepairPOSPage() {
             {/* Stats Row */}
             <div className="flex-none grid grid-cols-4 gap-3">
               {[
-                { label: "Parts in Catalog", value: parts.length, icon: Package, color: "text-indigo-600", bg: "bg-indigo-50" },
+                { label: "Parts in Catalog", value: totalPartsCount || parts.length, icon: Package, color: "text-indigo-600", bg: "bg-indigo-50" },
                 { label: "Items in Ticket", value: cart.length, icon: ShoppingBag, color: "text-violet-600", bg: "bg-violet-50" },
                 { label: "Parts Cost", value: fmt(partsTotal), icon: Tag, color: "text-blue-600", bg: "bg-blue-50" },
                 { label: "Labor Charge", value: fmt(laborTotal), icon: Hammer, color: "text-emerald-600", bg: "bg-emerald-50" },
@@ -972,7 +1008,7 @@ export default function RepairPOSPage() {
                     ))}
                   </div>
                   <span className="text-[10px] font-bold text-slate-400 bg-slate-100 rounded-sm px-2 py-1 whitespace-nowrap">
-                    {filteredParts.length} items
+                    {totalPartsCount || parts.length} items
                   </span>
                 </div>
 
@@ -992,7 +1028,7 @@ export default function RepairPOSPage() {
                       <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
                     </div>
                   ) : (
-                    filteredParts.map((part) => {
+                    paginatedParts.map((part) => {
                       const inCartQty = cartQtyByPartId.get(part.id) ?? 0;
                       const isOutOfStock = part.stockQty !== undefined && part.stockQty <= 0;
                       const isLowStock = !isOutOfStock && part.stockQty !== undefined && part.stockQty <= 5;
@@ -1051,7 +1087,20 @@ export default function RepairPOSPage() {
                         >
                           <div className={cn(iconBoxClass, "w-11 h-11")}>
                             {part.imageUrl ? (
-                              <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover" />
+                              <>
+                                <img
+                                  src={part.imageUrl}
+                                  alt={part.name}
+                                  onError={(e) => {
+                                    const img = e.currentTarget;
+                                    img.style.display = "none";
+                                    const fb = img.nextElementSibling as HTMLElement | null;
+                                    if (fb) fb.style.display = "inline-flex";
+                                  }}
+                                  className="w-full h-full object-cover"
+                                />
+                                <span style={{ display: "none" }}><Package size={19} /></span>
+                              </>
                             ) : (
                               <Package size={19} />
                             )}
@@ -1113,14 +1162,27 @@ export default function RepairPOSPage() {
                           className={cn(
                             cardClass,
                             !isOutOfStock && "hover:-translate-y-0.5",
-                            "p-3.5 flex flex-col justify-between gap-3"
+                            "p-3.5 min-h-[156px] flex flex-col justify-between gap-3"
                           )}
                         >
                           <div className="flex items-start justify-between gap-2.5 w-full">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className={cn(iconBoxClass, "w-10 h-10")}>
                                 {part.imageUrl ? (
-                                  <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover" />
+                                  <>
+                                    <img
+                                      src={part.imageUrl}
+                                      alt={part.name}
+                                      onError={(e) => {
+                                        const img = e.currentTarget;
+                                        img.style.display = "none";
+                                        const fb = img.nextElementSibling as HTMLElement | null;
+                                        if (fb) fb.style.display = "inline-flex";
+                                      }}
+                                      className="w-full h-full object-cover"
+                                    />
+                                    <span style={{ display: "none" }}><Package size={18} /></span>
+                                  </>
                                 ) : (
                                   <Package size={18} />
                                 )}
@@ -1184,6 +1246,47 @@ export default function RepairPOSPage() {
                     })
                   )}
                 </div>
+
+                {totalPartsPages > 1 && (
+                  <div className="flex-none flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-white px-3.5 py-2">
+                    <span className="text-xs font-semibold text-slate-500">
+                      Showing {paginatedParts.length} of {totalPartsCount || parts.length} products (Page {partsPage} of {totalPartsPages})
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={partsPage <= 1}
+                        onClick={() => setPartsPage((p) => Math.max(1, p - 1))}
+                        className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        Prev
+                      </button>
+                      {Array.from({ length: totalPartsPages }, (_, i) => i + 1).map((pNum) => (
+                        <button
+                          key={pNum}
+                          type="button"
+                          onClick={() => setPartsPage(pNum)}
+                          className={cn(
+                            "w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center",
+                            partsPage === pNum
+                              ? "bg-indigo-600 text-white shadow-sm"
+                              : "bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300"
+                          )}
+                        >
+                          {pNum}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        disabled={partsPage >= totalPartsPages}
+                        onClick={() => setPartsPage((p) => Math.min(totalPartsPages, p + 1))}
+                        className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
