@@ -37,6 +37,8 @@ import {
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { CustomTable, type CustomTableColumn } from "@/components/custom/CustomTable";
+import { StatusBadge } from "@/components/custom/CustomBadge";
 import {
   UniversalInvoiceModal,
   type InvoiceData,
@@ -626,157 +628,155 @@ export default function SalesPage() {
         </div>
       ) : viewMode === "table" ? (
         /* ── CLEAN ENTERPRISE TABLE VIEW ── */
-        <div className="rounded-sm border border-slate-200 bg-white shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 bg-gradient-to-r from-brand-50/50 via-white to-brand-50/30 text-[11px] font-semibold uppercase tracking-wider text-brand-dark">
-                  <th className="px-4 py-3">Invoice & Channel</th>
-                  <th className="px-3 py-3">Customer</th>
-                  <th className="px-3 py-3">Date & Time</th>
-                  <th className="px-3 py-3 text-right">Total Amount</th>
-                  <th className="px-3 py-3 text-right">Paid Amount</th>
-                  <th className="px-3 py-3 text-right">Due Amount</th>
-                  <th className="px-3 py-3 text-center">Payment Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sky-100/60">
-                {paginatedSales.map((s) => {
-                  const vert = getSaleVertical(s);
-                  const vertBadge = getVerticalBadge(vert);
-                  const due = Number(s.dueTotal || 0);
-                  const paid = Number(s.paidTotal || 0);
-                  const total = Number(s.total || 0);
-                  const isDue = due > 0;
-
-                  return (
-                    <tr key={s.id || s.invoiceNo} className="hover:bg-brand-50/50/40 transition-colors">
-                      {/* Invoice No & Channel */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            onClick={() => handleOpenInvoice(s)}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-brand-50 text-brand-primary border border-brand-border text-xs font-bold hover:bg-brand-100 transition"
-                          >
-                            <FileText size={14} />
-                          </button>
-                          <div>
-                            <button
-                              onClick={() => handleOpenInvoice(s)}
-                              className="font-bold text-gray-600 hover:text-brand-primary text-left transition block"
-                            >
-                              {s.invoiceNo}
-                            </button>
-                            <span className={`inline-flex items-center rounded-sm border px-2 py-0.2 text-[9px] font-semibold mt-0.5 ${vertBadge.bg}`}>
-                              {vertBadge.label}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Customer */}
-                      <td className="px-3 py-3">
-                        <div>
-                          <p className="font-semibold text-gray-600">{s.customer?.name || "Walk-in Customer"}</p>
-                          {s.customer?.phone ? (
-                            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mt-0.5">
-                              <a href={`tel:${s.customer.phone}`} className="hover:text-brand-primary transition">
-                                {s.customer.phone}
-                              </a>
-                              <a
-                                href={`https://wa.me/${s.customer.phone.replace(/[^0-9]/g, "")}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1 rounded-sm hover:bg-emerald-100 transition"
-                                title="WhatsApp"
-                              >
-                                WA
-                              </a>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400 font-medium italic">Standard Walk-in</span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Branch */}
-                      <td className="px-3 py-3 text-xs text-gray-600 font-medium">
-                        {s.branch?.name || "Main Branch"}
-                      </td>
-
-                      {/* Financials */}
-                      <td className="px-3 py-3 text-right">
-                        <span className="text-xs font-bold text-gray-600 block tabular-nums">
-                          ৳{Math.round(s.total || 0).toLocaleString()}
-                        </span>
-                      </td>
-
-                      <td className="px-3 py-3 text-right">
-                        <span className="text-xs font-bold text-emerald-700 block tabular-nums">
-                          ৳{Math.round(s.paidTotal || 0).toLocaleString()}
-                        </span>
-                      </td>
-
-                      <td className="px-3 py-3 text-right">
-                        {isDue ? (
-                          <span className="inline-flex items-center gap-0.5 font-bold text-rose-600 bg-rose-50 border border-rose-200/80 px-1.5 py-0.5 rounded-sm text-[11px] tabular-nums">
-                            ৳{Math.round(due).toLocaleString()}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-gray-400 font-semibold">—</span>
-                        )}
-                      </td>
-
-                      {/* Payment Status */}
-                      <td className="px-3 py-3 text-center">
-                        <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-semibold ${
-                          s.paymentStatus === "PAID" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
-                          s.paymentStatus === "PARTIAL" ? "bg-amber-50 text-amber-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-emerald-200"
-                        }`}>
-                          {s.paymentStatus || "PAID"}
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => handleOpenInvoice(s)}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-brand-50 hover:text-brand-primary transition"
-                            title="Preview Invoice"
-                          >
-                            <Eye size={14} />
-                          </button>
-
-                          <button
-                            onClick={() => handleOpenInvoice(s)}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-brand-50 hover:text-brand-primary transition"
-                            title="Print Invoice"
-                          >
-                            <Printer size={14} />
-                          </button>
-
-                          {s.customer?.phone && (
-                            <a
-                              href={`https://wa.me/${s.customer.phone.replace(/[^0-9]/g, "")}?text=Dear%20${encodeURIComponent(s.customer.name || "Customer")},%20your%20invoice%20${s.invoiceNo}%20total%20is%20Tk%20${s.total}.%20Thank%20you.`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="rounded-sm p-1 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition"
-                              title="Share on WhatsApp"
-                            >
-                              <MessageSquare size={14} />
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <CustomTable<SaleSummary>
+          data={paginatedSales}
+          rowKey={(s) => s.id || s.invoiceNo}
+          loading={loading}
+          showPagination={false}
+          emptyMessage="No Sales Invoices Found"
+          columns={[
+            {
+              key: "invoiceNo",
+              header: "Invoice & Channel",
+              sortable: true,
+              getSortValue: (s) => s.invoiceNo || "",
+              render: (s) => {
+                const vert = getSaleVertical(s);
+                const vertBadge = getVerticalBadge(vert);
+                return (
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => handleOpenInvoice(s)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-brand-50 text-brand-primary border border-brand-border text-xs font-bold hover:bg-brand-100 transition cursor-pointer"
+                    >
+                      <FileText size={14} />
+                    </button>
+                    <div>
+                      <button
+                        onClick={() => handleOpenInvoice(s)}
+                        className="font-bold text-gray-600 hover:text-brand-primary text-left transition block cursor-pointer"
+                      >
+                        {s.invoiceNo}
+                      </button>
+                      <span className={`inline-flex items-center rounded-sm border px-2 py-0.2 text-[9px] font-semibold mt-0.5 ${vertBadge.bg}`}>
+                        {vertBadge.label}
+                      </span>
+                    </div>
+                  </div>
+                );
+              },
+            },
+            {
+              key: "customer",
+              header: "Customer",
+              render: (s) => (
+                <div>
+                  <p className="font-semibold text-gray-600">{s.customer?.name || "Walk-in Customer"}</p>
+                  {s.customer?.phone ? (
+                    <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mt-0.5">
+                      <a href={`tel:${s.customer.phone}`} className="hover:text-brand-primary transition">
+                        {s.customer.phone}
+                      </a>
+                      <a
+                        href={`https://wa.me/${s.customer.phone.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1 rounded-sm hover:bg-emerald-100 transition"
+                        title="WhatsApp"
+                      >
+                        WA
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-gray-400 font-medium italic">Standard Walk-in</span>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "branch",
+              header: "Branch",
+              render: (s) => (
+                <span className="text-xs text-gray-600 font-medium">{s.branch?.name || "Main Branch"}</span>
+              ),
+            },
+            {
+              key: "total",
+              header: "Total Amount",
+              align: "right",
+              sortable: true,
+              getSortValue: (s) => Number(s.total || 0),
+              render: (s) => (
+                <span className="text-xs font-bold text-gray-600 block tabular-nums">
+                  ৳{Math.round(s.total || 0).toLocaleString()}
+                </span>
+              ),
+            },
+            {
+              key: "paidTotal",
+              header: "Paid Amount",
+              align: "right",
+              sortable: true,
+              getSortValue: (s) => Number(s.paidTotal || 0),
+              render: (s) => (
+                <span className="text-xs font-bold text-emerald-700 block tabular-nums">
+                  ৳{Math.round(s.paidTotal || 0).toLocaleString()}
+                </span>
+              ),
+            },
+            {
+              key: "dueTotal",
+              header: "Due Amount",
+              align: "right",
+              sortable: true,
+              getSortValue: (s) => Number(s.dueTotal || 0),
+              render: (s) => {
+                const due = Number(s.dueTotal || 0);
+                return due > 0 ? (
+                  <span className="inline-flex items-center gap-0.5 font-bold text-rose-600 bg-rose-50 border border-rose-200/80 px-1.5 py-0.5 rounded-sm text-[11px] tabular-nums">
+                    ৳{Math.round(due).toLocaleString()}
+                  </span>
+                ) : (
+                  <span className="text-xs text-gray-400 font-semibold">—</span>
+                );
+              },
+            },
+            {
+              key: "paymentStatus",
+              header: "Payment Status",
+              align: "center",
+              sortable: true,
+              getSortValue: (s) => s.paymentStatus || "PAID",
+              render: (s) => <StatusBadge status={s.paymentStatus || "PAID"} />,
+            },
+            {
+              key: "actions",
+              header: "Actions",
+              align: "right",
+              render: (s) => (
+                <div className="flex items-center justify-end gap-1">
+                  <CustomButton variant="ghost" size="xs" onClick={() => handleOpenInvoice(s)} title="Preview Invoice">
+                    <Eye size={14} />
+                  </CustomButton>
+                  <CustomButton variant="ghost" size="xs" onClick={() => handleOpenInvoice(s)} title="Print Invoice">
+                    <Printer size={14} />
+                  </CustomButton>
+                  {s.customer?.phone && (
+                    <a
+                      href={`https://wa.me/${s.customer.phone.replace(/[^0-9]/g, "")}?text=Dear%20${encodeURIComponent(s.customer.name || "Customer")},%20your%20invoice%20${s.invoiceNo}%20total%20is%20Tk%20${s.total}.%20Thank%20you.`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-sm p-1 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600 transition"
+                      title="Share on WhatsApp"
+                    >
+                      <MessageSquare size={14} />
+                    </a>
+                  )}
+                </div>
+              ),
+            },
+          ] satisfies CustomTableColumn<SaleSummary>[]}
+        />
       ) : (
         /* ── CLEAN CARD GRID VIEW ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">

@@ -17,6 +17,8 @@ import { PaySupplierDueModal } from "@/components/suppliers/PaySupplierDueModal"
 import { ConfirmModal } from "@/components/custom/ConfirmModal";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { CustomTable, type CustomTableColumn } from "@/components/custom/CustomTable";
+import { StatusBadge } from "@/components/custom/CustomBadge";
 
 interface Supplier {
   id: string;
@@ -558,175 +560,169 @@ export default function SuppliersPage() {
         </div>
       ) : viewMode === "table" ? (
         /* ── CLEAN ENTERPRISE TABLE VIEW ── */
-        <div className="rounded-sm border border-slate-200 bg-white shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 bg-gradient-to-r from-sky-50/80 via-white to-sky-50/50 text-[11px] font-bold uppercase tracking-wider text-brand-dark">
-                  <th className="px-4 py-3">Supplier / Vendor</th>
-                  <th className="px-3 py-3">Contact Person</th>
-                  <th className="px-3 py-3">Purchases / POs</th>
-                  <th className="px-3 py-3">Credit Limit</th>
-                  <th className="px-3 py-3 text-right">Accounts Payable Due</th>
-                  <th className="px-3 py-3 text-center">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sky-100/70">
-                {suppliers.map((s) => {
-                  const due = Number(s.currentDue || 0);
-                  const isDue = due > 0;
-                  const totalPurchased = Number(s.totalPurchased || 0);
-
-                  return (
-                    <tr key={s.id} className="hover:bg-brand-50/50/40 transition-colors">
-                      {/* Name & Initials */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            onClick={() => handleOpenDrawer(s.id)}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-brand-50 text-brand-primary border border-brand-border text-xs font-bold hover:bg-brand-50 transition cursor-pointer"
-                          >
-                            {getInitials(s.name)}
-                          </button>
-                          <div className="min-w-0">
-                            <button
-                              onClick={() => handleOpenDrawer(s.id)}
-                              className="font-semibold text-gray-600 hover:text-brand-primary text-left transition truncate max-w-[190px] block cursor-pointer"
-                            >
-                              {s.name}
-                            </button>
-                            <div className="flex items-center gap-1.5 text-[11px] text-gray-400 truncate max-w-[190px]">
-                              {s.company && (
-                                <span className="text-gray-500 font-medium truncate">{s.company}</span>
-                              )}
-                              {s.city && (
-                                <span className="flex items-center gap-0.5">
-                                  &bull; <MapPin size={10} /> {s.city}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Contact & WhatsApp */}
-                      <td className="px-3 py-3">
-                        <div>
-                          <p className="font-medium text-gray-600 text-xs">{s.contactPerson || "—"}</p>
-                          {s.phone ? (
-                            <div className="flex items-center gap-1.5 text-[11px] text-gray-600 mt-0.5">
-                              <a href={`tel:${s.phone}`} className="hover:text-brand-primary transition">
-                                {s.phone}
-                              </a>
-                              <a
-                                href={`https://wa.me/${s.phone.replace(/[^0-9]/g, "")}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded-xs hover:bg-emerald-100 transition"
-                                title="WhatsApp"
-                              >
-                                WA
-                              </a>
-                            </div>
-                          ) : (
-                            <span className="text-gray-400 italic text-[11px]">No phone</span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Purchasing stats */}
-                      <td className="px-3 py-3">
-                        <div className="text-gray-600">
-                          <span className="font-bold text-xs">৳{totalPurchased.toLocaleString()}</span>
-                          <p className="text-[11px] text-gray-400">
-                            {s._count?.purchaseOrders || 0} POs &bull; {s._count?.products || 0} products
-                          </p>
-                        </div>
-                      </td>
-
-                      {/* Credit Limit & Terms */}
-                      <td className="px-3 py-3">
-                        <div>
-                          <span className="font-semibold text-gray-600">
-                            ৳{Number(s.creditLimit || 0).toLocaleString()}
-                          </span>
-                          <p className="text-[11px] text-gray-400">
-                            {s.paymentTermsDays ? `${s.paymentTermsDays} days net` : "Immediate"}
-                          </p>
-                        </div>
-                      </td>
-
-                      {/* Accounts Payable Due */}
-                      <td className="px-3 py-3 text-right">
-                        <div className="inline-flex flex-col items-end">
-                          <span className={`font-semibold ${isDue ? "text-rose-600 font-bold" : "text-gray-600"}`}>
-                            ৳{due.toLocaleString()}
-                          </span>
-                          {isDue && (
-                            <button
-                              onClick={() => handleOpenPayDue(s)}
-                              className="mt-0.5 text-[10px] font-semibold text-rose-700 hover:text-rose-800 underline cursor-pointer"
-                            >
-                              Pay Due
-                            </button>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-3 py-3 text-center">
-                        <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-semibold ${
-                          s.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-gray-100 text-gray-600 border border-gray-200"
-                        }`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${s.status === "ACTIVE" ? "bg-emerald-500" : "bg-gray-400"}`} />
-                          {s.status || "ACTIVE"}
+        <CustomTable<any>
+          data={suppliers}
+          rowKey={(s) => s.id}
+          loading={loading}
+          showPagination={false}
+          emptyMessage="No Suppliers Found"
+          columns={[
+            {
+              key: "name",
+              header: "Supplier / Vendor",
+              sortable: true,
+              getSortValue: (s) => s.name || "",
+              render: (s) => (
+                <div className="flex items-center gap-2.5">
+                  <button
+                    onClick={() => handleOpenDrawer(s.id)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-brand-50 text-brand-primary border border-brand-border text-xs font-bold hover:bg-brand-50 transition cursor-pointer"
+                  >
+                    {getInitials(s.name)}
+                  </button>
+                  <div className="min-w-0">
+                    <button
+                      onClick={() => handleOpenDrawer(s.id)}
+                      className="font-semibold text-gray-600 hover:text-brand-primary text-left transition truncate max-w-[190px] block cursor-pointer"
+                    >
+                      {s.name}
+                    </button>
+                    <div className="flex items-center gap-1.5 text-[11px] text-gray-400 truncate max-w-[190px]">
+                      {s.company && <span className="text-gray-500 font-medium truncate">{s.company}</span>}
+                      {s.city && (
+                        <span className="flex items-center gap-0.5">
+                          &bull; <MapPin size={10} /> {s.city}
                         </span>
-                      </td>
-
-                      {/* Action Buttons */}
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => handleOpenDrawer(s.id)}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-brand-50/50 hover:text-brand-primary transition cursor-pointer"
-                            title="Quick Drawer"
-                          >
-                            <Eye size={14} />
-                          </button>
-
-                          <button
-                            onClick={() => handleOpenEdit(s)}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-brand-50/50 hover:text-brand-primary transition cursor-pointer"
-                            title="Edit Supplier"
-                          >
-                            <Edit3 size={14} />
-                          </button>
-
-                          <Link
-                            href={`/suppliers/${s.id}`}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-brand-50/50 hover:text-brand-primary transition"
-                            title="Full Details & Ledger"
-                          >
-                            <ArrowUpRight size={14} />
-                          </Link>
-
-                          <button
-                            onClick={() => setDeleteTarget(s)}
-                            className="rounded-sm p-1 text-gray-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                            title="Deactivate / Delete"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "contact",
+              header: "Contact Person",
+              render: (s) => (
+                <div>
+                  <p className="font-medium text-gray-600 text-xs">{s.contactPerson || "—"}</p>
+                  {s.phone ? (
+                    <div className="flex items-center gap-1.5 text-[11px] text-gray-600 mt-0.5">
+                      <a href={`tel:${s.phone}`} className="hover:text-brand-primary transition">
+                        {s.phone}
+                      </a>
+                      <a
+                        href={`https://wa.me/${s.phone.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded-xs hover:bg-emerald-100 transition"
+                        title="WhatsApp"
+                      >
+                        WA
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-gray-400 italic text-[11px]">No phone</span>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "purchases",
+              header: "Purchases / POs",
+              sortable: true,
+              getSortValue: (s) => Number(s.totalPurchased || 0),
+              render: (s) => (
+                <div className="text-gray-600">
+                  <span className="font-bold text-xs">৳{Number(s.totalPurchased || 0).toLocaleString()}</span>
+                  <p className="text-[11px] text-gray-400">
+                    {s._count?.purchaseOrders || 0} POs &bull; {s._count?.products || 0} products
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "creditLimit",
+              header: "Credit Limit",
+              sortable: true,
+              getSortValue: (s) => Number(s.creditLimit || 0),
+              render: (s) => (
+                <div>
+                  <span className="font-semibold text-gray-600">
+                    ৳{Number(s.creditLimit || 0).toLocaleString()}
+                  </span>
+                  <p className="text-[11px] text-gray-400">
+                    {s.paymentTermsDays ? `${s.paymentTermsDays} days net` : "Immediate"}
+                  </p>
+                </div>
+              ),
+            },
+            {
+              key: "currentDue",
+              header: "Accounts Payable Due",
+              align: "right",
+              sortable: true,
+              getSortValue: (s) => Number(s.currentDue || 0),
+              render: (s) => {
+                const due = Number(s.currentDue || 0);
+                const isDue = due > 0;
+                return (
+                  <div className="inline-flex flex-col items-end">
+                    <span className={`font-semibold ${isDue ? "text-rose-600 font-bold" : "text-gray-600"}`}>
+                      ৳{due.toLocaleString()}
+                    </span>
+                    {isDue && (
+                      <button
+                        onClick={() => handleOpenPayDue(s)}
+                        className="mt-0.5 text-[10px] font-semibold text-rose-700 hover:text-rose-800 underline cursor-pointer"
+                      >
+                        Pay Due
+                      </button>
+                    )}
+                  </div>
+                );
+              },
+            },
+            {
+              key: "status",
+              header: "Status",
+              align: "center",
+              sortable: true,
+              getSortValue: (s) => s.status || "ACTIVE",
+              render: (s) => <StatusBadge status={s.status || "ACTIVE"} />,
+            },
+            {
+              key: "actions",
+              header: "Actions",
+              align: "right",
+              render: (s) => (
+                <div className="flex items-center justify-end gap-1">
+                  <CustomButton variant="ghost" size="xs" onClick={() => handleOpenDrawer(s.id)} title="Quick Drawer">
+                    <Eye size={14} />
+                  </CustomButton>
+                  <CustomButton variant="ghost" size="xs" onClick={() => handleOpenEdit(s)} title="Edit Supplier">
+                    <Edit3 size={14} />
+                  </CustomButton>
+                  <Link
+                    href={`/suppliers/${s.id}`}
+                    className="rounded-sm p-1 text-gray-400 hover:bg-brand-50/50 hover:text-brand-primary transition"
+                    title="Full Details & Ledger"
+                  >
+                    <ArrowUpRight size={14} />
+                  </Link>
+                  <CustomButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => setDeleteTarget(s)}
+                    className="text-rose-500 hover:bg-rose-50 hover:text-rose-600"
+                    title="Deactivate / Delete"
+                  >
+                    <Trash2 size={14} />
+                  </CustomButton>
+                </div>
+              ),
+            },
+          ] satisfies CustomTableColumn<any>[]}
+        />
       ) : (
         /* ── CLEAN ENTERPRISE GRID / CARD VIEW ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5">
