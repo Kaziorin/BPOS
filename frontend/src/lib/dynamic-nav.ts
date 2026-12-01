@@ -521,7 +521,7 @@ export const DEFAULT_MASTER_NAV: NavGroup[] = [
         children: [
           { label: "Live Online Store", href: "http://localhost:3002", icon: Store },
           { label: "Visual Page Builder", href: "http://localhost:3002/setup", icon: Layers },
-          { label: "Online Orders & Sales", href: "/sales/orders", icon: ShoppingCart },
+          { label: "Online Orders & Sales", href: "http://localhost:3002/admin/orders", icon: ShoppingCart },
           { label: "Track Order Portal", href: "http://localhost:3002/track-order", icon: Truck },
         ],
       },
@@ -644,12 +644,6 @@ export const DEFAULT_MASTER_NAV: NavGroup[] = [
           { label: "Saved Presets", href: "/reports/saved", icon: BookMarked },
         ],
       },
-      {
-        label: "AI Predictive Analytics",
-        href: "/ai",
-        icon: Sparkles,
-        badge: "AI",
-      },
     ],
   },
 
@@ -714,7 +708,6 @@ export const DEFAULT_MASTER_NAV: NavGroup[] = [
         requiredAddon: "bakery",
         children: [
           { label: "Bakery Operations Hub", href: "/bakery", icon: Croissant },
-          { label: "Recipe & Production BOM", href: "/manufacturing", icon: Layers },
         ],
       },
       {
