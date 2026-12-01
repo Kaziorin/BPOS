@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, useMemo } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -30,8 +30,18 @@ import { useI18n } from "@/lib/i18n";
 
 const STORAGE_KEY = "modernpos_sidebar_collapsed";
 
+function SearchParamsSync({ onChange }: { onChange: (s: string) => void }) {
+  const sp = useSearchParams();
+  const s = sp?.toString() || "";
+  useEffect(() => {
+    onChange(s);
+  }, [s, onChange]);
+  return null;
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const [, setCurrentSearch] = useState("");
   const { user, logout } = useAuth();
   const { t, tNav } = useI18n();
   const { navGroups, loading } = useDynamicNav();
@@ -60,6 +70,13 @@ export function Sidebar() {
   }, [pathname]);
 
   const allHrefs = useMemo(() => collectNavHrefs(navGroups), [navGroups]);
+
+  // Keep search-param-based sidebar links reactive on single click
+  const searchSyncNode = (
+    <Suspense fallback={null}>
+      <SearchParamsSync onChange={setCurrentSearch} />
+    </Suspense>
+  );
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -165,6 +182,7 @@ export function Sidebar() {
         willChange: "width",
       }}
     >
+      {searchSyncNode}
       {/* ── TRACK 1: COLLAPSED RAIL (72px) ── */}
       <div
         className="absolute inset-y-0 left-0 w-[72px] flex flex-col z-10 bg-white"
