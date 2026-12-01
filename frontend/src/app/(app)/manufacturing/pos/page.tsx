@@ -19,6 +19,7 @@ import { PaymentCheckoutModal, type CheckoutPayMethod } from "@/components/pharm
 import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 
 // ─── DATA TYPES & SCHEMAS ──────────────────────────────────────────────────
 export interface Product {
@@ -107,7 +108,11 @@ export default function ManufacturingPOSPage() {
   const [showMoreMenu, setShowMoreMenu]       = useState(false);
 
   // Backend Dynamic Data States
+  const CATALOG_PAGE_SIZE = 24;
   const [products, setProducts]             = useState<Product[]>([]);
+  const [catalogPage, setCatalogPage]       = useState(1);
+  const [totalCatalogCount, setTotalCatalogCount] = useState(0);
+  const [totalCatalogPages, setTotalCatalogPages] = useState(1);
   const [categories, setCategories]         = useState<Category[]>([
     { id: "all", label: "All Products", emoji: "🧁" },
   ]);
@@ -292,10 +297,26 @@ export default function ManufacturingPOSPage() {
   }, [selectedCust]);
 
   // ─── FETCH BACKEND DATA ────────────────────────────────────────────────────
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (pageArg = 1, searchArg = "") => {
     try {
-      const res: any = await api.get("/api/v1/products?limit=200");
+      const qs = new URLSearchParams({
+        page: String(pageArg),
+        limit: String(CATALOG_PAGE_SIZE),
+      });
+      if (searchArg.trim()) {
+        qs.set("search", searchArg.trim());
+      }
+      const res: any = await api.get(`/api/v1/products?${qs.toString()}`);
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
+      const pagination = res?.pagination || res?.data?.pagination;
+      if (pagination) {
+        setTotalCatalogCount(Number(pagination.total ?? list.length ?? 0));
+        setTotalCatalogPages(Math.max(1, Number(pagination.totalPages ?? 1)));
+        setCatalogPage(Number(pagination.page ?? pageArg));
+      } else if (Array.isArray(list)) {
+        setTotalCatalogCount(list.length);
+        setTotalCatalogPages(1);
+      }
       if (Array.isArray(list)) {
         const mapped: Product[] = list.map((p: any) => {
           let attr: any = {};
@@ -478,6 +499,13 @@ export default function ManufacturingPOSPage() {
     })();
     return () => { active = false; };
   }, [fetchProducts, fetchCategories, fetchTaxRate, fetchCustomers, fetchHeldSales, fetchTodayStats]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchProducts(1, search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search, fetchProducts]);
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 1000);
@@ -877,7 +905,7 @@ export default function ManufacturingPOSPage() {
         setTimeout(() => window.print(), 350);
       }
 
-      fetchProducts();
+      fetchProducts(catalogPage, search);
       fetchTodayStats();
     } catch (err: any) {
       console.error("Sale confirmation API error:", err);
@@ -989,6 +1017,9 @@ export default function ManufacturingPOSPage() {
               <div className="text-[9px] text-slate-400 font-semibold leading-none mt-0.5">{dateStr}</div>
             </div>
           </div>
+
+          {/* Language Toggle */}
+          <LanguageToggle />
 
           {/* Fullscreen Toggle */}
           <button
@@ -1124,7 +1155,7 @@ export default function ManufacturingPOSPage() {
               <h2 className="text-[17px] font-bold text-gray-600 flex items-center gap-2">
                 Products
                 <span className="text-[10.5px] font-bold text-amber-800 bg-amber-100/70 border border-amber-200 px-2.5 py-0.5 rounded-sm shadow-2xs">
-                  {filtered.length}
+                  {totalCatalogCount || filtered.length}
                 </span>
               </h2>
               {activeCat !== "all" && (
@@ -1293,6 +1324,49 @@ export default function ManufacturingPOSPage() {
                 );
               })}
             </div>
+
+            {totalCatalogPages > 1 && (
+              <div className="mt-3 pt-2.5 pb-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span className="font-medium">
+                  Showing {filtered.length} of {totalCatalogCount} products (Page {catalogPage} of {totalCatalogPages})
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => fetchProducts(Math.max(1, catalogPage - 1), search)}
+                    disabled={catalogPage <= 1}
+                    className="px-2.5 py-1 rounded-sm border border-slate-200 bg-white font-semibold hover:bg-amber-50 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    Prev
+                  </button>
+                  {Array.from({ length: Math.min(totalCatalogPages, 7) }, (_, i) => {
+                    const pNum = totalCatalogPages <= 7 ? i + 1 : Math.max(1, Math.min(totalCatalogPages - 6, catalogPage - 3)) + i;
+                    return (
+                      <button
+                        key={pNum}
+                        type="button"
+                        onClick={() => fetchProducts(pNum, search)}
+                        className={`w-7 h-7 rounded-sm border text-xs font-bold cursor-pointer ${
+                          pNum === catalogPage
+                            ? "bg-amber-700 text-white border-amber-700"
+                            : "bg-white text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300"
+                        }`}
+                      >
+                        {pNum}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => fetchProducts(Math.min(totalCatalogPages, catalogPage + 1), search)}
+                    disabled={catalogPage >= totalCatalogPages}
+                    className="px-2.5 py-1 rounded-sm border border-slate-200 bg-white font-semibold hover:bg-amber-50 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Action Buttons (Wired to real system routes & actions) */}

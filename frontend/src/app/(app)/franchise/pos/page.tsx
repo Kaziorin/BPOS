@@ -46,6 +46,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { LanguageToggle } from "@/lib/i18n";
 
 // ── Types & Interfaces ──────────────────────────────────────────────
 export interface FranchiseOutlet {
@@ -136,6 +137,10 @@ export default function FranchisePOSPage() {
   const [outlets, setOutlets] = useState<FranchiseOutlet[]>([]);
   const [selectedOutlet, setSelectedOutlet] = useState<FranchiseOutlet>(EMPTY_OUTLET);
   const [catalog, setCatalog] = useState<FranchiseCatalogItem[]>([]);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [totalCatalogCount, setTotalCatalogCount] = useState(0);
+  const [totalCatalogPages, setTotalCatalogPages] = useState(1);
+  const CATALOG_PAGE_SIZE = 24;
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [cart, setCart] = useState<FranchiseCartLine[]>([]);
@@ -341,10 +346,18 @@ export default function FranchisePOSPage() {
         console.warn("Using default franchise outlets fallback:", err);
       }
 
-      // 2. Fetch Catalog Products & Categories
+      // 2. Fetch Catalog Products & Categories (Server-Side Paginated)
       try {
-        const resP: any = await api.get("/products", { params: { limit: 200 } });
+        const resP: any = await api.get("/products", { params: { page: 1, limit: CATALOG_PAGE_SIZE } });
         const pData = resP?.data?.data ?? resP?.data ?? [];
+        const pag = resP?.data?.pagination ?? resP?.pagination ?? resP?.meta;
+        if (pag) {
+          setTotalCatalogCount(Number(pag.total ?? pData.length ?? 0));
+          setTotalCatalogPages(Math.max(1, Number(pag.totalPages ?? Math.ceil((pag.total ?? pData.length ?? 1) / CATALOG_PAGE_SIZE))));
+        } else if (Array.isArray(pData)) {
+          setTotalCatalogCount(pData.length);
+          setTotalCatalogPages(1);
+        }
         if (Array.isArray(pData) && pData.length > 0) {
           const catSet = new Set<string>();
           const mappedCatalog: FranchiseCatalogItem[] = pData.map((p: any) => {
@@ -515,6 +528,66 @@ export default function FranchisePOSPage() {
     },
     enabled: true,
   });
+
+  const fetchCatalogPage = useCallback(async (pageArg: number, searchArg: string) => {
+    try {
+      const params: Record<string, any> = { page: pageArg, limit: CATALOG_PAGE_SIZE };
+      if (searchArg.trim()) params.search = searchArg.trim();
+      const resP: any = await api.get("/products", { params });
+      const pData = resP?.data?.data ?? resP?.data ?? [];
+      const pag = resP?.data?.pagination ?? resP?.pagination ?? resP?.meta;
+      if (pag) {
+        setTotalCatalogCount(Number(pag.total ?? pData.length ?? 0));
+        setTotalCatalogPages(Math.max(1, Number(pag.totalPages ?? Math.ceil((pag.total ?? pData.length ?? 1) / CATALOG_PAGE_SIZE))));
+      }
+      if (Array.isArray(pData)) {
+        const mappedCatalog: FranchiseCatalogItem[] = pData.map((p: any) => {
+          const catName =
+            typeof p.category === "object" && p.category !== null
+              ? p.category?.name || "General Supplies"
+              : typeof p.category === "string" && p.category
+              ? p.category
+              : "General Supplies";
+          const franchisePrice = Number(
+            p.costPrice && p.costPrice > 0
+              ? (p.costPrice * 1.15).toFixed(2)
+              : ((p.sellingPrice || 100) * 0.75).toFixed(2)
+          );
+          const unitStr =
+            typeof p.unit === "object" && p.unit !== null
+              ? p.unit?.name || "unit"
+              : typeof p.unit === "string" && p.unit
+              ? p.unit
+              : "unit";
+          return {
+            id: p.id,
+            name: p.name || "Franchise Supply Item",
+            sku: p.sku || "FR-ITEM",
+            barcode: p.barcode || "",
+            category: catName,
+            franchisePrice,
+            mrp: Number(p.sellingPrice || franchisePrice * 1.35),
+            stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 50),
+            unit: unitStr,
+          };
+        });
+        setCatalog(mappedCatalog);
+      }
+    } catch {
+      // keep existing catalog
+    }
+  }, []);
+
+  useEffect(() => {
+    setCatalogPage(1);
+  }, [searchFilter]);
+
+  useEffect(() => {
+    const tId = setTimeout(() => {
+      fetchCatalogPage(catalogPage, searchFilter);
+    }, 150);
+    return () => clearTimeout(tId);
+  }, [catalogPage, searchFilter, fetchCatalogPage]);
 
   const updateQty = (id: string, delta: number) => {
     setCart((prev) =>
@@ -809,6 +882,7 @@ export default function FranchisePOSPage() {
 
         {/* Action Controls & Shortcuts Guide */}
         <div className="flex items-center gap-2 flex-wrap">
+          <LanguageToggle />
           <button
             onClick={toggleFullscreen}
             title="Toggle Fullscreen (F)"
@@ -966,8 +1040,8 @@ export default function FranchisePOSPage() {
             </div>
           </div>
 
-          {/* Product Items List Grid */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+          {/* Product Items Card Grid */}
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 bg-slate-50/40">
             {filteredCatalog.length === 0 ? (
               <div className="py-20 text-center space-y-3">
                 <Package size={44} className="mx-auto text-slate-300" />
@@ -975,53 +1049,102 @@ export default function FranchisePOSPage() {
                 <p className="text-xs text-slate-400">Try adjusting your search query or category filter.</p>
               </div>
             ) : (
-              filteredCatalog.map((item) => (
-                <div
-                  key={item.id}
-                  className="group relative p-3 rounded-sm bg-white border border-slate-100 hover:border-slate-500/60 hover:shadow-lg hover:shadow-slate-500/10 transition-all duration-200 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-bold text-gray-600 text-xs sm:text-sm truncate group-hover:text-slate-700 transition">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                {filteredCatalog.map((item) => (
+                  <div
+                    key={item.id}
+                    className="group flex flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-2xs hover:border-slate-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 min-h-[154px]"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0 group-hover:bg-slate-700 group-hover:text-white transition-colors">
+                            <Package size={16} />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="block text-[10px] font-mono font-bold text-slate-500 truncate">
+                              {item.sku}
+                            </span>
+                            <span className="inline-block text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">
+                              {item.category}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 shrink-0">
+                          <BadgeCheck size={11} /> {item.stockQty}
+                        </span>
+                      </div>
+
+                      <p className="font-bold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-2 group-hover:text-slate-950">
                         {item.name}
                       </p>
-                      <span className="text-[10px] font-mono font-bold text-slate-800 bg-slate-50 border border-slate-200/80 px-1.5 py-0.2 rounded-sm shrink-0">
-                        {item.sku}
-                      </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                      <span>Category: <strong className="text-gray-600">{item.category}</strong></span>
-                      <span>·</span>
-                      <span>Retail MRP: <strong className="text-gray-600">{fmt(item.mrp)}</strong></span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1 font-semibold text-slate-700">
-                        <BadgeCheck size={12} /> In Stock: {item.stockQty} {item.unit}s
-                      </span>
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-end justify-between gap-2">
+                      <div>
+                        <span className="block text-[10px] text-slate-400">
+                          MRP: <strong className="text-slate-600">{fmt(item.mrp)}</strong>
+                        </span>
+                        <span className="block text-sm font-black text-slate-800 tabular-nums">
+                          {fmt(item.franchisePrice)}
+                        </span>
+                        <span className="block text-[9px] uppercase font-bold text-slate-400">
+                          HQ Supply Rate
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(item)}
+                        className="rounded-md bg-slate-700 hover:bg-slate-800 active:scale-95 text-white px-3 py-1.5 text-xs font-bold shadow-xs transition flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <Plus size={14} /> Add
+                      </button>
                     </div>
                   </div>
-
-                  {/* Pricing & Add Action Button */}
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right">
-                      <span className="block text-xs sm:text-sm font-black text-slate-600">
-                        {fmt(item.franchisePrice)}
-                      </span>
-                      <span className="block text-[9px] uppercase font-bold text-slate-400">
-                        HQ Supply Rate
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => addToCart(item)}
-                      className="rounded-sm bg-slate-600 hover:bg-slate-700 active:scale-95 text-white px-3.5 py-2 text-xs font-black shadow-md shadow-slate-600/20 transition flex items-center gap-1"
-                    >
-                      <Plus size={14} /> Add
-                    </button>
-                  </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
+
+          {totalCatalogPages > 1 && (
+            <div className="flex-none flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-3.5 py-2">
+              <span className="text-xs font-semibold text-slate-500">
+                Showing {filteredCatalog.length} of {totalCatalogCount || filteredCatalog.length} products (Page {catalogPage} of {totalCatalogPages})
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={catalogPage <= 1}
+                  onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
+                  className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Prev
+                </button>
+                {Array.from({ length: totalCatalogPages }, (_, i) => i + 1).map((pNum) => (
+                  <button
+                    key={pNum}
+                    type="button"
+                    onClick={() => setCatalogPage(pNum)}
+                    className={`w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                      catalogPage === pNum
+                        ? "bg-slate-700 text-white shadow-sm"
+                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {pNum}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={catalogPage >= totalCatalogPages}
+                  onClick={() => setCatalogPage((p) => Math.min(totalCatalogPages, p + 1))}
+                  className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* RIGHT 5 COLS: REQUISITION CART & ROYALTY BREAKDOWN */}
