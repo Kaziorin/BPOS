@@ -63,7 +63,7 @@ function VatComplianceContent() {
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
               <ShieldCheck size={14} />
-              <span>NBR VAT &amp; Double-Entry Tax Engine</span>
+              <span>VAT, Mushak 6.3 &amp; Double-Entry Engine</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
               Automated Mushak 6.3 Invoicing &amp; Double-Entry Tax Compliance
@@ -81,7 +81,7 @@ function VatComplianceContent() {
               onClick={() => openCheckoutModal({ mode: "trial" })}
               className="rounded-lg bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition-colors cursor-pointer inline-flex items-center gap-2"
             >
-              <span>Book NBR VAT Demo</span>
+              <span>Book VAT &amp; Mushak Demo</span>
               <ArrowRight size={16} />
             </button>
             <Link

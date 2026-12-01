@@ -111,7 +111,7 @@ function LandingContent() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 hover:bg-emerald-100 transition-colors"
                 >
                   <ShieldCheck size={12} />
-                  <span>NBR Mushak 6.3 Ready</span>
+                  <span>VAT &amp; Mushak 6.3 Ready</span>
                 </Link>
               </div>
 
@@ -192,11 +192,11 @@ function LandingContent() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* 2. AUTOMATIC NBR VAT & MUSHAK 6.3 COMPLIANCE ENGINE                 */}
+      {/* 2. AUTOMATIC VAT & MUSHAK 6.3 COMPLIANCE ENGINE                      */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
       <VatComplianceSection
         onGetStarted={() => openCheckoutModal({ mode: "trial" })}
-        ctaLabel="Explore NBR VAT Engine"
+        ctaLabel="Explore VAT & Mushak Engine"
         ctaHref="/vat-compliance"
       />
 

@@ -233,7 +233,7 @@ function IndustryDetailContent({ slug }: { slug?: string }) {
                 <p className="text-sm text-slate-300 leading-relaxed">
                   Every invoice processed inside {ind.name} automatically
                   updates warehouse stock balances, customer/supplier ledgers,
-                  NBR Mushak 6.3 VAT reports, and double-entry financial accounts.
+                  Mushak 6.3 VAT reports, and double-entry financial accounts.
                 </p>
                 <div className="space-y-3 pt-2">
                   <button

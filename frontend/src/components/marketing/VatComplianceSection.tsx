@@ -8,7 +8,7 @@ import { QUICK_VAT_CARDS } from "./marketing-data";
 
 export function VatComplianceSection({
   onGetStarted,
-  ctaLabel = "Explore NBR VAT Engine",
+  ctaLabel = "Explore VAT & Mushak Engine",
   ctaHref = "/vat-compliance",
 }: {
   onGetStarted?: () => void;
@@ -36,7 +36,7 @@ export function VatComplianceSection({
         <div className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
             <h2 className="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-white">
-              Stay compliant with NBR VAT &amp; Mushak 6.3 —{" "}
+              Stay compliant with VAT &amp; Mushak 6.3 —{" "}
               <span className="text-emerald-400">automatically.</span>
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">

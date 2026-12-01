@@ -37,7 +37,7 @@ export function PricingComparisonSection({
               Pricing designed for single stores to national chains
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Every plan includes cloud ERP access, automated NBR Mushak 6.3 VAT receipts,
+              Every plan includes cloud ERP access, automated Mushak 6.3 VAT receipts,
               IndexedDB offline counter billing, and 14-day guided trial onboarding.
             </p>
           </div>

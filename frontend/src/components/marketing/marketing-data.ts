@@ -328,18 +328,18 @@ export const INDUSTRY_SPECS: IndustrySpec[] = [
 
 export const HEADER_MENUS: HeaderMenuGroup[] = [
   {
-    id: "nbr",
-    label: "NBR & Tax",
+    id: "vat",
+    label: "VAT & Mushak",
     href: "/vat-compliance",
     items: [
-      { label: "NBR VAT & Mushak 6.3", desc: "Automated tax invoices & receipts", href: "/vat-compliance", icon: Receipt },
+      { label: "VAT & Mushak 6.3 Invoices", desc: "Automated tax invoices & receipts", href: "/vat-compliance", icon: Receipt },
       { label: "BIN / TIN & QR Verification", desc: "Merchant BIN & scannable QR codes", href: "/vat-compliance#qr-invoices", icon: QrCode },
       { label: "Mushak 6.1 & 6.2 Registers", desc: "Input purchase VAT & output sales books", href: "/vat-compliance#ledger-sync", icon: FileCheck2 },
       { label: "Double-Entry Tax Ledger", desc: "Real-time payable tax postings", href: "/features#accounting", icon: Calculator },
     ],
     sections: [
       {
-        heading: "NBR VAT ENGINE",
+        heading: "VAT & MUSHAK ENGINE",
         cols: 1,
         items: [
           { label: "Mushak 6.3 Tax Invoices", desc: "Compliant POS & thermal VAT slips", href: "/vat-compliance", icon: Receipt },
@@ -353,13 +353,13 @@ export const HEADER_MENUS: HeaderMenuGroup[] = [
         items: [
           { label: "Automated Tax Journals", desc: "Every sale posts balanced entries", href: "/features#accounting", icon: Calculator },
           { label: "Offline Queue Compliance", desc: "Zero-gap sequence during outages", href: "/vat-compliance#audit-trail", icon: WifiOff },
-          { label: "Tax & VAT FAQ", desc: "How branches stay audit-ready", href: "/resources#faq", icon: HelpCircle },
+          { label: "VAT & Tax FAQ", desc: "How branches stay audit-ready", href: "/resources#faq", icon: HelpCircle },
         ],
       },
     ],
     promo: {
-      badge: "NBR READY",
-      title: "Automatic Mushak 6.3 on every checkout",
+      badge: "MUSHAK 6.3 READY",
+      title: "Automatic Mushak 6.3 VAT on every checkout",
       description: "Configure store BIN once and print verified thermal VAT receipts without manual spreadsheets.",
       ctaLabel: "Book a Free Demo",
       footnote: "10 POS Counters • Double-Entry Ledger",
@@ -611,12 +611,12 @@ export const ERP_MODULE_SUITES: ErpModuleCategory[] = [
   },
   {
     id: "accounting",
-    label: "Finance, Tax & NBR VAT",
+    label: "Finance, Accounting & VAT",
     shortDesc: "Chart of accounts, balanced journals, expenses & Mushak 6.3",
     icon: Calculator,
     highlights: [
       { title: "Automated Double-Entry Journals", detail: "Every sale, COGS deduction, payment, and refund automatically posts balanced journal entries.", badge: "Real-Time" },
-      { title: "NBR VAT & Mushak 6.3", detail: "Configure store VAT percentages, track output tax liability, and embed BIN numbers on receipts.", badge: "Compliant" },
+      { title: "VAT & Mushak 6.3 Compliance", detail: "Configure store VAT percentages, track output tax liability, and embed BIN numbers on receipts.", badge: "Compliant" },
       { title: "Cash Register Shifts & Petty Cash", detail: "Track cashier drawer variances, petty expenses, and daily bank settlement summaries." },
       { title: "Financial Statements & Audit Logs", detail: "Generate trial balances, P&L summaries, and immutable user action security trails." },
     ],
@@ -664,7 +664,7 @@ export const LANDING_FAQS = [
     a: "Yes. Web counters cache catalog SKUs, customer records, and pricing in browser IndexedDB, while Flutter mobile POS maintains a local offline queue. Sales receipts print immediately and sync to the cloud once online.",
   },
   {
-    q: "How does NBR VAT & Mushak 6.3 compliance work on SalePay?",
+    q: "How does VAT & Mushak 6.3 compliance work on SalePay?",
     a: "You can configure your store BIN/TIN and itemized tax rates once in Settings. Every POS invoice automatically splits subtotal and VAT, prints compliant Mushak 6.3 tax breakdowns with verification QR data, and posts tax liability into accounting journals.",
   },
   {
