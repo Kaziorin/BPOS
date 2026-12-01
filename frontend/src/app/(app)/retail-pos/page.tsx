@@ -1590,20 +1590,12 @@ export default function PosPage() {
           <PosBrandLogo
             label="Retail POS"
             variant="blue"
-            subTextClassName="text-violet-700"
             size="sm"
+            showLabel={false}
           />
-          <div className="hidden xl:flex flex-col justify-center pl-2 ml-1 border-l border-slate-200 leading-tight">
-            <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 w-fit">
-              Premium
-            </span>
-            <p className="text-[10.5px] text-slate-500 font-medium mt-0.5 whitespace-nowrap">
-              T-01 &nbsp;•&nbsp; {tenantInfo?.branch?.name || "Main Branch"}
-            </p>
-          </div>
         </div>
 
-        {/* Center Search Bar with Focus Glow */}
+        {/* Center Search Bar */}
         <div className="flex-1 max-w-lg mx-4 h-9 flex items-center">
           <div className="relative w-full h-9 flex items-center">
             <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
@@ -1613,8 +1605,8 @@ export default function PosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={handleSearchKey}
-              placeholder="Search product or click 🎤 to speak..."
-              className="w-full h-9 pl-9 pr-16 bg-slate-50 border border-slate-200 rounded-full text-xs text-gray-600 placeholder-slate-400 focus:outline-none focus:ring-3 focus:ring-violet-400/25 focus:border-violet-400 focus:bg-white shadow-2xs focus:shadow-md transition-all duration-200"
+              placeholder="Search product or scan barcode..."
+              className="w-full h-9 pl-9 pr-16 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary focus:bg-white transition-all"
             />
             <div className="absolute right-2.5 flex items-center gap-1.5">
               <button
