@@ -28,7 +28,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
           </Link>
           <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
             {siteConfig.description}. Unified web counters, Kitchen KOT, Customer
-            Displays, Flutter Mobile POS apps, NBR VAT compliance, and real-time
+            Displays, Flutter Mobile POS apps, Mushak 6.3 VAT compliance, and real-time
             double-entry accounting.
           </p>
           <a
@@ -58,7 +58,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
             </li>
             <li>
               <Link href="/vat-compliance" className="hover:text-white transition-colors">
-                NBR VAT &amp; Mushak 6.3
+                VAT &amp; Mushak 6.3
               </Link>
             </li>
             <li>

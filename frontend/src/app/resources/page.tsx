@@ -26,7 +26,7 @@ const ONBOARDING_STEPS = [
     day: "Day 1",
     title: "Tenant Setup, Store BIN & Catalog Import",
     detail:
-      "Provision your business vertical (Retail, Restaurant, Pharmacy, Wholesale, Salon, Repair, etc.), configure NBR BIN/TIN VAT percentages, and bulk import existing SKU & customer lists via CSV.",
+      "Provision your business vertical (Retail, Restaurant, Pharmacy, Wholesale, Salon, Repair, etc.), configure store BIN/TIN VAT percentages, and bulk import existing SKU & customer lists via CSV.",
   },
   {
     day: "Day 2",
