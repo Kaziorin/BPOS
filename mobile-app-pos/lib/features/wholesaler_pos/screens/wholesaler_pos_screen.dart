@@ -37,10 +37,12 @@ class _WholesalerPOSScreenState extends State<WholesalerPOSScreen>
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<WholesalerProvider>().syncActiveCartWithBackend();
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final wp = context.read<WholesalerProvider>();
+      await wp.loadProducts(businessType: 'wholesaler');
+      await wp.loadCustomers(businessType: 'wholesaler');
+      await wp.syncActiveCartWithBackend(businessType: 'wholesaler');
     });
 
     // Realtime cross-device sync: poll backend every 4 seconds

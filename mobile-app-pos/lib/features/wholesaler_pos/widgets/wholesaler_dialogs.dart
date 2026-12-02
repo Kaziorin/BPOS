@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/widgets/smart_scanner_dialog.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 
@@ -1036,6 +1037,53 @@ class _ConfirmRow extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// BARCODE / QR SCANNER DIALOG
+// ─────────────────────────────────────────────────────────────────
+void showWholesalerBarcodeScanDialog(
+  BuildContext context,
+  WholesalerProvider provider,
+) {
+  final quickChips = <SmartScannerQuickChip>[
+    for (final p
+        in provider.allProducts
+            .where((w) => w.barcode.isNotEmpty || w.sku.isNotEmpty)
+            .take(3))
+      SmartScannerQuickChip(
+        icon: Icons.inventory_2_rounded,
+        color: WholesalerColors.primary,
+        code: p.barcode.isNotEmpty ? p.barcode : p.sku,
+        label: '${p.barcode.isNotEmpty ? p.barcode : p.sku} · ${p.name}',
+      ),
+    const SmartScannerQuickChip(
+      icon: Icons.local_offer_rounded,
+      color: Color(0xFF10B981),
+      code: 'SAVE10',
+      label: 'SAVE10',
+    ),
+  ];
+
+  showDialog(
+    context: context,
+    builder: (_) => ChangeNotifierProvider<WholesalerProvider>.value(
+      value: provider,
+      child: SmartScannerDialog(
+        accentColor: WholesalerColors.primary,
+        titleEn: 'Wholesale Barcode & QR Scanner',
+        titleBn: 'হোলসেল বারকোড ও QR স্ক্যানার',
+        subtitleEn: 'Scan item barcode, SKU, or wholesale promo QR',
+        subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট QR স্ক্যান করুন',
+        inputHintEn: 'Barcode / SKU / product name...',
+        inputHintBn: 'বারকোড / SKU / পণ্যের নাম লিখুন...',
+        quickChips: quickChips,
+        cartCountBuilder: (ctx) => ctx.watch<WholesalerProvider>().totalItems,
+        onScan: provider.processScannedCode,
+        onFallbackSearch: provider.setSearchQuery,
+      ),
+    ),
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────

@@ -10,17 +10,27 @@ class CategoryChips extends StatelessWidget {
 
   static IconData _iconForCategory(String name) {
     final lower = name.toLowerCase();
-    if (lower == 'all items' || lower == 'all') return Icons.grid_view_rounded;
-    if (lower.contains('fruit') || lower.contains('veg'))
+    if (lower == 'all items' || lower == 'all') {
+      return Icons.grid_view_rounded;
+    }
+    if (lower.contains('fruit') || lower.contains('veg')) {
       return Icons.eco_rounded;
-    if (lower.contains('grocery')) return Icons.shopping_bag_rounded;
-    if (lower.contains('beverage') || lower.contains('drink'))
+    }
+    if (lower.contains('grocery')) {
+      return Icons.shopping_bag_rounded;
+    }
+    if (lower.contains('beverage') || lower.contains('drink')) {
       return Icons.local_drink_rounded;
-    if (lower.contains('snack')) return Icons.cookie_rounded;
-    if (lower.contains('dairy') || lower.contains('milk'))
+    }
+    if (lower.contains('snack')) {
+      return Icons.cookie_rounded;
+    }
+    if (lower.contains('dairy') || lower.contains('milk')) {
       return Icons.water_drop_rounded;
-    if (lower.contains('household') || lower.contains('clean'))
+    }
+    if (lower.contains('household') || lower.contains('clean')) {
       return Icons.home_rounded;
+    }
     return Icons.category_rounded;
   }
 

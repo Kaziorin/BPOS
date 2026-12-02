@@ -70,42 +70,67 @@ class MedicineGrid extends StatelessWidget {
               final items = prov.filteredMedicines;
 
               if (items.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade400),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No medicines found matching filters',
-                        style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold),
+                return RefreshIndicator(
+                  onRefresh: () => prov.loadProducts(businessType: 'pharmacy'),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade400),
+                              const SizedBox(height: 8),
+                              Text(
+                                'No medicines found matching filters',
+                                style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  TextButton(
+                                    onPressed: () {
+                                      prov.setCategory('All');
+                                      prov.setFilterTag('All Medicines');
+                                      prov.setSearchQuery('');
+                                    },
+                                    child: const Text('Reset Filters'),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => prov.loadProducts(businessType: 'pharmacy'),
+                                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                                    label: const Text('Refresh'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () {
-                          prov.setCategory('All');
-                          prov.setFilterTag('All Medicines');
-                          prov.setSearchQuery('');
-                        },
-                        child: const Text('Reset All Filters'),
-                      ),
-                    ],
+                    ),
                   ),
                 );
               }
 
-              return GridView.builder(
-                padding: const EdgeInsets.only(bottom: 20),
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: isMobile ? 185 : 220,
-                  mainAxisExtent: isMobile ? 205 : 210,
-                  crossAxisSpacing: isMobile ? 8 : 12,
-                  mainAxisSpacing: isMobile ? 8 : 12,
+              return RefreshIndicator(
+                onRefresh: () => prov.loadProducts(businessType: 'pharmacy'),
+                child: GridView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 20),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: isMobile ? 185 : 220,
+                    mainAxisExtent: isMobile ? 205 : 210,
+                    crossAxisSpacing: isMobile ? 8 : 12,
+                    mainAxisSpacing: isMobile ? 8 : 12,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    return _MedicineCard(medicine: items[index]);
+                  },
                 ),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  return _MedicineCard(medicine: items[index]);
-                },
               );
             },
           ),

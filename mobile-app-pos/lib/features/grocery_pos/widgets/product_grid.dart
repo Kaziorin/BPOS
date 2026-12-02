@@ -75,23 +75,59 @@ class ProductGrid extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 0.72,
-            ),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              return _ProductCard(
-                product: products[index],
-                locale: locale,
-                isDark: isDark,
-                index: index,
-              );
-            },
+          child: RefreshIndicator(
+            color: GroceryColors.primary,
+            onRefresh: () => context.read<GroceryProvider>().loadProducts(businessType: 'grocery'),
+            child: products.isEmpty
+                ? LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.inventory_2_outlined, size: 44, color: GroceryColors.textSecondary(isDark)),
+                              const SizedBox(height: 8),
+                              Text(
+                                'No products found',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: GroceryColors.textSecondary(isDark),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextButton.icon(
+                                onPressed: () => context.read<GroceryProvider>().loadProducts(businessType: 'grocery'),
+                                icon: const Icon(Icons.refresh_rounded, size: 16),
+                                label: const Text('Refresh'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : GridView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.72,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      return _ProductCard(
+                        product: products[index],
+                        locale: locale,
+                        isDark: isDark,
+                        index: index,
+                      );
+                    },
+                  ),
           ),
         ),
       ],

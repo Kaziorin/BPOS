@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/theme/theme_extensions.dart';
+import '../../../../core/widgets/smart_scanner_dialog.dart';
 import '../../models/medicine_model.dart';
 import '../../models/pharmacy_cart_item.dart';
 import '../../providers/pharmacy_provider.dart';
@@ -767,193 +769,46 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 3. BARCODE SCANNER DIALOG
+// 3. BARCODE SCANNER DIALOG (Live Camera + USB/Bluetooth HID + API Lookup)
 // ─────────────────────────────────────────────────────────────
 void showPharmacyBarcodeScanDialog(
   BuildContext context,
   PharmacyProvider provider,
 ) {
-  final isDark = context.isDark;
-  final codeCtrl = TextEditingController();
-  MedicineModel? foundMed;
+  final quickChips = <SmartScannerQuickChip>[
+    for (final med
+        in provider.allMedicines
+            .where((m) => m.barcode.isNotEmpty || m.sku.isNotEmpty)
+            .take(4))
+      SmartScannerQuickChip(
+        icon: Icons.medication_rounded,
+        color: primaryTeal,
+        code: med.barcode.isNotEmpty ? med.barcode : med.sku,
+        label: '${med.barcode.isNotEmpty ? med.barcode : med.sku} · ${med.name}',
+      ),
+  ];
 
   showDialog(
     context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: isDark ? context.cardBg : Colors.white,
-        child: Container(
-          width: 420,
-          padding: const EdgeInsets.all(20),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.barcode_reader,
-                            color: primaryTeal,
-                            size: 22,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Barcode Scanner',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  height: 90,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(
-                        Icons.qr_code_scanner,
-                        color: Colors.white70,
-                        size: 40,
-                      ),
-                      Divider(
-                        color: Colors.red,
-                        thickness: 2,
-                        indent: 40,
-                        endIndent: 40,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: codeCtrl,
-                  autofocus: true,
-                  onChanged: (val) {
-                    setState(() {
-                      foundMed = provider.allMedicines
-                          .cast<MedicineModel?>()
-                          .firstWhere(
-                            (m) =>
-                                m?.barcode == val.trim() ||
-                                m?.name.toLowerCase().contains(
-                                      val.trim().toLowerCase(),
-                                    ) ==
-                                    true,
-                            orElse: () => null,
-                          );
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Enter/Scan Barcode (e.g. 89411002)...',
-                    isDense: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // Sample barcode suggestions
-                Wrap(
-                  spacing: 6,
-                  children: ['89411001', '89411002', '89411007', '89411013']
-                      .map(
-                        (code) => ActionChip(
-                          label: Text(
-                            code,
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                          onPressed: () {
-                            codeCtrl.text = code;
-                            setState(() {
-                              foundMed = provider.allMedicines.firstWhere(
-                                (m) => m.barcode == code,
-                              );
-                            });
-                          },
-                        ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 12),
-                if (foundMed != null)
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: primaryTeal.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: primaryTeal.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check_circle, color: primaryTeal),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                foundMed!.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                'Price: ৳${foundMed!.price.toStringAsFixed(2)} • Stock: ${foundMed!.stock}',
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryTeal,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: () {
-                            provider.addToCart(foundMed!);
-                            Navigator.pop(ctx);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Added "${foundMed!.name}" to cart!',
-                                ),
-                                duration: const Duration(seconds: 1),
-                              ),
-                            );
-                          },
-                          child: const Text('Add to Cart'),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+    builder: (_) => ChangeNotifierProvider<PharmacyProvider>.value(
+      value: provider,
+      child: SmartScannerDialog(
+        accentColor: primaryTeal,
+        titleEn: 'Medicine Barcode & QR Scanner',
+        titleBn: 'ঔষধের বারকোড ও QR স্ক্যানার',
+        subtitleEn: 'Scan medicine box barcode or promo QR code',
+        subtitleBn: 'ঔষধের বারকোড, SKU বা ডিসকাউন্ট QR স্ক্যান করুন',
+        inputHintEn: 'Scan barcode / SKU / medicine name...',
+        inputHintBn: 'বারকোড / SKU / ঔষধের নাম লিখুন...',
+        quickChips: quickChips,
+        cartCountBuilder: (ctx) => ctx.watch<PharmacyProvider>().totalItemCount,
+        onScan: provider.processScannedCode,
+        onFallbackSearch: (code) {
+          provider.setSearchQuery(code);
+          if (!provider.isMobileSearchOpen) {
+            provider.setMobileSearchOpen(true);
+          }
+        },
       ),
     ),
   );

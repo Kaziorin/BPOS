@@ -6,8 +6,9 @@ import '../../../core/models/sales_order_model.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/fullscreen_button.dart';
-import '../../../core/widgets/language_toggle.dart';
+import '../../profile/screens/profile_view.dart';
 import '../../restaurant_pos/screens/pos_screen.dart';
 import '../../pharmacy_pos/screens/pharmacy_pos_screen.dart';
 import '../../grocery_pos/screens/grocery_pos_screen.dart';
@@ -26,6 +27,7 @@ class BusinessSalesOrdersScreen extends StatefulWidget {
 }
 
 class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
+  int _navTabIndex = 0;
   String _selectedStatus = 'ALL';
   String _searchQuery = '';
   final TextEditingController _searchCtrl = TextEditingController();
@@ -281,8 +283,11 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
-      body: SafeArea(
-        child: LayoutBuilder(
+      body: IndexedStack(
+        index: _navTabIndex,
+        children: [
+          SafeArea(
+            child: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxHeight < 200 || constraints.maxWidth < 200) {
               return const SizedBox.shrink();
@@ -476,6 +481,19 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             );
           },
         ),
+          ),
+          ProfileView(
+            accentColor: bizTheme.primary,
+            onLaunchPos: () => _openPosScreen(context),
+          ),
+        ],
+      ),
+      bottomNavigationBar: AppBottomNav(
+        currentTab: _navTabIndex == 0 ? AppNavTab.home : AppNavTab.profile,
+        accentColor: bizTheme.primary,
+        onHomeTap: () => setState(() => _navTabIndex = 0),
+        onPosTap: () => _openPosScreen(context),
+        onProfileTap: () => setState(() => _navTabIndex = 1),
       ),
     );
   }
@@ -553,27 +571,6 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             const SizedBox(width: 10),
           ],
 
-          // Switch business if multi-business
-          if (user != null && user.isMultiBusiness) ...[
-            IconButton(
-              icon: Icon(
-                Icons.apps_rounded,
-                color: bizTheme.primary,
-                size: isMobile ? 20 : 22,
-              ),
-              tooltip: locale == 'bn'
-                  ? 'অন্য ব্যবসা নির্বাচন'
-                  : 'Switch Business',
-              padding: EdgeInsets.zero,
-              constraints: BoxConstraints(
-                minWidth: isMobile ? 32 : 40,
-                minHeight: isMobile ? 32 : 40,
-              ),
-              onPressed: () => appProvider.clearSelectedBusiness(),
-            ),
-            const SizedBox(width: 2),
-          ],
-
           // Brand Icon Badge
           Container(
             padding: EdgeInsets.all(isMobile ? 3 : 4),
@@ -608,7 +605,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                 Text(
                   locale == 'bn' ? bizTheme.titleBn : bizTheme.titleEn,
                   style: TextStyle(
-                    fontSize: isMobile ? 13.5 : 17,
+                    fontSize: isMobile ? 14.5 : 17,
                     fontWeight: FontWeight.w900,
                     color: textPrimary,
                   ),
@@ -619,7 +616,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       ? 'সেলস অর্ডার রেজিস্টার'
                       : 'Sales Orders Register',
                   style: TextStyle(
-                    fontSize: isMobile ? 10 : 11.5,
+                    fontSize: isMobile ? 10.5 : 11.5,
                     color: bizTheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
@@ -629,61 +626,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             ),
           ),
 
-          // ── PREMIUM POS REGISTER BUTTON ──
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => _openPosScreen(context),
-              borderRadius: BorderRadius.circular(9),
-              child: Ink(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [bizTheme.primary, bizTheme.dark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: bizTheme.primary.withValues(alpha: 0.35),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? 12 : 16,
-                  vertical: isMobile ? 7 : 9,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.point_of_sale_rounded,
-                      color: Colors.white,
-                      size: isMobile ? 15 : 17,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isMobile
-                          ? (locale == 'bn' ? 'পিওএস' : 'POS')
-                          : (locale == 'bn'
-                                ? 'পয়েন্ট অব সেল'
-                                : 'POS Register'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: isMobile ? 12 : 13,
-                        color: Colors.white,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
 
           // Fullscreen Button (desktop only)
           if (!isMobile) ...[
@@ -705,17 +648,13 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             const SizedBox(width: 6),
           ],
 
-          // ── LANGUAGE TOGGLE ──
-          const LanguageToggle(compact: true),
-          const SizedBox(width: 6),
-
           // ── THEME TOGGLE (IN SLEEK MATCHING CONTAINER) ──
           Container(
-            height: isMobile ? 32 : 36,
-            width: isMobile ? 32 : 36,
+            height: isMobile ? 34 : 36,
+            width: isMobile ? 34 : 36,
             decoration: BoxDecoration(
               color: cardBg,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(color: borderColor),
               boxShadow: [
                 BoxShadow(
@@ -729,7 +668,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               icon: Icon(
                 isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
                 color: isDark ? const Color(0xFFFBBF24) : textSecondary,
-                size: isMobile ? 17 : 19,
+                size: isMobile ? 18 : 19,
               ),
               padding: EdgeInsets.zero,
               onPressed: () => appProvider.toggleTheme(),
@@ -740,90 +679,248 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             ),
           ),
 
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
 
-          // ── USER PROFILE / MENU ──
-          Container(
-            height: isMobile ? 32 : 36,
-            width: isMobile ? 32 : 36,
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(color: borderColor),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: PopupMenuButton<String>(
-              icon: Icon(
-                Icons.account_circle_rounded,
-                color: textSecondary,
-                size: isMobile ? 19 : 21,
-              ),
-              color: cardBg,
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              onSelected: (val) {
-                if (val == 'logout') {
-                  appProvider.logout();
-                } else if (val == 'switch') {
-                  appProvider.clearSelectedBusiness();
-                }
-              },
-              itemBuilder: (ctx) => [
-                PopupMenuItem(
-                  enabled: false,
-                  child: Text(
-                    user?.name ?? 'User',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: textPrimary,
+          // ── NOTIFICATION BELL BUTTON ──
+          Builder(
+            builder: (ctx) {
+              final pendingAlerts = _orders
+                  .where(
+                    (o) =>
+                        o.status == 'PENDING' ||
+                        o.status == 'PICKING' ||
+                        o.status == 'STOCK_RESERVED' ||
+                        o.isToday,
+                  )
+                  .toList();
+              final hasUnread = pendingAlerts.isNotEmpty;
+              return Container(
+                height: isMobile ? 34 : 36,
+                width: isMobile ? 34 : 36,
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.2 : 0.03,
+                      ),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
                     ),
+                  ],
+                ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Center(
+                      child: IconButton(
+                        icon: Icon(
+                          hasUnread
+                              ? Icons.notifications_active_outlined
+                              : Icons.notifications_none_rounded,
+                          color: hasUnread ? bizTheme.primary : textSecondary,
+                          size: isMobile ? 19 : 20,
+                        ),
+                        padding: EdgeInsets.zero,
+                        tooltip: locale == 'bn'
+                            ? 'নোটিফিকেশন'
+                            : 'Notifications',
+                        onPressed: () => _showNotificationsSheet(
+                          context: context,
+                          locale: locale,
+                          isDark: isDark,
+                          cardBg: cardBg,
+                          borderColor: borderColor,
+                          textPrimary: textPrimary,
+                          textSecondary: textSecondary,
+                          bizTheme: bizTheme,
+                        ),
+                      ),
+                    ),
+                    if (hasUnread)
+                      Positioned(
+                        top: 5,
+                        right: 6,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF4444),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: cardBg, width: 1.4),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showNotificationsSheet({
+    required BuildContext context,
+    required String locale,
+    required bool isDark,
+    required Color cardBg,
+    required Color borderColor,
+    required Color textPrimary,
+    required Color textSecondary,
+    required _BusinessTheme bizTheme,
+  }) {
+    final recentAlerts = _orders.take(8).toList();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardBg,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: borderColor,
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                if (user != null && user.isMultiBusiness)
-                  PopupMenuItem(
-                    value: 'switch',
-                    child: Row(
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_rounded,
+                        color: bizTheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        locale == 'bn' ? 'নোটিফিকেশন' : 'Notifications',
+                        style: TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w900,
+                          color: textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _loadOrders();
+                    },
+                    child: Text(
+                      locale == 'bn' ? 'রিফ্রেশ' : 'Refresh',
+                      style: TextStyle(
+                        color: bizTheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Divider(color: borderColor, height: 18),
+              if (recentAlerts.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Center(
+                    child: Column(
                       children: [
-                        const Icon(Icons.swap_horiz_rounded, size: 18),
-                        const SizedBox(width: 10),
+                        Icon(
+                          Icons.notifications_off_outlined,
+                          size: 36,
+                          color: textSecondary.withValues(alpha: 0.6),
+                        ),
+                        const SizedBox(height: 8),
                         Text(
                           locale == 'bn'
-                              ? 'অন্য ব্যবসা নির্বাচন'
-                              : 'Switch Business',
+                              ? 'কোনো নতুন নোটিফিকেশন নেই'
+                              : 'No new notifications',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: textSecondary,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'logout',
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.logout_rounded,
-                        size: 18,
-                        color: Colors.red,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        locale == 'bn' ? 'লগআউট' : 'Logout',
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    ],
+                )
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 360),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: recentAlerts.length,
+                    separatorBuilder: (_, _) =>
+                        Divider(color: borderColor, height: 1),
+                    itemBuilder: (_, i) {
+                      final o = recentAlerts[i];
+                      final timeStr = DateFormat('hh:mm a').format(o.orderDate);
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        leading: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: bizTheme.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_rounded,
+                            color: bizTheme.primary,
+                            size: 18,
+                          ),
+                        ),
+                        title: Text(
+                          '${o.orderNo} · ${o.customerName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '${o.status} · $timeStr',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        trailing: Text(
+                          '৳${NumberUtils.toLocalized(o.total.toStringAsFixed(0), locale)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            color: bizTheme.primary,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

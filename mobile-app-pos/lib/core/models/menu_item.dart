@@ -7,6 +7,7 @@ class MenuItem {
   final String category;
   final String imageUrl;
   final String sku;
+  final String barcode;
   final bool isPopular;
   final bool isVeg;
   final List<ModifierGroup>? modifierGroups;
@@ -20,6 +21,7 @@ class MenuItem {
     required this.category,
     required this.imageUrl,
     this.sku = '',
+    this.barcode = '',
     this.isPopular = false,
     this.isVeg = false,
     this.modifierGroups,
@@ -47,7 +49,10 @@ class MenuItem {
     final priceVal = parseDouble(json['sellingPrice'] ?? json['price'] ?? 0);
     final nameStr = (json['name'] ?? 'Product $index').toString();
     final img = (json['imageUrl'] ?? '').toString();
-    final skuStr = (json['sku'] ?? '').toString();
+    final skuStr = (json['sku'] ?? '').toString().trim();
+    final barcodeStr = (json['barcode'] ?? json['ean'] ?? json['upc'] ?? '')
+        .toString()
+        .trim();
     final idStr = (json['id'] ?? '').toString();
 
     // Map modifiers/addons if available in restaurant attributes
@@ -79,6 +84,7 @@ class MenuItem {
       category: catName.toLowerCase().replaceAll(' ', '_'),
       imageUrl: img.isNotEmpty ? img : 'assets/images/burger.png',
       sku: skuStr,
+      barcode: barcodeStr,
       isPopular: (json['isFeatured'] == true ||
           (json['attributes'] is Map && json['attributes']['isFeatured'] == true)),
       modifierGroups: modGroups,

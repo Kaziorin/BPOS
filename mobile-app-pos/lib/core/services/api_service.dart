@@ -4,85 +4,102 @@ import 'package:http/http.dart' as http;
 import '../models/auth_user.dart';
 import '../models/sales_order_model.dart';
 
+class ApiHttpException implements Exception {
+  final int statusCode;
+  final String message;
+  final String? code;
+
+  const ApiHttpException({
+    required this.statusCode,
+    required this.message,
+    this.code,
+  });
+
+  bool get isMobileAccessBlocked =>
+      statusCode == 403 &&
+      (code == 'MOBILE_ACCESS_DENIED' || code == 'SUBSCRIPTION_INACTIVE');
+
+  @override
+  String toString() => message;
+}
+
 class ApiService {
   ApiService._();
   static final ApiService instance = ApiService._();
+
+  static const String clientAppHeader = 'mobile-pos';
 
   // For Chrome/Web and Desktop, localhost:4000 is standard.
   String _baseUrl = 'http://localhost:4000/api';
   String? _authToken;
   String? _tenantId;
+  bool _isSuperAdmin = false;
+
+  void Function(String reason, String? code)? onAccessBlocked;
 
   String get baseUrl => _baseUrl;
+  String? get tenantId => _tenantId;
+  String? get authToken => _authToken;
+  bool get isAuthenticated => (_authToken ?? '').isNotEmpty;
+  bool get isSuperAdmin => _isSuperAdmin;
 
   void setBaseUrl(String url) {
     _baseUrl = url.replaceAll(RegExp(r'/+$'), '');
   }
 
-  final Map<String, String> _tenantTokens = {};
-
-  void setAuth(String token, String? tenantId) {
+  void setAuth(String token, String? tenantId, {bool isSuperAdmin = false}) {
     _authToken = token;
     _tenantId = tenantId;
-    if (tenantId != null && tenantId.isNotEmpty) {
-      _tenantTokens[tenantId] = token;
-    }
+    _isSuperAdmin = isSuperAdmin;
   }
 
-  Future<String?> _getTokenForTenant(String? targetTenantId) async {
-    if (targetTenantId == null || targetTenantId.isEmpty) return _authToken;
-    if (_tenantTokens.containsKey(targetTenantId)) return _tenantTokens[targetTenantId];
-    if (targetTenantId == _tenantId && _authToken != null && _authToken!.isNotEmpty) {
-      return _authToken;
-    }
-
-    String? email;
-    if (targetTenantId == '4cc32c14-9fa6-4f42-8ad1-ab847af07e26') {
-      email = 'blueoceans@restaurant.com';
-    } else if (targetTenantId == '19f2452c-78dc-4309-9a41-6463c93ccaf7') {
-      email = 'bluroceansmirpur@retail.com';
-    } else if (targetTenantId == '016e517d-5e53-485a-8213-7369ca92cc9f') {
-      email = 'blueocean@grocery.com';
-    } else if (targetTenantId == 'b8c0b918-b2c6-4f75-b4ba-4a2c7caab607') {
-      email = 'blueocean@pharmacy.com';
-    } else if (targetTenantId == '0694f066-c130-4aa4-aae6-49db2ba55ea4') {
-      email = 'blueocean@wholesale.com';
-    }
-
-    if (email != null) {
-      try {
-        final uri = Uri.parse('$_baseUrl/auth/login');
-        final r = await http.post(
-          uri,
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'email': email, 'password': '123456'}),
-        );
-        if (r.statusCode == 200 || r.statusCode == 201) {
-          final d = jsonDecode(r.body);
-          final tok = d['token']?.toString() ?? d['access_token']?.toString();
-          if (tok != null && tok.isNotEmpty) {
-            _tenantTokens[targetTenantId] = tok;
-            return tok;
-          }
-        }
-      } catch (e) {
-        debugPrint('Token auto-fetch for tenant $targetTenantId: $e');
-      }
-    }
-
-    return _authToken;
+  void clearAuth() {
+    _authToken = null;
+    _tenantId = null;
+    _isSuperAdmin = false;
   }
 
-
-  // Known tenant IDs mapping for multi-business switching
+  // Known demo tenant IDs mapping used ONLY when logged in as platform Super Admin.
   static const Map<String, String> businessTenantIds = {
-    'restaurant': '4cc32c14-9fa6-4f42-8ad1-ab847af07e26', // Blue Oceans Restaurant
-    'pharmacy': 'b8c0b918-b2c6-4f75-b4ba-4a2c7caab607',   // Blue Oceans Pharmacy
-    'grocery': '016e517d-5e53-485a-8213-7369ca92cc9f',    // Blue Oceans Grocery
-    'wholesaler': '0694f066-c130-4aa4-aae6-49db2ba55ea4', // Blue Oceans Wholesale
-    'wholesale': '0694f066-c130-4aa4-aae6-49db2ba55ea4',  // Blue Oceans Wholesale
-    'retail': '19f2452c-78dc-4309-9a41-6463c93ccaf7',     // Blue Oceans Retail
+    'restaurant': '4cc32c14-9fa6-4f42-8ad1-ab847af07e26',
+    'pharmacy': 'b8c0b918-b2c6-4f75-b4ba-4a2c7caab607',
+    'grocery': '016e517d-5e53-485a-8213-7369ca92cc9f',
+    'wholesaler': '0694f066-c130-4aa4-aae6-49db2ba55ea4',
+    'wholesale': '0694f066-c130-4aa4-aae6-49db2ba55ea4',
+    'retail': '19f2452c-78dc-4309-9a41-6463c93ccaf7',
   };
+
+  /// Normal tenant users ALWAYS resolve strictly to their own [_tenantId].
+  /// Platform Super Admin can switch across vertical demo tenants.
+  String? resolveTenantId(String businessType) {
+    final cleanBiz = businessType.toLowerCase().trim();
+    if (_isSuperAdmin && businessTenantIds.containsKey(cleanBiz)) {
+      return businessTenantIds[cleanBiz];
+    }
+    return _tenantId;
+  }
+
+  void _checkBlockedResponse(http.Response resp) {
+    if (resp.statusCode != 403 || onAccessBlocked == null) return;
+    try {
+      final decoded = jsonDecode(resp.body);
+      if (decoded is Map) {
+        final msg =
+            (decoded['detail'] ??
+                    decoded['error'] ??
+                    decoded['message'] ??
+                    '')
+                .toString();
+        final code = decoded['code']?.toString();
+        if (code == 'MOBILE_ACCESS_DENIED' ||
+            code == 'SUBSCRIPTION_INACTIVE' ||
+            msg.toLowerCase().contains('subscription') ||
+            msg.toLowerCase().contains('mobile app access')) {
+          onAccessBlocked?.call(msg, code);
+        }
+      }
+    } catch (_) {}
+  }
 
   // ── AUTHENTICATION ────────────────────────────────────────────────────────
   Future<AuthUser> login({
@@ -96,28 +113,38 @@ class ApiService {
       final resp = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'email': cleanEmail, 'password': password}),
+            headers: const {
+              'Content-Type': 'application/json',
+              'X-Client-App': clientAppHeader,
+            },
+            body: jsonEncode({
+              'email': cleanEmail,
+              'password': password,
+              'client': 'mobile',
+            }),
           )
           .timeout(
             const Duration(seconds: 8),
-            onTimeout: () => throw Exception(
-              'সার্ভার সাড়া দিচ্ছে না (Connection Timeout)। ব্যাকএন্ড সার্ভিস চালু আছে কিনা যাচাই করুন।',
+            onTimeout: () => throw const ApiHttpException(
+              statusCode: 408,
+              message:
+                  'সার্ভার সাড়া দিচ্ছে না (Connection Timeout)। ব্যাকএন্ড সার্ভিস চালু আছে কিনা যাচাই করুন।',
             ),
           );
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final user = AuthUser.fromJson(data);
-        setAuth(user.token, user.tenantId);
+        setAuth(user.token, user.tenantId, isSuperAdmin: user.isSuperAdmin);
         return user;
       }
 
-      // Backend returned 401 or another error
       String errMsg = 'ভুল ইমেইল বা পাসওয়ার্ড। আবার চেষ্টা করুন।';
+      String? errCode;
       try {
         final errData = jsonDecode(resp.body);
         if (errData is Map) {
+          errCode = errData['code']?.toString();
           errMsg = errData['error']?.toString() ??
               errData['message']?.toString() ??
               errData['detail']?.toString() ??
@@ -125,16 +152,64 @@ class ApiService {
         }
       } catch (_) {}
 
-      throw Exception(errMsg);
+      throw ApiHttpException(
+        statusCode: resp.statusCode,
+        message: errMsg,
+        code: errCode,
+      );
     } on http.ClientException catch (e) {
       debugPrint('ClientException during login: $e');
-      throw Exception(
-        'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি (http://localhost:4000)। দয়া করে ব্যাকএন্ড চালু রাখুন।',
+      throw const ApiHttpException(
+        statusCode: 0,
+        message:
+            'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি (http://localhost:4000)। দয়া করে ব্যাকএন্ড চালু রাখুন।',
       );
     }
   }
 
-  // ── SALES ORDERS (http://localhost:3000/sales/orders API) ─────────────────
+  /// Re-validates the active session against `/auth/me` and fetches the latest
+  /// tenant subscription & mobile entitlement flags.
+  Future<AuthUser> fetchMe() async {
+    if ((_authToken ?? '').isEmpty) {
+      throw const ApiHttpException(
+        statusCode: 401,
+        message: 'Not authenticated',
+      );
+    }
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-Client-App': clientAppHeader,
+      'Authorization': 'Bearer $_authToken',
+    };
+    if (_tenantId != null && _tenantId!.isNotEmpty) {
+      headers['X-Tenant-ID'] = _tenantId!;
+    }
+    final uri = Uri.parse('$_baseUrl/auth/me');
+    final resp = await http
+        .get(uri, headers: headers)
+        .timeout(const Duration(seconds: 8));
+    if (resp.statusCode == 200) {
+      final decoded = jsonDecode(resp.body);
+      final payload = (decoded is Map && decoded['data'] is Map)
+          ? Map<String, dynamic>.from(decoded['data'] as Map)
+          : Map<String, dynamic>.from(decoded as Map);
+      final user = AuthUser.fromJson(payload, token: _authToken);
+      setAuth(user.token, user.tenantId, isSuperAdmin: user.isSuperAdmin);
+      return user;
+    }
+    String msg = 'Session expired';
+    try {
+      final err = jsonDecode(resp.body);
+      if (err is Map) {
+        msg = (err['detail'] ?? err['error'] ?? err['message'] ?? msg)
+            .toString();
+      }
+    } catch (_) {}
+    throw ApiHttpException(statusCode: resp.statusCode, message: msg);
+  }
+
+  // ── SALES ORDERS ──────────────────────────────────────────────────────────
   Future<List<SalesOrder>> fetchSalesOrders({
     required String businessType,
     String search = '',
@@ -143,6 +218,7 @@ class ApiService {
     int page = 1,
     int limit = 50,
   }) async {
+    if (!isAuthenticated) return [];
     final cleanBiz = businessType.toLowerCase().trim();
     final queryParams = <String, String>{
       'page': page.toString(),
@@ -152,29 +228,12 @@ class ApiService {
     if (status.trim().isNotEmpty && status != 'ALL') queryParams['status'] = status.trim();
     if (source.trim().isNotEmpty && source != 'ALL') queryParams['source'] = source.trim();
 
-    // Map tenant ID for the target business type
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    final reqHeaders = await _authHeaders(cleanBiz);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/sales/orders').replace(queryParameters: queryParams);
       final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(resp);
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
@@ -200,45 +259,24 @@ class ApiService {
     return [];
   }
 
-  // ── PRODUCTS (http://localhost:3000 POS catalog) ──────────────────────────
-  Future<List<Map<String, dynamic>>> fetchProducts({
+  // ── PRODUCTS (System POS catalog per tenant) ──────────────────────────────
+  Future<({bool ok, List<Map<String, dynamic>> items})> fetchProductsResult({
     required String businessType,
-    int limit = 100,
+    int limit = 200,
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
+    if (!isAuthenticated) {
+      return (ok: false, items: const <Map<String, dynamic>>[]);
     }
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-
-    final token = await _getTokenForTenant(tenantIdToSend);
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/products?limit=$limit');
       final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(resp);
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        List list = [];
-        if (data is Map && data['data'] is List) {
-          list = data['data'] as List;
-        } else if (data is List) {
-          list = data;
-        }
-
-        return list.map((e) => e as Map<String, dynamic>).toList();
+        return (ok: true, items: _extractList(data));
       } else {
         debugPrint('Failed to load products: status ${resp.statusCode}, body: ${resp.body}');
       }
@@ -246,49 +284,77 @@ class ApiService {
       debugPrint('Error fetching products from backend: $e');
     }
 
-    return [];
+    return (ok: false, items: const <Map<String, dynamic>>[]);
   }
 
-  // ── CUSTOMERS (http://localhost:3000 customer management API) ─────────────
+  Future<List<Map<String, dynamic>>> fetchProducts({
+    required String businessType,
+    int limit = 200,
+  }) async {
+    final res = await fetchProductsResult(businessType: businessType, limit: limit);
+    return res.items;
+  }
+
+  // ── LIVE BARCODE / SKU / QR PRODUCT LOOKUP ───────────────────────────────
+  Future<Map<String, dynamic>?> lookupProductByCode({
+    required String code,
+    String businessType = 'restaurant',
+  }) async {
+    final cleanCode = code.trim();
+    if (cleanCode.isEmpty || !isAuthenticated) return null;
+
+    final reqHeaders = await _authHeaders(businessType);
+
+    try {
+      final encoded = Uri.encodeQueryComponent(cleanCode);
+      final uri = Uri.parse('$_baseUrl/v1/products?search=$encoded&limit=15');
+      final resp = await http
+          .get(uri, headers: reqHeaders)
+          .timeout(const Duration(seconds: 6));
+      _checkBlockedResponse(resp);
+
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body);
+        final list = _extractList(data);
+        final norm = cleanCode.toLowerCase();
+        for (final map in list) {
+          final barcode = (map['barcode'] ?? map['ean'] ?? map['upc'] ?? '')
+              .toString()
+              .trim()
+              .toLowerCase();
+          final sku = (map['sku'] ?? '').toString().trim().toLowerCase();
+          final id = (map['id'] ?? '').toString().trim().toLowerCase();
+          if (barcode == norm || sku == norm || id == norm) {
+            return map;
+          }
+        }
+        if (list.length == 1) {
+          return list.first;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error looking up product by barcode/SKU: $e');
+    }
+    return null;
+  }
+
+  // ── CUSTOMERS ─────────────────────────────────────────────────────────────
   Future<List<Map<String, dynamic>>> fetchCustomers({
     required String businessType,
     String search = '',
     int limit = 50,
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    if (!isAuthenticated) return [];
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
-      final q = search.trim();
+      final q = Uri.encodeQueryComponent(search.trim());
       final uri = Uri.parse('$_baseUrl/v1/customers?limit=$limit${q.isNotEmpty ? '&search=$q' : ''}');
       final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(resp);
 
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        List list = [];
-        if (data is Map && data['data'] is List) {
-          list = data['data'] as List;
-        } else if (data is List) {
-          list = data;
-        }
-        return list.map((e) => e as Map<String, dynamic>).toList();
+        return _extractList(jsonDecode(resp.body));
       }
     } catch (e) {
       debugPrint('Error fetching customers from backend: $e');
@@ -298,46 +364,37 @@ class ApiService {
 
   // ── TAX RATES ─────────────────────────────────────────────────────────────
   Future<double> fetchDefaultTaxRate({required String businessType}) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    if (!isAuthenticated) return 0.15;
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/tax/rates');
       final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 10));
+      _checkBlockedResponse(resp);
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        final list = (data is Map && data['data'] is List) ? (data['data'] as List) : (data is List ? data : []);
-        final activeRates = list.where((r) => r is Map && (r['status'] == 'ACTIVE' || r['isActive'] == 1 || r['isActive'] == true || r['status'] == null)).toList();
+        final list = _extractList(jsonDecode(resp.body));
+        final activeRates = list
+            .where((r) =>
+                r['status'] == 'ACTIVE' ||
+                r['isActive'] == 1 ||
+                r['isActive'] == true ||
+                r['status'] == null)
+            .toList();
         final defaultRate = activeRates.firstWhere(
           (r) => r['isDefault'] == 1 || r['isDefault'] == true,
-          orElse: () => activeRates.isNotEmpty ? activeRates.first : null,
+          orElse: () => activeRates.isNotEmpty ? activeRates.first : <String, dynamic>{},
         );
-        if (defaultRate != null && defaultRate['rate'] != null) {
+        if (defaultRate['rate'] != null) {
           final rateVal = (defaultRate['rate'] as num?)?.toDouble() ??
               double.tryParse(defaultRate['rate'].toString()) ??
               15.0;
-          return rateVal / 100.0; // returns 0.15 for 15%
+          return rateVal / 100.0;
         }
       }
     } catch (e) {
       debugPrint('Error fetching tax rate for $businessType: $e');
     }
-    return 0.15; // default fallback 15% system standard
+    return 0.15;
   }
 
   // ── RESTAURANT KOT (Kitchen Order Ticket) ──────────────────────────────────
@@ -347,23 +404,8 @@ class ApiService {
     String? orderType,
     String? notes,
   }) async {
-    const businessType = 'restaurant';
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(businessType)) {
-      tenantIdToSend = businessTenantIds[businessType];
-    }
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    if (!isAuthenticated) return null;
+    final reqHeaders = await _authHeaders('restaurant');
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/restaurant/kot');
@@ -375,6 +417,7 @@ class ApiService {
         'items': items,
       };
       final resp = await http.post(uri, headers: reqHeaders, body: jsonEncode(body)).timeout(const Duration(seconds: 10));
+      _checkBlockedResponse(resp);
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         return jsonDecode(resp.body) as Map<String, dynamic>;
       }
@@ -388,25 +431,7 @@ class ApiService {
     required String businessType,
     required Map<String, dynamic> payload,
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/customers');
@@ -415,6 +440,7 @@ class ApiService {
         headers: reqHeaders,
         body: jsonEncode(payload),
       ).timeout(const Duration(seconds: 10));
+      _checkBlockedResponse(resp);
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         final data = jsonDecode(resp.body);
@@ -448,25 +474,7 @@ class ApiService {
     required Map<String, dynamic> payload,
     required String businessType,
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/pos/confirm');
@@ -477,6 +485,7 @@ class ApiService {
             body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 10));
+      _checkBlockedResponse(resp);
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         final resData = jsonDecode(resp.body);
@@ -504,24 +513,13 @@ class ApiService {
     required String businessType,
     String channel = 'wholesale',
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{'Accept': 'application/json'};
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    if (!isAuthenticated) return null;
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/pos/live-cart');
       final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 5));
+      _checkBlockedResponse(resp);
       if (resp.statusCode == 200) {
         final resData = jsonDecode(resp.body);
         if (resData is Map && resData['data'] is Map) {
@@ -538,53 +536,35 @@ class ApiService {
     required String businessType,
     required Map<String, dynamic> payload,
   }) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-    final token = await _getTokenForTenant(tenantIdToSend);
-
-    final reqHeaders = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
-      reqHeaders['X-Tenant-ID'] = tenantIdToSend;
-    }
-    if (token != null && token.isNotEmpty) {
-      reqHeaders['Authorization'] = 'Bearer $token';
-    }
+    if (!isAuthenticated) return;
+    final reqHeaders = await _authHeaders(businessType);
 
     try {
       final uri = Uri.parse('$_baseUrl/v1/pos/live-cart');
-      await http.post(
+      final resp = await http.post(
         uri,
         headers: reqHeaders,
         body: jsonEncode(payload),
       ).timeout(const Duration(seconds: 5));
+      _checkBlockedResponse(resp);
     } catch (e) {
       debugPrint('Error saving active cart to backend: $e');
     }
   }
 
   Future<Map<String, String>> _authHeaders(String businessType) async {
-    final cleanBiz = businessType.toLowerCase().trim();
-    String? tenantIdToSend = _tenantId;
-    if (businessTenantIds.containsKey(cleanBiz)) {
-      tenantIdToSend = businessTenantIds[cleanBiz];
-    }
-    final token = await _getTokenForTenant(tenantIdToSend);
+    final tenantIdToSend = resolveTenantId(businessType);
 
     final headers = <String, String>{
       'Content-Type': 'application/json',
       'Accept': 'application/json',
+      'X-Client-App': clientAppHeader,
     };
     if (tenantIdToSend != null && tenantIdToSend.isNotEmpty) {
       headers['X-Tenant-ID'] = tenantIdToSend;
     }
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
+    if (_authToken != null && _authToken!.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $_authToken';
     }
     return headers;
   }

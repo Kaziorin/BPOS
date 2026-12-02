@@ -106,8 +106,10 @@ def expand_addon_codes(selected_addons: Iterable[str] | None) -> set[str]:
         if "ecommerce" in a or "website" in a:
             expanded.add("ecommerce")
             expanded.add("website_builder")
-        if any(k in a for k in ("pharmacy", "prescription", "rx")):
+        if "pharmacy" in a or "prescription" in a or "rx" in a:
             expanded.add("pharmacy")
+        if "mobile" in a:
+            expanded.add("mobile_pos")
         if any(k in a for k in ("loyalty", "cashback")):
             expanded.add("loyalty")
         if "hardware" in a or "barcode" in a:
@@ -356,6 +358,46 @@ async def get_tenant_subscription_payload(
     }
 
 
+def is_super_admin_user(role_name: str = "", email: str = "") -> bool:
+    """Return True if user is a platform Super Admin."""
+    email_l = (email or "").strip().lower()
+    role_l = (role_name or "").strip().lower()
+    return email_l == "admin@gmail.com" or role_l in (
+        "super admin",
+        "superadmin",
+        "system admin",
+        "super administrator",
+    )
+
+
+def evaluate_mobile_app_access(
+    sub_payload: dict,
+    role_name: str = "",
+    email: str = "",
+) -> tuple[bool, str | None, str]:
+    """Check whether a tenant/user may access the Mobile POS application."""
+    if is_super_admin_user(role_name, email):
+        return True, None, ""
+
+    status_upper = str((sub_payload or {}).get("status") or "").strip().upper()
+    if (sub_payload or {}).get("isExpired") or status_upper not in ("ACTIVE", "TRIAL", "TRIALING"):
+        return (
+            False,
+            "SUBSCRIPTION_INACTIVE",
+            "Your subscription is inactive or expired. Please renew or activate your subscription.",
+        )
+
+    enabled = {str(m).strip().lower() for m in ((sub_payload or {}).get("enabledModules") or [])}
+    if not (enabled & {"mobile_pos", "mobile_app", "mobile"}):
+        return (
+            False,
+            "MOBILE_ACCESS_DENIED",
+            "Your subscription plan does not include Mobile App access. Enable the Mobile POS add-on from Subscription & Add-ons on Web.",
+        )
+
+    return True, None, ""
+
+
 def require_modules(*required_codes: str):
     """FastAPI dependency enforcing active subscription + at least one required module."""
     req_set = {c.strip().lower() for c in required_codes if c and c.strip()}
@@ -364,14 +406,7 @@ def require_modules(*required_codes: str):
         user: AuthUser = Depends(require_auth),
         db: AsyncSession = Depends(get_db),
     ) -> AuthUser:
-        email = (user.email or "").strip().lower()
-        role_lower = (user.roleName or user.role or "").strip().lower()
-        if email == "admin@gmail.com" or role_lower in (
-            "super admin",
-            "superadmin",
-            "system admin",
-            "super administrator",
-        ):
+        if is_super_admin_user(user.roleName or user.role or "", user.email or ""):
             return user
 
         sub = await get_tenant_subscription_payload(db, user.tenantId, user.businessType or "RETAIL")

@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/language_toggle.dart';
+import '../../profile/screens/profile_view.dart';
 
-class BusinessSelectionScreen extends StatelessWidget {
+class BusinessSelectionScreen extends StatefulWidget {
   const BusinessSelectionScreen({super.key});
+
+  @override
+  State<BusinessSelectionScreen> createState() =>
+      _BusinessSelectionScreenState();
+}
+
+class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
+  int _tabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +104,11 @@ class BusinessSelectionScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: bgColor,
-      body: Column(
+      body: IndexedStack(
+        index: _tabIndex,
         children: [
+          Column(
+            children: [
           // ── SALEPAY OCEAN WAVE HEADER ──
           Container(
             width: double.infinity,
@@ -532,7 +545,20 @@ class BusinessSelectionScreen extends StatelessWidget {
               ),
             ),
           ),
+            ],
+          ),
+          ProfileView(
+            accentColor: oceanPrimary,
+            onLaunchPos: () => openPosTerminal(context, appProvider.activeBusiness),
+          ),
         ],
+      ),
+      bottomNavigationBar: AppBottomNav(
+        currentTab: _tabIndex == 0 ? AppNavTab.home : AppNavTab.profile,
+        accentColor: oceanPrimary,
+        onHomeTap: () => setState(() => _tabIndex = 0),
+        onPosTap: () => openPosTerminal(context, appProvider.activeBusiness),
+        onProfileTap: () => setState(() => _tabIndex = 1),
       ),
     );
   }

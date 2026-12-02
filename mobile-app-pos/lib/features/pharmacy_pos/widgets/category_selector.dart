@@ -10,32 +10,42 @@ class CategorySelector extends StatelessWidget {
 
   static Map<String, dynamic> _metaForCategory(String name) {
     final lower = name.toLowerCase();
-    if (lower == 'all')
+    if (lower == 'all') {
       return {'icon': Icons.grid_view_rounded, 'color': primaryTeal};
-    if (lower.contains('antibiotic'))
+    }
+    if (lower.contains('antibiotic')) {
       return {'icon': Icons.link_rounded, 'color': Colors.deepPurple};
-    if (lower.contains('pain'))
+    }
+    if (lower.contains('pain')) {
       return {'icon': Icons.water_drop_rounded, 'color': Colors.orange};
-    if (lower.contains('vitamin') || lower.contains('supplement'))
+    }
+    if (lower.contains('vitamin') || lower.contains('supplement')) {
       return {'icon': Icons.eco_rounded, 'color': Colors.green};
-    if (lower.contains('skin'))
+    }
+    if (lower.contains('skin')) {
       return {
         'icon': Icons.face_retouching_natural_rounded,
         'color': Colors.pink,
       };
-    if (lower.contains('diabet'))
+    }
+    if (lower.contains('diabet')) {
       return {'icon': Icons.opacity_rounded, 'color': Colors.blue};
-    if (lower.contains('cardio'))
+    }
+    if (lower.contains('cardio')) {
       return {'icon': Icons.favorite_rounded, 'color': Colors.red};
-    if (lower.contains('gastro'))
+    }
+    if (lower.contains('gastro')) {
       return {
         'icon': Icons.restaurant_menu_rounded,
         'color': Colors.deepOrange,
       };
-    if (lower.contains('respir'))
+    }
+    if (lower.contains('respir')) {
       return {'icon': Icons.air_rounded, 'color': Colors.indigo};
-    if (lower.contains('eye') || lower.contains('ear'))
+    }
+    if (lower.contains('eye') || lower.contains('ear')) {
       return {'icon': Icons.visibility_rounded, 'color': Colors.blueGrey};
+    }
     return {'icon': Icons.category_rounded, 'color': primaryTeal};
   }
 

@@ -439,12 +439,26 @@ class _RetailHeaderState extends State<RetailHeader> {
                               ),
                             ),
                           ),
-                          Icon(
-                            Icons.crop_free_rounded,
-                            size: 18,
-                            color: isDark
-                                ? Colors.grey.shade400
-                                : Colors.grey.shade400,
+                          Tooltip(
+                            message: 'QR / Barcode Scanner',
+                            child: InkWell(
+                              onTap: () => showRetailBarcodeScanDialog(
+                                context,
+                                retailProvider,
+                                searchController: widget.searchController,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                              child: Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.qr_code_scanner_rounded,
+                                  size: 18,
+                                  color: isDark
+                                      ? const Color(0xFFA78BFA)
+                                      : const Color(0xFF7C3AED),
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -453,193 +467,259 @@ class _RetailHeaderState extends State<RetailHeader> {
                   const SizedBox(width: 12),
                 ],
 
-                // 5. Mobile Action Buttons (Search Toggle, Notification, 3-Dots)
+                // 5. Mobile Action Buttons (Search Toggle, Scanner, Notification, History, Lang, 3-Dots)
                 if (isMobile) ...[
-                  const Spacer(),
-
-                  // Search Toggle Button
-                  Tooltip(
-                    message: _isSearchOpen ? 'Close Search' : 'Search Products',
-                    child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          _isSearchOpen = !_isSearchOpen;
-                          if (!_isSearchOpen) {
-                            widget.searchController.clear();
-                            retailProvider.setSearchQuery('');
-                          }
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(4),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: _isSearchOpen
-                              ? const Color(0xFF8B5CF6)
-                              : (isDark
-                                    ? const Color(0xFF2A2A2A)
-                                    : Colors.white),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: _isSearchOpen
-                                ? const Color(0xFF8B5CF6)
-                                : (isDark
-                                      ? const Color(0xFF3A3A3A)
-                                      : Colors.grey.shade300),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          _isSearchOpen
-                              ? Icons.close_rounded
-                              : Icons.search_rounded,
-                          size: 20,
-                          color: _isSearchOpen
-                              ? Colors.white
-                              : (isDark
-                                    ? Colors.white
-                                    : const Color(0xFF475569)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Notification Button
-                  Tooltip(
-                    message: 'Notifications',
-                    child: InkWell(
-                      onTap: () => _showNotificationsDialog(context, isDark),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF2A2A2A)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF3A3A3A)
-                                : Colors.grey.shade300,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Stack(
-                          alignment: Alignment.center,
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.notifications_outlined,
-                              size: 20,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
+                            // Search Toggle Button
+                            Tooltip(
+                              message: _isSearchOpen
+                                  ? 'Close Search'
+                                  : 'Search Products',
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    _isSearchOpen = !_isSearchOpen;
+                                    if (!_isSearchOpen) {
+                                      widget.searchController.clear();
+                                      retailProvider.setSearchQuery('');
+                                    }
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(4),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: _isSearchOpen
+                                        ? const Color(0xFF8B5CF6)
+                                        : (isDark
+                                              ? const Color(0xFF2A2A2A)
+                                              : Colors.white),
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: _isSearchOpen
+                                          ? const Color(0xFF8B5CF6)
+                                          : (isDark
+                                                ? const Color(0xFF3A3A3A)
+                                                : Colors.grey.shade300),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.03,
+                                        ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    _isSearchOpen
+                                        ? Icons.close_rounded
+                                        : Icons.search_rounded,
+                                    size: 20,
+                                    color: _isSearchOpen
+                                        ? Colors.white
+                                        : (isDark
+                                              ? Colors.white
+                                              : const Color(0xFF475569)),
+                                  ),
+                                ),
+                              ),
                             ),
-                            Positioned(
-                              top: 7,
-                              right: 7,
-                              child: Container(
-                                width: 7,
-                                height: 7,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFEF4444),
-                                  shape: BoxShape.circle,
+                            const SizedBox(width: 6),
+
+                            // Barcode / QR Scanner Button
+                            Tooltip(
+                              message: 'QR / Barcode Scanner',
+                              child: InkWell(
+                                onTap: () => showRetailBarcodeScanDialog(
+                                  context,
+                                  retailProvider,
+                                  searchController: widget.searchController,
+                                ),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF2A2A2A)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? const Color(0xFF3A3A3A)
+                                          : Colors.grey.shade300,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.03,
+                                        ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.qr_code_scanner_rounded,
+                                    size: 20,
+                                    color: isDark
+                                        ? const Color(0xFFA78BFA)
+                                        : const Color(0xFF7C3AED),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+
+                            // Notification Button
+                            Tooltip(
+                              message: 'Notifications',
+                              child: InkWell(
+                                onTap: () =>
+                                    _showNotificationsDialog(context, isDark),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF2A2A2A)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? const Color(0xFF3A3A3A)
+                                          : Colors.grey.shade300,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.03,
+                                        ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.notifications_outlined,
+                                        size: 20,
+                                        color: isDark
+                                            ? Colors.white
+                                            : const Color(0xFF475569),
+                                      ),
+                                      Positioned(
+                                        top: 7,
+                                        right: 7,
+                                        child: Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFFEF4444),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+
+                            // Mobile Sales History Button
+                            Tooltip(
+                              message: 'Sales History (Live Orders)',
+                              child: InkWell(
+                                onTap: () => showLiveSalesHistoryDialog(
+                                  context,
+                                  businessType: 'retail',
+                                ),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF2A2A2A)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? const Color(0xFF3A3A3A)
+                                          : Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.receipt_long_rounded,
+                                    size: 20,
+                                    color: isDark
+                                        ? const Color(0xFFA78BFA)
+                                        : const Color(0xFF7C3AED),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+
+                            // 3-Dot More Menu Button
+                            Tooltip(
+                              message: 'More Options & POS Tools',
+                              child: InkWell(
+                                onTap: () => showRetailMobileOptionsSheet(
+                                  context,
+                                  retailProvider,
+                                  isDark,
+                                ),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0xFF2A2A2A)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(4),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? const Color(0xFF3A3A3A)
+                                          : Colors.grey.shade300,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.03,
+                                        ),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.more_vert_rounded,
+                                    size: 20,
+                                    color: isDark
+                                        ? Colors.white
+                                        : const Color(0xFF475569),
+                                  ),
                                 ),
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Mobile Sales History Button
-                  Tooltip(
-                    message: 'Sales History (Live Orders)',
-                    child: InkWell(
-                      onTap: () => showLiveSalesHistoryDialog(
-                        context,
-                        businessType: 'retail',
-                      ),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF2A2A2A)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF3A3A3A)
-                                : Colors.grey.shade300,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.receipt_long_rounded,
-                          size: 20,
-                          color: isDark
-                              ? const Color(0xFFA78BFA)
-                              : const Color(0xFF7C3AED),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const LanguageToggle(compact: true),
-                  const SizedBox(width: 6),
-
-                  // 3-Dot More Menu Button
-                  Tooltip(
-                    message: 'More Options & POS Tools',
-                    child: InkWell(
-                      onTap: () => showRetailMobileOptionsSheet(
-                        context,
-                        retailProvider,
-                        isDark,
-                      ),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF2A2A2A)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: isDark
-                                ? const Color(0xFF3A3A3A)
-                                : Colors.grey.shade300,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.more_vert_rounded,
-                          size: 20,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF475569),
                         ),
                       ),
                     ),
@@ -1041,12 +1121,20 @@ class _RetailHeaderState extends State<RetailHeader> {
                         ),
                       )
                     else
-                      Icon(
-                        Icons.crop_free_rounded,
-                        size: 18,
-                        color: isDark
-                            ? Colors.grey.shade400
-                            : Colors.grey.shade400,
+                      InkWell(
+                        onTap: () => showRetailBarcodeScanDialog(
+                          context,
+                          retailProvider,
+                          searchController: widget.searchController,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                        child: Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 18,
+                          color: isDark
+                              ? const Color(0xFFA78BFA)
+                              : const Color(0xFF7C3AED),
+                        ),
                       ),
                   ],
                 ),

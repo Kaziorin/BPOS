@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
-import '../providers/wholesaler_provider.dart';
-import '../theme/wholesaler_colors.dart';
+import '../../../core/utils/fullscreen_helper.dart' as fs;
 import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
+import '../../../core/widgets/live_sales_history_dialog.dart';
+import '../providers/wholesaler_provider.dart';
+import '../theme/wholesaler_colors.dart';
 import 'wholesaler_dialogs.dart';
 import 'wholesaler_footer_bar.dart';
 
@@ -121,6 +124,14 @@ class _DesktopHeader extends StatelessWidget {
         _ThemeSwitchPill(isDark: isDark, onToggle: () => app.toggleTheme()),
         const SizedBox(width: 10),
 
+        // ── 4B. Barcode / QR Scanner Button ──────────────────────
+        _SquareBtn(
+          icon: Icons.qr_code_scanner_rounded,
+          isDark: isDark,
+          onTap: () => showWholesalerBarcodeScanDialog(context, w),
+        ),
+        const SizedBox(width: 10),
+
         // ── 5. Fullscreen Toggle Button ──────────────────────────
         FullscreenButton(
           builder: (context, isFull, toggle) => _SquareBtn(
@@ -156,8 +167,17 @@ class _MobileHeader extends StatelessWidget {
           Row(
             children: [
               _MobileLogoOrderBlock(isDark: isDark, w: w),
-              const Spacer(),
-              _MobileHeaderActions(isDark: isDark, app: app, w: w),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: _MobileHeaderActions(isDark: isDark, app: app, w: w),
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -175,65 +195,72 @@ class _MobileLogoOrderBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Blue/Purple gradient icon box with soft shadow matching screenshot
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF5C52EE), Color(0xFF4338CA)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF4F46E5).withValues(alpha: 0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(2),
-          child: Image.asset(
-            'assets/icon/Glossy 3D Shopping Cart Logo.png',
-            fit: BoxFit.contain,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return InkWell(
+      onTap: () => Navigator.of(context).maybePop(),
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'SalePay',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: WholesalerColors.textPrimary(isDark),
-                letterSpacing: -0.2,
-                height: 1.15,
+            // Blue/Purple gradient icon box with soft shadow matching screenshot
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF5C52EE), Color(0xFF4338CA)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(2),
+              child: Image.asset(
+                'assets/icon/Glossy 3D Shopping Cart Logo.png',
+                fit: BoxFit.contain,
               ),
             ),
-            const SizedBox(height: 1),
-            Text(
-              'WHOLESALE & B2B',
-              style: TextStyle(
-                fontSize: 8.5,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? const Color(0xFF818CF8)
-                    : const Color(0xFF6366F1),
-                letterSpacing: 0.5,
-                height: 1.15,
-              ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'SalePay',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: WholesalerColors.textPrimary(isDark),
+                    letterSpacing: -0.2,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  'WHOLESALE & B2B',
+                  style: TextStyle(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? const Color(0xFF818CF8)
+                        : const Color(0xFF6366F1),
+                    letterSpacing: 0.5,
+                    height: 1.15,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -289,7 +316,41 @@ class _MobileHeaderActions extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        const LanguageToggle(compact: true),
+        // 1B. QR / Barcode Scanner button
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => showWholesalerBarcodeScanDialog(context, w),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: isDark ? WholesalerColors.cardBg(isDark) : Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(
+                      0xFF6366F1,
+                    ).withValues(alpha: isDark ? 0.25 : 0.12),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+                border: Border.all(
+                  color: isDark
+                      ? WholesalerColors.border(isDark)
+                      : const Color(0xFFE2E8F0),
+                ),
+              ),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                size: 16,
+                color: Color(0xFF4F46E5),
+              ),
+            ),
+          ),
+        ),
         const SizedBox(width: 6),
 
         // 2. Dark mode button
@@ -356,44 +417,199 @@ class _MobileHeaderActions extends StatelessWidget {
         ),
         const SizedBox(width: 6),
 
-        // 3. Home button
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => Navigator.of(context).maybePop(),
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? WholesalerColors.surfaceBg(isDark)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(
-                      0xFF6366F1,
-                    ).withValues(alpha: isDark ? 0.25 : 0.12),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-                border: Border.all(
-                  color: isDark
-                      ? WholesalerColors.border(isDark)
-                      : const Color(0xFFE2E8F0),
+        // 3. 3-Dot Options Menu (replaces Home btn & inline Language pill)
+        _WholesalerMoreMenu(isDark: isDark, app: app, w: w),
+      ],
+    );
+  }
+}
+
+class _WholesalerMoreMenu extends StatelessWidget {
+  final bool isDark;
+  final AppProvider app;
+  final WholesalerProvider w;
+
+  const _WholesalerMoreMenu({
+    required this.isDark,
+    required this.app,
+    required this.w,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = app.locale;
+    final isBn = locale == 'bn';
+    final textStyle = TextStyle(color: WholesalerColors.textPrimary(isDark));
+    const accent = Color(0xFF4F46E5);
+
+    return PopupMenuButton<String>(
+      color: WholesalerColors.cardBg(isDark),
+      offset: const Offset(0, 42),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onSelected: (val) {
+        switch (val) {
+          case 'home':
+            Navigator.of(context).maybePop();
+          case 'sales_history':
+            showLiveSalesHistoryDialog(context, businessType: 'wholesaler');
+          case 'toggle_lang':
+            app.toggleLocale();
+          case 'toggle_theme':
+            app.toggleTheme();
+          case 'toggle_fullscreen':
+            fs.toggleFullscreen();
+          case 'customer':
+            showDialog(
+              context: context,
+              builder: (_) => ChangeNotifierProvider.value(
+                value: w,
+                child: const WCustomerDialog(),
+              ),
+            );
+          case 'tools':
+            showWholesalerMobileOptions(context, w, isDark);
+          case 'clear_order':
+            w.clearOrder();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'home',
+          child: Row(
+            children: [
+              const Icon(Icons.home_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(isBn ? 'হোম' : 'Home', style: textStyle),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'sales_history',
+          child: Row(
+            children: [
+              const Icon(Icons.receipt_long_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                isBn ? 'সেলস হিস্ট্রি (লাইভ)' : 'Sales History (Live)',
+                style: textStyle,
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'toggle_fullscreen',
+          child: Row(
+            children: [
+              const Icon(Icons.fullscreen_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(AppStrings.get('fullscreen', locale), style: textStyle),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'toggle_lang',
+          child: Row(
+            children: [
+              const Icon(Icons.language_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                locale == 'en' ? 'বাংলা' : 'English',
+                style: textStyle,
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'toggle_theme',
+          child: Row(
+            children: [
+              Icon(
+                app.isDarkMode
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                size: 18,
+                color: accent,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                AppStrings.get(
+                  app.isDarkMode ? 'light_mode' : 'dark_mode',
+                  locale,
                 ),
+                style: textStyle,
               ),
-              child: const Icon(
-                Icons.home_rounded,
-                size: 17,
-                color: Color(0xFF4338CA),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'customer',
+          child: Row(
+            children: [
+              const Icon(Icons.business_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                isBn ? 'কাস্টমার নির্বাচন / যোগ' : 'Select / Add Customer',
+                style: textStyle,
               ),
-            ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'tools',
+          child: Row(
+            children: [
+              const Icon(Icons.grid_view_rounded, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Text(
+                isBn ? 'সব হোলসেল টুলস' : 'All POS Tools',
+                style: textStyle,
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'clear_order',
+          child: Row(
+            children: [
+              const Icon(Icons.cleaning_services_rounded, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                AppStrings.get('clear_cart_menu', locale),
+                style: textStyle,
+              ),
+            ],
           ),
         ),
       ],
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: isDark ? WholesalerColors.surfaceBg(isDark) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(
+                0xFF6366F1,
+              ).withValues(alpha: isDark ? 0.25 : 0.12),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          border: Border.all(
+            color: isDark
+                ? WholesalerColors.border(isDark)
+                : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: const Icon(
+          Icons.more_vert_rounded,
+          size: 19,
+          color: Color(0xFF4338CA),
+        ),
+      ),
     );
   }
 }

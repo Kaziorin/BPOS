@@ -24,15 +24,37 @@ class MenuGrid extends StatelessWidget {
               child: Consumer<POSProvider>(
                 builder: (context, provider, _) {
                   final items = provider.filteredMenuItems;
-                  if (items.isEmpty) {
-                    return Center(
-                      child: Text('No items found', style: TextStyle(color: context.textHint)),
-                    );
-                  }
-                  if (provider.viewMode == 'list') {
-                    return _MenuListView(items: items, isMobile: isMobile);
-                  }
-                  return _MenuGridView(items: items, isMobile: isMobile);
+                  return RefreshIndicator(
+                    onRefresh: () => provider.loadProducts(businessType: 'restaurant'),
+                    child: items.isEmpty
+                        ? LayoutBuilder(
+                            builder: (context, constraints) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.restaurant_menu_rounded, size: 42, color: context.textHint),
+                                      const SizedBox(height: 8),
+                                      Text('No items found', style: TextStyle(color: context.textHint)),
+                                      const SizedBox(height: 8),
+                                      TextButton.icon(
+                                        onPressed: () => provider.loadProducts(businessType: 'restaurant'),
+                                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                                        label: const Text('Refresh'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : (provider.viewMode == 'list'
+                            ? _MenuListView(items: items, isMobile: isMobile)
+                            : _MenuGridView(items: items, isMobile: isMobile)),
+                  );
                 },
               ),
             ),
