@@ -15,19 +15,20 @@ import WhatsAppFloatingWidget from "@/components/common/WhatsAppFloatingWidget";
 export default function StoreLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { config, loading } = useStoreConfig();
-  const { adminUser } = useAuth();
+  const { adminUser, isLoading: authLoading } = useAuth();
   const { t } = useI18n();
   const hideChrome = pathname === "/setup" || pathname === "/login" || pathname.startsWith("/admin");
 
   const isSuperAdmin = Boolean(
     adminUser &&
-      (adminUser.email?.toLowerCase() === "admin@gmail.com" ||
+      (adminUser.isSuperAdmin ||
+        adminUser.email?.toLowerCase() === "admin@gmail.com" ||
         ["super admin", "superadmin", "super administrator", "system admin"].includes(
           String(adminUser.roleName || adminUser.role || "").toLowerCase()
         ))
   );
 
-  if (!loading && config && config.ecommerceEnabled === false && !isSuperAdmin) {
+  if (!loading && !authLoading && config && config.ecommerceEnabled === false && !isSuperAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center shadow-sm">
