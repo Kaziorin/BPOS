@@ -1,9 +1,11 @@
 "use client";
 
-import { ScanLine, Trash2, Settings2, Plus, Minus, X, Package, PauseCircle, Truck } from "lucide-react";
+import { ScanLine, Trash2, Plus, Minus, X, Package, UserPlus, Banknote, CreditCard, Smartphone, Landmark, Wallet } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { CustomButton, CustomInput, CustomSelect } from "@/components/custom";
+import { CustomButton } from "@/components/custom";
 import type { DiscountMode, WsCartItem } from "./wholesale-pos-types";
+import type { WsCheckoutPayMethod } from "./WholesaleCheckoutModal";
+import { resolveWholesaleProductImage } from "./wholesale-image-helper";
 
 function fmt(n: number) {
   return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -26,6 +28,10 @@ interface WholesalePOSRightPanelProps {
   onRemove: (idx: number) => void;
   onClearCart: () => void;
   onScanItem?: () => void;
+  onSelectCustomer?: () => void;
+  customerName?: string;
+  payMethod?: WsCheckoutPayMethod;
+  onChangePayMethod?: (m: WsCheckoutPayMethod) => void;
   onHold?: () => void;
   onProceed?: () => void;
   note?: string;
@@ -51,6 +57,10 @@ export function WholesalePOSRightPanel({
   onRemove,
   onClearCart,
   onScanItem,
+  onSelectCustomer,
+  customerName,
+  payMethod = "CREDIT",
+  onChangePayMethod,
   onHold,
   onProceed,
   note = "",
@@ -70,30 +80,56 @@ export function WholesalePOSRightPanel({
   return (
     <aside
       className={cn(
-        "flex h-full min-h-0 w-full flex-col overflow-hidden rounded-sm backdrop-blur-xl transition-all",
+        "flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border transition-all",
         darkMode
-          ? "border border-slate-700 bg-slate-900/95 shadow-[0_8px_40px_rgba(0,0,0,0.4)]"
-          : "shadow-[0_4px_24px_rgba(20,110,245,0.1)]",
+          ? "border-slate-700 bg-slate-900/95 shadow-[0_8px_40px_rgba(0,0,0,0.4)]"
+          : "border-slate-200 bg-white shadow-xs",
       )}
-      style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
     >
       <div
         className={cn(
-          "flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3.5",
-          darkMode ? "border-slate-800" : "",
+          "flex shrink-0 items-center justify-between gap-2 border-b px-3.5 py-2.5",
+          darkMode ? "border-slate-800" : "border-slate-200 bg-white",
         )}
-        style={darkMode ? undefined : { borderColor: iceBorder, background: "#F5FAFE" }}
       >
-        <h2
-          className={cn(
-            "text-[15px] font-extrabold",
-            darkMode ? "text-slate-100" : "",
+        <div className="flex items-center gap-2 min-w-0">
+          <h2
+            className={cn(
+              "text-sm font-bold whitespace-nowrap",
+              darkMode ? "text-slate-100" : "text-slate-800",
+            )}
+          >
+            Current Order
+          </h2>
+          <span
+            className={cn(
+              "px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums",
+              darkMode ? "bg-slate-800 text-sky-400" : "bg-blue-50 text-brand-primary border border-blue-200/80",
+            )}
+          >
+            {cart.length} {cart.length === 1 ? "item" : "items"}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onSelectCustomer && (
+            <CustomButton
+              type="button"
+              size="xs"
+              variant="outline"
+              darkMode={darkMode}
+              onClick={onSelectCustomer}
+              leftIcon={<UserPlus size={12} />}
+              className={cn(
+                "!h-7 !rounded-md !px-2.5 !text-[11px] !font-semibold cursor-pointer max-w-[130px] truncate",
+                darkMode
+                  ? "!border-slate-700 !bg-slate-800 !text-slate-200 hover:!bg-slate-700"
+                  : "!border-slate-200 !bg-white !text-slate-700 hover:!bg-slate-50",
+              )}
+              title={customerName || "Add Customer"}
+            >
+              <span className="truncate">{customerName && customerName !== "No Customer Selected" ? customerName : "Add Customer"}</span>
+            </CustomButton>
           )}
-          style={darkMode ? undefined : { color: darkText }}
-        >
-          Order Items <span style={{ color: iceBlue }}>({cart.length})</span>
-        </h2>
-        <div className="flex items-center gap-1.5">
           {cart.length > 0 && (
             <CustomButton
               variant="outline"
@@ -102,37 +138,33 @@ export function WholesalePOSRightPanel({
               onClick={onClearCart}
               title="Clear entire cart"
               className={cn(
-                "rounded-sm px-2.5 py-1.5 text-[11.5px] font-extrabold h-auto shadow-2xs gap-1.5",
+                "!h-7 rounded-md px-2 text-[11px] font-semibold gap-1",
                 darkMode
-                  ? "!border-rose-500/40 !bg-rose-500/15 !text-rose-300 hover:!bg-rose-500/25 hover:!text-rose-200"
-                  : "!border-rose-200 !bg-rose-50 !text-rose-600 hover:!bg-rose-100 hover:!text-rose-700",
+                  ? "!border-rose-500/40 !bg-rose-500/15 !text-rose-300 hover:!bg-rose-500/25"
+                  : "!border-rose-200 !bg-rose-50 !text-rose-600 hover:!bg-rose-100",
               )}
             >
-              <Trash2 size={13} strokeWidth={2.2} />
+              <Trash2 size={12} />
               <span>Clear Cart</span>
             </CustomButton>
           )}
-          <CustomButton
-            type="button"
-            size="sm"
-            variant="secondary"
-            themeColor="blue"
-            darkMode={darkMode}
-            onClick={onScanItem}
-            leftIcon={<ScanLine size={13} />}
-            className={cn(
-              "!rounded-sm !font-bold cursor-pointer transition-all",
-              darkMode
-                ? "!bg-blue-500/15 !text-blue-300 hover:!bg-blue-500/25"
-                : "!bg-blue-600 !text-white hover:!bg-blue-700 shadow-xs",
-            )}
-          >
-            Scan Item
-          </CustomButton>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-2.5 no-scrollbar">
+      <div
+        className={cn(
+          "flex items-center justify-between px-3.5 py-1.5 border-b text-[10px] font-semibold uppercase tracking-wider shrink-0",
+          darkMode ? "bg-slate-900/80 border-slate-800 text-slate-400" : "bg-slate-50/70 border-slate-200 text-slate-500",
+        )}
+      >
+        <span>Item</span>
+        <div className="flex items-center gap-6 pr-6">
+          <span>Qty</span>
+          <span>Total</span>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto px-3 py-1 no-scrollbar">
         {cart.length === 0 ? (
           <div
             className={cn(
@@ -176,20 +208,22 @@ export function WholesalePOSRightPanel({
             >
               <div
                 className={cn(
-                  "flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-sm border",
-                  darkMode ? "border-slate-700 bg-slate-950" : "",
+                  "flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border",
+                  darkMode ? "border-slate-700 bg-slate-950" : "border-slate-200 bg-white",
                 )}
-                style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
               >
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt="" className="h-full w-full object-contain p-0.5" />
-                ) : (
-                  <Package
-                    size={18}
-                    className={darkMode ? "text-slate-500" : "text-slate-400"}
-                  />
-                )}
+                {(() => {
+                  const src = resolveWholesaleProductImage(item.name, item.imageUrl);
+                  return src ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={src} alt={item.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <Package
+                      size={18}
+                      className={darkMode ? "text-slate-500" : "text-slate-400"}
+                    />
+                  );
+                })()}
               </div>
 
               <div className="min-w-0 flex-1">
@@ -274,45 +308,71 @@ export function WholesalePOSRightPanel({
 
       <div
         className={cn(
-          "shrink-0 space-y-2 border-t px-4 py-3.5 transition-colors",
-          darkMode ? "border-slate-700 bg-slate-900" : "",
+          "shrink-0 space-y-2.5 border-t px-3.5 py-3 transition-colors",
+          darkMode ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white",
         )}
-        style={darkMode ? undefined : { borderColor: iceBorder, background: "#F5FAFE" }}
       >
-        <Row label="Subtotal" value={fmt(subtotal)} darkMode={darkMode} />
-        <div className="flex items-center justify-between text-[12px]">
-          <span
-            className={cn("font-semibold", darkMode ? "text-slate-400" : "")}
-            style={darkMode ? undefined : { color: mutedText }}
+        <div className="grid grid-cols-2 gap-3 items-stretch">
+          <div className="space-y-1 flex flex-col justify-center text-xs">
+            <Row label="Subtotal" value={fmt(subtotal)} darkMode={darkMode} />
+            <Row
+              label="Discount"
+              value={`-${fmt(discountAmount)}`}
+              valueClass="text-emerald-600"
+              darkMode={darkMode}
+            />
+            <Row label={`Tax (${Math.round(taxRate * 100)}%)`} value={fmt(taxAmount)} darkMode={darkMode} />
+          </div>
+
+          <div
+            className={cn(
+              "rounded-lg border px-3 py-2 flex flex-col justify-center",
+              darkMode ? "border-slate-700 bg-slate-800/70" : "border-blue-200/80 bg-blue-50/70",
+            )}
           >
-            Tax (15%)
-          </span>
-          <span
-            className={cn("font-bold tabular-nums", darkMode ? "text-slate-200" : "")}
-            style={darkMode ? undefined : { color: darkText }}
-          >
-            {fmt(taxAmount)}
-          </span>
+            <span className={cn("text-[10.5px] font-semibold", darkMode ? "text-slate-400" : "text-slate-500")}>
+              Total payable
+            </span>
+            <span className="text-[22px] font-black leading-tight tracking-tight tabular-nums text-brand-primary mt-0.5">
+              {fmt(total)}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-end justify-between border-t border-dashed pt-3"
-          style={{ borderColor: darkMode ? "#334155" : "#DCE8F2" }}
-        >
-          <span
-            className={cn("text-[13px] font-extrabold", darkMode ? "text-slate-300" : "")}
-            style={darkMode ? undefined : { color: darkText }}
-          >
-            Total Amount
-          </span>
-          <span
-            className="text-[26px] font-black leading-none tracking-tight tabular-nums"
-            style={{ color: iceBlue }}
-          >
-            {fmt(total)}
-          </span>
-        </div>
+        {/* 5-Tile Payment Method Selector (matching Retail POS) */}
+        {onChangePayMethod && (
+          <div className="grid grid-cols-5 gap-1.5">
+            {([
+              { id: "CASH" as WsCheckoutPayMethod, label: "Cash", Icon: Banknote },
+              { id: "CARD" as WsCheckoutPayMethod, label: "Card", Icon: Wallet },
+              { id: "MOBILE" as WsCheckoutPayMethod, label: "Mobile", Icon: Smartphone },
+              { id: "BANK" as WsCheckoutPayMethod, label: "Bank", Icon: Landmark },
+              { id: "CREDIT" as WsCheckoutPayMethod, label: "Credit", Icon: CreditCard },
+            ]).map((pm) => {
+              const active = payMethod === pm.id;
+              return (
+                <button
+                  key={pm.id}
+                  type="button"
+                  onClick={() => onChangePayMethod(pm.id)}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-12",
+                    active
+                      ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
+                      : darkMode
+                        ? "bg-slate-800 text-slate-300 border-slate-700 hover:border-brand-primary"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-blue-50/70 hover:border-brand-primary/50 hover:text-brand-primary",
+                  )}
+                >
+                  <pm.Icon size={15} />
+                  <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        <div className="grid grid-cols-2 gap-2 pt-2">
+        <div className="flex items-center gap-2 pt-0.5">
           <CustomButton
             type="button"
             variant="outline"
@@ -321,30 +381,25 @@ export function WholesalePOSRightPanel({
             onClick={onHold}
             disabled={cart.length === 0}
             className={cn(
-              "!h-11 !rounded-sm !border-2 !px-4 !text-[13px] !font-extrabold cursor-pointer transition-all",
+              "flex-1 !h-11 !rounded-md !text-xs font-semibold cursor-pointer transition-all",
               darkMode
                 ? "!bg-slate-900 !border-slate-700 !text-slate-300 hover:!bg-slate-800"
-                : "hover:!shadow-md",
+                : "!bg-white !border-slate-200 !text-slate-700 hover:!bg-slate-50",
             )}
-            style={darkMode ? undefined : {
-              background: iceCard,
-              borderColor: iceBorder,
-              color: darkText,
-            }}
           >
             Hold Order
           </CustomButton>
 
           <CustomButton
             type="button"
+            variant="primary"
             size="lg"
-            themeColor="blue"
             darkMode={darkMode}
             disabled={cart.length === 0 || submitting}
             onClick={onProceed}
-            className="!h-11 !rounded-sm !px-4 !text-[13px] !font-black uppercase tracking-wide shadow-md shadow-blue-600/20 cursor-pointer"
+            className="flex-[1.5] !h-11 !rounded-md !px-4 !text-xs !font-bold shadow-brand-button cursor-pointer"
           >
-            {submitting ? "Wait…" : "Proceed"}
+            {submitting ? "Wait…" : `Pay Now · ${fmt(total)}`}
           </CustomButton>
         </div>
       </div>

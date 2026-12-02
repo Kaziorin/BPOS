@@ -134,7 +134,7 @@ export function WholesaleCheckoutModal({
 
       <div
         className={cn(
-          "relative w-full max-w-[480px] rounded-sm shadow-2xl overflow-hidden border animate-in zoom-in-95 fade-in duration-200",
+          "relative w-full max-w-2xl rounded-sm shadow-2xl overflow-hidden border animate-in zoom-in-95 fade-in duration-200",
           darkMode ? "bg-slate-900 border-slate-700" : "bg-white border-slate-100"
         )}
       >

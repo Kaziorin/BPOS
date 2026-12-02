@@ -21,6 +21,11 @@ import {
   Grid2X2,
   Plus,
   Package,
+  ShoppingBag,
+  X,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import type { RegisterProduct } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
@@ -33,6 +38,7 @@ import {
   CustomTabs,
 } from "@/components/custom";
 import type { WsCategory, WsSortBy } from "./wholesale-pos-types";
+import { resolveWholesaleProductImage } from "./wholesale-image-helper";
 
 export const WS_CATEGORIES: {
   id: WsCategory;
@@ -79,6 +85,7 @@ interface WholesalePOSLeftPanelProps {
   lowStockOnly: boolean;
   setLowStockOnly: (v: boolean) => void;
   products: RegisterProduct[];
+  cartQtyByProductId?: Record<string, number>;
   onTapProduct: (p: RegisterProduct) => void;
   warehouseName?: string;
   onQuickAction?: (id: string) => void;
@@ -98,6 +105,7 @@ export function WholesalePOSLeftPanel({
   lowStockOnly,
   setLowStockOnly,
   products,
+  cartQtyByProductId = {},
   onTapProduct,
   warehouseName = "All Warehouses",
   onQuickAction,
@@ -107,7 +115,18 @@ export function WholesalePOSLeftPanel({
 }: WholesalePOSLeftPanelProps) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [page, setPage] = useState(0);
-  const pageSize = 8;
+  const pageSize = 20;
+
+  const dynamicCategories = useMemo(() => {
+    const names = Array.from(
+      new Set(
+        products
+          .map((p) => (p.categoryName || "").trim())
+          .filter(Boolean),
+      ),
+    ).sort((a, b) => a.localeCompare(b));
+    return ["All Products", ...names];
+  }, [products]);
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -117,16 +136,12 @@ export function WholesalePOSLeftPanel({
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.sku.toLowerCase().includes(q) ||
-          (p.barcode || "").toLowerCase().includes(q),
+          (p.barcode || "").toLowerCase().includes(q) ||
+          (p.categoryName || "").toLowerCase().includes(q),
       );
     }
     if (category !== "All Products") {
-      list = list.filter((p) => {
-        const cat = (p.categoryName || "").toLowerCase();
-        const name = p.name.toLowerCase();
-        const key = category.toLowerCase();
-        return cat.includes(key.split(" ")[0]) || name.includes(key.split(" ")[0]);
-      });
+      list = list.filter((p) => (p.categoryName || "").trim() === category);
     }
     if (lowStockOnly) {
       list = list.filter((p) => (p.stockQty ?? 0) > 0 && (p.stockQty ?? 0) <= 10);
@@ -157,213 +172,151 @@ export function WholesalePOSLeftPanel({
     setPage(0);
   }, [search, category, lowStockOnly, sortBy]);
 
-  const categoryTabs = WS_CATEGORIES.map((c) => ({
-    id: c.id,
-    label: c.label,
-    icon: <c.Icon size={14} strokeWidth={2.2} />,
+  const categoryOptions = dynamicCategories.map((c) => ({
+    value: c,
+    label: c === "All Products" ? "All Categories" : c,
   }));
 
-  const iceBlue = "#146EF5";
-  const darkText = "#10213D";
-  const mutedText = "#64748B";
-  const iceBorder = "#DCE8F2";
-  const iceCard = "#FFFFFF";
-  const iceInputBg = "#F5FAFE";
+  const hasActiveFilters = Boolean(search.trim() || category !== "All Products" || lowStockOnly || sortBy !== "name-asc");
 
   const darkField =
     "!bg-slate-800 !border-slate-700 !text-slate-100 placeholder:!text-slate-500";
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
-      {/* Search + quick actions */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[200px] flex-1">
-          <CustomInput
-            ref={searchRef}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by product name, SKU, barcode..."
-            leftIcon={<Search size={15} className={darkMode ? "text-slate-400" : ""} style={darkMode ? undefined : { color: mutedText }} />}
-            rightIcon={
-              <button
-                type="button"
-                onClick={onScan}
-                className={cn(
-                  "flex h-6 w-6 items-center justify-center rounded-sm transition-colors cursor-pointer",
-                  darkMode ? "hover:bg-primary-500/15 text-primary-400" : "",
-                )}
-                style={darkMode ? undefined : { color: iceBlue }}
-              >
-                <ScanLine size={14} />
-              </button>
-            }
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      {/* Single-line Filter, Category Dropdown, Sort & View Toggle */}
+      <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex items-center gap-2 shrink-0">
+          <CustomSelect
+            value={category}
+            onChange={(e) => setCategory(e.target.value as WsCategory)}
+            options={categoryOptions}
             className={cn(
-              "!h-9 !rounded-sm !py-1.5",
-              darkMode ? cn(darkField, "shadow-sm") : "",
+              "!h-8 !rounded-md !py-1 !text-[11px] !font-semibold transition-all",
+              darkMode
+                ? darkField
+                : "!bg-blue-50/60 !border-blue-200 !text-blue-900 focus:!border-brand-primary",
             )}
-            style={darkMode ? undefined : {
-              background: iceInputBg,
-              border: `1px solid ${iceBorder}`,
-              color: darkText,
-            }}
-            containerClassName="flex-1"
+            containerClassName="w-[205px]"
           />
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
-          {QUICK_ACTIONS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={() => onQuickAction?.(a.id)}
-              className={cn(
-                "flex h-9 items-center gap-1.5 rounded-sm px-3 text-[11px] font-bold transition-all cursor-pointer hover:shadow-sm",
-                darkMode
-                  ? "border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                  : "",
-              )}
-              style={darkMode ? undefined : {
-                background: iceCard,
-                border: `1px solid ${iceBorder}`,
-                color: darkText,
-              }}
-              onMouseEnter={e => { if (!darkMode) { (e.currentTarget as HTMLButtonElement).style.background = "#EBF3FE"; (e.currentTarget as HTMLButtonElement).style.borderColor = "#BEDCFD"; (e.currentTarget as HTMLButtonElement).style.color = iceBlue; } }}
-              onMouseLeave={e => { if (!darkMode) { (e.currentTarget as HTMLButtonElement).style.background = iceCard; (e.currentTarget as HTMLButtonElement).style.borderColor = iceBorder; (e.currentTarget as HTMLButtonElement).style.color = darkText; } }}
-            >
-              <a.Icon size={14} style={{ color: iceBlue }} className={darkMode ? "text-blue-400" : ""} />
-              <span className="whitespace-nowrap">{a.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Categories via CustomTabs */}
-      <CustomTabs
-        tabs={categoryTabs}
-        activeTab={category}
-        onChange={(id) => setCategory(id as WsCategory)}
-        themeColor="blue"
-        darkMode={darkMode}
-        className={cn(
-          "!rounded-sm !p-1 shadow-sm transition-all border",
-          darkMode ? "!border-slate-700/50 !bg-slate-900/60" : "",
-        )}
-        style={darkMode ? undefined : { background: iceInputBg, border: `1px solid ${iceBorder}` } as React.CSSProperties}
-      />
-
-      {/* Filters row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenFilters}
-            className={cn(
-              "flex h-9 items-center gap-1.5 rounded-sm px-3 text-[11px] font-bold transition-all cursor-pointer",
-              darkMode ? "border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700" : "",
-            )}
-            style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}`, color: darkText }}
-          >
-            <Filter size={13} style={darkMode ? undefined : { color: iceBlue }} />
-            Filters
-          </button>
 
           <CustomSelect
             value="all"
             onChange={() => {}}
-            options={[{ value: "all", label: warehouseName }]}
+            options={[
+              {
+                value: "all",
+                label: warehouseName === "All Warehouses" ? "All Warehouses" : `Warehouse: ${warehouseName}`,
+              },
+            ]}
             className={cn(
-              "!h-9 !rounded-sm !py-1.5 !text-[11px] !font-bold shadow-sm transition-all",
-              darkMode ? darkField : "",
+              "!h-8 !rounded-md !py-1 !text-[11px] !font-semibold transition-all",
+              darkMode ? darkField : "!bg-slate-50 !border-slate-200 !text-slate-700",
             )}
-            style={darkMode ? undefined : {
-              background: iceCard,
-              border: `1px solid ${iceBorder}`,
-              color: darkText,
-            } as React.CSSProperties}
-            containerClassName="w-[150px]"
+            containerClassName="w-[165px]"
           />
 
           <div
             className={cn(
-              "inline-flex h-9 items-center rounded-sm border px-3 transition-colors shadow-sm",
-              darkMode ? "border-slate-700 bg-slate-800" : "",
+              "inline-flex h-8 items-center rounded-md border px-2.5 transition-colors shrink-0",
+              darkMode
+                ? "border-slate-700 bg-slate-800"
+                : lowStockOnly
+                  ? "border-amber-400 bg-amber-100/80 shadow-2xs"
+                  : "border-amber-200 bg-amber-50/60 hover:bg-amber-50",
             )}
-            style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
           >
             <CustomCheckbox
               darkMode={darkMode}
+              themeColor="amber"
               label={
                 <span
-                  className={cn("text-[11px] font-bold whitespace-nowrap", darkMode ? "text-slate-200" : "")}
-                  style={darkMode ? undefined : { color: darkText }}
+                  className={cn(
+                    "text-[11px] font-semibold whitespace-nowrap",
+                    darkMode ? "text-amber-300" : "text-amber-800",
+                  )}
                 >
                   Low Stock Only
                 </span>
               }
               checked={lowStockOnly}
               onChange={(e) => setLowStockOnly(e.target.checked)}
-              themeColor="blue"
             />
           </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setCategory("All Products");
+                setLowStockOnly(false);
+                setSortBy("name-asc");
+              }}
+              className={cn(
+                "inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-[11px] font-semibold transition cursor-pointer shrink-0",
+                darkMode
+                  ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  : "border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100",
+              )}
+            >
+              <RotateCcw size={12} />
+              Reset
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <CustomSelect
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as WsSortBy)}
             options={[
-              { value: "name-asc", label: "Sort by: Name A-Z" },
-              { value: "name-desc", label: "Sort by: Name Z-A" },
-              { value: "price-asc", label: "Sort by: Price ↑" },
-              { value: "price-desc", label: "Sort by: Price ↓" },
-              { value: "stock", label: "Sort by: Stock" },
+              { value: "name-asc", label: "Sort: Name A-Z" },
+              { value: "name-desc", label: "Sort: Name Z-A" },
+              { value: "price-asc", label: "Sort: Price ↑" },
+              { value: "price-desc", label: "Sort: Price ↓" },
+              { value: "stock", label: "Sort: Stock" },
             ]}
             className={cn(
-              "!h-9 !rounded-sm !py-1.5 !text-[11px] !font-bold shadow-sm transition-all",
-              darkMode ? darkField : "",
+              "!h-8 !rounded-md !py-1 !text-[11px] !font-semibold transition-all",
+              darkMode ? darkField : "!bg-white !border-slate-200 !text-slate-700",
             )}
-            style={darkMode ? undefined : {
-              background: iceCard,
-              border: `1px solid ${iceBorder}`,
-              color: darkText,
-            } as React.CSSProperties}
-            containerClassName="w-[155px]"
+            containerClassName="w-[140px]"
           />
 
           <div
             className={cn(
-              "flex rounded-sm border p-0.5 shadow-sm transition-all",
-              darkMode ? "border-slate-700 bg-slate-800" : "",
+              "flex rounded-md border p-0.5 transition-all shrink-0",
+              darkMode ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-white",
             )}
-            style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
           >
             <CustomButton
               type="button"
               variant={viewMode === "grid" ? "primary" : "ghost"}
-              themeColor="blue"
               size="xs"
               darkMode={darkMode}
               onClick={() => setViewMode("grid")}
               className={cn(
-                "!h-7 !w-7 !rounded-sm !px-0 cursor-pointer",
+                "!h-7 !w-7 !rounded !px-0 cursor-pointer",
                 darkMode && viewMode !== "grid" && "!text-slate-400 hover:!bg-slate-700",
-                !darkMode && viewMode !== "grid" && "!text-slate-500 hover:!bg-blue-50 hover:!text-blue-600",
+                !darkMode && viewMode !== "grid" && "!text-slate-500 hover:!bg-blue-50 hover:!text-brand-primary",
               )}
+              title="Grid view"
             >
               <Grid2X2 size={13} />
             </CustomButton>
             <CustomButton
               type="button"
               variant={viewMode === "list" ? "primary" : "ghost"}
-              themeColor="blue"
               size="xs"
               darkMode={darkMode}
               onClick={() => setViewMode("list")}
               className={cn(
-                "!h-7 !w-7 !rounded-sm !px-0 cursor-pointer",
+                "!h-7 !w-7 !rounded !px-0 cursor-pointer",
                 darkMode && viewMode !== "list" && "!text-slate-400 hover:!bg-slate-700",
-                !darkMode && viewMode !== "list" && "!text-slate-500 hover:!bg-blue-50 hover:!text-blue-600",
+                !darkMode && viewMode !== "list" && "!text-slate-500 hover:!bg-blue-50 hover:!text-brand-primary",
               )}
+              title="List view"
             >
               <List size={13} />
             </CustomButton>
@@ -376,42 +329,35 @@ export function WholesalePOSLeftPanel({
         {pageItems.length === 0 ? (
           <div
             className={cn(
-              "flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-sm border-dashed py-12 text-center transition-colors border",
-              darkMode ? "border-slate-800 bg-slate-900/30" : "",
+              "flex h-full min-h-[220px] flex-col items-center justify-center gap-2.5 rounded-lg border border-dashed py-12 text-center transition-colors",
+              darkMode ? "border-slate-800 bg-slate-900/30" : "border-slate-200 bg-slate-50/50",
             )}
-            style={darkMode ? undefined : { background: "#F5FAFE", borderColor: iceBorder }}
           >
             <div
               className={cn(
-                "flex h-14 w-14 items-center justify-center rounded-sm border shadow-sm",
-                darkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "",
+                "flex h-14 w-14 items-center justify-center rounded-full border shadow-2xs",
+                darkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-sky-50 border-sky-100 text-brand-primary",
               )}
-              style={darkMode ? undefined : { background: "#EBF3FE", color: iceBlue, border: `1px solid #BEDCFD` }}
             >
-              <Package size={28} />
+              <Package size={26} />
             </div>
             <div>
-              <p
-                className={cn("text-sm font-extrabold tracking-wide uppercase", darkMode ? "text-slate-300" : "")}
-                style={darkMode ? undefined : { color: darkText }}
-              >
+              <p className={cn("text-sm font-bold", darkMode ? "text-slate-300" : "text-slate-700")}>
                 No products found
               </p>
-              <p
-                className={cn("text-xs font-medium mt-0.5", darkMode ? "text-slate-500" : "")}
-                style={darkMode ? undefined : { color: mutedText }}
-              >
+              <p className={cn("text-xs mt-0.5", darkMode ? "text-slate-500" : "text-slate-400")}>
                 Try adjusting your search query or filters
               </p>
             </div>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-3 gap-2.5 pb-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 pb-2">
             {pageItems.map((p, i) => (
               <ProductCard
                 key={p.id}
                 product={p}
                 index={i}
+                inCartQty={cartQtyByProductId[p.id] || 0}
                 onAdd={() => onTapProduct(p)}
                 darkMode={darkMode}
               />
@@ -432,42 +378,83 @@ export function WholesalePOSLeftPanel({
         )}
       </div>
 
-      {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-2 py-1.5">
-          <button
-            type="button"
-            disabled={page === 0}
-            onClick={() => setPage(Math.max(0, page - 1))}
-            className={cn(
-              "px-2.5 py-1 rounded-sm border text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
-              darkMode
-                ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50"
-            )}
-          >
-            Prev
-          </button>
-          <span
-            className={cn(
-              "px-2.5 py-1 text-[11px] font-bold tabular-nums",
-              darkMode ? "text-slate-300" : "text-slate-600"
-            )}
-          >
-            {page + 1} / {pageCount}
+      {filtered.length > 0 && (
+        <div
+          className={cn(
+            "flex items-center justify-between px-1 pt-2 border-t shrink-0",
+            darkMode ? "border-slate-800" : "border-slate-200/80",
+          )}
+        >
+          <span className={cn("text-xs font-semibold tabular-nums", darkMode ? "text-slate-400" : "text-slate-600")}>
+            Showing {pageItems.length} of {filtered.length} products (Page {page + 1} of {pageCount})
           </span>
-          <button
-            type="button"
-            disabled={page >= pageCount - 1}
-            onClick={() => setPage(Math.min(pageCount - 1, page + 1))}
-            className={cn(
-              "px-2.5 py-1 rounded-sm border text-[11px] font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
-              darkMode
-                ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50"
-            )}
-          >
-            Next
-          </button>
+          <div className="flex items-center gap-1">
+            <CustomButton
+              type="button"
+              variant="outline"
+              size="xs"
+              darkMode={darkMode}
+              disabled={page <= 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              leftIcon={<ChevronLeft size={13} />}
+              className="!h-7 !px-2.5 !rounded-md text-xs font-semibold cursor-pointer"
+            >
+              Prev
+            </CustomButton>
+            {(() => {
+              const current = page + 1;
+              const items: Array<number | "left-dots" | "right-dots"> = [];
+              if (pageCount <= 7) {
+                for (let i = 1; i <= pageCount; i++) items.push(i);
+              } else {
+                items.push(1);
+                if (current > 3) items.push("left-dots");
+                const start = Math.max(2, current - 1);
+                const end = Math.min(pageCount - 1, current + 1);
+                for (let i = start; i <= end; i++) items.push(i);
+                if (current < pageCount - 2) items.push("right-dots");
+                items.push(pageCount);
+              }
+              return items.map((entry) =>
+                typeof entry === "string" ? (
+                  <span
+                    key={entry}
+                    className="w-6 h-7 flex items-center justify-center text-xs text-slate-400 select-none"
+                  >
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    key={entry}
+                    type="button"
+                    onClick={() => setPage(entry - 1)}
+                    className={cn(
+                      "min-w-7 h-7 px-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer flex items-center justify-center",
+                      current === entry
+                        ? "bg-brand-primary text-white shadow-xs"
+                        : darkMode
+                          ? "bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:text-brand-primary hover:border-brand-primary/50",
+                    )}
+                  >
+                    {entry}
+                  </button>
+                ),
+              );
+            })()}
+            <CustomButton
+              type="button"
+              variant="outline"
+              size="xs"
+              darkMode={darkMode}
+              disabled={page >= pageCount - 1}
+              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+              rightIcon={<ChevronRight size={13} />}
+              className="!h-7 !px-2.5 !rounded-md text-xs font-semibold cursor-pointer"
+            >
+              Next
+            </CustomButton>
+          </div>
         </div>
       )}
     </div>
@@ -476,115 +463,136 @@ export function WholesalePOSLeftPanel({
 
 function ProductCard({
   product,
-  index,
+  inCartQty = 0,
   onAdd,
   darkMode = false,
 }: {
   product: RegisterProduct;
-  index: number;
+  index?: number;
+  inCartQty?: number;
   onAdd: () => void;
   darkMode?: boolean;
 }) {
-  const disabled = (product.stockQty ?? 0) <= 0;
-  const lowStock = (product.stockQty ?? 0) <= 10;
-  const iceBlue = "#146EF5";
-  const darkText = "#10213D";
-  const mutedText = "#64748B";
-  const iceBorder = "#DCE8F2";
+  const stock = product.stockQty !== undefined ? Number(product.stockQty) : 0;
+  const outOfStock = stock <= 0;
+  const resolvedImg = resolveWholesaleProductImage(product.name, product.imageUrl);
 
   return (
     <div
+      onClick={() => !outOfStock && onAdd()}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-sm transition-all text-left cursor-pointer",
-        darkMode
-          ? "border border-slate-700 bg-slate-800 shadow-lg hover:border-blue-500/50"
-          : "hover:shadow-[0_4px_20px_rgba(20,110,245,0.12)]",
-        disabled && "opacity-60",
+        "group relative flex flex-col border rounded-lg cursor-pointer overflow-hidden transition-all duration-150 shadow-xs",
+        darkMode ? "bg-slate-800" : "bg-white",
+        outOfStock
+          ? "border-slate-200 opacity-55 cursor-not-allowed"
+          : inCartQty > 0
+            ? "border-brand-primary ring-2 ring-brand-primary/30 shadow-sm"
+            : darkMode
+              ? "border-slate-700 hover:border-brand-primary"
+              : "border-slate-200/90 hover:border-brand-primary hover:shadow-md",
       )}
-      style={darkMode ? undefined : { background: "#FFFFFF", border: `1px solid ${iceBorder}` }}
-      onClick={() => !disabled && onAdd()}
     >
+      {/* Compact Product Image Stage (16:10 exact match to Retail POS) */}
       <div
         className={cn(
-          "relative aspect-square w-full overflow-hidden border-b",
-          darkMode ? "bg-slate-950/50 border-slate-700/60" : "",
+          "w-full aspect-[16/10] flex items-center justify-center relative overflow-hidden shrink-0 border-b",
+          darkMode ? "bg-slate-900 border-slate-700" : "bg-sky-50/60 border-slate-100",
         )}
-        style={darkMode ? undefined : { background: "#F5FAFE", borderBottom: `1px solid ${iceBorder}` }}
       >
-        {(() => {
-          const raw = product.imageUrl || "";
-          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
-          return src ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt={product.name}
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  img.style.display = "none";
-                  const fb = img.nextElementSibling as HTMLElement | null;
-                  if (fb) fb.style.display = "flex";
-                }}
-                className="h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-110"
-              />
-              <div style={{ display: "none" }} className="h-full w-full items-center justify-center">
-                <Package size={22} className={darkMode ? "text-slate-600" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-              </div>
-            </>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <Package size={22} className={darkMode ? "text-slate-600" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-            </div>
-          );
-        })()}
-
-        <div className="absolute top-1.5 left-1.5">
-          <span
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[8px] font-black uppercase tracking-tighter shadow-xs"
-            style={lowStock
-              ? { background: "#FFF3E0", color: "#E65100", border: "1px solid #FFCC80" }
-              : { background: "#E8F5E9", color: "#1B5E20", border: "1px solid #A5D6A7" }
-            }
-          >
-            <div className={cn("w-1 h-1 rounded-full animate-pulse", lowStock ? "bg-orange-500" : "bg-green-500")} />
-            {lowStock ? "Low" : "In Stock"}
+        <span
+          className={cn(
+            "absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded z-10 shadow-2xs tabular-nums",
+            outOfStock
+              ? "bg-rose-600 text-white"
+              : stock <= 5
+                ? "bg-amber-500 text-white"
+                : "bg-emerald-600/90 text-white",
+          )}
+        >
+          {outOfStock ? "Out" : `${stock}`}
+        </span>
+        {inCartQty > 0 && (
+          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-gradient text-white flex items-center justify-center text-[10px] font-bold tabular-nums z-10 ring-2 ring-white shadow-xs">
+            {inCartQty}
           </span>
-        </div>
+        )}
+        {resolvedImg ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={resolvedImg}
+              alt={product.name}
+              onError={(e) => {
+                const img = e.currentTarget;
+                img.style.display = "none";
+                const fallback = img.nextElementSibling as HTMLElement | null;
+                if (fallback) fallback.style.display = "flex";
+              }}
+              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
+            />
+            <div
+              style={{ display: "none" }}
+              className={cn(
+                "w-full h-full flex-col items-center justify-center",
+                darkMode ? "bg-slate-900" : "bg-sky-50/70",
+              )}
+            >
+              <ShoppingBag size={18} className="text-brand-primary" />
+            </div>
+          </>
+        ) : (
+          <div
+            className={cn(
+              "w-full h-full flex flex-col items-center justify-center",
+              darkMode ? "bg-slate-900" : "bg-sky-50/70",
+            )}
+          >
+            <ShoppingBag size={18} className="text-brand-primary" />
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-1 flex-col p-2.5">
-        <h3
-          className={cn("line-clamp-2 min-h-[2.6em] text-[11px] font-bold leading-snug", darkMode ? "text-slate-100" : "")}
-          style={darkMode ? undefined : { color: darkText }}
+      {/* Compact Card Info */}
+      <div className={cn("px-2 py-1.5 flex-1 flex flex-col justify-between", darkMode ? "bg-slate-800" : "bg-white")}>
+        <p
+          className={cn(
+            "text-[11px] font-semibold truncate leading-tight transition-colors",
+            darkMode ? "text-slate-100 group-hover:text-sky-400" : "text-slate-800 group-hover:text-brand-primary",
+          )}
+          title={product.name}
         >
           {product.name}
-        </h3>
-        <p
-          className={cn("mt-0.5 text-[9px] font-semibold", darkMode ? "text-slate-400" : "")}
-          style={darkMode ? undefined : { color: mutedText }}
-        >
-          {product.sku}
         </p>
+        <span className="text-[9.5px] text-slate-400 font-mono truncate mt-0.5">
+          {product.sku}
+        </span>
+      </div>
 
-        <div className="mt-auto flex items-end justify-between pt-2">
-          <p
-            className="text-[13px] font-extrabold tabular-nums leading-none"
-            style={{ color: iceBlue }}
-          >
-            {fmt(product.sellingPrice)}
-          </p>
-          <button
+      {/* Compact Card Price Footer */}
+      <div
+        className={cn(
+          "px-2 py-1.5 flex items-center justify-between gap-1 border-t",
+          darkMode ? "bg-slate-900/70 border-slate-700" : "bg-sky-50/80 border-sky-100",
+        )}
+      >
+        <span className="text-xs font-bold text-brand-primary tabular-nums truncate">
+          {fmt(product.sellingPrice)}
+        </span>
+        {!outOfStock && (
+          <CustomButton
             type="button"
-            disabled={disabled}
-            onClick={(e) => { e.stopPropagation(); onAdd(); }}
-            className="flex h-7 w-7 items-center justify-center rounded-full transition-all active:scale-90 shadow-sm cursor-pointer hover:opacity-80"
-            style={{ background: iceBlue, color: "#FFFFFF" }}
+            variant="primary"
+            size="xs"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAdd();
+            }}
+            className="!w-6 !h-6 !p-0 !min-w-0 !rounded flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
+            title="Add to Order"
           >
-            <Plus size={13} strokeWidth={3} />
-          </button>
-        </div>
+            <Plus size={13} className="stroke-[2.5]" />
+          </CustomButton>
+        )}
       </div>
     </div>
   );
@@ -592,64 +600,57 @@ function ProductCard({
 
 function ProductListRow({
   product,
-  index,
   onAdd,
   darkMode = false,
 }: {
   product: RegisterProduct;
-  index: number;
+  index?: number;
   onAdd: () => void;
   darkMode?: boolean;
 }) {
   const status = stockStatus(product.stockQty);
   const disabled = (product.stockQty ?? 0) <= 0;
-  const iceBlue = "#146EF5";
   const darkText = "#10213D";
-  const mutedText = "#64748B";
-  const iceBorder = "#DCE8F2";
+  const src = resolveWholesaleProductImage(product.name, product.imageUrl);
 
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-sm px-3.5 py-2.5 transition-all cursor-pointer",
-        darkMode ? "border border-slate-700 bg-slate-800 hover:border-blue-500/40 hover:shadow-md" : "hover:shadow-md",
+        "flex items-center gap-3 rounded-lg border px-3.5 py-2 transition-all cursor-pointer",
+        darkMode
+          ? "border-slate-700 bg-slate-800 hover:border-brand-primary hover:shadow-md"
+          : "border-slate-200 bg-white hover:border-brand-primary hover:shadow-sm",
+        disabled && "opacity-55 cursor-not-allowed",
       )}
-      style={darkMode ? undefined : { background: "#FFFFFF", border: `1px solid ${iceBorder}` }}
       onClick={() => !disabled && onAdd()}
     >
       <div
         className={cn(
-          "flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-sm border",
-          darkMode ? "bg-slate-900 border-slate-700" : "",
+          "flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border",
+          darkMode ? "bg-slate-900 border-slate-700" : "bg-sky-50/60 border-slate-100",
         )}
-        style={darkMode ? undefined : { background: "#F5FAFE", border: `1px solid ${iceBorder}` }}
       >
-        {(() => {
-          const raw = product.imageUrl || "";
-          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
-          return src ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={src}
-                alt=""
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  img.style.display = "none";
-                  const fb = img.nextElementSibling as HTMLElement | null;
-                  if (fb) fb.style.display = "flex";
-                }}
-                className="h-full w-full object-contain p-1"
-              />
-              <div style={{ display: "none" }} className="h-full w-full items-center justify-center">
-                <Package size={22} className={darkMode ? "text-slate-500" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-              </div>
-            </>
-          ) : (
-            <Package size={22} className={darkMode ? "text-slate-500" : ""} style={darkMode ? undefined : { color: "#C1D8F0" }} />
-          );
-        })()}
+        {src ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={product.name}
+              onError={(e) => {
+                const img = e.currentTarget;
+                img.style.display = "none";
+                const fb = img.nextElementSibling as HTMLElement | null;
+                if (fb) fb.style.display = "flex";
+              }}
+              className="h-full w-full object-cover"
+            />
+            <div style={{ display: "none" }} className="h-full w-full items-center justify-center">
+              <ShoppingBag size={18} className="text-brand-primary" />
+            </div>
+          </>
+        ) : (
+          <ShoppingBag size={18} className="text-brand-primary" />
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -665,27 +666,25 @@ function ProductListRow({
           </CustomBadge>
         </div>
         <p
-          className={cn("text-[11px] font-medium mt-0.5", darkMode ? "text-slate-400" : "")}
-          style={darkMode ? undefined : { color: mutedText }}
+          className={cn("text-[11px] font-mono mt-0.5", darkMode ? "text-slate-400" : "text-slate-400")}
         >
           {product.sku}
         </p>
       </div>
-      <p
-        className="text-[15px] font-extrabold tabular-nums"
-        style={{ color: iceBlue }}
-      >
+      <p className="text-[14px] font-extrabold tabular-nums text-brand-primary">
         {fmt(product.sellingPrice)}
       </p>
-      <button
+      <CustomButton
         type="button"
+        variant="primary"
+        size="xs"
         disabled={disabled}
         onClick={(e) => { e.stopPropagation(); onAdd(); }}
-        className="flex h-9 w-9 items-center justify-center rounded-full transition-all active:scale-95 shadow-sm cursor-pointer hover:opacity-80"
-        style={{ background: iceBlue, color: "#FFFFFF" }}
+        className="!w-8 !h-8 !p-0 !min-w-0 !rounded-md flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
+        title="Add to Order"
       >
-        <Plus size={16} />
-      </button>
+        <Plus size={15} className="stroke-[2.5]" />
+      </CustomButton>
     </div>
   );
 }

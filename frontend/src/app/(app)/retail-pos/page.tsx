@@ -13,7 +13,7 @@ import {
   ListFilter, Building2, Store, Users, FileText, PieChart,
   Bot, Calculator, Check, ArrowUpRight, Briefcase, Network,
   Receipt, X, RefreshCw, Printer, Maximize, Minimize,
-  Sparkles, AlertTriangle, Mic, MicOff, Camera
+  Sparkles, AlertTriangle, Mic, MicOff, Camera, Truck, ClipboardList
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -266,6 +266,7 @@ export default function PosPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SaleResult | null>(null);
   const [showExtras, setShowExtras] = useState(false);
+  const [showMorePayMenu, setShowMorePayMenu] = useState(false);
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerTab, setCustomerTab] = useState<"view" | "add">("view");
@@ -728,9 +729,38 @@ export default function PosPage() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  // ── Filter to Retail-relevant products (exclude service/restaurant/pharma/factory/salon items) ──
+  const retailProducts = useMemo(() => {
+    const NON_RETAIL_CATEGORIES = new Set([
+      "salon services", "outlet equipment", "laptop parts", "antibiotics",
+      "first aid", "packaging", "burgers", "cake & pastry", "bread & bakery",
+      "cookies & biscuits", "raw materials", "franchise", "repair services",
+    ]);
+    const NON_RETAIL_SKU_PREFIXES = [
+      "FR-", "WH-", "WHS-", "RST-", "RES-", "BAK-", "PHM-", "MFG-",
+      "SAL-", "SLN-", "SRV-", "REP-", "RPR-", "GRC-", "LAB-", "BUR-", "TEST-",
+    ];
+    const NON_RETAIL_EXACT_SKUS = new Set([
+      "F1", "P1", "P2", "DEMO-1", "PRD-215438", "PRD-223444", "PRD-393868",
+      "PRD-485772", "PRD-698402", "PRD-823790", "PRD-844236", "PRD-CPAT-02", "PRD-CSLI-03",
+    ]);
+    return products.filter((p) => {
+      const pType = String((p as any).productType || "STANDARD").toUpperCase();
+      if (pType === "SERVICE" || pType === "RECIPE") return false;
+      const skuUpper = String(p.sku || "").trim().toUpperCase();
+      if (NON_RETAIL_EXACT_SKUS.has(skuUpper)) return false;
+      if (NON_RETAIL_SKU_PREFIXES.some((pfx) => skuUpper.startsWith(pfx))) return false;
+      const catName = String(
+        (p as any).category?.name || (p as any).categoryName || (typeof (p as any).category === "string" ? (p as any).category : "")
+      ).trim().toLowerCase();
+      if (catName && NON_RETAIL_CATEGORIES.has(catName)) return false;
+      return true;
+    });
+  }, [products]);
+
   // ── Filtered products by category & search ──
   const filteredProducts = useMemo(() => {
-    let base = products;
+    let base = retailProducts;
     if (search.trim()) {
       const term = search.toLowerCase();
       base = base.filter(
@@ -744,9 +774,9 @@ export default function PosPage() {
       });
     }
     return base;
-  }, [products, search, activeCategory]);
+  }, [retailProducts, search, activeCategory]);
 
-  const categories = useMemo(() => getCategories(products, apiCategories), [products, apiCategories]);
+  const categories = useMemo(() => getCategories(retailProducts, apiCategories), [retailProducts, apiCategories]);
 
   // Category Tab Items for CustomTabs component
   const categoryTabs: TabItem[] = useMemo(() => {
@@ -756,8 +786,8 @@ export default function PosPage() {
     }));
   }, [categories]);
 
-  // Dynamic API Pagination (10 products per page)
-  const ITEMS_PER_PAGE = 10;
+  // Dynamic API Pagination (20 products per page)
+  const ITEMS_PER_PAGE = 20;
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -1662,14 +1692,16 @@ export default function PosPage() {
           </CustomButton>
 
           {/* Date & Time */}
-          <div className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 shrink-0 text-xs font-medium">
-            <Clock size={14} className="text-slate-400" />
-            <div className="flex flex-col leading-none">
-              <span className="font-semibold text-slate-700 text-[11px] tabular-nums">
-                {currentTime.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          <div className="hidden lg:flex items-center gap-2.5 h-9 px-3 rounded-lg border border-slate-200 bg-white shadow-2xs shrink-0">
+            <div className="w-6 h-6 rounded-md bg-violet-50 text-brand-primary flex items-center justify-center shrink-0">
+              <Clock size={13} strokeWidth={2.3} />
+            </div>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
+                {currentTime.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
               </span>
-              <span className="text-[10px] text-slate-500 tabular-nums">
-                {currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+              <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                {currentTime.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
               </span>
             </div>
           </div>
@@ -1715,43 +1747,58 @@ export default function PosPage() {
 
       {/* ── 2. METRICS & INSIGHTS BAR ── */}
       <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50/70 border-b border-slate-200 shrink-0 w-full overflow-x-auto scrollbar-hide">
-        {/* 1. Sales Today */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[135px] shadow-2xs">
+        {/* 1. Today's Sales */}
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[125px] shadow-2xs">
           <div className="p-1.5 rounded-md bg-sky-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-sky-800/80 truncate">Sales today</p>
+            <p className="text-[11px] font-medium text-sky-800/80 truncate">Today&apos;s Sales</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
           </div>
         </div>
 
-        {/* 2. Transactions */}
+        {/* 2. Orders */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-indigo-200 bg-indigo-50/70 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><Receipt size={15} /></div>
+          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><ShoppingBag size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Transactions</p>
+            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Orders</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
           </div>
         </div>
 
-        {/* 3. Avg. Sale */}
+        {/* 3. Delivery */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-amber-200 bg-amber-50/75 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Tag size={15} /></div>
+          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Truck size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-amber-800/80 truncate">Avg. sale</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
+            <p className="text-[11px] font-medium text-amber-800/80 truncate">Delivery</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">0</span>
           </div>
         </div>
 
-        {/* 4. Items Sold */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[120px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Package size={15} /></div>
+        {/* 4. Customers */}
+        <div
+          onClick={() => setShowCustomerModal(true)}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[125px] hover:border-emerald-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Users size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Items sold</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
+            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Customers</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{customers.length}</span>
           </div>
         </div>
 
-        {/* 5. Stock Alerts */}
+        {/* 5. Pending Orders */}
+        <div
+          onClick={() => { loadHolds(); setShowHolds(true); }}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-cyan-200 bg-cyan-50/75 flex-1 min-w-[125px] hover:border-cyan-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-cyan-600 text-white shrink-0 shadow-xs"><ClipboardList size={15} /></div>
+          <div className="leading-tight min-w-0">
+            <p className="text-[11px] font-medium text-cyan-800/80 truncate">Pending Orders</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{holds.length}</span>
+          </div>
+        </div>
+
+        {/* 6. Low Stock Alerts */}
         <div
           onClick={() => setActiveEnterpriseModal("warehouse")}
           title="Inspect low-stock & warehouse inventory"
@@ -1759,33 +1806,13 @@ export default function PosPage() {
         >
           <div className="p-1.5 rounded-md bg-rose-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-rose-800/80 truncate">Stock alerts</p>
+            <p className="text-[11px] font-medium text-rose-800/80 truncate">Low Stock Alerts</p>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold text-rose-700 tabular-nums truncate">
                 {products.filter((p) => Number(p.stockQty ?? 0) <= 5).length}
               </span>
               <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
             </div>
-          </div>
-        </div>
-
-        {/* 6. AI Insights */}
-        <div
-          onClick={() => setShowAiModal(true)}
-          className="flex items-center gap-2.5 h-12 px-3 rounded-md bg-cyan-50/80 border border-cyan-200 flex-[1.4] min-w-[200px] transition-colors cursor-pointer hover:border-brand-primary shadow-2xs"
-          title="View AI insights & recommendations"
-        >
-          <div className="p-1.5 rounded-md bg-brand-primary text-white shrink-0 shadow-xs"><Bot size={15} /></div>
-          <div className="leading-tight min-w-0 flex-1 truncate">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-brand-primary">Insights</span>
-            </div>
-            <p className="text-xs font-semibold text-slate-800 tabular-nums truncate">
-              {biTargetData?.targetRevenue > 0
-                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of monthly target`
-                : `${products.length} active SKUs`}
-            </p>
-            <p className="text-[10px] text-cyan-800/75 font-medium truncate">View smart suggestions</p>
           </div>
         </div>
       </div>
@@ -1862,7 +1889,7 @@ export default function PosPage() {
                 </button>
               </div>
             ) : viewMode === "grid" ? (
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
                 {paginatedProducts.map((p) => {
                   const stock = p.stockQty !== undefined ? Number(p.stockQty) : 0;
                   const outOfStock = stock <= 0;
@@ -1874,22 +1901,28 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "group relative flex flex-col bg-white border rounded-md cursor-pointer overflow-hidden transition-all shadow-xs",
-                        outOfStock ? "border-slate-200 opacity-50 cursor-not-allowed"
-                          : inCart ? "border-brand-primary ring-2 ring-brand-primary/25 bg-sky-50/50"
-                          : "border-slate-200/90 hover:border-brand-primary/60 hover:shadow-sm"
+                        "group relative flex flex-col bg-white border rounded-lg cursor-pointer overflow-hidden transition-all duration-150 shadow-xs",
+                        outOfStock
+                          ? "border-slate-200 opacity-55 cursor-not-allowed"
+                          : inCart
+                            ? "border-brand-primary ring-2 ring-brand-primary/30 shadow-sm"
+                            : "border-slate-200/90 hover:border-brand-primary hover:shadow-md"
                       )}
                     >
-                      {/* Product Image with Specular Light Effect */}
-                      <div className="w-full h-24 bg-slate-100 flex items-center justify-center relative overflow-hidden shrink-0 before:absolute before:inset-x-0 before:top-0 before:h-[1px] before:bg-gradient-to-r before:from-transparent before:via-white/70 before:to-transparent before:z-10">
+                      {/* Compact Product Image Stage (16:10 exact match, zero crop or side blank) */}
+                      <div className="w-full aspect-[16/10] bg-sky-50/60 flex items-center justify-center relative overflow-hidden shrink-0 border-b border-slate-100">
                         <span className={cn(
-                          "absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-sm z-10 shadow-2xs",
-                          outOfStock ? "bg-rose-500 text-white" : "bg-slate-800/80 text-white backdrop-blur-xs"
+                          "absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded z-10 shadow-2xs tabular-nums",
+                          outOfStock
+                            ? "bg-rose-600 text-white"
+                            : stock <= 5
+                              ? "bg-amber-500 text-white"
+                              : "bg-emerald-600/90 text-white"
                         )}>
-                          {outOfStock ? "Out of Stock" : `${stock}`}
+                          {outOfStock ? "Out" : `${stock}`}
                         </span>
                         {inCart && (
-                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-primary text-white flex items-center justify-center text-[10px] font-semibold tabular-nums z-10 ring-2 ring-white">
+                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-gradient text-white flex items-center justify-center text-[10px] font-bold tabular-nums z-10 ring-2 ring-white shadow-xs">
                             {inCart.qty}
                           </span>
                         )}
@@ -1910,45 +1943,46 @@ export default function PosPage() {
                                   const fallback = img.nextElementSibling as HTMLElement | null;
                                   if (fallback) fallback.style.display = "flex";
                                 }}
-                                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300 ease-out"
+                                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
                               />
                               <div
                                 style={{ display: "none" }}
-                                className="w-full h-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5"
+                                className="w-full h-full flex-col items-center justify-center bg-sky-50/70"
                               >
-                                <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
-                                <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                                <ShoppingBag size={18} className="text-brand-primary" />
                               </div>
                             </>
                           ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5">
-                              <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
-                              <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                            <div className="w-full h-full flex flex-col items-center justify-center bg-sky-50/70">
+                              <ShoppingBag size={18} className="text-brand-primary" />
                             </div>
                           );
                         })()}
                       </div>
-                      {/* Card Bottom */}
-                      <div className="p-2.5 flex flex-col gap-1 bg-sky-50/55 border-t border-sky-100/80">
-                        <p className="text-[11px] font-semibold text-slate-700 truncate leading-tight group-hover:text-brand-primary transition-colors" title={p.name}>
+                      {/* Compact Card Info */}
+                      <div className="px-2 py-1.5 flex-1 flex flex-col justify-between bg-white">
+                        <p className="text-[11px] font-semibold text-slate-800 truncate leading-tight group-hover:text-brand-primary transition-colors" title={p.name}>
                           {p.name}
                         </p>
-                        <p className="text-[10px] text-slate-400 font-mono">SKU: {p.sku}</p>
-                        <div className="flex items-center justify-between mt-0.5 min-h-[28px]">
-                          <span className="text-xs font-bold text-brand-primary tabular-nums">{fmt(price)}</span>
-                          {!outOfStock && (
-                            <CustomButton
-                              type="button"
-                              variant="primary"
-                              size="xs"
-                              onClick={(e) => { e.stopPropagation(); addProduct(p); }}
-                              className="!w-7 !h-7 !p-0 !min-w-0 !rounded-md flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
-                              title="Add to Order"
-                            >
-                              <Plus size={14} className="stroke-[2.5]" />
-                            </CustomButton>
-                          )}
-                        </div>
+                        <span className="text-[9.5px] text-slate-400 font-mono truncate mt-0.5">
+                          {p.sku}
+                        </span>
+                      </div>
+                      {/* Compact Card Price Footer */}
+                      <div className="px-2 py-1.5 flex items-center justify-between gap-1 bg-sky-50/80 border-t border-sky-100">
+                        <span className="text-xs font-bold text-brand-primary tabular-nums truncate">{fmt(price)}</span>
+                        {!outOfStock && (
+                          <CustomButton
+                            type="button"
+                            variant="primary"
+                            size="xs"
+                            onClick={(e) => { e.stopPropagation(); addProduct(p); }}
+                            className="!w-6 !h-6 !p-0 !min-w-0 !rounded flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
+                            title="Add to Order"
+                          >
+                            <Plus size={13} className="stroke-[2.5]" />
+                          </CustomButton>
+                        )}
                       </div>
                     </div>
                   );
@@ -1965,8 +1999,8 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-sm border border-slate-200/80 bg-white transition",
-                        outOfStock ? "opacity-60 cursor-not-allowed" : "hover:border-violet-300 hover:shadow-xs cursor-pointer"
+                        "flex items-center justify-between p-2.5 rounded-lg border border-slate-200/90 bg-white transition",
+                        outOfStock ? "opacity-60 cursor-not-allowed" : "hover:border-brand-primary/60 hover:bg-sky-50/40 hover:shadow-xs cursor-pointer"
                       )}
                     >
                       <div className="flex items-center gap-3">
@@ -2084,14 +2118,14 @@ export default function PosPage() {
         </div>
 
         {/* ── RIGHT: Current Order Panel (Desktop >= lg) ──────────── */}
-        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 flex-col bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden">
+        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 flex-col bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden">
 
           {/* Cart Header */}
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 shrink-0 bg-slate-50/50">
+          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 shrink-0 bg-slate-50/70">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm font-bold text-gray-600 whitespace-nowrap">Current Order</span>
-              <span className="text-[11px] font-bold text-violet-700 bg-violet-100 px-2.5 py-0.5 rounded-full border border-violet-200 shrink-0 whitespace-nowrap">
-                {cart.length} Items
+              <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">Current Order</span>
+              <span className="text-[11px] font-semibold text-brand-primary bg-brand-50 px-2 py-0.5 rounded-md border border-brand-border tabular-nums shrink-0 whitespace-nowrap">
+                {cart.length} {cart.length === 1 ? "Item" : "Items"}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -2100,8 +2134,8 @@ export default function PosPage() {
                 variant="outline"
                 size="xs"
                 onClick={() => setShowCustomerModal(true)}
-                leftIcon={<User size={12} className="text-violet-500" />}
-                className="!h-7 !px-3 rounded-full text-xs font-semibold"
+                leftIcon={<User size={12} className="text-brand-primary" />}
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Add Customer
               </CustomButton>
@@ -2112,7 +2146,7 @@ export default function PosPage() {
                 onClick={requestClearCart}
                 disabled={cart.length === 0}
                 leftIcon={<Trash2 size={12} />}
-                className="!h-7 !px-3 rounded-full text-xs font-semibold !bg-rose-50 !text-rose-600 border border-rose-200 hover:!bg-rose-100 disabled:opacity-40"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold !bg-rose-50 !text-rose-600 border border-rose-200 hover:!bg-rose-100 disabled:opacity-40"
               >
                 Clear Cart
               </CustomButton>
@@ -2120,7 +2154,7 @@ export default function PosPage() {
           </div>
 
           {/* Column Headers */}
-          <div className="grid grid-cols-12 px-3.5 py-1.5 bg-slate-50/70 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">
+          <div className="grid grid-cols-12 px-3.5 py-1.5 bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 shrink-0">
             <div className="col-span-5">Item</div>
             <div className="col-span-2 text-right">Price</div>
             <div className="col-span-3 text-center">Qty</div>
@@ -2131,20 +2165,20 @@ export default function PosPage() {
           <div className="flex-1 overflow-y-auto px-3.5 py-1 divide-y divide-slate-100">
             {cart.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-10">
-                <div className="w-12 h-12 rounded-sm bg-violet-50 text-violet-500 flex items-center justify-center mb-2.5 border border-violet-100 shadow-2xs">
-                  <ShoppingCart size={22} />
+                <div className="w-11 h-11 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center mb-2.5 border border-slate-200/80">
+                  <ShoppingCart size={20} />
                 </div>
-                <p className="text-xs font-bold text-gray-600">No items in order</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Select products to add to current order</p>
+                <p className="text-xs font-semibold text-slate-700">No items in order</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Select products from the grid to add</p>
               </div>
             ) : (
               cart.map((item, idx) => (
                 <div key={idx} className="grid grid-cols-12 items-center py-2.5 gap-1 group">
                   <div className="col-span-5 flex items-center gap-2.5 min-w-0 pr-1">
                     {/* Cart Item Thumbnail Image */}
-                    <div className="w-9 h-9 rounded-sm bg-slate-50 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/80 overflow-hidden">
+                    <div className="w-12 h-9 rounded-md bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/80 overflow-hidden">
                       {(item as any).image || (item as any).imageUrl ? (
-                        <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-contain p-0.5" />
+                        <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-cover object-center" />
                       ) : (
                         <Package size={16} />
                       )}
@@ -2152,37 +2186,37 @@ export default function PosPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-gray-600 truncate leading-tight">{item.name}</p>
                       <div className="flex items-center gap-1.5 truncate mt-0.5">
-                        <span className="text-[10px] text-slate-400 font-mono truncate">SKU: {(item as any).sku || item.productId?.slice(0, 9)}</span>
+                        <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.2 rounded">{(item as any).sku || item.productId?.slice(0, 9)}</span>
                         {((item as any).taxRate !== undefined && (item as any).taxRate !== null && !isNaN(Number((item as any).taxRate))) ? (
-                          <span className="text-[9px] font-semibold text-slate-500 bg-slate-100 px-1 py-0.2 rounded border border-slate-200">
+                          <span className="text-[9.5px] font-semibold text-brand-primary bg-brand-50 px-1.5 py-0.2 rounded border border-brand-border">
                             VAT {Number((item as any).taxRate)}%
                           </span>
                         ) : null}
                       </div>
                     </div>
                   </div>
-                  <div className="col-span-2 text-right text-xs font-bold text-gray-600">
+                  <div className="col-span-2 text-right text-xs font-semibold text-slate-700 tabular-nums">
                     {fmt(item.unitPrice)}
                   </div>
                   <div className="col-span-3 flex items-center justify-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleQtyChange(idx, item.qty - 1)}
-                      className="w-6 h-6 rounded-sm border border-slate-200 bg-white hover:bg-violet-50 hover:text-violet-600 hover:border-violet-300 text-slate-700 flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs"
+                      className="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                     >
                       <Minus size={12} className="stroke-[2.5]" />
                     </button>
-                    <span className="text-xs font-black text-slate-800 w-5 text-center">{item.qty}</span>
+                    <span className="text-xs font-semibold text-slate-900 w-5 text-center tabular-nums">{item.qty}</span>
                     <button
                       type="button"
                       onClick={() => handleQtyChange(idx, item.qty + 1)}
-                      className="w-6 h-6 rounded-sm border border-slate-200 bg-white hover:bg-violet-50 hover:text-violet-600 hover:border-violet-300 text-slate-700 flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs"
+                      className="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                     >
                       <Plus size={12} className="stroke-[2.5]" />
                     </button>
                   </div>
                   <div className="col-span-2 text-right flex items-center justify-end gap-1.5">
-                    <span className="text-xs font-black text-slate-800">{fmt(item.lineTotal)}</span>
+                    <span className="text-xs font-semibold text-slate-900 tabular-nums">{fmt(item.lineTotal)}</span>
                     <button
                       type="button"
                       onClick={() => removeItem(idx)}
@@ -2202,14 +2236,14 @@ export default function PosPage() {
             {/* Side-by-Side Subtotal/Discount/Tax & Total Payable Card */}
             <div className="grid grid-cols-2 gap-3 items-stretch">
               {/* Left Column: Subtotal, Discount, Tax */}
-              <div className="flex flex-col justify-center space-y-1 text-xs">
+              <div className="flex flex-col justify-center space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-600 font-medium">
                   <span>Subtotal</span>
-                  <span className="font-bold text-gray-600">{fmt(subtotal)}</span>
+                  <span className="font-semibold text-slate-800 tabular-nums">{fmt(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-emerald-600 font-medium">
+                <div className={cn("flex justify-between font-medium", discountTotal > 0 ? "text-emerald-600" : "text-slate-500")}>
                   <span>Discount</span>
-                  <span className="font-bold">-{fmt(discountTotal)}</span>
+                  <span className="font-semibold tabular-nums">-{fmt(discountTotal)}</span>
                 </div>
                 <div className="flex justify-between items-center text-slate-600 font-medium">
                   <div className="flex items-center gap-1">
@@ -2217,20 +2251,20 @@ export default function PosPage() {
                     {isMixedTax && (
                       <span
                         title={taxBreakdown.map(b => `${b.rate}% on ৳${b.taxableBase.toFixed(2)} = ৳${b.taxAmount.toFixed(2)}`).join(" | ")}
-                        className="cursor-help text-[10px] text-violet-600 bg-violet-50 px-1 py-0.2 rounded font-bold border border-violet-200"
+                        className="cursor-help text-[10px] text-brand-primary bg-brand-50 px-1 py-0.2 rounded font-semibold border border-brand-border"
                       >
                         ℹ
                       </span>
                     )}
                   </div>
-                  <span className="font-bold text-gray-600">{fmt(taxTotal)}</span>
+                  <span className="font-semibold text-slate-800 tabular-nums">{fmt(taxTotal)}</span>
                 </div>
               </div>
 
               {/* Right Column: Total Payable Card */}
-              <div className="flex flex-col justify-between p-3.5 rounded-md bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 border border-sky-200 shadow-xs">
-                <span className="text-[11px] font-semibold text-sky-900/75">Total payable</span>
-                <span className="text-2xl font-bold text-brand-primary tracking-tight tabular-nums">{fmt(total)}</span>
+              <div className="flex flex-col justify-between p-3.5 rounded-md bg-brand-50/75 border border-brand-border">
+                <span className="text-[11px] font-medium text-slate-600">Total payable</span>
+                <span className="text-2xl font-semibold text-brand-primary tracking-tight tabular-nums">{fmt(total)}</span>
                 {discountTotal > 0 && (
                   <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 tabular-nums">
                     <Tag size={10} className="shrink-0" />
@@ -2241,23 +2275,96 @@ export default function PosPage() {
             </div>
 
             {/* Payment Methods */}
-            <div className="grid grid-cols-5 gap-1.5">
-              {PAYMENT_METHODS.map((pm) => (
-                <button
-                  key={pm.method}
-                  type="button"
-                  onClick={() => { setActivePaymentMethod(pm.method); setPayments([{ method: pm.method, amount: total }]); }}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-14 relative",
-                    activePaymentMethod === pm.method
-                      ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-sky-50/70 hover:border-brand-primary/50 hover:text-brand-primary"
-                  )}
-                >
-                  <pm.icon size={16} />
-                  <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
-                </button>
-              ))}
+            <div className="relative">
+              {showMorePayMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setShowMorePayMenu(false)}
+                  />
+                  <div className="absolute bottom-full right-0 mb-2 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-30">
+                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      More Payment Options
+                    </div>
+                    {[
+                      { method: "DUE", label: "Customer Due / Credit", desc: "Pay later on account" },
+                      { method: "BANK_TRANSFER", label: "Bank Transfer", desc: "NPSB / EFT / RTGS" },
+                      { method: "STORE_CREDIT", label: "Store Credit", desc: "Redeem customer wallet" },
+                      { method: "CHEQUE", label: "Cheque", desc: "Bank cheque payment" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.method}
+                        type="button"
+                        onClick={() => {
+                          setActivePaymentMethod(opt.method);
+                          setPayments([{ method: opt.method, amount: total }]);
+                          setShowMorePayMenu(false);
+                          if (opt.method === "DUE" && cart.length > 0) {
+                            setCheckoutPayMethod("DUE");
+                            setShowCheckoutModal(true);
+                          }
+                        }}
+                        className={cn(
+                          "w-full text-left px-2.5 py-2 rounded-lg transition-colors flex flex-col gap-0.5 cursor-pointer",
+                          activePaymentMethod === opt.method
+                            ? "bg-violet-50 text-violet-700"
+                            : "hover:bg-slate-50 text-slate-700"
+                        )}
+                      >
+                        <span className="text-xs font-semibold">{opt.label}</span>
+                        <span className="text-[10px] text-slate-400">{opt.desc}</span>
+                      </button>
+                    ))}
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMorePayMenu(false);
+                        if (cart.length === 0) {
+                          toast.warning("Cart is empty");
+                          return;
+                        }
+                        openCheckoutModal();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold text-brand-primary hover:bg-sky-50 transition-colors cursor-pointer"
+                    >
+                      Open Full Checkout Modal →
+                    </button>
+                  </div>
+                </>
+              )}
+              <div className="grid grid-cols-5 gap-1.5">
+                {PAYMENT_METHODS.map((pm) => {
+                  const isExtraActive =
+                    pm.method === "MORE" &&
+                    ["MORE", "DUE", "BANK_TRANSFER", "STORE_CREDIT", "CHEQUE"].includes(activePaymentMethod);
+                  const isActive = activePaymentMethod === pm.method || isExtraActive;
+                  return (
+                    <button
+                      key={pm.method}
+                      type="button"
+                      onClick={() => {
+                        if (pm.method === "MORE") {
+                          setShowMorePayMenu((prev) => !prev);
+                          return;
+                        }
+                        setShowMorePayMenu(false);
+                        setActivePaymentMethod(pm.method);
+                        setPayments([{ method: pm.method, amount: total }]);
+                      }}
+                      className={cn(
+                        "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-14 relative",
+                        isActive
+                          ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-sky-50/70 hover:border-brand-primary/50 hover:text-brand-primary"
+                      )}
+                    >
+                      <pm.icon size={16} />
+                      <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Action Buttons: Save & Hold, Pay Now */}
@@ -2441,6 +2548,7 @@ export default function PosPage() {
               sub: string;
               sub2: string;
               color: string;
+              cardTone: string;
             }[] = [
               {
                 key: "branch",
@@ -2448,15 +2556,17 @@ export default function PosPage() {
                 title: "Multi-Branch",
                 sub: `${totalBranchCount} ${totalBranchCount === 1 ? "Branch" : "Branches"}`,
                 sub2: tenantInfo?.branch?.name || branchesList[0]?.name || (online ? "Sync Active" : "Offline"),
-                color: "from-violet-400 to-indigo-400",
+                color: "bg-sky-600",
+                cardTone: "bg-sky-50/75 border-sky-200 hover:border-sky-400",
               },
               {
                 key: "warehouse",
                 icon: Package,
-                title: "Central Warehouse",
+                title: "Warehouse",
                 sub: activeWarehouseName,
                 sub2: products.length > 0 ? `Stock: ${stockHealthPct}% (${inStockSkus}/${products.length})` : `${warehousesList.length || 1} Warehouse`,
-                color: "from-blue-500 to-blue-600",
+                color: "bg-blue-600",
+                cardTone: "bg-blue-50/75 border-blue-200 hover:border-blue-400",
               },
               {
                 key: "accounting",
@@ -2464,15 +2574,17 @@ export default function PosPage() {
                 title: "Accounting",
                 sub: todayDue > 0 ? `Due: ${fmt(todayDue)}` : "Today's Collection",
                 sub2: fmt(todayCollection),
-                color: "from-emerald-500 to-emerald-600",
+                color: "bg-emerald-600",
+                cardTone: "bg-emerald-50/75 border-emerald-200 hover:border-emerald-400",
               },
               {
                 key: "hr",
                 icon: Users,
-                title: "HR",
+                title: "HR & Staff",
                 sub: "Total Employees",
                 sub2: `${employeesCount} Staff`,
-                color: "from-amber-500 to-amber-600",
+                color: "bg-amber-500",
+                cardTone: "bg-amber-50/75 border-amber-200 hover:border-amber-400",
               },
               {
                 key: "bi",
@@ -2480,7 +2592,8 @@ export default function PosPage() {
                 title: "BI Dashboard",
                 sub: "Sales vs Target",
                 sub2: biPct !== null ? `${biPct}% · ${biStatusText}` : fmt(todaySales),
-                color: "from-cyan-500 to-cyan-600",
+                color: "bg-cyan-600",
+                cardTone: "bg-cyan-50/75 border-cyan-200 hover:border-cyan-400",
               },
               {
                 key: "ai",
@@ -2488,7 +2601,8 @@ export default function PosPage() {
                 title: "AI Assistant",
                 sub: "Smart Suggestion",
                 sub2: lowStockSkus > 0 ? `${lowStockSkus} Stock Alert${lowStockSkus > 1 ? "s" : ""}` : `${aiRecommendations.length} Picks Ready`,
-                color: "from-rose-500 to-rose-600",
+                color: "bg-rose-600",
+                cardTone: "bg-rose-50/75 border-rose-200 hover:border-rose-400",
               },
               {
                 key: "franchise",
@@ -2496,12 +2610,13 @@ export default function PosPage() {
                 title: "Franchise",
                 sub: `${franchisesList.length} ${franchisesList.length === 1 ? "Outlet" : "Outlets"}`,
                 sub2: `${activeFranchisesCount} Active`,
-                color: "from-indigo-400 to-violet-400",
+                color: "bg-indigo-600",
+                cardTone: "bg-indigo-50/75 border-indigo-200 hover:border-indigo-400",
               },
             ];
 
             return (
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-2">
                 {enterpriseModules.map((mod) => (
                   <button
                     key={mod.key}
@@ -2515,17 +2630,17 @@ export default function PosPage() {
                     }}
                     title={`Open ${mod.title} details & actions`}
                     className={cn(
-                      "flex items-center gap-1.5 p-1.5 rounded-sm bg-slate-50/70 border border-slate-200/80 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer min-w-0 group text-left",
-                      mod.key === "ai" && "ring-1 ring-violet-300/50 bg-violet-50/30"
+                      "flex items-center gap-2 p-2 rounded-md border hover:shadow-sm transition-all duration-150 cursor-pointer min-w-0 group text-left shadow-2xs",
+                      mod.cardTone
                     )}
                   >
-                    <div className={cn("p-1.5 rounded-sm bg-gradient-to-br text-white shrink-0 shadow-2xs group-hover:scale-110 transition-transform duration-200", mod.color)}>
-                      <mod.icon size={13} />
+                    <div className={cn("p-1.5 rounded-md text-white shrink-0 shadow-xs", mod.color)}>
+                      <mod.icon size={14} />
                     </div>
                     <div className="leading-tight min-w-0 flex-1 truncate">
-                      <span className="text-[10px] font-bold text-gray-600 block truncate">{mod.title}</span>
-                      <span className="text-[9px] font-medium text-slate-500 block truncate">{mod.sub}</span>
-                      <span className="text-[9px] font-bold text-violet-600 block truncate">{mod.sub2}</span>
+                      <span className="text-[10.5px] font-bold text-slate-800 block truncate">{mod.title}</span>
+                      <span className="text-[9.5px] font-medium text-slate-500 block truncate">{mod.sub}</span>
+                      <span className="text-[9.5px] font-bold text-brand-primary tabular-nums block truncate">{mod.sub2}</span>
                     </div>
                   </button>
                 ))}
@@ -2534,7 +2649,7 @@ export default function PosPage() {
           })()}
 
           {/* Bottom Toolbar (8 Buttons spanning 100% of left column) */}
-          <div className="grid grid-cols-8 gap-1.5">
+          <div className="grid grid-cols-8 gap-2">
             {[
               { label: "Hold Orders", fkey: "", icon: PauseCircle, action: () => { loadHolds(); setShowHolds(true); } },
               { label: "Recent Orders", fkey: "", icon: Clock, action: () => { fetchRecentOrders(); setShowRecentOrders(true); } },
@@ -2551,8 +2666,8 @@ export default function PosPage() {
                 variant="outline"
                 size="xs"
                 onClick={btn.action}
-                leftIcon={<btn.icon size={13} className="text-violet-600 shrink-0" />}
-                className="!h-8 !px-1.5 !rounded-sm !text-[11px] font-bold !justify-center truncate hover:!text-violet-700"
+                leftIcon={<btn.icon size={13} className="text-brand-primary shrink-0" />}
+                className="!h-8 !px-2 !rounded-md !text-[11px] font-semibold !justify-center truncate bg-white hover:!bg-sky-50 hover:!border-brand-primary/60 hover:!text-brand-primary"
               >
                 <span className="truncate">{btn.label}</span>
               </CustomButton>
@@ -2560,54 +2675,35 @@ export default function PosPage() {
           </div>
         </div>
 
-        {/* Right Column: Today's Summary & System Status (Aligned with Cart) */}
-        <div className="w-[440px] xl:w-[480px] shrink-0 flex items-stretch gap-2">
-          {/* Today's Summary Card */}
-          <div className="flex-1 p-2.5 rounded-sm bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between shadow-2xs hover:border-violet-300 hover:shadow-xs transition-all duration-200">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Today&apos;s Summary</span>
-            <div className="grid grid-cols-4 gap-1 mt-1 text-center">
-              <div className="min-w-0">
-                <span className="text-[9px] text-slate-400 block font-medium">Sales</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{fmt(todaySales)}</span>
+        {/* Right Column: Today's Summary (Full Width Aligned with Cart) */}
+        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 items-stretch">
+          <div className="flex-1 p-2.5 rounded-md bg-white border border-brand-border flex flex-col justify-between gap-2 shadow-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <TrendingUp size={13} className="text-brand-primary" />
+                <span className="text-[11px] font-bold text-slate-800">Today&apos;s summary</span>
               </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Transactions</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{todayTxCount}</span>
-              </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Avg. Sale</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{fmt(avgSale)}</span>
-              </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Items Sold</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{todayItemsSold}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* System Status Card */}
-          <div className={cn(
-            "w-[145px] shrink-0 p-2.5 rounded-sm bg-slate-50/80 border flex flex-col justify-between shadow-2xs transition-all duration-200",
-            online ? "border-slate-200/80 hover:border-emerald-300" : "border-amber-300 bg-amber-50/50"
-          )}>
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">System Status</span>
-            <div className="flex items-center gap-1.5 mt-1">
-              <div className="relative flex items-center justify-center w-2 h-2 shrink-0">
-                {online && <span className="radar-ring" />}
-                <span className={cn("relative w-2 h-2 rounded-full shrink-0", online ? "bg-emerald-500" : "bg-amber-500")} />
-              </div>
-              {online ? (
-                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-              ) : (
-                <WifiOff size={13} className="text-amber-600 shrink-0" />
-              )}
-              <span className={cn("text-[11px] font-bold leading-tight truncate", online ? "text-emerald-700" : "text-amber-700")}>
-                {!online
-                  ? "Offline Mode"
-                  : syncStatus.pendingCount > 0
-                    ? `Sync (${syncStatus.pendingCount})`
-                    : "All systems normal"}
+              <span className="text-[10px] font-semibold text-brand-primary bg-brand-50 border border-brand-border px-2 py-0.5 rounded-md">
+                {tenantInfo?.branch?.name || "Main Branch"}
               </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="min-w-0 rounded-md bg-sky-50/70 border border-sky-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-sky-800/80 block font-semibold">Sales</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{fmt(todaySales)}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-indigo-50/60 border border-indigo-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-indigo-800/80 block font-semibold">Transactions</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{todayTxCount}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-amber-50/70 border border-amber-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-amber-800/80 block font-semibold">Avg. sale</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{fmt(avgSale)}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-emerald-50/70 border border-emerald-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-emerald-800/80 block font-semibold">Items sold</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{todayItemsSold}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2844,7 +2940,7 @@ export default function PosPage() {
         open={showCheckoutModal}
         onClose={() => !submitting && setShowCheckoutModal(false)}
         title=""
-        size="md"
+        size="lg"
       >
         {/* ── Violet Header ── */}
         <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-400 -mx-6 -mt-5 mb-4 px-6 py-4 flex items-center justify-between rounded-t-sm shadow-md">
