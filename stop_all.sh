@@ -3,9 +3,9 @@
 #   BLUEOCEANS OMNIPOS - STOP ALL SERVICES (Linux/macOS)
 # ========================================================
 
-echo "Stopping all OmniPOS services (ports 4000, 3000, 3001)..."
+echo "Stopping all OmniPOS services (ports 4000, 3000, 3001, 3002)..."
 
-for PORT in 4000 3000 3001; do
+for PORT in 4000 3000 3001 3002; do
     if command -v lsof &> /dev/null; then
         PID=$(lsof -ti:$PORT || true)
         if [ -n "$PID" ]; then

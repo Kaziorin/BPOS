@@ -190,7 +190,7 @@ export default function ProductGridSection({
           </div>
         </div>
 
-        {/* Storefront-Themed KitchenPro Product Grid */}
+        {/* Storefront-Themed Product Grid */}
         <div className={`grid gap-3.5 ${gridColsClass}`}>
           {displayProducts.map((p, idx) => {
             const isAdded = addedMap[p.id];

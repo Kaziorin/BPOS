@@ -73,9 +73,9 @@ else
 fi
 echo ""
 
-# [3/5] Freeing up ports (4000, 3000, 3001)
-echo "[3/5] Freeing up ports 4000, 3000, and 3001..."
-for PORT in 4000 3000 3001; do
+# [3/5] Freeing up ports (4000, 3000, 3001, 3002)
+echo "[3/5] Freeing up ports 4000, 3000, 3001, and 3002..."
+for PORT in 4000 3000 3001 3002; do
     if command -v lsof &> /dev/null; then
         PID=$(lsof -ti:$PORT || true)
         if [ -n "$PID" ]; then
@@ -95,7 +95,7 @@ $PYTHON_CMD -m uvicorn main:app --port 4000 --host 0.0.0.0 --reload > /tmp/bpos_
 BACKEND_PID=$!
 echo "Backend running (PID: $BACKEND_PID, Log: /tmp/bpos_backend.log)"
 
-echo "[5/5] Starting POS Frontend (:3000) and E-Commerce (:3001)..."
+echo "[5/5] Starting POS Frontend (:3000), E-Commerce (:3001) and Website (:3002)..."
 cd "$ROOT_DIR/frontend"
 npm run dev > /tmp/bpos_frontend.log 2>&1 &
 FRONTEND_PID=$!
@@ -106,12 +106,18 @@ npm run dev > /tmp/bpos_storefront.log 2>&1 &
 STOREFRONT_PID=$!
 echo "Storefront running (PID: $STOREFRONT_PID, Log: /tmp/bpos_storefront.log)"
 
+cd "$ROOT_DIR/website-frontend"
+npm run dev > /tmp/bpos_website.log 2>&1 &
+WEBSITE_PID=$!
+echo "Website running (PID: $WEBSITE_PID, Log: /tmp/bpos_website.log)"
+
 echo ""
 echo "========================================================"
-echo "   All 3 Services are running successfully!"
+echo "   All 4 Services are running successfully!"
 echo "   - Backend API Docs:       http://127.0.0.1:4000/docs"
 echo "   - POS Staff & Admin App:  http://localhost:3000"
 echo "   - Online E-Commerce App:  http://localhost:3001"
+echo "   - Business Website:       http://localhost:3002"
 echo "========================================================"
 echo ""
 echo "Waiting 5 seconds before opening browser..."
@@ -121,9 +127,11 @@ sleep 5
 if [[ "$OSTYPE" == "darwin"* ]]; then
     open http://localhost:3000 || true
     open http://localhost:3001 || true
+    open http://localhost:3002 || true
 elif command -v xdg-open &> /dev/null; then
     xdg-open http://localhost:3000 || true
     xdg-open http://localhost:3001 || true
+    xdg-open http://localhost:3002 || true
 fi
 
 echo "To stop services, run ./stop_all.sh"
