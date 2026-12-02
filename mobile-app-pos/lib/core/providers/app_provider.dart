@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../localization/app_i18n.dart';
 import '../models/auth_user.dart';
 import '../services/api_service.dart';
 
@@ -13,7 +14,7 @@ class AppProvider extends ChangeNotifier {
   static const _kLocaleKey = 'bpos_locale';
 
   bool _isDarkMode = false;
-  String _locale = 'en'; // 'en' or 'bn'
+  String _locale = AppLocales.defaultCode;
 
   AuthUser? _currentUser;
   String? _selectedBusiness;
@@ -21,6 +22,21 @@ class AppProvider extends ChangeNotifier {
 
   bool get isDarkMode => _isDarkMode;
   String get locale => _locale;
+  SupportedLocale get currentLocaleInfo => AppLocales.byCode(_locale);
+  bool get isRtl => AppLocales.isRtl(_locale);
+  TextDirection get textDirection => AppLocales.textDirection(_locale);
+
+  String t(
+    String key, {
+    String? fallback,
+    Map<String, Object?>? params,
+  }) =>
+      AppI18n.instance.t(
+        key,
+        locale: _locale,
+        fallback: fallback,
+        params: params,
+      );
 
   AuthUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
@@ -37,7 +53,10 @@ class AppProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _isDarkMode = prefs.getBool(_kDarkModeKey) ?? false;
-      _locale = prefs.getString(_kLocaleKey) ?? 'en';
+      final savedLocale = prefs.getString(_kLocaleKey);
+      _locale = AppLocales.isSupported(savedLocale)
+          ? savedLocale!
+          : AppLocales.defaultCode;
       _selectedBusiness = prefs.getString(_kBusinessKey);
 
       final userJsonStr = prefs.getString(_kUserKey);
@@ -65,10 +84,14 @@ class AppProvider extends ChangeNotifier {
   }
 
   void setLocale(String locale) {
-    if (_locale == locale) return;
+    if (!AppLocales.isSupported(locale) || _locale == locale) return;
     _locale = locale;
     notifyListeners();
     _saveToPrefs();
+  }
+
+  void toggleLocale() {
+    setLocale(AppLocales.nextCode(_locale));
   }
 
   void login(AuthUser user) {

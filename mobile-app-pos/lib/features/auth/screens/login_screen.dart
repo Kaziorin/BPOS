@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/widgets/language_toggle.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (email.isEmpty || password.isEmpty) {
       setState(() {
-        _errorMsg = 'Please enter both email and password';
+        _errorMsg = context.t('auth.enter_email_pass', listen: false);
       });
       return;
     }
@@ -63,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final currentYear = DateTime.now().year;
+    final app = context.watch<AppProvider>();
 
     return Scaffold(
       body: Stack(
@@ -157,10 +160,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Sign In to Workspace',
+                          Text(
+                            app.t('auth.sign_in_title'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF0369A1),
@@ -193,9 +196,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
 
                           // ── Field 1: Email Or Username ──
-                          const Text(
-                            'Email Or Username',
-                            style: TextStyle(
+                          Text(
+                            app.t('auth.email_or_username'),
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF334155),
@@ -247,9 +250,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 14),
 
                           // ── Field 2: Password ──
-                          const Text(
-                            'Password',
-                            style: TextStyle(
+                          Text(
+                            app.t('auth.password'),
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF334155),
@@ -344,9 +347,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Text(
-                                      'Remember me',
-                                      style: TextStyle(
+                                    Text(
+                                      app.t('auth.remember_me'),
+                                      style: const TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF475569),
                                         fontWeight: FontWeight.w600,
@@ -358,11 +361,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextButton(
                                 onPressed: () {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Please contact your administrator to reset credentials.',
+                                        app.t('auth.forgot_password_msg'),
                                       ),
-                                      duration: Duration(seconds: 2),
+                                      duration: const Duration(seconds: 2),
                                     ),
                                   );
                                 },
@@ -372,9 +375,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text(
-                                  'Forgot password?',
-                                  style: TextStyle(
+                                child: Text(
+                                  app.t('auth.forgot_password'),
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: Color(0xFF0284C7),
@@ -421,9 +424,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text(
-                                          'Sign In',
-                                          style: TextStyle(
+                                      : Text(
+                                          app.t('auth.sign_in'),
+                                          style: const TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w900,
                                             color: Colors.white,
@@ -459,6 +462,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          // ── 5. TOP-RIGHT INTERNATIONAL LANGUAGE SWITCHER ──
+          Positioned(
+            top: 0,
+            right: 0,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14, right: 16),
+                child: const LanguageToggle(onDarkBackground: true),
               ),
             ),
           ),

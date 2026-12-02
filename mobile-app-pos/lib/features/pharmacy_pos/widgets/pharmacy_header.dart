@@ -5,6 +5,7 @@ import '../../../core/theme/theme_extensions.dart';
 
 import '../providers/pharmacy_provider.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
@@ -119,6 +120,8 @@ class PharmacyHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
+                const LanguageToggle(compact: true),
+                const SizedBox(width: 2),
 
                 // Theme Toggle
                 IconButton(
@@ -390,6 +393,10 @@ class PharmacyHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           const SizedBox(width: 4),
+
+          // ── LANGUAGE TOGGLE ──
+          const LanguageToggle(compact: true),
+          const SizedBox(width: 6),
 
           // ── THEME TOGGLE ──
           IconButton(

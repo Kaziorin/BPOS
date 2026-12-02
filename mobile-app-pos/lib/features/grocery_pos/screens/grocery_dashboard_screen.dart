@@ -4,6 +4,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
 import 'grocery_pos_screen.dart';
@@ -145,25 +146,7 @@ class _GroceryDashboardContent extends StatelessWidget {
                   ),
 
                   // Language
-                  InkWell(
-                    onTap: () => appProvider.setLocale(locale == 'en' ? 'bn' : 'en'),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: borderColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        locale == 'en' ? 'BN' : 'EN',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
+                  const LanguageToggle(compact: true),
                 ],
               ),
             ),

@@ -7,6 +7,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 import '../../../core/utils/fullscreen_helper.dart' as fs;
 import 'dialogs/pos_dialogs.dart';
@@ -407,23 +408,7 @@ class _RightIcons extends StatelessWidget {
           ),
 
           // Language Toggle
-          TextButton(
-            onPressed: () {
-              appProvider.setLocale(appProvider.locale == 'en' ? 'bn' : 'en');
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.white.withValues(alpha: 0.1),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              appProvider.locale == 'en' ? 'BN' : 'EN',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-            ),
-          ),
+          const LanguageToggle(onDarkBackground: true),
           const SizedBox(width: 12),
         ],
         if (isMobile) ...[
@@ -438,6 +423,8 @@ class _RightIcons extends StatelessWidget {
             padding: EdgeInsets.zero,
             splashRadius: 20,
           ),
+          const SizedBox(width: 2),
+          const LanguageToggle(onDarkBackground: true, compact: true),
           const SizedBox(width: 2),
         ],
         IconButton(
@@ -620,7 +607,7 @@ class _RightIcons extends StatelessWidget {
             } else if (val == 'toggle_theme') {
               appProv.toggleTheme();
             } else if (val == 'toggle_lang') {
-              appProv.setLocale(appProv.locale == 'en' ? 'bn' : 'en');
+              appProv.toggleLocale();
             } else if (val == 'toggle_fullscreen') {
               fs.toggleFullscreen();
             }

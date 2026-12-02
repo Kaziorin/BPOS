@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'core/localization/app_i18n.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/app_provider.dart';
 import 'core/providers/pos_provider.dart';
@@ -27,6 +28,7 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppI18n.instance.init();
   final appProvider = AppProvider();
   await appProvider.init();
   runApp(ZestBiteApp(appProvider: appProvider));
@@ -57,15 +59,18 @@ class ZestBiteApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: appProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
             locale: Locale(appProvider.locale),
-            supportedLocales: const [
-              Locale('en', ''),
-              Locale('bn', ''),
-            ],
+            supportedLocales: AppLocales.flutterLocales,
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            builder: (context, child) {
+              return Directionality(
+                textDirection: appProvider.textDirection,
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: _resolveRootScreen(appProvider),
           );
         },

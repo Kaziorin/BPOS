@@ -5,6 +5,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import 'wholesaler_dialogs.dart';
 import 'wholesaler_footer_bar.dart';
 
@@ -111,6 +112,10 @@ class _DesktopHeader extends StatelessWidget {
         // ── 3. Right: Time & Date ────────────────────────────────
         _TimeBlock(isDark: isDark, now: now, compact: isTablet),
         const SizedBox(width: 12),
+
+        // ── 3B. Language Toggle ────────────────────────────────
+        const LanguageToggle(compact: true),
+        const SizedBox(width: 10),
 
         // ── 4. Theme Switch Pill (Sun / Moon) ────────────────────
         _ThemeSwitchPill(isDark: isDark, onToggle: () => app.toggleTheme()),
@@ -283,6 +288,8 @@ class _MobileHeaderActions extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(width: 6),
+        const LanguageToggle(compact: true),
         const SizedBox(width: 6),
 
         // 2. Dark mode button

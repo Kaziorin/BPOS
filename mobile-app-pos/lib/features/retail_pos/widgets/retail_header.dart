@@ -6,6 +6,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
 class RetailHeader extends StatefulWidget {
@@ -598,7 +599,9 @@ class _RetailHeaderState extends State<RetailHeader> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
+                  const LanguageToggle(compact: true),
+                  const SizedBox(width: 6),
 
                   // 3-Dot More Menu Button
                   Tooltip(
@@ -720,6 +723,8 @@ class _RetailHeaderState extends State<RetailHeader> {
                     ),
                     padding: const EdgeInsets.all(8),
                   ),
+                  const SizedBox(width: 8),
+                  const LanguageToggle(compact: true),
                   const SizedBox(width: 8),
 
                   // Desktop Sales History Button
