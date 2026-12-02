@@ -12,15 +12,7 @@ export interface WsCartItem {
   stockQty?: number;
 }
 
-export type WsCategory =
-  | "All Products"
-  | "Electronics"
-  | "Mobiles"
-  | "Computers"
-  | "Accessories"
-  | "Home Appliances"
-  | "Fashion"
-  | "Sports";
+export type WsCategory = string;
 
 export type WsSortBy = "name-asc" | "name-desc" | "price-asc" | "price-desc" | "stock";
 

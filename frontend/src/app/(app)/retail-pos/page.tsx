@@ -13,7 +13,7 @@ import {
   ListFilter, Building2, Store, Users, FileText, PieChart,
   Bot, Calculator, Check, ArrowUpRight, Briefcase, Network,
   Receipt, X, RefreshCw, Printer, Maximize, Minimize,
-  Sparkles, AlertTriangle, Mic, MicOff, Camera
+  Sparkles, AlertTriangle, Mic, MicOff, Camera, Truck, ClipboardList
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -1692,14 +1692,16 @@ export default function PosPage() {
           </CustomButton>
 
           {/* Date & Time */}
-          <div className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 shrink-0 text-xs font-medium">
-            <Clock size={14} className="text-slate-400" />
-            <div className="flex flex-col leading-none">
-              <span className="font-semibold text-slate-700 text-[11px] tabular-nums">
-                {currentTime.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          <div className="hidden lg:flex items-center gap-2.5 h-9 px-3 rounded-lg border border-slate-200 bg-white shadow-2xs shrink-0">
+            <div className="w-6 h-6 rounded-md bg-violet-50 text-brand-primary flex items-center justify-center shrink-0">
+              <Clock size={13} strokeWidth={2.3} />
+            </div>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
+                {currentTime.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
               </span>
-              <span className="text-[10px] text-slate-500 tabular-nums">
-                {currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+              <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                {currentTime.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
               </span>
             </div>
           </div>
@@ -1745,43 +1747,58 @@ export default function PosPage() {
 
       {/* ── 2. METRICS & INSIGHTS BAR ── */}
       <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50/70 border-b border-slate-200 shrink-0 w-full overflow-x-auto scrollbar-hide">
-        {/* 1. Sales Today */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[135px] shadow-2xs">
+        {/* 1. Today's Sales */}
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[125px] shadow-2xs">
           <div className="p-1.5 rounded-md bg-sky-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-sky-800/80 truncate">Sales today</p>
+            <p className="text-[11px] font-medium text-sky-800/80 truncate">Today&apos;s Sales</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
           </div>
         </div>
 
-        {/* 2. Transactions */}
+        {/* 2. Orders */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-indigo-200 bg-indigo-50/70 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><Receipt size={15} /></div>
+          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><ShoppingBag size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Transactions</p>
+            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Orders</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
           </div>
         </div>
 
-        {/* 3. Avg. Sale */}
+        {/* 3. Delivery */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-amber-200 bg-amber-50/75 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Tag size={15} /></div>
+          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Truck size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-amber-800/80 truncate">Avg. sale</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
+            <p className="text-[11px] font-medium text-amber-800/80 truncate">Delivery</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">0</span>
           </div>
         </div>
 
-        {/* 4. Items Sold */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[120px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Package size={15} /></div>
+        {/* 4. Customers */}
+        <div
+          onClick={() => setShowCustomerModal(true)}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[125px] hover:border-emerald-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Users size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Items sold</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
+            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Customers</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{customers.length}</span>
           </div>
         </div>
 
-        {/* 5. Stock Alerts */}
+        {/* 5. Pending Orders */}
+        <div
+          onClick={() => { loadHolds(); setShowHolds(true); }}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-cyan-200 bg-cyan-50/75 flex-1 min-w-[125px] hover:border-cyan-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-cyan-600 text-white shrink-0 shadow-xs"><ClipboardList size={15} /></div>
+          <div className="leading-tight min-w-0">
+            <p className="text-[11px] font-medium text-cyan-800/80 truncate">Pending Orders</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{holds.length}</span>
+          </div>
+        </div>
+
+        {/* 6. Low Stock Alerts */}
         <div
           onClick={() => setActiveEnterpriseModal("warehouse")}
           title="Inspect low-stock & warehouse inventory"
@@ -1789,33 +1806,13 @@ export default function PosPage() {
         >
           <div className="p-1.5 rounded-md bg-rose-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-rose-800/80 truncate">Stock alerts</p>
+            <p className="text-[11px] font-medium text-rose-800/80 truncate">Low Stock Alerts</p>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold text-rose-700 tabular-nums truncate">
                 {products.filter((p) => Number(p.stockQty ?? 0) <= 5).length}
               </span>
               <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
             </div>
-          </div>
-        </div>
-
-        {/* 6. AI Insights */}
-        <div
-          onClick={() => setShowAiModal(true)}
-          className="flex items-center gap-2.5 h-12 px-3 rounded-md bg-cyan-50/80 border border-cyan-200 flex-[1.4] min-w-[200px] transition-colors cursor-pointer hover:border-brand-primary shadow-2xs"
-          title="View AI insights & recommendations"
-        >
-          <div className="p-1.5 rounded-md bg-brand-primary text-white shrink-0 shadow-xs"><Bot size={15} /></div>
-          <div className="leading-tight min-w-0 flex-1 truncate">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-brand-primary">Insights</span>
-            </div>
-            <p className="text-xs font-semibold text-slate-800 tabular-nums truncate">
-              {biTargetData?.targetRevenue > 0
-                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of monthly target`
-                : `${products.length} active SKUs`}
-            </p>
-            <p className="text-[10px] text-cyan-800/75 font-medium truncate">View smart suggestions</p>
           </div>
         </div>
       </div>
