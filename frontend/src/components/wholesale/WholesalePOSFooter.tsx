@@ -133,7 +133,7 @@ export function WholesalePOSFooter({
       {/* Right: Today's Summary (matches Retail POS bottom-right) */}
       <div
         className={cn(
-          "w-full md:w-[340px] lg:w-[380px] xl:w-[400px] shrink-0 rounded-lg border px-3 py-2 flex flex-col justify-between",
+          "w-full md:w-[380px] lg:w-[420px] xl:w-[460px] shrink-0 rounded-lg border px-3 py-2 flex flex-col justify-between",
           darkMode ? "border-slate-700 bg-slate-900/80" : "border-slate-200 bg-white shadow-2xs",
         )}
       >

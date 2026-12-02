@@ -22,6 +22,7 @@ import { LanguageToggle } from "@/lib/i18n";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomSelect } from "@/components/custom/CustomSelect";
+import { CustomCheckbox } from "@/components/custom/CustomCheckbox";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "./ReceiptModal";
@@ -180,6 +181,8 @@ export default function PosPage() {
   const [products, setProducts] = useState<CachedProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"name-asc" | "name-desc" | "price-asc" | "price-desc" | "stock">("name-asc");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -758,9 +761,9 @@ export default function PosPage() {
     });
   }, [products]);
 
-  // ── Filtered products by category & search ──
+  // ── Filtered products by category, search, low stock & sort ──
   const filteredProducts = useMemo(() => {
-    let base = retailProducts;
+    let base = [...retailProducts];
     if (search.trim()) {
       const term = search.toLowerCase();
       base = base.filter(
@@ -773,8 +776,27 @@ export default function PosPage() {
         return catName === activeCategory || (p as any).categoryId === activeCategory || (p as any).category === activeCategory;
       });
     }
+    if (lowStockOnly) {
+      base = base.filter((p) => Number(p.stockQty ?? 0) > 0 && Number(p.stockQty ?? 0) <= 10);
+    }
+    switch (sortBy) {
+      case "name-desc":
+        base.sort((a, b) => b.name.localeCompare(a.name));
+        break;
+      case "price-asc":
+        base.sort((a, b) => Number(a.sellingPrice) - Number(b.sellingPrice));
+        break;
+      case "price-desc":
+        base.sort((a, b) => Number(b.sellingPrice) - Number(a.sellingPrice));
+        break;
+      case "stock":
+        base.sort((a, b) => Number(b.stockQty ?? 0) - Number(a.stockQty ?? 0));
+        break;
+      default:
+        base.sort((a, b) => a.name.localeCompare(b.name));
+    }
     return base;
-  }, [retailProducts, search, activeCategory]);
+  }, [retailProducts, search, activeCategory, lowStockOnly, sortBy]);
 
   const categories = useMemo(() => getCategories(retailProducts, apiCategories), [retailProducts, apiCategories]);
 
@@ -1823,38 +1845,110 @@ export default function PosPage() {
         {/* ── LEFT: Product Catalog ───────────────────────────────── */}
         <div className="flex flex-col flex-1 min-w-0 bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden">
 
-          {/* Category Filter Dropdown & View Toggle */}
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-3 bg-slate-50/70">
-            <div className="w-64 sm:w-72">
+          {/* Single-line Category, Warehouse, Low Stock, Sort & Grid/List Toolbar */}
+          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-2 bg-slate-50/70 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 shrink-0">
               <CustomSelect
                 aria-label="Filter by category"
                 value={activeCategory}
                 onChange={(e) => { setActiveCategory(e.target.value); setCurrentPage(1); }}
                 options={categoryTabs.map((t) => ({
                   value: t.id,
-                  label: t.badge !== undefined ? `${t.label} (${t.badge})` : t.label,
+                  label: t.id === "All" ? "All Categories" : (t.badge !== undefined ? `${t.label} (${t.badge})` : t.label),
                 }))}
-                className="!h-9 !rounded-lg text-xs font-semibold"
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-violet-50/60 !border-violet-200 !text-violet-900 focus:!border-brand-primary"
+                containerClassName="w-[205px]"
               />
+
+              <CustomSelect
+                aria-label="Warehouse"
+                value="all"
+                onChange={() => {}}
+                options={[
+                  {
+                    value: "all",
+                    label: tenantInfo?.warehouse?.name ? `Warehouse: ${tenantInfo.warehouse.name}` : "All Warehouses",
+                  },
+                ]}
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-white !border-slate-200 !text-slate-700"
+                containerClassName="w-[165px]"
+              />
+
+              <div
+                className={cn(
+                  "inline-flex h-8 items-center rounded-md border px-2.5 transition-colors shrink-0",
+                  lowStockOnly
+                    ? "border-amber-400 bg-amber-100/80 shadow-2xs"
+                    : "border-amber-200 bg-amber-50/60 hover:bg-amber-50",
+                )}
+              >
+                <CustomCheckbox
+                  themeColor="amber"
+                  label={
+                    <span className="text-[11px] font-semibold whitespace-nowrap text-amber-800">
+                      Low Stock Only
+                    </span>
+                  }
+                  checked={lowStockOnly}
+                  onChange={(e) => { setLowStockOnly(e.target.checked); setCurrentPage(1); }}
+                />
+              </div>
+
+              {(search.trim() || activeCategory !== "All" || lowStockOnly || sortBy !== "name-asc") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setActiveCategory("All");
+                    setLowStockOnly(false);
+                    setSortBy("name-asc");
+                    setCurrentPage(1);
+                  }}
+                  className="inline-flex h-8 items-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0"
+                >
+                  <RotateCcw size={12} />
+                  Reset
+                </button>
+              )}
             </div>
-            {/* View Mode Toggle */}
-            <div className="h-8 flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-full border border-slate-200 shrink-0">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={cn("h-7 px-3 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
-                  viewMode === "grid" ? "bg-white text-violet-600 border border-slate-200 shadow-xs scale-100" : "text-slate-500 hover:text-gray-600"
-                )}
-              >
-                <LayoutGrid size={13} /><span>Grid</span>
-              </button>
-              <button
-                onClick={() => setViewMode("list")}
-                className={cn("h-7 px-3 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
-                  viewMode === "list" ? "bg-white text-violet-600 border border-slate-200 shadow-xs scale-100" : "text-slate-500 hover:text-gray-600"
-                )}
-              >
-                <ListFilter size={13} /><span>List</span>
-              </button>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <CustomSelect
+                aria-label="Sort products"
+                value={sortBy}
+                onChange={(e) => { setSortBy(e.target.value as any); setCurrentPage(1); }}
+                options={[
+                  { value: "name-asc", label: "Sort: Name A-Z" },
+                  { value: "name-desc", label: "Sort: Name Z-A" },
+                  { value: "price-asc", label: "Sort: Price ↑" },
+                  { value: "price-desc", label: "Sort: Price ↓" },
+                  { value: "stock", label: "Sort: Stock" },
+                ]}
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-white !border-slate-200 !text-slate-700"
+                containerClassName="w-[140px]"
+              />
+
+              {/* View Mode Toggle */}
+              <div className="h-8 flex items-center gap-0.5 bg-white p-0.5 rounded-md border border-slate-200 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={cn("h-7 px-2.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer",
+                    viewMode === "grid" ? "bg-brand-gradient text-white shadow-xs" : "text-slate-500 hover:text-brand-primary"
+                  )}
+                >
+                  <LayoutGrid size={13} /><span>Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={cn("h-7 px-2.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer",
+                    viewMode === "list" ? "bg-brand-gradient text-white shadow-xs" : "text-slate-500 hover:text-brand-primary"
+                  )}
+                >
+                  <ListFilter size={13} /><span>List</span>
+                </button>
+              </div>
             </div>
           </div>
 
