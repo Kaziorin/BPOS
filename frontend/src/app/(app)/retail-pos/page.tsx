@@ -266,6 +266,7 @@ export default function PosPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SaleResult | null>(null);
   const [showExtras, setShowExtras] = useState(false);
+  const [showMorePayMenu, setShowMorePayMenu] = useState(false);
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerTab, setCustomerTab] = useState<"view" | "add">("view");
@@ -2178,9 +2179,9 @@ export default function PosPage() {
                 <div key={idx} className="grid grid-cols-12 items-center py-2.5 gap-1 group">
                   <div className="col-span-5 flex items-center gap-2.5 min-w-0 pr-1">
                     {/* Cart Item Thumbnail Image */}
-                    <div className="w-9 h-9 rounded-sm bg-slate-50 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/80 overflow-hidden">
+                    <div className="w-12 h-9 rounded-md bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/80 overflow-hidden">
                       {(item as any).image || (item as any).imageUrl ? (
-                        <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-contain p-0.5" />
+                        <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-cover object-center" />
                       ) : (
                         <Package size={16} />
                       )}
@@ -2188,9 +2189,9 @@ export default function PosPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-gray-600 truncate leading-tight">{item.name}</p>
                       <div className="flex items-center gap-1.5 truncate mt-0.5">
-                        <span className="text-[10px] text-slate-400 font-mono truncate">SKU: {(item as any).sku || item.productId?.slice(0, 9)}</span>
+                        <span className="text-[10px] text-slate-500 font-mono bg-slate-100 px-1.5 py-0.2 rounded">{(item as any).sku || item.productId?.slice(0, 9)}</span>
                         {((item as any).taxRate !== undefined && (item as any).taxRate !== null && !isNaN(Number((item as any).taxRate))) ? (
-                          <span className="text-[9px] font-semibold text-slate-500 bg-slate-100 px-1 py-0.2 rounded border border-slate-200">
+                          <span className="text-[9.5px] font-semibold text-brand-primary bg-brand-50 px-1.5 py-0.2 rounded border border-brand-border">
                             VAT {Number((item as any).taxRate)}%
                           </span>
                         ) : null}
@@ -2277,23 +2278,96 @@ export default function PosPage() {
             </div>
 
             {/* Payment Methods */}
-            <div className="grid grid-cols-5 gap-1.5">
-              {PAYMENT_METHODS.map((pm) => (
-                <button
-                  key={pm.method}
-                  type="button"
-                  onClick={() => { setActivePaymentMethod(pm.method); setPayments([{ method: pm.method, amount: total }]); }}
-                  className={cn(
-                    "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-14 relative",
-                    activePaymentMethod === pm.method
-                      ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-sky-50/70 hover:border-brand-primary/50 hover:text-brand-primary"
-                  )}
-                >
-                  <pm.icon size={16} />
-                  <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
-                </button>
-              ))}
+            <div className="relative">
+              {showMorePayMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setShowMorePayMenu(false)}
+                  />
+                  <div className="absolute bottom-full right-0 mb-2 w-72 bg-white rounded-xl border border-slate-200 shadow-xl p-2 z-30">
+                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      More Payment Options
+                    </div>
+                    {[
+                      { method: "DUE", label: "Customer Due / Credit", desc: "Pay later on account" },
+                      { method: "BANK_TRANSFER", label: "Bank Transfer", desc: "NPSB / EFT / RTGS" },
+                      { method: "STORE_CREDIT", label: "Store Credit", desc: "Redeem customer wallet" },
+                      { method: "CHEQUE", label: "Cheque", desc: "Bank cheque payment" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.method}
+                        type="button"
+                        onClick={() => {
+                          setActivePaymentMethod(opt.method);
+                          setPayments([{ method: opt.method, amount: total }]);
+                          setShowMorePayMenu(false);
+                          if (opt.method === "DUE" && cart.length > 0) {
+                            setCheckoutPayMethod("DUE");
+                            setShowCheckoutModal(true);
+                          }
+                        }}
+                        className={cn(
+                          "w-full text-left px-2.5 py-2 rounded-lg transition-colors flex flex-col gap-0.5 cursor-pointer",
+                          activePaymentMethod === opt.method
+                            ? "bg-violet-50 text-violet-700"
+                            : "hover:bg-slate-50 text-slate-700"
+                        )}
+                      >
+                        <span className="text-xs font-semibold">{opt.label}</span>
+                        <span className="text-[10px] text-slate-400">{opt.desc}</span>
+                      </button>
+                    ))}
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMorePayMenu(false);
+                        if (cart.length === 0) {
+                          toast.warning("Cart is empty");
+                          return;
+                        }
+                        openCheckoutModal();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold text-brand-primary hover:bg-sky-50 transition-colors cursor-pointer"
+                    >
+                      Open Full Checkout Modal →
+                    </button>
+                  </div>
+                </>
+              )}
+              <div className="grid grid-cols-5 gap-1.5">
+                {PAYMENT_METHODS.map((pm) => {
+                  const isExtraActive =
+                    pm.method === "MORE" &&
+                    ["MORE", "DUE", "BANK_TRANSFER", "STORE_CREDIT", "CHEQUE"].includes(activePaymentMethod);
+                  const isActive = activePaymentMethod === pm.method || isExtraActive;
+                  return (
+                    <button
+                      key={pm.method}
+                      type="button"
+                      onClick={() => {
+                        if (pm.method === "MORE") {
+                          setShowMorePayMenu((prev) => !prev);
+                          return;
+                        }
+                        setShowMorePayMenu(false);
+                        setActivePaymentMethod(pm.method);
+                        setPayments([{ method: pm.method, amount: total }]);
+                      }}
+                      className={cn(
+                        "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-14 relative",
+                        isActive
+                          ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-sky-50/70 hover:border-brand-primary/50 hover:text-brand-primary"
+                      )}
+                    >
+                      <pm.icon size={16} />
+                      <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Action Buttons: Save & Hold, Pay Now */}
@@ -2604,51 +2678,35 @@ export default function PosPage() {
           </div>
         </div>
 
-        {/* Right Column: Today's Summary & System Status (Aligned with Cart) */}
-        <div className="w-[440px] xl:w-[480px] shrink-0 flex items-stretch gap-2">
-          {/* Today's Summary Card */}
-          <div className="flex-1 p-2.5 rounded-md bg-gradient-to-br from-sky-50/90 to-white border border-sky-200 flex flex-col justify-between shadow-2xs">
-            <span className="text-[10.5px] font-semibold text-sky-900 block">Today&apos;s summary</span>
-            <div className="grid grid-cols-4 gap-1 mt-1 text-center">
-              <div className="min-w-0">
-                <span className="text-[9.5px] text-slate-500 block font-medium">Sales</span>
-                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
+        {/* Right Column: Today's Summary (Full Width Aligned with Cart) */}
+        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 items-stretch">
+          <div className="flex-1 p-2.5 rounded-md bg-white border border-brand-border flex flex-col justify-between gap-2 shadow-xs">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <TrendingUp size={13} className="text-brand-primary" />
+                <span className="text-[11px] font-bold text-slate-800">Today&apos;s summary</span>
               </div>
-              <div className="min-w-0 border-l border-sky-200/80 pl-1">
-                <span className="text-[9.5px] text-slate-500 block font-medium">Txns</span>
-                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
-              </div>
-              <div className="min-w-0 border-l border-sky-200/80 pl-1">
-                <span className="text-[9.5px] text-slate-500 block font-medium">Avg.</span>
-                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
-              </div>
-              <div className="min-w-0 border-l border-sky-200/80 pl-1">
-                <span className="text-[9.5px] text-slate-500 block font-medium">Items</span>
-                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* System Status Card */}
-          <div className={cn(
-            "w-[145px] shrink-0 p-2.5 rounded-md border flex flex-col justify-between shadow-2xs transition-colors",
-            online ? "border-emerald-200 bg-emerald-50/70" : "border-amber-300 bg-amber-50/70"
-          )}>
-            <span className="text-[10.5px] font-semibold text-slate-700 block">System status</span>
-            <div className="flex items-center gap-1.5 mt-1">
-              <span className={cn("w-2 h-2 rounded-full shrink-0", online ? "bg-emerald-500" : "bg-amber-500")} />
-              {online ? (
-                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-              ) : (
-                <WifiOff size={13} className="text-amber-600 shrink-0" />
-              )}
-              <span className={cn("text-[11px] font-bold leading-tight truncate", online ? "text-emerald-700" : "text-amber-700")}>
-                {!online
-                  ? "Offline Mode"
-                  : syncStatus.pendingCount > 0
-                    ? `Sync (${syncStatus.pendingCount})`
-                    : "Operational"}
+              <span className="text-[10px] font-semibold text-brand-primary bg-brand-50 border border-brand-border px-2 py-0.5 rounded-md">
+                {tenantInfo?.branch?.name || "Main Branch"}
               </span>
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="min-w-0 rounded-md bg-sky-50/70 border border-sky-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-sky-800/80 block font-semibold">Sales</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{fmt(todaySales)}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-indigo-50/60 border border-indigo-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-indigo-800/80 block font-semibold">Transactions</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{todayTxCount}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-amber-50/70 border border-amber-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-amber-800/80 block font-semibold">Avg. sale</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{fmt(avgSale)}</span>
+              </div>
+              <div className="min-w-0 rounded-md bg-emerald-50/70 border border-emerald-200/80 px-2 py-1.5">
+                <span className="text-[9.5px] text-emerald-800/80 block font-semibold">Items sold</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block mt-0.5">{todayItemsSold}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2885,7 +2943,7 @@ export default function PosPage() {
         open={showCheckoutModal}
         onClose={() => !submitting && setShowCheckoutModal(false)}
         title=""
-        size="md"
+        size="lg"
       >
         {/* ── Violet Header ── */}
         <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-400 -mx-6 -mt-5 mb-4 px-6 py-4 flex items-center justify-between rounded-t-sm shadow-md">
