@@ -537,10 +537,31 @@ def seed_retail_products() -> int:
 
 
 def seed_product_images() -> int:
-    """Populate real local /pos-items/*.png images for any dummy product missing or with broken imageUrl."""
+    """Populate verified Unsplash 3rd-party images for Retail items and local /pos-items/*.png for other verticals."""
     from pathlib import Path
 
     pub_dir = Path(__file__).resolve().parent.parent / "frontend" / "public"
+    retail_unsplash = [
+        (("mouse", "mousepad"), "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("keyboard",), "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("usb", "hub", "stand", "label maker"), "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("speaker",), "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("power bank", "charger", "charging"), "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("headphone",), "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("earbud",), "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("smartwatch", "watch"), "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("cable",), "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("t-shirt", "shirt", "socks"), "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("jeans",), "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("sneaker", "shoe"), "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("wallet", "passport"), "https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("sunglass",), "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("backpack", "tote", "carry-on"), "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("bottle", "flask", "mug", "water"), "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("monitor", "macbook"), "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("lamp", "diffuser", "scale"), "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=400&fit=crop&auto=format&q=80"),
+        (("camera", "tripod"), "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&h=400&fit=crop&auto=format&q=80"),
+    ]
     prefix_map = [
         (("bakery", "cake", "bread", "croissant", "biscuit", "bun", "butter", "yeast"), "bakery"),
         (("pharma", "syrup", "tablet", "capsule", "medicine", "dettol", "paracetamol"), "pharma"),
@@ -556,13 +577,26 @@ def seed_product_images() -> int:
     with sync_engine.connect() as conn:
         rows = conn.execute(text("SELECT id, name, sku, imageUrl FROM products")).fetchall()
         for idx, (pid, name, sku, url) in enumerate(rows):
+            sku_str = str(sku or "").upper()
+            nm_str = str(name or "").lower()
+            if sku_str.startswith("RET-") or sku_str in ("JEANS", "HNS", "LAY", "COKE", "WTR", "MILK", "FRT"):
+                img = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=400&fit=crop&auto=format&q=80"
+                for kws, u in retail_unsplash:
+                    if any(k in nm_str for k in kws):
+                        img = u
+                        break
+                if url != img:
+                    conn.execute(text("UPDATE products SET imageUrl = :img WHERE id = :id"), {"img": img, "id": pid})
+                    updated += 1
+                continue
+
             needs_fix = not url or (
                 str(url).startswith("/pos-items/") and not (pub_dir / str(url).lstrip("/")).exists()
             )
             if not needs_fix:
                 continue
 
-            haystack = f"{name or ''} {sku or ''} {url or ''}".lower()
+            haystack = f"{nm_str} {sku_str.lower()} {str(url or '').lower()}"
             group = "retail"
             for keywords, grp in prefix_map:
                 if any(kw in haystack for kw in keywords):

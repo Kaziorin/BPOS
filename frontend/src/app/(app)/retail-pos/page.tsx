@@ -2120,14 +2120,14 @@ export default function PosPage() {
         </div>
 
         {/* ── RIGHT: Current Order Panel (Desktop >= lg) ──────────── */}
-        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 flex-col bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden">
+        <div className="hidden lg:flex w-[420px] xl:w-[480px] shrink-0 flex-col bg-white rounded-md border border-slate-200 shadow-sm overflow-hidden">
 
           {/* Cart Header */}
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 shrink-0 bg-slate-50/50">
+          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-200 shrink-0 bg-slate-50/70">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm font-bold text-gray-600 whitespace-nowrap">Current Order</span>
-              <span className="text-[11px] font-bold text-violet-700 bg-violet-100 px-2.5 py-0.5 rounded-full border border-violet-200 shrink-0 whitespace-nowrap">
-                {cart.length} Items
+              <span className="text-sm font-semibold text-slate-800 whitespace-nowrap">Current Order</span>
+              <span className="text-[11px] font-semibold text-brand-primary bg-brand-50 px-2 py-0.5 rounded-md border border-brand-border tabular-nums shrink-0 whitespace-nowrap">
+                {cart.length} {cart.length === 1 ? "Item" : "Items"}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -2136,8 +2136,8 @@ export default function PosPage() {
                 variant="outline"
                 size="xs"
                 onClick={() => setShowCustomerModal(true)}
-                leftIcon={<User size={12} className="text-violet-500" />}
-                className="!h-7 !px-3 rounded-full text-xs font-semibold"
+                leftIcon={<User size={12} className="text-brand-primary" />}
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Add Customer
               </CustomButton>
@@ -2148,7 +2148,7 @@ export default function PosPage() {
                 onClick={requestClearCart}
                 disabled={cart.length === 0}
                 leftIcon={<Trash2 size={12} />}
-                className="!h-7 !px-3 rounded-full text-xs font-semibold !bg-rose-50 !text-rose-600 border border-rose-200 hover:!bg-rose-100 disabled:opacity-40"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold !bg-rose-50 !text-rose-600 border border-rose-200 hover:!bg-rose-100 disabled:opacity-40"
               >
                 Clear Cart
               </CustomButton>
@@ -2156,7 +2156,7 @@ export default function PosPage() {
           </div>
 
           {/* Column Headers */}
-          <div className="grid grid-cols-12 px-3.5 py-1.5 bg-slate-50/70 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shrink-0">
+          <div className="grid grid-cols-12 px-3.5 py-1.5 bg-slate-50/50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 shrink-0">
             <div className="col-span-5">Item</div>
             <div className="col-span-2 text-right">Price</div>
             <div className="col-span-3 text-center">Qty</div>
@@ -2167,11 +2167,11 @@ export default function PosPage() {
           <div className="flex-1 overflow-y-auto px-3.5 py-1 divide-y divide-slate-100">
             {cart.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-10">
-                <div className="w-12 h-12 rounded-sm bg-violet-50 text-violet-500 flex items-center justify-center mb-2.5 border border-violet-100 shadow-2xs">
-                  <ShoppingCart size={22} />
+                <div className="w-11 h-11 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center mb-2.5 border border-slate-200/80">
+                  <ShoppingCart size={20} />
                 </div>
-                <p className="text-xs font-bold text-gray-600">No items in order</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Select products to add to current order</p>
+                <p className="text-xs font-semibold text-slate-700">No items in order</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Select products from the grid to add</p>
               </div>
             ) : (
               cart.map((item, idx) => (
@@ -2197,28 +2197,28 @@ export default function PosPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="col-span-2 text-right text-xs font-bold text-gray-600">
+                  <div className="col-span-2 text-right text-xs font-semibold text-slate-700 tabular-nums">
                     {fmt(item.unitPrice)}
                   </div>
                   <div className="col-span-3 flex items-center justify-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleQtyChange(idx, item.qty - 1)}
-                      className="w-6 h-6 rounded-sm border border-slate-200 bg-white hover:bg-violet-50 hover:text-violet-600 hover:border-violet-300 text-slate-700 flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs"
+                      className="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                     >
                       <Minus size={12} className="stroke-[2.5]" />
                     </button>
-                    <span className="text-xs font-black text-slate-800 w-5 text-center">{item.qty}</span>
+                    <span className="text-xs font-semibold text-slate-900 w-5 text-center tabular-nums">{item.qty}</span>
                     <button
                       type="button"
                       onClick={() => handleQtyChange(idx, item.qty + 1)}
-                      className="w-6 h-6 rounded-sm border border-slate-200 bg-white hover:bg-violet-50 hover:text-violet-600 hover:border-violet-300 text-slate-700 flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-2xs"
+                      className="w-6 h-6 rounded-md border border-slate-200 bg-white hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                     >
                       <Plus size={12} className="stroke-[2.5]" />
                     </button>
                   </div>
                   <div className="col-span-2 text-right flex items-center justify-end gap-1.5">
-                    <span className="text-xs font-black text-slate-800">{fmt(item.lineTotal)}</span>
+                    <span className="text-xs font-semibold text-slate-900 tabular-nums">{fmt(item.lineTotal)}</span>
                     <button
                       type="button"
                       onClick={() => removeItem(idx)}
@@ -2238,14 +2238,14 @@ export default function PosPage() {
             {/* Side-by-Side Subtotal/Discount/Tax & Total Payable Card */}
             <div className="grid grid-cols-2 gap-3 items-stretch">
               {/* Left Column: Subtotal, Discount, Tax */}
-              <div className="flex flex-col justify-center space-y-1 text-xs">
+              <div className="flex flex-col justify-center space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-600 font-medium">
                   <span>Subtotal</span>
-                  <span className="font-bold text-gray-600">{fmt(subtotal)}</span>
+                  <span className="font-semibold text-slate-800 tabular-nums">{fmt(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-emerald-600 font-medium">
+                <div className={cn("flex justify-between font-medium", discountTotal > 0 ? "text-emerald-600" : "text-slate-500")}>
                   <span>Discount</span>
-                  <span className="font-bold">-{fmt(discountTotal)}</span>
+                  <span className="font-semibold tabular-nums">-{fmt(discountTotal)}</span>
                 </div>
                 <div className="flex justify-between items-center text-slate-600 font-medium">
                   <div className="flex items-center gap-1">
@@ -2253,20 +2253,20 @@ export default function PosPage() {
                     {isMixedTax && (
                       <span
                         title={taxBreakdown.map(b => `${b.rate}% on ৳${b.taxableBase.toFixed(2)} = ৳${b.taxAmount.toFixed(2)}`).join(" | ")}
-                        className="cursor-help text-[10px] text-violet-600 bg-violet-50 px-1 py-0.2 rounded font-bold border border-violet-200"
+                        className="cursor-help text-[10px] text-brand-primary bg-brand-50 px-1 py-0.2 rounded font-semibold border border-brand-border"
                       >
                         ℹ
                       </span>
                     )}
                   </div>
-                  <span className="font-bold text-gray-600">{fmt(taxTotal)}</span>
+                  <span className="font-semibold text-slate-800 tabular-nums">{fmt(taxTotal)}</span>
                 </div>
               </div>
 
               {/* Right Column: Total Payable Card */}
-              <div className="flex flex-col justify-between p-3.5 rounded-md bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 border border-sky-200 shadow-xs">
-                <span className="text-[11px] font-semibold text-sky-900/75">Total payable</span>
-                <span className="text-2xl font-bold text-brand-primary tracking-tight tabular-nums">{fmt(total)}</span>
+              <div className="flex flex-col justify-between p-3.5 rounded-md bg-brand-50/75 border border-brand-border">
+                <span className="text-[11px] font-medium text-slate-600">Total payable</span>
+                <span className="text-2xl font-semibold text-brand-primary tracking-tight tabular-nums">{fmt(total)}</span>
                 {discountTotal > 0 && (
                   <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 tabular-nums">
                     <Tag size={10} className="shrink-0" />
@@ -2647,7 +2647,7 @@ export default function PosPage() {
                   ? "Offline Mode"
                   : syncStatus.pendingCount > 0
                     ? `Sync (${syncStatus.pendingCount})`
-                    : "All systems normal"}
+                    : "Operational"}
               </span>
             </div>
           </div>
