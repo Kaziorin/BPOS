@@ -2018,7 +2018,7 @@ export default function PosPage() {
             <span className="text-xs font-semibold text-slate-600">
               Showing {paginatedProducts.length} of {filteredProducts.length} products (Page {currentPage} of {totalPages})
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <CustomButton
                 type="button"
                 variant="outline"
@@ -2026,25 +2026,48 @@ export default function PosPage() {
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                 leftIcon={<ChevronLeft size={13} />}
-                className="!h-7 !px-2.5 !rounded-sm text-xs font-bold"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Prev
               </CustomButton>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={cn(
-                    "w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center",
-                    currentPage === page
-                      ? "bg-brand-gradient text-white shadow-brand-button"
-                      : "bg-white border border-brand-border text-slate-700 hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary shadow-2xs"
-                  )}
-                >
-                  {page}
-                </button>
-              ))}
+              {(() => {
+                const items: Array<number | "left-dots" | "right-dots"> = [];
+                if (totalPages <= 7) {
+                  for (let i = 1; i <= totalPages; i++) items.push(i);
+                } else {
+                  items.push(1);
+                  if (currentPage > 3) items.push("left-dots");
+                  const start = Math.max(2, currentPage - 1);
+                  const end = Math.min(totalPages - 1, currentPage + 1);
+                  for (let i = start; i <= end; i++) items.push(i);
+                  if (currentPage < totalPages - 2) items.push("right-dots");
+                  items.push(totalPages);
+                }
+                return items.map((entry) =>
+                  typeof entry === "string" ? (
+                    <span
+                      key={entry}
+                      className="w-6 h-7 flex items-center justify-center text-xs text-slate-400 select-none"
+                    >
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={entry}
+                      type="button"
+                      onClick={() => setCurrentPage(entry)}
+                      className={cn(
+                        "min-w-7 h-7 px-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer flex items-center justify-center",
+                        currentPage === entry
+                          ? "bg-brand-primary text-white shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-brand-primary hover:border-brand-primary/50"
+                      )}
+                    >
+                      {entry}
+                    </button>
+                  )
+                );
+              })()}
               <CustomButton
                 type="button"
                 variant="outline"
@@ -2052,7 +2075,7 @@ export default function PosPage() {
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                 rightIcon={<ChevronRight size={13} />}
-                className="!h-7 !px-2.5 !rounded-sm text-xs font-bold"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Next
               </CustomButton>
