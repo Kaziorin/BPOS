@@ -515,14 +515,14 @@ export const DEFAULT_MASTER_NAV: NavGroup[] = [
     items: [
       {
         label: "E-Commerce Storefront",
-        href: "http://localhost:3002",
+        href: "http://localhost:3001",
         icon: Globe,
         badge: "Add-on",
         children: [
-          { label: "Live Online Store", href: "http://localhost:3002", icon: Store },
-          { label: "Visual Page Builder", href: "http://localhost:3002/setup", icon: Layers },
-          { label: "Online Orders & Sales", href: "http://localhost:3002/admin/orders", icon: ShoppingCart },
-          { label: "Track Order Portal", href: "http://localhost:3002/track-order", icon: Truck },
+          { label: "Live Online Store", href: "http://localhost:3001", icon: Store },
+          { label: "Visual Page Builder", href: "http://localhost:3001/setup", icon: Layers },
+          { label: "Online Orders & Sales", href: "http://localhost:3001/admin/orders", icon: ShoppingCart },
+          { label: "Track Order Portal", href: "http://localhost:3001/track-order", icon: Truck },
         ],
       },
     ],
@@ -916,8 +916,47 @@ export function useDynamicNav() {
 
   const navGroups = useMemo(() => {
     const ctx = getTenantEntitlementContext(user, subscription);
+    let storeSlug = (user as any)?.tenantSlug || (subscription as any)?.tenantSlug || "";
+    if (!storeSlug && typeof window !== "undefined") {
+      try {
+        const rawTenant = localStorage.getItem("blueoceans_tenant");
+        const parsedTenant = rawTenant ? JSON.parse(rawTenant) : null;
+        storeSlug = parsedTenant?.slug || parsedTenant?.id || "";
+      } catch {}
+    }
+    if (!storeSlug && user?.tenantId) {
+      storeSlug = String(user.tenantId);
+    }
+    const withStoreQuery = (url: string) => {
+      if (!url.startsWith("http://localhost:3001")) return url;
+      let result = url;
+      if (storeSlug) {
+        const sep = result.includes("?") ? "&" : "?";
+        result = `${result}${sep}store=${encodeURIComponent(storeSlug)}`;
+      }
+      if (typeof window !== "undefined") {
+        try {
+          const ssoToken = localStorage.getItem("modernpos_token");
+          if (ssoToken) {
+            result = `${result}#sso_token=${encodeURIComponent(ssoToken)}`;
+          }
+        } catch {}
+      }
+      return result;
+    };
+
     if (ctx.isSuperAdmin) {
-      return DEFAULT_MASTER_NAV;
+      return DEFAULT_MASTER_NAV.map((group) => ({
+        ...group,
+        items: group.items.map((item) => ({
+          ...item,
+          href: withStoreQuery(item.href),
+          children: item.children?.map((child) => ({
+            ...child,
+            href: withStoreQuery(child.href),
+          })),
+        })),
+      }));
     }
 
     const userTier = ctx.userTier;
@@ -936,22 +975,6 @@ export function useDynamicNav() {
       enabledModules.has("repair");
     const accessibleTerminals = getAccessiblePosTerminals(user, subscription);
     const accessibleTerminalMap = new Map(accessibleTerminals.map((t) => [t.href, t]));
-    let storeSlug = (user as any)?.tenantSlug || (subscription as any)?.tenantSlug || "";
-    if (!storeSlug && typeof window !== "undefined") {
-      try {
-        const rawTenant = localStorage.getItem("blueoceans_tenant");
-        const parsedTenant = rawTenant ? JSON.parse(rawTenant) : null;
-        storeSlug = parsedTenant?.slug || parsedTenant?.id || "";
-      } catch {}
-    }
-    if (!storeSlug && user?.tenantId) {
-      storeSlug = String(user.tenantId);
-    }
-    const withStoreQuery = (url: string) => {
-      if (!storeSlug || !url.startsWith("http://localhost:3002")) return url;
-      const sep = url.includes("?") ? "&" : "?";
-      return `${url}${sep}store=${encodeURIComponent(storeSlug)}`;
-    };
 
     return DEFAULT_MASTER_NAV.filter((group) => group.title !== "SaaS & Platform Core")
       .map((group) => {

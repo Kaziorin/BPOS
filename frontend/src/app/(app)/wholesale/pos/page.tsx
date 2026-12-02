@@ -783,7 +783,7 @@ function WholesalePOSInner() {
           </div>
 
           <div
-            className="flex w-full shrink-0 md:w-[340px] lg:w-[380px] xl:w-[400px]"
+            className="flex w-full shrink-0 md:w-[380px] lg:w-[420px] xl:w-[460px]"
           >
             <WholesalePOSRightPanel
               cart={cart}

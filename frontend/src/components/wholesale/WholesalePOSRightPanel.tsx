@@ -151,20 +151,20 @@ export function WholesalePOSRightPanel({
         </div>
       </div>
 
+      {/* Column Headers (exact match to Retail POS) */}
       <div
         className={cn(
-          "flex items-center justify-between px-3.5 py-1.5 border-b text-[10px] font-semibold uppercase tracking-wider shrink-0",
-          darkMode ? "bg-slate-900/80 border-slate-800 text-slate-400" : "bg-slate-50/70 border-slate-200 text-slate-500",
+          "grid grid-cols-12 px-3.5 py-1.5 border-b text-[11px] font-semibold shrink-0",
+          darkMode ? "bg-slate-900/80 border-slate-800 text-slate-400" : "bg-slate-50/50 border-slate-200 text-slate-500",
         )}
       >
-        <span>Item</span>
-        <div className="flex items-center gap-6 pr-6">
-          <span>Qty</span>
-          <span>Total</span>
-        </div>
+        <div className="col-span-5">Item</div>
+        <div className="col-span-2 text-right">Price</div>
+        <div className="col-span-3 text-center">Qty</div>
+        <div className="col-span-2 text-right">Total</div>
       </div>
 
-      <div className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto px-3 py-1 no-scrollbar">
+      <div className={cn("min-h-0 flex-1 overflow-y-auto px-3.5 py-1 divide-y no-scrollbar", darkMode ? "divide-slate-800" : "divide-slate-100")}>
         {cart.length === 0 ? (
           <div
             className={cn(
@@ -174,135 +174,126 @@ export function WholesalePOSRightPanel({
           >
             <div
               className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-sm border shadow-xs",
-                darkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "",
+                "flex h-11 w-11 items-center justify-center rounded-lg border",
+                darkMode ? "bg-slate-800 border-slate-700 text-slate-400" : "bg-blue-50 border-blue-200/80 text-brand-primary",
               )}
-              style={darkMode ? undefined : { background: "#EBF3FE", border: `1px solid #BEDCFD`, color: iceBlue }}
             >
-              <Package size={24} />
+              <Package size={20} />
             </div>
-            <p
-              className={cn("text-[13px] font-bold mt-1", darkMode ? "text-slate-400" : "")}
-              style={darkMode ? undefined : { color: darkText }}
-            >
-              No items in cart
+            <p className={cn("text-xs font-semibold mt-1", darkMode ? "text-slate-300" : "text-slate-700")}>
+              No items in order
             </p>
-            <p
-              className={cn("text-[11px] font-medium max-w-[180px]", darkMode ? "text-slate-600" : "")}
-              style={darkMode ? undefined : { color: mutedText }}
-            >
-              Click products on the left or scan barcodes to add
+            <p className={cn("text-[11px] max-w-[190px]", darkMode ? "text-slate-500" : "text-slate-400")}>
+              Select products from the grid or scan barcodes to add
             </p>
           </div>
         ) : (
-          cart.map((item, idx) => (
-            <div
-              key={`${item.productId}-${idx}`}
-              className={cn(
-                "group relative flex gap-2.5 rounded-sm border p-2.5 transition-all shadow-xs",
-                darkMode
-                  ? "border-slate-700 bg-slate-900/60"
-                  : "hover:shadow-sm",
-              )}
-              style={darkMode ? undefined : { background: "#F5FAFE", border: `1px solid ${iceBorder}` }}
-            >
-              <div
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border",
-                  darkMode ? "border-slate-700 bg-slate-950" : "border-slate-200 bg-white",
-                )}
-              >
-                {(() => {
-                  const src = resolveWholesaleProductImage(item.name, item.imageUrl);
-                  return src ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={src} alt={item.name} className="h-full w-full object-cover" />
-                  ) : (
-                    <Package
-                      size={18}
-                      className={darkMode ? "text-slate-500" : "text-slate-400"}
-                    />
-                  );
-                })()}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-1">
-                  <div className="min-w-0">
+          cart.map((item, idx) => {
+            const src = resolveWholesaleProductImage(item.name, item.imageUrl);
+            return (
+              <div key={`${item.productId}-${idx}`} className="grid grid-cols-12 items-center py-2.5 gap-1 group">
+                <div className="col-span-5 flex items-center gap-2.5 min-w-0 pr-1">
+                  <div
+                    className={cn(
+                      "w-12 h-9 rounded-md flex items-center justify-center shrink-0 border overflow-hidden",
+                      darkMode ? "bg-slate-950 border-slate-700 text-slate-500" : "bg-slate-100 border-slate-200/80 text-slate-400",
+                    )}
+                  >
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={src} alt={item.name} className="w-full h-full object-cover object-center" />
+                    ) : (
+                      <Package size={16} />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
                     <p
                       className={cn(
-                        "line-clamp-1 text-[12px] font-bold leading-snug",
+                        "text-xs font-bold truncate leading-tight",
                         darkMode ? "text-slate-100" : "text-gray-600",
                       )}
+                      title={item.name}
                     >
                       {item.name}
                     </p>
-                    <p
-                      className={cn("mt-0.5 text-[10px] font-semibold", darkMode ? "text-slate-400" : "")}
-                      style={darkMode ? undefined : { color: mutedText }}
-                    >
-                      {item.sku}
-                    </p>
+                    <div className="flex items-center gap-1.5 truncate mt-0.5">
+                      <span
+                        className={cn(
+                          "text-[10px] font-mono px-1.5 py-0.2 rounded truncate",
+                          darkMode ? "bg-slate-800 text-slate-400" : "bg-slate-100 text-slate-500",
+                        )}
+                      >
+                        {item.sku || item.productId?.slice(0, 9)}
+                      </span>
+                    </div>
                   </div>
-                  <CustomButton
-                    variant="ghost"
-                    size="xs"
-                    darkMode={darkMode}
-                    onClick={() => onRemove(idx)}
-                    className={cn(
-                      "h-6 w-6 !p-0 rounded-sm flex items-center justify-center",
-                      darkMode ? "text-slate-400 hover:!text-rose-400 hover:!bg-rose-500/10" : "text-slate-400 hover:text-rose-600"
-                    )}
-                    title="Remove item"
-                  >
-                    <X size={15} />
-                  </CustomButton>
                 </div>
 
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div
+                <div
+                  className={cn(
+                    "col-span-2 text-right text-xs font-semibold tabular-nums",
+                    darkMode ? "text-slate-300" : "text-slate-700",
+                  )}
+                >
+                  {fmt(item.unitPrice)}
+                </div>
+
+                <div className="col-span-3 flex items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onQty(idx, item.qty - 1)}
                     className={cn(
-                      "flex items-center rounded-sm border shadow-2xs overflow-hidden",
-                      darkMode ? "border-slate-700 bg-slate-950" : "",
+                      "w-6 h-6 rounded-md border flex items-center justify-center transition-colors active:scale-95 cursor-pointer",
+                      darkMode
+                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        : "border-slate-200 bg-white hover:bg-blue-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700",
                     )}
-                    style={darkMode ? undefined : { border: `1px solid ${iceBorder}`, background: iceCard }}
                   >
-                    <CustomButton
-                      variant="ghost"
-                      size="xs"
-                      darkMode={darkMode}
-                      onClick={() => onQty(idx, item.qty - 1)}
-                      className={cn(
-                        "h-6 w-6 !p-0 rounded-none flex items-center justify-center",
-                        darkMode ? "!text-slate-300 hover:!bg-slate-800 hover:!text-white" : "text-slate-600 hover:bg-slate-100"
-                      )}
-                    >
-                      <Minus size={12} />
-                    </CustomButton>
-                    <span className={cn("px-2 text-[12px] font-extrabold tabular-nums", darkMode ? "text-blue-400" : "text-blue-600")}>{item.qty}</span>
-                    <CustomButton
-                      variant="ghost"
-                      size="xs"
-                      darkMode={darkMode}
-                      onClick={() => onQty(idx, item.qty + 1)}
-                      className={cn(
-                        "h-6 w-6 !p-0 rounded-none flex items-center justify-center",
-                        darkMode ? "!text-slate-300 hover:!bg-slate-800 hover:!text-white" : "text-slate-600 hover:bg-slate-100"
-                      )}
-                    >
-                      <Plus size={12} />
-                    </CustomButton>
-                  </div>
-                  <p
-                    className={cn("text-[13px] font-extrabold tabular-nums", darkMode ? "text-slate-100" : "")}
-                    style={darkMode ? undefined : { color: darkText }}
+                    <Minus size={12} className="stroke-[2.5]" />
+                  </button>
+                  <span
+                    className={cn(
+                      "text-xs font-semibold w-5 text-center tabular-nums",
+                      darkMode ? "text-slate-100" : "text-slate-900",
+                    )}
+                  >
+                    {item.qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onQty(idx, item.qty + 1)}
+                    className={cn(
+                      "w-6 h-6 rounded-md border flex items-center justify-center transition-colors active:scale-95 cursor-pointer",
+                      darkMode
+                        ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                        : "border-slate-200 bg-white hover:bg-blue-50 hover:text-brand-primary hover:border-brand-primary/50 text-slate-700",
+                    )}
+                  >
+                    <Plus size={12} className="stroke-[2.5]" />
+                  </button>
+                </div>
+
+                <div className="col-span-2 text-right flex items-center justify-end gap-1.5">
+                  <span
+                    className={cn(
+                      "text-xs font-semibold tabular-nums",
+                      darkMode ? "text-slate-100" : "text-slate-900",
+                    )}
                   >
                     {fmt(item.lineTotal)}
-                  </p>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(idx)}
+                    className="text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-sm p-1 transition-all cursor-pointer active:scale-85"
+                    title="Remove item"
+                  >
+                    <Trash2 size={13} />
+                  </button>
                 </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 

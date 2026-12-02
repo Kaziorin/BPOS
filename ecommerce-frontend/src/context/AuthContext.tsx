@@ -19,6 +19,7 @@ export interface AdminUser {
   email: string;
   role: string;
   roleName?: string;
+  isSuperAdmin?: boolean;
   branchId?: string;
   tenantId?: string;
 }
@@ -41,6 +42,7 @@ function hasEcommerceEntitlement(user: any, subscription: any): boolean {
   const email = String(user?.email || "").trim().toLowerCase();
   const roleLower = String(user?.roleName || user?.role || "").trim().toLowerCase();
   if (
+    user?.isSuperAdmin ||
     email === "admin@gmail.com" ||
     roleLower === "super admin" ||
     roleLower === "superadmin" ||
@@ -72,45 +74,94 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      // Check customer session
-      const savedCustomerToken = localStorage.getItem("customer_token");
-      const savedCustomerUser = localStorage.getItem("customer_user");
-      if (savedCustomerToken && savedCustomerUser) {
-        setToken(savedCustomerToken);
-        setCustomer(JSON.parse(savedCustomerUser));
-      }
+    let active = true;
+    const initAuth = async () => {
+      try {
+        // Check customer session
+        const savedCustomerToken = localStorage.getItem("customer_token");
+        const savedCustomerUser = localStorage.getItem("customer_user");
+        if (savedCustomerToken && savedCustomerUser) {
+          setToken(savedCustomerToken);
+          setCustomer(JSON.parse(savedCustomerUser));
+        }
 
-      // Check admin session (from POS or Ecommerce Admin login)
-      const savedAdminToken = localStorage.getItem("modernpos_token");
-      const savedAdminUser = localStorage.getItem("modernpos_user");
-      if (savedAdminToken && savedAdminUser) {
-        const parsedAdmin = JSON.parse(savedAdminUser);
-        setAdminUser(parsedAdmin);
         const backendUrl =
           process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") ||
           "http://127.0.0.1:4000";
-        axios
-          .get(`${backendUrl}/api/auth/me`, {
-            headers: { Authorization: `Bearer ${savedAdminToken}` },
-          })
-          .then((res) => {
+
+        // Check SSO token passed via URL hash from POS Admin (:3000)
+        const hash = typeof window !== "undefined" ? window.location.hash : "";
+        const hashParams = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
+        const ssoToken = hashParams.get("sso_token");
+        if (ssoToken) {
+          hashParams.delete("sso_token");
+          const remainingHash = hashParams.toString();
+          const cleanUrl =
+            window.location.pathname +
+            window.location.search +
+            (remainingHash ? `#${remainingHash}` : "");
+          window.history.replaceState(null, "", cleanUrl);
+
+          try {
+            const res = await axios.get(`${backendUrl}/api/auth/me`, {
+              headers: { Authorization: `Bearer ${ssoToken}` },
+            });
             const payload = res.data?.data || res.data;
-            if (!hasEcommerceEntitlement(payload?.user || parsedAdmin, payload?.subscription)) {
-              setAdminUser(null);
-              localStorage.removeItem("modernpos_token");
-              localStorage.removeItem("modernpos_user");
+            const meUser = payload?.user;
+            if (meUser && hasEcommerceEntitlement(meUser, payload?.subscription)) {
+              const userObj: AdminUser = {
+                id: meUser.id,
+                name: meUser.name || meUser.email,
+                email: meUser.email,
+                role: meUser.roleName || meUser.role || "ADMIN",
+                roleName: meUser.roleName,
+                isSuperAdmin: Boolean(meUser.isSuperAdmin),
+                branchId: meUser.branchId,
+                tenantId: meUser.tenantId,
+              };
+              localStorage.setItem("modernpos_token", ssoToken);
+              localStorage.setItem("modernpos_user", JSON.stringify(userObj));
+              if (active) setAdminUser(userObj);
+              return;
             }
-          })
-          .catch(() => {
-            // Keep session on transient network error
-          });
+          } catch (err) {
+            console.error("SSO token verification failed:", err);
+          }
+        }
+
+        // Check admin session (from POS or Ecommerce Admin login)
+        const savedAdminToken = localStorage.getItem("modernpos_token");
+        const savedAdminUser = localStorage.getItem("modernpos_user");
+        if (savedAdminToken && savedAdminUser) {
+          const parsedAdmin = JSON.parse(savedAdminUser);
+          if (active) setAdminUser(parsedAdmin);
+          axios
+            .get(`${backendUrl}/api/auth/me`, {
+              headers: { Authorization: `Bearer ${savedAdminToken}` },
+            })
+            .then((res) => {
+              const payload = res.data?.data || res.data;
+              if (!hasEcommerceEntitlement(payload?.user || parsedAdmin, payload?.subscription)) {
+                if (active) setAdminUser(null);
+                localStorage.removeItem("modernpos_token");
+                localStorage.removeItem("modernpos_user");
+              }
+            })
+            .catch(() => {
+              // Keep session on transient network error
+            });
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (active) setIsLoading(false);
       }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsLoading(false);
-    }
+    };
+
+    initAuth();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const attemptAdminLogin = async (
@@ -217,12 +268,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const isAdmin = Boolean(
     adminUser &&
-      (adminUser.role === "SUPER_ADMIN" ||
+      (adminUser.isSuperAdmin ||
+        adminUser.email?.toLowerCase() === "admin@gmail.com" ||
+        adminUser.role === "SUPER_ADMIN" ||
         adminUser.role === "ADMIN" ||
         adminUser.role === "OWNER" ||
         adminUser.role === "MANAGER" ||
         adminUser.role?.toLowerCase().includes("admin") ||
-        adminUser.role?.toLowerCase().includes("owner"))
+        adminUser.role?.toLowerCase().includes("owner") ||
+        adminUser.roleName?.toLowerCase().includes("admin") ||
+        adminUser.roleName?.toLowerCase().includes("owner"))
   );
 
   return (
