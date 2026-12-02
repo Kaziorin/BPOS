@@ -469,6 +469,71 @@ def main() -> None:
         print(f"Grocery seeding notice: {e}")
 
     seed_product_images()
+    seed_retail_products()
+
+
+def seed_retail_products() -> int:
+    """Ensure 20 additional authentic Retail products (RET-021..RET-040) exist with images and stock."""
+    retail_items = [
+        ("RET-021", "Wireless Noise-Cancelling Earbuds", "Electronics", 2200, 1450, "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-022", "USB-C Multiport 7-in-1 Hub", "Accessories", 1350, 850, "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-023", "Smart LED Desk Lamp", "Home & Living", 1150, 700, "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-024", "27-Inch Full HD IPS Monitor", "Electronics", 18500, 14200, "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-025", "Ergonomic Laptop Stand (Aluminum)", "Accessories", 1250, 750, "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-026", "Men's Oxford Button-Down Shirt", "Fashion", 1190, 680, "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-027", "Canvas Everyday Tote Bag", "Fashion", 650, 360, "https://images.unsplash.com/photo-1544816155-12df9643f363?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-028", "Insulated Sports Water Bottle 750ml", "Home & Living", 550, 300, "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-029", "65W GaN Fast Wall Charger", "Electronics", 1490, 920, "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-030", "Wireless Charging Pad 15W", "Accessories", 980, 580, "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-031", "Polo Classic Pique Shirt", "Fashion", 890, 490, "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-032", "Travel Hard-Shell Carry-On 20\"", "Fashion", 4500, 2900, "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-033", "Bluetooth Selfie Stick Tripod", "Accessories", 690, 380, "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-034", "Digital Kitchen & Parcel Scale", "Home & Living", 790, 440, "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-035", "Anti-Theft Slim Passport Sleeve", "Accessories", 480, 240, "https://images.unsplash.com/photo-1627123424574-724758594e93?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-036", "4K Action Camera Waterproof", "Electronics", 5400, 3600, "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-037", "Cotton Crew Socks (3-Pack)", "Fashion", 390, 190, "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-038", "Aroma Essential Oil Diffuser", "Home & Living", 1450, 880, "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-039", "Gaming Mousepad XL Extended", "Accessories", 590, 310, "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&h=400&fit=crop&auto=format&q=80"),
+        ("RET-040", "Portable Mini Thermal Label Maker", "Electronics", 2850, 1850, "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&h=400&fit=crop&auto=format&q=80"),
+    ]
+    created = 0
+    with sync_engine.connect() as conn:
+        tenant_row = conn.execute(text("SELECT id FROM tenants ORDER BY createdAt ASC LIMIT 1")).first()
+        if not tenant_row:
+            return 0
+        tid = tenant_row[0]
+        wh_row = conn.execute(text("SELECT id FROM warehouses WHERE tenantId=:t LIMIT 1"), {"t": tid}).first()
+        wh_id = wh_row[0] if wh_row else None
+
+        for idx, (sku, name, cat_name, sell_price, cost_price, img) in enumerate(retail_items):
+            exists = conn.execute(text("SELECT id FROM products WHERE tenantId=:t AND sku=:s"), {"t": tid, "s": sku}).first()
+            if exists:
+                continue
+            cat = conn.execute(text("SELECT id FROM categories WHERE tenantId=:t AND name=:n LIMIT 1"), {"t": tid, "n": cat_name}).first()
+            if cat:
+                cat_id = cat[0]
+            else:
+                cat_id = _uuid()
+                conn.execute(
+                    text("INSERT INTO categories (id, tenantId, name, createdAt, updatedAt) VALUES (:id, :t, :n, NOW(3), NOW(3))"),
+                    {"id": cat_id, "t": tid, "n": cat_name},
+                )
+            pid = _uuid()
+            conn.execute(
+                text("""INSERT INTO products (id, tenantId, categoryId, name, sku, productType, costPrice, sellingPrice, imageUrl, status, createdAt, updatedAt)
+                        VALUES (:id, :t, :cid, :nm, :sku, 'STANDARD', :cp, :sp, :img, 'ACTIVE', NOW(3), NOW(3))"""),
+                {"id": pid, "t": tid, "cid": cat_id, "nm": name, "sku": sku, "cp": cost_price, "sp": sell_price, "img": img},
+            )
+            if wh_id:
+                conn.execute(
+                    text("""INSERT INTO stock (id, tenantId, warehouseId, productId, qtyOnHand, createdAt, updatedAt)
+                            VALUES (:id, :t, :wh, :p, :q, NOW(3), NOW(3))"""),
+                    {"id": _uuid(), "t": tid, "wh": wh_id, "p": pid, "q": 25 + (idx * 3) % 45},
+                )
+            created += 1
+        conn.commit()
+    print(f"Seeded {created} new retail products.")
+    return created
 
 
 def seed_product_images() -> int:

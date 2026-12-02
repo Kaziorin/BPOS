@@ -728,9 +728,38 @@ export default function PosPage() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  // ── Filter to Retail-relevant products (exclude service/restaurant/pharma/factory/salon items) ──
+  const retailProducts = useMemo(() => {
+    const NON_RETAIL_CATEGORIES = new Set([
+      "salon services", "outlet equipment", "laptop parts", "antibiotics",
+      "first aid", "packaging", "burgers", "cake & pastry", "bread & bakery",
+      "cookies & biscuits", "raw materials", "franchise", "repair services",
+    ]);
+    const NON_RETAIL_SKU_PREFIXES = [
+      "FR-", "WH-", "WHS-", "RST-", "RES-", "BAK-", "PHM-", "MFG-",
+      "SAL-", "SLN-", "SRV-", "REP-", "RPR-", "GRC-", "LAB-", "BUR-", "TEST-",
+    ];
+    const NON_RETAIL_EXACT_SKUS = new Set([
+      "F1", "P1", "P2", "DEMO-1", "PRD-215438", "PRD-223444", "PRD-393868",
+      "PRD-485772", "PRD-698402", "PRD-823790", "PRD-844236", "PRD-CPAT-02", "PRD-CSLI-03",
+    ]);
+    return products.filter((p) => {
+      const pType = String((p as any).productType || "STANDARD").toUpperCase();
+      if (pType === "SERVICE" || pType === "RECIPE") return false;
+      const skuUpper = String(p.sku || "").trim().toUpperCase();
+      if (NON_RETAIL_EXACT_SKUS.has(skuUpper)) return false;
+      if (NON_RETAIL_SKU_PREFIXES.some((pfx) => skuUpper.startsWith(pfx))) return false;
+      const catName = String(
+        (p as any).category?.name || (p as any).categoryName || (typeof (p as any).category === "string" ? (p as any).category : "")
+      ).trim().toLowerCase();
+      if (catName && NON_RETAIL_CATEGORIES.has(catName)) return false;
+      return true;
+    });
+  }, [products]);
+
   // ── Filtered products by category & search ──
   const filteredProducts = useMemo(() => {
-    let base = products;
+    let base = retailProducts;
     if (search.trim()) {
       const term = search.toLowerCase();
       base = base.filter(
@@ -744,9 +773,9 @@ export default function PosPage() {
       });
     }
     return base;
-  }, [products, search, activeCategory]);
+  }, [retailProducts, search, activeCategory]);
 
-  const categories = useMemo(() => getCategories(products, apiCategories), [products, apiCategories]);
+  const categories = useMemo(() => getCategories(retailProducts, apiCategories), [retailProducts, apiCategories]);
 
   // Category Tab Items for CustomTabs component
   const categoryTabs: TabItem[] = useMemo(() => {
@@ -756,8 +785,8 @@ export default function PosPage() {
     }));
   }, [categories]);
 
-  // Dynamic API Pagination (10 products per page)
-  const ITEMS_PER_PAGE = 10;
+  // Dynamic API Pagination (20 products per page)
+  const ITEMS_PER_PAGE = 20;
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
   const paginatedProducts = useMemo(() => {
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -1862,7 +1891,7 @@ export default function PosPage() {
                 </button>
               </div>
             ) : viewMode === "grid" ? (
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
                 {paginatedProducts.map((p) => {
                   const stock = p.stockQty !== undefined ? Number(p.stockQty) : 0;
                   const outOfStock = stock <= 0;
@@ -1874,42 +1903,29 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "group relative flex flex-col bg-white border rounded-xl cursor-pointer overflow-hidden transition-all duration-200 shadow-sm",
+                        "group relative flex flex-col bg-white border rounded-lg cursor-pointer overflow-hidden transition-all duration-150 shadow-xs",
                         outOfStock
                           ? "border-slate-200 opacity-55 cursor-not-allowed"
                           : inCart
-                            ? "border-brand-primary ring-2 ring-brand-primary/30 shadow-md shadow-sky-200/60 -translate-y-0.5"
-                            : "border-slate-200/90 hover:border-brand-primary hover:shadow-lg hover:shadow-sky-100/80 hover:-translate-y-0.5"
+                            ? "border-brand-primary ring-2 ring-brand-primary/30 shadow-sm"
+                            : "border-slate-200/90 hover:border-brand-primary hover:shadow-md"
                       )}
                     >
-                      {/* Top Accent Bar */}
-                      <div className={cn(
-                        "h-1 w-full shrink-0 transition-colors",
-                        inCart ? "bg-brand-gradient" : "bg-sky-100 group-hover:bg-brand-gradient"
-                      )} />
-                      {/* Product Image Stage */}
-                      <div
-                        className="w-full h-28 flex items-center justify-center relative overflow-hidden shrink-0 border-b border-slate-100"
-                        style={{ backgroundImage: "radial-gradient(#bae6fd 1px, transparent 1px)", backgroundSize: "12px 12px", backgroundColor: "#f0f9ff" }}
-                      >
+                      {/* Compact Product Image Stage (16:10 exact match, zero crop or side blank) */}
+                      <div className="w-full aspect-[16/10] bg-sky-50/60 flex items-center justify-center relative overflow-hidden shrink-0 border-b border-slate-100">
                         <span className={cn(
-                          "absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-xs tabular-nums",
+                          "absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded z-10 shadow-2xs tabular-nums",
                           outOfStock
                             ? "bg-rose-600 text-white"
                             : stock <= 5
                               ? "bg-amber-500 text-white"
-                              : "bg-emerald-600 text-white"
+                              : "bg-emerald-600/90 text-white"
                         )}>
-                          {outOfStock ? "Out of stock" : `${stock} left`}
+                          {outOfStock ? "Out" : `${stock}`}
                         </span>
                         {inCart && (
-                          <span className="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-brand-gradient text-white flex items-center justify-center text-[11px] font-bold tabular-nums z-10 ring-2 ring-white shadow-sm">
+                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-gradient text-white flex items-center justify-center text-[10px] font-bold tabular-nums z-10 ring-2 ring-white shadow-xs">
                             {inCart.qty}
-                          </span>
-                        )}
-                        {(p as any).category?.name && (
-                          <span className="absolute bottom-1.5 left-2 max-w-[85%] truncate text-[9.5px] font-semibold bg-white/90 backdrop-blur-xs text-sky-800 border border-sky-200/80 px-1.5 py-0.5 rounded z-10">
-                            {(p as any).category.name}
                           </span>
                         )}
                         {(() => {
@@ -1929,51 +1945,44 @@ export default function PosPage() {
                                   const fallback = img.nextElementSibling as HTMLElement | null;
                                   if (fallback) fallback.style.display = "flex";
                                 }}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
                               />
                               <div
                                 style={{ display: "none" }}
-                                className="w-full h-full flex-col items-center justify-center gap-1"
+                                className="w-full h-full flex-col items-center justify-center bg-sky-50/70"
                               >
-                                <div className="w-11 h-11 rounded-xl bg-white border border-sky-200 shadow-sm flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
-                                  <ShoppingBag size={20} />
-                                </div>
+                                <ShoppingBag size={18} className="text-brand-primary" />
                               </div>
                             </>
                           ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center gap-1">
-                              <div className="w-11 h-11 rounded-xl bg-white border border-sky-200 shadow-sm flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
-                                <ShoppingBag size={20} />
-                              </div>
+                            <div className="w-full h-full flex flex-col items-center justify-center bg-sky-50/70">
+                              <ShoppingBag size={18} className="text-brand-primary" />
                             </div>
                           );
                         })()}
                       </div>
-                      {/* Card Info */}
-                      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5 bg-white">
-                        <p className="text-xs font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-brand-primary transition-colors min-h-[32px]" title={p.name}>
+                      {/* Compact Card Info */}
+                      <div className="px-2 py-1.5 flex-1 flex flex-col justify-between bg-white">
+                        <p className="text-[11px] font-semibold text-slate-800 truncate leading-tight group-hover:text-brand-primary transition-colors" title={p.name}>
                           {p.name}
                         </p>
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="inline-block text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
-                            {p.sku}
-                          </span>
-                        </div>
+                        <span className="text-[9.5px] text-slate-400 font-mono truncate mt-0.5">
+                          {p.sku}
+                        </span>
                       </div>
-                      {/* Card Price Footer */}
-                      <div className="px-2.5 py-2 flex items-center justify-between gap-1.5 bg-gradient-to-r from-sky-50 via-blue-50/80 to-cyan-50 border-t border-sky-200/70">
-                        <span className="text-sm font-extrabold text-brand-primary tabular-nums">{fmt(price)}</span>
+                      {/* Compact Card Price Footer */}
+                      <div className="px-2 py-1.5 flex items-center justify-between gap-1 bg-sky-50/80 border-t border-sky-100">
+                        <span className="text-xs font-bold text-brand-primary tabular-nums truncate">{fmt(price)}</span>
                         {!outOfStock && (
                           <CustomButton
                             type="button"
                             variant="primary"
                             size="xs"
                             onClick={(e) => { e.stopPropagation(); addProduct(p); }}
-                            leftIcon={<Plus size={12} className="stroke-[2.5]" />}
-                            className="!h-7 !px-2.5 !rounded-md flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button !text-[11px] font-bold"
+                            className="!w-6 !h-6 !p-0 !min-w-0 !rounded flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
                             title="Add to Order"
                           >
-                            Add
+                            <Plus size={13} className="stroke-[2.5]" />
                           </CustomButton>
                         )}
                       </div>
