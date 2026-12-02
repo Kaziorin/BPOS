@@ -15,6 +15,7 @@ class MedicineModel {
   final String batchNumber;
   final String expiryDate;
   final String barcode;
+  final String sku;
 
   const MedicineModel({
     required this.id,
@@ -33,6 +34,7 @@ class MedicineModel {
     this.batchNumber = 'B-2409',
     this.expiryDate = '12/2027',
     this.barcode = '',
+    this.sku = '',
   });
 
   bool get isLowStock => stock < 20;
@@ -54,6 +56,7 @@ class MedicineModel {
     String? batchNumber,
     String? expiryDate,
     String? barcode,
+    String? sku,
   }) {
     return MedicineModel(
       id: id ?? this.id,
@@ -72,6 +75,7 @@ class MedicineModel {
       batchNumber: batchNumber ?? this.batchNumber,
       expiryDate: expiryDate ?? this.expiryDate,
       barcode: barcode ?? this.barcode,
+      sku: sku ?? this.sku,
     );
   }
 }

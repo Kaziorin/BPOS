@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/providers/app_provider.dart';
 import '../../../../core/utils/number_utils.dart';
+import '../../../../core/widgets/live_sales_history_dialog.dart';
+import '../../../../core/widgets/smart_scanner_dialog.dart';
 import '../../models/grocery_product.dart';
 import '../../models/grocery_sale.dart';
 import '../../providers/grocery_provider.dart';
 import '../../theme/grocery_colors.dart';
-import '../../../../core/widgets/live_sales_history_dialog.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // Helpers
@@ -2297,100 +2298,45 @@ class GroceryProductListDialog extends StatelessWidget {
   }
 }
 
-class GroceryBarcodeDialog extends StatefulWidget {
+class GroceryBarcodeDialog extends StatelessWidget {
   const GroceryBarcodeDialog({super.key});
-  @override
-  State<GroceryBarcodeDialog> createState() => _GroceryBarcodeDialogState();
-}
-
-class _GroceryBarcodeDialogState extends State<GroceryBarcodeDialog> {
-  final _ctrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _lookup() {
-    final provider = context.read<GroceryProvider>();
-    final locale = context.read<AppProvider>().locale;
-    final p = provider.findByBarcodeOrId(_ctrl.text);
-    if (p != null) {
-      provider.addToCart(p);
-      Navigator.pop(context);
-      gSnack(
-        context,
-        '${p.localizedName(locale)} ${locale == 'bn' ? 'যোগ হয়েছে' : 'added'}',
-      );
-    } else {
-      gSnack(
-        context,
-        locale == 'bn' ? 'বারকোড পাওয়া যায়নি' : 'Barcode not found',
-        color: Colors.red.shade700,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
+    final provider = context.read<GroceryProvider>();
 
-    return AlertDialog(
-      backgroundColor: GroceryColors.cardBg(isDark),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(
-        AppStrings.get('barcode_lookup', locale),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              border: Border.all(color: GroceryColors.primary, width: 2),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.qr_code_scanner_rounded,
-              size: 64,
-              color: GroceryColors.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _ctrl,
-            autofocus: true,
-            onSubmitted: (_) => _lookup(),
-            decoration: InputDecoration(
-              hintText: isBn
-                  ? 'বারকোড বা প্রোডাক্ট ID (1-18)'
-                  : 'Barcode or product ID (1-18)',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(AppStrings.get('close', locale)),
+    final quickChips = <SmartScannerQuickChip>[
+      for (final p in provider.allProducts.take(3))
+        SmartScannerQuickChip(
+          icon: Icons.shopping_basket_rounded,
+          color: GroceryColors.primary,
+          code: p.barcode.isNotEmpty
+              ? p.barcode
+              : (p.sku.isNotEmpty ? p.sku : p.id),
+          label:
+              '${p.barcode.isNotEmpty ? p.barcode : (p.sku.isNotEmpty ? p.sku : p.id)} · ${p.localizedName(locale)}',
         ),
-        ElevatedButton(
-          onPressed: _lookup,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: GroceryColors.primary,
-            foregroundColor: Colors.white,
-          ),
-          child: Text(AppStrings.get('apply', locale)),
-        ),
-      ],
+      const SmartScannerQuickChip(
+        icon: Icons.local_offer_rounded,
+        color: Color(0xFFF59E0B),
+        code: 'SAVE10',
+        label: 'SAVE10',
+      ),
+    ];
+
+    return SmartScannerDialog(
+      accentColor: GroceryColors.primary,
+      titleEn: 'Grocery Barcode & QR Scanner',
+      titleBn: 'গ্রোসারি বারকোড ও QR স্ক্যানার',
+      subtitleEn: 'Scan product barcode, SKU, or promo coupon QR',
+      subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট কুপন স্ক্যান করুন',
+      inputHintEn: 'Barcode / SKU / product ID...',
+      inputHintBn: 'বারকোড / SKU / প্রোডাক্ট ID লিখুন...',
+      quickChips: quickChips,
+      cartCountBuilder: (ctx) => ctx.watch<GroceryProvider>().totalQty,
+      onScan: provider.processScannedCode,
+      onFallbackSearch: (code) => provider.setSearchQuery(code),
     );
   }
 }

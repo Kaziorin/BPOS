@@ -51,6 +51,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
       context.read<AppProvider>().login(user);
+    } on ApiHttpException catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMsg = e.message;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         final cleanErr = e.toString().replaceAll('Exception: ', '').trim();
@@ -320,67 +327,77 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              InkWell(
-                                onTap: () =>
-                                    setState(() => _rememberMe = !_rememberMe),
-                                borderRadius: BorderRadius.circular(4),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: Checkbox(
-                                        value: _rememberMe,
-                                        onChanged: (v) => setState(
-                                          () => _rememberMe = v ?? false,
-                                        ),
-                                        activeColor: const Color(0xFF0284C7),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                              Flexible(
+                                child: InkWell(
+                                  onTap: () =>
+                                      setState(() => _rememberMe = !_rememberMe),
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        height: 18,
+                                        width: 18,
+                                        child: Checkbox(
+                                          value: _rememberMe,
+                                          onChanged: (v) => setState(
+                                            () => _rememberMe = v ?? false,
+                                          ),
+                                          activeColor: const Color(0xFF0284C7),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          side: const BorderSide(
+                                            color: Color(0xFFBAE6FD),
+                                            width: 1.5,
                                           ),
                                         ),
-                                        side: const BorderSide(
-                                          color: Color(0xFFBAE6FD),
-                                          width: 1.5,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          app.t('auth.remember_me'),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF475569),
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      app.t('auth.remember_me'),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF475569),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        app.t('auth.forgot_password_msg'),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          app.t('auth.forgot_password_msg'),
+                                        ),
+                                        duration: const Duration(seconds: 2),
                                       ),
-                                      duration: const Duration(seconds: 2),
+                                    );
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    app.t('auth.forgot_password'),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF0284C7),
                                     ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  app.t('auth.forgot_password'),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF0284C7),
                                   ),
                                 ),
                               ),

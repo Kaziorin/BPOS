@@ -11,6 +11,8 @@ class GroceryProduct {
   final ColorHint colorHint;
   final double? offerPercent;
   final int stock;
+  final String barcode;
+  final String sku;
 
   const GroceryProduct({
     required this.id,
@@ -25,6 +27,8 @@ class GroceryProduct {
     this.colorHint = ColorHint.green,
     this.offerPercent,
     this.stock = 100,
+    this.barcode = '',
+    this.sku = '',
   });
 
   String localizedName(String locale) => locale == 'bn' ? nameBn : name;

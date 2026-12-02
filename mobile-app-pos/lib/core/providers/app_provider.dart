@@ -19,6 +19,7 @@ class AppProvider extends ChangeNotifier {
   AuthUser? _currentUser;
   String? _selectedBusiness;
   bool _isInitialized = false;
+  bool _isRefreshingSession = false;
 
   bool get isDarkMode => _isDarkMode;
   String get locale => _locale;
@@ -40,7 +41,9 @@ class AppProvider extends ChangeNotifier {
 
   AuthUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get hasMobileAccess => _currentUser?.hasMobileAccess ?? false;
   bool get isInitialized => _isInitialized;
+  bool get isRefreshingSession => _isRefreshingSession;
 
   String? get selectedBusiness => _selectedBusiness;
 
@@ -50,6 +53,7 @@ class AppProvider extends ChangeNotifier {
       (_currentUser?.primaryBusiness ?? 'restaurant');
 
   Future<void> init() async {
+    ApiService.instance.onAccessBlocked = _handleAccessBlocked;
     try {
       final prefs = await SharedPreferences.getInstance();
       _isDarkMode = prefs.getBool(_kDarkModeKey) ?? false;
@@ -65,7 +69,12 @@ class AppProvider extends ChangeNotifier {
         if (decoded is Map<String, dynamic>) {
           _currentUser = AuthUser.fromJson(decoded);
           if (_currentUser != null) {
-            ApiService.instance.setAuth(_currentUser!.token, _currentUser!.tenantId);
+            ApiService.instance.setAuth(
+              _currentUser!.token,
+              _currentUser!.tenantId,
+              isSuperAdmin: _currentUser!.isSuperAdmin,
+            );
+            await refreshSession(silent: true);
           }
         }
       }
@@ -74,6 +83,57 @@ class AppProvider extends ChangeNotifier {
     } finally {
       _isInitialized = true;
       notifyListeners();
+    }
+  }
+
+  void _handleAccessBlocked(String reason, String? code) {
+    final user = _currentUser;
+    if (user == null || user.isSuperAdmin) return;
+    if (!user.hasMobileAccess && user.mobileBlockReason == reason) return;
+    _currentUser = user.copyWith(
+      hasMobileAccess: false,
+      mobileBlockCode: code ?? 'MOBILE_ACCESS_DENIED',
+      mobileBlockReason: reason,
+    );
+    notifyListeners();
+    _saveToPrefs();
+  }
+
+  Future<bool> refreshSession({bool silent = false}) async {
+    if (_currentUser == null) return false;
+    if (!silent) {
+      _isRefreshingSession = true;
+      notifyListeners();
+    }
+    try {
+      final freshUser = await ApiService.instance.fetchMe();
+      _currentUser = freshUser;
+      if (freshUser.isSingleBusiness) {
+        _selectedBusiness = freshUser.businessTypes.first;
+      } else if (_selectedBusiness != null &&
+          !freshUser.businessTypes.contains(_selectedBusiness)) {
+        _selectedBusiness = null;
+      }
+      await _saveToPrefs();
+      return freshUser.hasMobileAccess;
+    } on ApiHttpException catch (e) {
+      if (e.statusCode == 401) {
+        logout();
+      } else if (e.statusCode == 403 && _currentUser != null) {
+        _currentUser = _currentUser!.copyWith(
+          hasMobileAccess: false,
+          mobileBlockCode: e.code ?? 'MOBILE_ACCESS_DENIED',
+          mobileBlockReason: e.message,
+        );
+        await _saveToPrefs();
+      }
+      return false;
+    } catch (e) {
+      debugPrint('Session refresh skipped (offline or unreachable): $e');
+      return _currentUser?.hasMobileAccess ?? false;
+    } finally {
+      _isRefreshingSession = false;
+      if (!silent) notifyListeners();
     }
   }
 
@@ -97,13 +157,16 @@ class AppProvider extends ChangeNotifier {
   void login(AuthUser user) {
     _currentUser = user;
     if (user.isSingleBusiness) {
-      // If user has only 1 business (e.g. only restaurant), select it directly!
       _selectedBusiness = user.businessTypes.first;
     } else {
-      // Multi-business user can choose their business
       _selectedBusiness = null;
     }
-    ApiService.instance.setAuth(user.token, user.tenantId);
+    ApiService.instance.onAccessBlocked = _handleAccessBlocked;
+    ApiService.instance.setAuth(
+      user.token,
+      user.tenantId,
+      isSuperAdmin: user.isSuperAdmin,
+    );
     notifyListeners();
     _saveToPrefs();
   }
@@ -123,6 +186,7 @@ class AppProvider extends ChangeNotifier {
   void logout() {
     _currentUser = null;
     _selectedBusiness = null;
+    ApiService.instance.clearAuth();
     notifyListeners();
     _clearPrefs();
   }

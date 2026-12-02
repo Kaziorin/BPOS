@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/widgets/smart_scanner_dialog.dart';
 
 enum WCustomerTier { regular, silver, gold, platinum }
 
@@ -46,6 +48,7 @@ class WProduct {
   final String id;
   final String name;
   final String sku;
+  final String barcode;
   final String warehouseId;
   final String category;
   final double price;
@@ -61,6 +64,7 @@ class WProduct {
     required this.id,
     required this.name,
     required this.sku,
+    this.barcode = '',
     required this.warehouseId,
     required this.category,
     required this.price,
@@ -104,49 +108,19 @@ class WHeldOrder {
 }
 
 class WholesalerProvider extends ChangeNotifier {
+  static const WCustomer _walkInCustomer = WCustomer(
+    id: 'c0',
+    name: 'Walk-in Customer',
+    phone: '-',
+    customerId: 'CUST-WALK',
+    tier: WCustomerTier.regular,
+    creditLimit: 0,
+    availableCredit: 0,
+    outstanding: 0,
+  );
+
   // ── Customers ─────────────────────────────────────────────────
-  final List<WCustomer> _customers = [
-    const WCustomer(
-      id: 'c1',
-      name: 'ABC Traders Ltd.',
-      phone: '01712-345678',
-      customerId: 'CUST-10025',
-      tier: WCustomerTier.platinum,
-      creditLimit: 50000,
-      availableCredit: 18750,
-      outstanding: 12250,
-    ),
-    const WCustomer(
-      id: 'c2',
-      name: 'Star Wholesale Co.',
-      phone: '01819-567890',
-      customerId: 'CUST-10031',
-      tier: WCustomerTier.gold,
-      creditLimit: 30000,
-      availableCredit: 22000,
-      outstanding: 8000,
-    ),
-    const WCustomer(
-      id: 'c3',
-      name: 'Metro Suppliers',
-      phone: '01515-223344',
-      customerId: 'CUST-10044',
-      tier: WCustomerTier.silver,
-      creditLimit: 15000,
-      availableCredit: 10000,
-      outstanding: 5000,
-    ),
-    const WCustomer(
-      id: 'c0',
-      name: 'Walk-in Customer',
-      phone: '-',
-      customerId: 'CUST-WALK',
-      tier: WCustomerTier.regular,
-      creditLimit: 0,
-      availableCredit: 0,
-      outstanding: 0,
-    ),
-  ];
+  final List<WCustomer> _customers = [_walkInCustomer];
 
   late WCustomer _selectedCustomer = _customers.first;
 
@@ -168,51 +142,47 @@ class WholesalerProvider extends ChangeNotifier {
     notifyListeners();
     try {
       final list = await ApiService.instance.fetchCustomers(businessType: businessType, search: search);
-      if (list.isNotEmpty) {
-        final List<WCustomer> loaded = [];
-        for (var c in list) {
-          final id = c['id']?.toString() ?? '';
-          final name = c['name']?.toString() ?? 'Customer';
-          final phone = c['phone']?.toString() ?? 'N/A';
-          final limit = (c['creditLimit'] as num?)?.toDouble() ?? 0.0;
-          final due = (c['currentDue'] as num?)?.toDouble() ?? 0.0;
-          final avail = (limit - due).clamp(0.0, double.infinity);
+      final List<WCustomer> loaded = [];
+      for (var c in list) {
+        final id = c['id']?.toString() ?? '';
+        final name = c['name']?.toString() ?? 'Customer';
+        final phone = c['phone']?.toString() ?? 'N/A';
+        final limit = (c['creditLimit'] as num?)?.toDouble() ?? 0.0;
+        final due = (c['currentDue'] as num?)?.toDouble() ?? 0.0;
+        final avail = (limit - due).clamp(0.0, double.infinity);
 
-          WCustomerTier tier = WCustomerTier.regular;
-          final seg = c['segmentation']?.toString().toUpperCase() ?? '';
-          if (seg.contains('PLATINUM') || limit >= 100000) {
-            tier = WCustomerTier.platinum;
-          } else if (seg.contains('GOLD') || limit >= 50000) {
-            tier = WCustomerTier.gold;
-          } else if (seg.contains('SILVER') || limit >= 20000) {
-            tier = WCustomerTier.silver;
-          }
-
-          loaded.add(WCustomer(
-            id: id,
-            name: name,
-            phone: phone,
-            customerId: 'CUST-${id.length > 5 ? id.substring(0, 5) : id}',
-            tier: tier,
-            creditLimit: limit,
-            availableCredit: avail,
-            outstanding: due,
-          ));
+        WCustomerTier tier = WCustomerTier.regular;
+        final seg = c['segmentation']?.toString().toUpperCase() ?? '';
+        if (seg.contains('PLATINUM') || limit >= 100000) {
+          tier = WCustomerTier.platinum;
+        } else if (seg.contains('GOLD') || limit >= 50000) {
+          tier = WCustomerTier.gold;
+        } else if (seg.contains('SILVER') || limit >= 20000) {
+          tier = WCustomerTier.silver;
         }
 
-        _customers.clear();
-        _customers.addAll(loaded);
+        loaded.add(WCustomer(
+          id: id,
+          name: name,
+          phone: phone,
+          customerId: 'CUST-${id.length > 5 ? id.substring(0, 5) : id}',
+          tier: tier,
+          creditLimit: limit,
+          availableCredit: avail,
+          outstanding: due,
+        ));
+      }
 
-        final found = _customers.where((x) => x.id == _selectedCustomer.id);
-        if (found.isNotEmpty) {
-          _selectedCustomer = found.first;
-        } else if (_customers.isNotEmpty) {
-          if (_selectedCustomer.id.isEmpty ||
-              _selectedCustomer.id == 'c0' ||
-              _selectedCustomer.id == 'CUST-001') {
-            _selectedCustomer = _customers.first;
-          }
-        }
+      _customers
+        ..clear()
+        ..addAll(loaded)
+        ..add(_walkInCustomer);
+
+      final found = _customers.where((x) => x.id == _selectedCustomer.id);
+      if (found.isNotEmpty) {
+        _selectedCustomer = found.first;
+      } else {
+        _selectedCustomer = _customers.first;
       }
     } catch (e) {
       debugPrint('Error loading customers in provider: $e');
@@ -308,63 +278,93 @@ class WholesalerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  WholesalerProvider() {
-    loadProducts(businessType: 'wholesaler').then((_) {
-      syncActiveCartWithBackend(businessType: 'wholesaler');
-    });
-    loadCustomers(businessType: 'wholesaler');
+  String? _activeSessionKey;
+  bool _hasLoadedFromApi = false;
+  bool get hasLoadedFromApi => _hasLoadedFromApi;
+
+  WholesalerProvider();
+
+  void syncSession(AuthUser? user, {String? activeBusiness}) {
+    if (user == null || !user.hasMobileAccess) {
+      if (_activeSessionKey != null) {
+        resetSession(notify: false);
+      }
+      return;
+    }
+    final key = '${user.tenantId}:${user.id}';
+    if (_activeSessionKey != key) {
+      resetSession(notify: false);
+      _activeSessionKey = key;
+      if (activeBusiness == 'wholesaler' ||
+          activeBusiness == 'wholesale' ||
+          user.businessTypes.contains('wholesaler') ||
+          user.businessTypes.contains('wholesale')) {
+        Future.microtask(() async {
+          await loadProducts(businessType: 'wholesaler');
+          await syncActiveCartWithBackend(businessType: 'wholesaler');
+          await loadCustomers(businessType: 'wholesaler');
+        });
+      }
+    }
+  }
+
+  void resetSession({bool notify = true}) {
+    _activeSessionKey = null;
+    _hasLoadedFromApi = false;
+    _allProducts.clear();
+    _items.clear();
+    _heldOrders.clear();
+    _customers
+      ..clear()
+      ..add(_walkInCustomer);
+    _selectedCustomer = _walkInCustomer;
+    _searchQuery = '';
+    _selectedCategory = 'All';
+    _discountFlat = 0.0;
+    _shippingCost = 0.0;
+    _note = '';
+    _todaysSales = 0.0;
+    _ordersCount = 0;
+    _collectedCash = 0.0;
+    if (notify) notifyListeners();
   }
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
   Future<void> loadProducts({String businessType = 'wholesaler'}) async {
+    if (!ApiService.instance.isAuthenticated) return;
     _isLoading = true;
     notifyListeners();
     try {
-      final systemTax = await ApiService.instance.fetchDefaultTaxRate(businessType: businessType);
-      _taxRate = systemTax;
-      final apiProducts = await ApiService.instance.fetchProducts(businessType: businessType);
-      if (apiProducts.isNotEmpty) {
+      final results = await Future.wait([
+        ApiService.instance.fetchDefaultTaxRate(businessType: businessType),
+        ApiService.instance.fetchProductsResult(businessType: businessType),
+        ApiService.instance.fetchSalesOrders(businessType: businessType, limit: 50),
+      ]);
+      _taxRate = results[0] as double;
+      final prodRes = results[1] as ({bool ok, List<Map<String, dynamic>> items});
+      final recentOrders = results[2] as List<dynamic>;
+
+      if (prodRes.ok) {
+        _hasLoadedFromApi = true;
         final List<WProduct> loaded = [];
-        for (int i = 0; i < apiProducts.length; i++) {
-          final p = apiProducts[i];
-          final sellingPrice = (p['sellingPrice'] as num?)?.toDouble() ??
-              (p['price'] as num?)?.toDouble() ??
-              (double.tryParse(p['sellingPrice']?.toString() ?? '') ?? 0.0);
-          final price = sellingPrice;
-          final b2bPrice = price;
-          final bulkPrice = price;
-
-          final rawStock = (p['totalStock'] as num?)?.toDouble() ??
-              (p['stock'] as num?)?.toDouble() ??
-              (p['stockQty'] as num?)?.toDouble() ??
-              (p['stock_qty'] as num?)?.toDouble() ??
-              0.0;
-          final stock = rawStock <= 0 ? 0 : rawStock.toInt();
-          final stockStatus = rawStock <= 0
-              ? WStockStatus.outOfStock
-              : (stock <= 10 ? WStockStatus.lowStock : WStockStatus.inStock);
-
-          loaded.add(WProduct(
-            id: p['id']?.toString() ?? 'wp-$i',
-            name: p['name']?.toString() ?? 'Product $i',
-            sku: p['sku']?.toString() ?? 'SKU-$i',
-            warehouseId: 'WH-01',
-            category: p['category'] is Map ? (p['category']['name'] ?? 'General').toString() : (p['category']?.toString() ?? 'General'),
-            price: price,
-            b2bPrice: b2bPrice,
-            bulkPrice: bulkPrice,
-            bulkMinQty: 10,
-            stock: stock,
-            stockStatus: stockStatus,
-            emoji: '📦',
-            imageUrl: p['imageUrl']?.toString() ?? 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200',
-          ));
+        for (int i = 0; i < prodRes.items.length; i++) {
+          loaded.add(_wProductFromApi(prodRes.items[i], i));
         }
         _allProducts.clear();
         _allProducts.addAll(loaded);
       }
+
+      double totalRev = 0.0;
+      double totalPaid = 0.0;
+      for (final o in recentOrders) {
+        totalRev += (o.totalAmount as num?)?.toDouble() ?? 0.0;
+        totalPaid += (o.paidAmount as num?)?.toDouble() ?? 0.0;
+      }
+      _ordersCount = recentOrders.length;
+      _todaysSales = totalRev;
+      _collectedCash = totalPaid;
     } catch (e) {
       debugPrint('Error loading wholesale products: $e');
     } finally {
@@ -373,20 +373,155 @@ class WholesalerProvider extends ChangeNotifier {
     }
   }
 
+  WProduct _wProductFromApi(Map<String, dynamic> p, int fallbackIndex) {
+    final sellingPrice =
+        (p['sellingPrice'] as num?)?.toDouble() ??
+        (p['price'] as num?)?.toDouble() ??
+        (double.tryParse(p['sellingPrice']?.toString() ?? '') ?? 0.0);
+    final rawStock =
+        (p['totalStock'] as num?)?.toDouble() ??
+        (p['stock'] as num?)?.toDouble() ??
+        (p['stockQty'] as num?)?.toDouble() ??
+        (p['stock_qty'] as num?)?.toDouble() ??
+        0.0;
+    final stock = rawStock <= 0 ? 0 : rawStock.toInt();
+    final stockStatus = rawStock <= 0
+        ? WStockStatus.outOfStock
+        : (stock <= 10 ? WStockStatus.lowStock : WStockStatus.inStock);
+    final rawBarcode = (p['barcode'] ?? p['ean'] ?? p['upc'] ?? '')
+        .toString()
+        .trim();
+    final rawSku = (p['sku'] ?? 'SKU-$fallbackIndex').toString().trim();
+
+    return WProduct(
+      id: p['id']?.toString() ?? 'wp-$fallbackIndex',
+      name: p['name']?.toString() ?? 'Product $fallbackIndex',
+      sku: rawSku,
+      barcode: rawBarcode,
+      warehouseId: 'WH-01',
+      category: p['category'] is Map
+          ? (p['category']['name'] ?? 'General').toString()
+          : (p['category']?.toString() ?? 'General'),
+      price: sellingPrice,
+      b2bPrice: sellingPrice,
+      bulkPrice: sellingPrice,
+      bulkMinQty: 10,
+      stock: stock,
+      stockStatus: stockStatus,
+      emoji: '📦',
+      imageUrl:
+          p['imageUrl']?.toString() ??
+          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200',
+    );
+  }
+
   final List<WProduct> _allProducts = [];
 
   List<WProduct> get allProducts => _allProducts;
 
   List<WProduct> get filteredProducts {
+    final q = _searchQuery.toLowerCase();
     var list = _allProducts.where((p) {
-      final matchCat = _selectedCategory == 'All Products' || p.category == _selectedCategory;
-      final matchSearch = _searchQuery.isEmpty ||
-          p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          p.sku.toLowerCase().contains(_searchQuery.toLowerCase());
-      final matchLow = !_showLowStockOnly || p.stockStatus == WStockStatus.lowStock;
+      final matchCat =
+          _selectedCategory == 'All Products' || p.category == _selectedCategory;
+      final matchSearch =
+          q.isEmpty ||
+          p.name.toLowerCase().contains(q) ||
+          p.sku.toLowerCase().contains(q) ||
+          p.barcode.toLowerCase().contains(q) ||
+          p.id.toLowerCase().contains(q);
+      final matchLow =
+          !_showLowStockOnly || p.stockStatus == WStockStatus.lowStock;
       return matchCat && matchSearch && matchLow;
     }).toList();
     return list;
+  }
+
+  /// Processes any scanned barcode/QR string (product barcode, SKU, ID,
+  /// JSON/URL QR, or discount QR) against local catalog + live wholesale API.
+  Future<SmartScanOutcome> processScannedCode(String rawInput) async {
+    final parsed = ParsedScanPayload.parse(rawInput);
+    if (parsed.raw.isEmpty) {
+      return const SmartScanOutcome(
+        isSuccess: false,
+        rawCode: '',
+        messageEn: 'Empty code scanned',
+        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+      );
+    }
+
+    if (parsed.discountPercent != null && parsed.discountPercent! > 0) {
+      final pct = parsed.discountPercent!.clamp(0.0, 100.0);
+      final discVal = subtotal > 0 ? (subtotal * pct / 100.0) : pct;
+      setDiscount(discVal);
+      final pctText = pct.toStringAsFixed(pct % 1 == 0 ? 0 : 1);
+      return SmartScanOutcome(
+        isSuccess: true,
+        rawCode: parsed.raw,
+        messageEn: 'Applied $pctText% wholesale discount',
+        messageBn: '$pctText% ডিসকাউন্ট প্রয়োগ হয়েছে',
+      );
+    }
+
+    final lookupCode = parsed.lookupCode;
+    final norm = lookupCode.toLowerCase();
+    WProduct? matched;
+    for (final p in _allProducts) {
+      if ((p.barcode.isNotEmpty && p.barcode.toLowerCase() == norm) ||
+          (p.sku.isNotEmpty && p.sku.toLowerCase() == norm) ||
+          p.id.toLowerCase() == norm ||
+          p.name.toLowerCase() == norm) {
+        matched = p;
+        break;
+      }
+    }
+
+    if (matched == null && lookupCode.isNotEmpty) {
+      final apiProduct = await ApiService.instance.lookupProductByCode(
+        code: lookupCode,
+        businessType: 'wholesaler',
+      );
+      if (apiProduct != null) {
+        final parsedProd = _wProductFromApi(apiProduct, _allProducts.length);
+        final idx = _allProducts.indexWhere((p) => p.id == parsedProd.id);
+        if (idx >= 0) {
+          matched = _allProducts[idx];
+        } else {
+          _allProducts.insert(0, parsedProd);
+          matched = parsedProd;
+        }
+      }
+    }
+
+    if (matched != null) {
+      final added = addProduct(matched);
+      if (!added) {
+        return SmartScanOutcome(
+          isSuccess: false,
+          rawCode: parsed.raw,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max available stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.name}" স্টকে নেই'
+              : '"${matched.name}"-এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
+      final priceStr = matched.price.toStringAsFixed(2);
+      return SmartScanOutcome(
+        isSuccess: true,
+        rawCode: parsed.raw,
+        messageEn: 'Added "${matched.name}" (৳$priceStr)',
+        messageBn: 'কার্টে যোগ হয়েছে: ${matched.name} (৳$priceStr)',
+      );
+    }
+
+    return SmartScanOutcome(
+      isSuccess: false,
+      rawCode: lookupCode,
+      messageEn: 'No wholesale item matched "$lookupCode"',
+      messageBn: '"$lookupCode" কোডের কোনো হোলসেল পণ্য পাওয়া যায়নি',
+    );
   }
 
   // ── Order Items ───────────────────────────────────────────────
@@ -635,14 +770,20 @@ class WholesalerProvider extends ChangeNotifier {
   int get totalItems => _items.fold(0, (s, i) => s + i.qty);
 
   // ── Stats ─────────────────────────────────────────────────────
-  double get todaysSales => 12540.0;
-  int get ordersCount => 18;
-  int get deliveryCount => 12;
-  int get customersCount => 24;
-  int get pendingOrdersCount => 0;
-  int get lowStockAlerts => 0;
-  double get totalReceivables => 34850.0;
-  double get collectedCash => 9750.0;
+  double _todaysSales = 0.0;
+  int _ordersCount = 0;
+  double _collectedCash = 0.0;
+
+  double get todaysSales => _todaysSales;
+  int get ordersCount => _ordersCount;
+  int get deliveryCount => _ordersCount;
+  int get customersCount => _customers.where((c) => c.id != 'c0').length;
+  int get pendingOrdersCount => _heldOrders.length;
+  int get lowStockAlerts =>
+      _allProducts.where((p) => p.stock > 0 && p.stock <= 10).length;
+  double get totalReceivables =>
+      _customers.fold(0.0, (s, c) => s + c.outstanding);
+  double get collectedCash => _collectedCash;
   int get returnsCount => 0;
   int get activeWarehouses => 1;
 

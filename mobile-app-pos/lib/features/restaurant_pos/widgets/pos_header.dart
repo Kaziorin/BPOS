@@ -434,22 +434,20 @@ class _RightIcons extends StatelessWidget {
             icon: Icon(
               provider.isMobileSearchOpen ? Icons.close : Icons.search,
               color: Colors.white,
-              size: 20,
+              size: 24,
             ),
             onPressed: () => provider.toggleMobileSearch(),
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
             padding: EdgeInsets.zero,
-            splashRadius: 20,
+            splashRadius: 22,
           ),
-          const SizedBox(width: 2),
-          const LanguageToggle(onDarkBackground: true, compact: true),
-          const SizedBox(width: 2),
+          const SizedBox(width: 4),
         ],
         IconButton(
-          icon: Icon(
+          icon: const Icon(
             Icons.qr_code_scanner,
             color: Colors.white,
-            size: isMobile ? 20 : 24,
+            size: 24,
           ),
           onPressed: () {
             showDialog(
@@ -458,21 +456,21 @@ class _RightIcons extends StatelessWidget {
             );
           },
           constraints: isMobile
-              ? const BoxConstraints(minWidth: 34, minHeight: 34)
+              ? const BoxConstraints(minWidth: 38, minHeight: 38)
               : const BoxConstraints(minWidth: 48, minHeight: 48),
           padding: isMobile ? EdgeInsets.zero : const EdgeInsets.all(8),
-          splashRadius: isMobile ? 20 : 24,
+          splashRadius: isMobile ? 22 : 24,
         ),
-        SizedBox(width: isMobile ? 2 : 4),
+        SizedBox(width: isMobile ? 4 : 4),
         Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
             IconButton(
-              icon: Icon(
+              icon: const Icon(
                 Icons.notifications_none,
                 color: Colors.white,
-                size: isMobile ? 20 : 24,
+                size: 24,
               ),
               onPressed: () {
                 showDialog(
@@ -481,25 +479,25 @@ class _RightIcons extends StatelessWidget {
                 );
               },
               constraints: isMobile
-                  ? const BoxConstraints(minWidth: 34, minHeight: 34)
+                  ? const BoxConstraints(minWidth: 38, minHeight: 38)
                   : const BoxConstraints(minWidth: 48, minHeight: 48),
               padding: isMobile ? EdgeInsets.zero : const EdgeInsets.all(8),
-              splashRadius: isMobile ? 20 : 24,
+              splashRadius: isMobile ? 22 : 24,
             ),
             Positioned(
               top: isMobile ? 4 : 8,
               right: isMobile ? 4 : 8,
               child: Container(
-                padding: const EdgeInsets.all(2.5),
+                padding: const EdgeInsets.all(3),
                 decoration: const BoxDecoration(
                   color: Colors.red,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
                   NumberUtils.toLocalized(3, locale),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontSize: isMobile ? 9 : 10,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     height: 1,
                   ),
@@ -536,18 +534,18 @@ class _RightIcons extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
         ],
-        SizedBox(width: isMobile ? 2 : 4),
+        SizedBox(width: isMobile ? 4 : 4),
         PopupMenuButton<String>(
           color: context.cardBg,
           offset: Offset(0, isMobile ? 44 : 56),
           constraints: isMobile
-              ? const BoxConstraints(minWidth: 34, minHeight: 34)
+              ? const BoxConstraints(minWidth: 38, minHeight: 38)
               : null,
           padding: isMobile ? EdgeInsets.zero : const EdgeInsets.all(8),
-          icon: Icon(
+          icon: const Icon(
             Icons.more_vert,
             color: Colors.white,
-            size: isMobile ? 22 : 24,
+            size: 25,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),

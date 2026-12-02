@@ -190,11 +190,18 @@ class _WholesalerCheckoutPaymentModalState
         : 0.0;
 
     String methodLabel = _selectedMethod;
-    if (_selectedMethod == 'CASH') methodLabel = 'Cash';
-    if (_selectedMethod == 'CARD') methodLabel = 'Bank Transfer ($_bankName)';
-    if (_selectedMethod == 'MOBILE_PAY')
+    if (_selectedMethod == 'CASH') {
+      methodLabel = 'Cash';
+    }
+    if (_selectedMethod == 'CARD') {
+      methodLabel = 'Bank Transfer ($_bankName)';
+    }
+    if (_selectedMethod == 'MOBILE_PAY') {
       methodLabel = '$_mobileProvider (Mobile)';
-    if (_selectedMethod == 'CUSTOMER_DUE') methodLabel = 'B2B Credit / Ledger';
+    }
+    if (_selectedMethod == 'CUSTOMER_DUE') {
+      methodLabel = 'B2B Credit / Ledger';
+    }
 
     Map<String, dynamic>? res;
     try {

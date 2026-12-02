@@ -1,13 +1,40 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../models/auth_user.dart';
 import '../models/menu_item.dart';
 import '../services/api_service.dart';
+
+enum PosScanResultType { productAdded, tableSelected, couponApplied, notFound }
+
+class PosScanResult {
+  final PosScanResultType type;
+  final String rawCode;
+  final String messageEn;
+  final String messageBn;
+  final MenuItem? item;
+  final String? tableNumber;
+  final String? couponCode;
+
+  const PosScanResult({
+    required this.type,
+    required this.rawCode,
+    required this.messageEn,
+    required this.messageBn,
+    this.item,
+    this.tableNumber,
+    this.couponCode,
+  });
+
+  bool get isSuccess => type != PosScanResultType.notFound;
+  String message(String locale) => locale == 'bn' ? messageBn : messageEn;
+}
 
 class POSProvider extends ChangeNotifier {
   String _selectedCategory = 'all';
   String _selectedOrderType = 'dine_in';
   String _viewMode = 'grid'; // grid or list
   String _searchQuery = '';
-  
+
   String _tableNumber = 'T-01';
   String? _selectedTableId;
   int _guests = 4;
@@ -33,14 +60,18 @@ class POSProvider extends ChangeNotifier {
   bool _isLoadingProducts = false;
   bool _isLoadingTables = false;
   bool _isLoadingStaff = false;
+  bool _hasLoadedFromApi = false;
+  String? _activeSessionKey;
   String _currentBusinessType = 'restaurant';
 
   bool get isLoadingProducts => _isLoadingProducts;
   bool get isLoadingTables => _isLoadingTables;
   bool get isLoadingStaff => _isLoadingStaff;
+  bool get hasLoadedFromApi => _hasLoadedFromApi;
   List<MenuItem> get liveMenuItems => _liveMenuItems;
-  List<MenuCategory> get categories =>
-      _liveCategories.isNotEmpty ? _liveCategories : AppData.categories;
+  List<MenuCategory> get categories => _hasLoadedFromApi
+      ? _liveCategories
+      : (_liveCategories.isNotEmpty ? _liveCategories : AppData.categories);
   List<Map<String, dynamic>> get tables => _tables;
   List<Map<String, dynamic>> get staffList => _staffList;
   String? get selectedTableId => _selectedTableId;
@@ -48,7 +79,45 @@ class POSProvider extends ChangeNotifier {
   String get waiterDisplayName =>
       _waiterName.isNotEmpty ? _waiterName : _waiterKey;
 
+  void syncSession(AuthUser? user, {String? activeBusiness}) {
+    if (user == null || !user.hasMobileAccess) {
+      if (_activeSessionKey != null) {
+        resetSession(notify: false);
+      }
+      return;
+    }
+    final key = '${user.tenantId}:${user.id}';
+    if (_activeSessionKey != key) {
+      resetSession(notify: false);
+      _activeSessionKey = key;
+      if (activeBusiness == 'restaurant' ||
+          user.businessTypes.contains('restaurant')) {
+        Future.microtask(() => loadProducts(businessType: 'restaurant'));
+      }
+    }
+  }
+
+  void resetSession({bool notify = true}) {
+    _activeSessionKey = null;
+    _hasLoadedFromApi = false;
+    _liveMenuItems = [];
+    _liveCategories = [];
+    _tables = [];
+    _staffList = [];
+    _cartItems = [];
+    _heldOrders.clear();
+    _completedOrders.clear();
+    _selectedCategory = 'all';
+    _searchQuery = '';
+    _selectedTableId = null;
+    _discountPercent = 0.0;
+    _discountAmount = 0.0;
+    _appliedCoupon = null;
+    if (notify) notifyListeners();
+  }
+
   Future<void> loadProducts({String businessType = 'restaurant'}) async {
+    if (!ApiService.instance.isAuthenticated) return;
     _currentBusinessType = businessType;
     _isLoadingProducts = true;
     notifyListeners();
@@ -56,20 +125,21 @@ class POSProvider extends ChangeNotifier {
     try {
       final results = await Future.wait([
         ApiService.instance.fetchDefaultTaxRate(businessType: businessType),
-        ApiService.instance.fetchProducts(businessType: businessType),
+        ApiService.instance.fetchProductsResult(businessType: businessType),
         ApiService.instance.fetchCategories(businessType: businessType),
         ApiService.instance.fetchRestaurantTables(),
         ApiService.instance.fetchEmployees(businessType: businessType),
       ]);
 
       _taxRate = results[0] as double;
-      final rawProducts = results[1] as List<Map<String, dynamic>>;
+      final prodRes = results[1] as ({bool ok, List<Map<String, dynamic>> items});
       final rawCategories = results[2] as List<Map<String, dynamic>>;
       final rawTables = results[3] as List<Map<String, dynamic>>;
       final rawStaff = results[4] as List<Map<String, dynamic>>;
 
-      if (rawProducts.isNotEmpty) {
-        _liveMenuItems = rawProducts.asMap().entries.map((entry) {
+      if (prodRes.ok) {
+        _hasLoadedFromApi = true;
+        _liveMenuItems = prodRes.items.asMap().entries.map((entry) {
           return MenuItem.fromApiJson(entry.value, entry.key + 1);
         }).toList();
       }
@@ -87,8 +157,18 @@ class POSProvider extends ChangeNotifier {
 
   void _buildCategories(List<Map<String, dynamic>> rawCategories) {
     final built = <MenuCategory>[
-      const MenuCategory(id: 'all', name: 'All Items', nameBn: 'সব আইটেম', icon: 'grid'),
-      const MenuCategory(id: 'popular', name: 'Popular', nameBn: 'জনপ্রিয়', icon: 'star'),
+      const MenuCategory(
+        id: 'all',
+        name: 'All Items',
+        nameBn: 'সব আইটেম',
+        icon: 'grid',
+      ),
+      const MenuCategory(
+        id: 'popular',
+        name: 'Popular',
+        nameBn: 'জনপ্রিয়',
+        icon: 'star',
+      ),
     ];
     final seen = <String>{'all', 'popular'};
 
@@ -97,12 +177,14 @@ class POSProvider extends ChangeNotifier {
       if (name.isEmpty) continue;
       final normId = name.toLowerCase().replaceAll(' ', '_');
       if (seen.add(normId)) {
-        built.add(MenuCategory(
-          id: normId,
-          name: name,
-          nameBn: name,
-          icon: (c['icon'] ?? 'restaurant').toString(),
-        ));
+        built.add(
+          MenuCategory(
+            id: normId,
+            name: name,
+            nameBn: name,
+            icon: (c['icon'] ?? 'restaurant').toString(),
+          ),
+        );
       }
     }
 
@@ -114,12 +196,14 @@ class POSProvider extends ChangeNotifier {
             .where((w) => w.isNotEmpty)
             .map((w) => w[0].toUpperCase() + w.substring(1))
             .join(' ');
-        built.add(MenuCategory(
-          id: normId,
-          name: display,
-          nameBn: display,
-          icon: 'restaurant',
-        ));
+        built.add(
+          MenuCategory(
+            id: normId,
+            name: display,
+            nameBn: display,
+            icon: 'restaurant',
+          ),
+        );
       }
     }
 
@@ -178,7 +262,9 @@ class POSProvider extends ChangeNotifier {
     _isLoadingStaff = true;
     notifyListeners();
     try {
-      final rawStaff = await ApiService.instance.fetchEmployees(businessType: _currentBusinessType);
+      final rawStaff = await ApiService.instance.fetchEmployees(
+        businessType: _currentBusinessType,
+      );
       _applyStaff(rawStaff);
     } finally {
       _isLoadingStaff = false;
@@ -211,7 +297,6 @@ class POSProvider extends ChangeNotifier {
 
   POSProvider() {
     _cartItems = [];
-    loadProducts(businessType: 'restaurant');
   }
 
   bool _isMobileSearchOpen = false;
@@ -222,7 +307,7 @@ class POSProvider extends ChangeNotifier {
   String get viewMode => _viewMode;
   String get searchQuery => _searchQuery;
   bool get isMobileSearchOpen => _isMobileSearchOpen;
-  
+
   void toggleMobileSearch() {
     _isMobileSearchOpen = !_isMobileSearchOpen;
     if (!_isMobileSearchOpen) {
@@ -238,11 +323,11 @@ class POSProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
-  
+
   String get tableNumber => _tableNumber;
   int get guests => _guests;
   String get waiterKey => _waiterKey;
-  
+
   List<CartItem> get cartItems => _cartItems;
   bool get isOrderSummaryVisible => _isOrderSummaryVisible;
 
@@ -253,32 +338,47 @@ class POSProvider extends ChangeNotifier {
   String? get appliedCoupon => _appliedCoupon;
 
   List<HeldOrder> get heldOrders => List.unmodifiable(_heldOrders);
-  List<CompletedOrder> get completedOrders => List.unmodifiable(_completedOrders);
+  List<CompletedOrder> get completedOrders =>
+      List.unmodifiable(_completedOrders);
 
   List<MenuItem> get filteredMenuItems {
-    List<MenuItem> items = _liveMenuItems.isNotEmpty ? _liveMenuItems : AppData.menuItems;
-    
+    List<MenuItem> items = _hasLoadedFromApi
+        ? _liveMenuItems
+        : (_liveMenuItems.isNotEmpty ? _liveMenuItems : AppData.menuItems);
+
     // ক্যাটাগরি ফিল্টার
     if (_selectedCategory == 'popular') {
       final popItems = items.where((item) => item.isPopular).toList();
       items = popItems.isNotEmpty ? popItems : items;
     } else if (_selectedCategory != 'all') {
-      final catFiltered = items.where((item) =>
-          item.category.toLowerCase() == _selectedCategory.toLowerCase() ||
-          item.category.toLowerCase().contains(_selectedCategory.toLowerCase()) ||
-          _selectedCategory.toLowerCase().contains(item.category.toLowerCase())
-      ).toList();
+      final catFiltered = items
+          .where(
+            (item) =>
+                item.category.toLowerCase() ==
+                    _selectedCategory.toLowerCase() ||
+                item.category.toLowerCase().contains(
+                  _selectedCategory.toLowerCase(),
+                ) ||
+                _selectedCategory.toLowerCase().contains(
+                  item.category.toLowerCase(),
+                ),
+          )
+          .toList();
       items = catFiltered;
     }
-    
+
     // সার্চ ফিল্টার (ইংরেজি ও বাংলা উভয় নামেই সার্চ হবে)
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
-      items = items.where((item) =>
-          item.name.toLowerCase().contains(query) ||
-          item.nameBn.toLowerCase().contains(query) ||
-          item.sku.toLowerCase().contains(query)
-      ).toList();
+      items = items
+          .where(
+            (item) =>
+                item.name.toLowerCase().contains(query) ||
+                item.nameBn.toLowerCase().contains(query) ||
+                item.sku.toLowerCase().contains(query) ||
+                item.barcode.toLowerCase().contains(query),
+          )
+          .toList();
     }
     return items;
   }
@@ -301,9 +401,11 @@ class POSProvider extends ChangeNotifier {
   double get taxRatePct => _taxRate * 100;
   double get serviceChargePercent => _serviceChargePercent;
   double get tax => subtotalAfterDiscount * _taxRate;
-  double get serviceCharge => subtotalAfterDiscount * (_serviceChargePercent / 100.0);
+  double get serviceCharge =>
+      subtotalAfterDiscount * (_serviceChargePercent / 100.0);
   double get totalPayable => subtotalAfterDiscount + tax + serviceCharge;
-  int get totalItemCount => _cartItems.fold(0, (sum, item) => sum + item.quantity);
+  int get totalItemCount =>
+      _cartItems.fold(0, (sum, item) => sum + item.quantity);
 
   void setServiceChargePercent(double pct) {
     _serviceChargePercent = pct;
@@ -312,13 +414,17 @@ class POSProvider extends ChangeNotifier {
 
   Future<bool> sendKotToKitchen() async {
     if (_cartItems.isEmpty) return false;
-    final itemsPayload = _cartItems.map((ci) => {
-      'productId': ci.menuItem.productId ?? ci.menuItem.id.toString(),
-      'name': ci.menuItem.name,
-      'qty': ci.quantity,
-      'notes': ci.note,
-      'modifiers': ci.modifiers,
-    }).toList();
+    final itemsPayload = _cartItems
+        .map(
+          (ci) => {
+            'productId': ci.menuItem.productId ?? ci.menuItem.id.toString(),
+            'name': ci.menuItem.name,
+            'qty': ci.quantity,
+            'notes': ci.note,
+            'modifiers': ci.modifiers,
+          },
+        )
+        .toList();
 
     final staffLabel = waiterDisplayName;
     final notes = _orderNote.isNotEmpty
@@ -372,8 +478,12 @@ class POSProvider extends ChangeNotifier {
     if (tableId != null) {
       _selectedTableId = tableId;
     } else {
-      final found = _tables.where((t) => (t['tableNo'] ?? '').toString() == table).toList();
-      _selectedTableId = found.isNotEmpty ? found.first['id']?.toString() : null;
+      final found = _tables
+          .where((t) => (t['tableNo'] ?? '').toString() == table)
+          .toList();
+      _selectedTableId = found.isNotEmpty
+          ? found.first['id']?.toString()
+          : null;
     }
     notifyListeners();
   }
@@ -404,25 +514,250 @@ class POSProvider extends ChangeNotifier {
     }
   }
 
-  void addToCart(MenuItem item, {List<String>? selectedModifiers, double extraPrice = 0.0, String note = ''}) {
+  void addToCart(
+    MenuItem item, {
+    List<String>? selectedModifiers,
+    double extraPrice = 0.0,
+    String note = '',
+  }) {
     // If it has modifiers, we look for an exact match or add new
-    final existingIndex = _cartItems.indexWhere((c) => 
-      c.menuItem.id == item.id && 
-      _listEquals(c.modifiers, selectedModifiers ?? []) &&
-      c.note == note
+    final existingIndex = _cartItems.indexWhere(
+      (c) =>
+          c.menuItem.id == item.id &&
+          _listEquals(c.modifiers, selectedModifiers ?? []) &&
+          c.note == note,
     );
 
     if (existingIndex != -1) {
       _cartItems[existingIndex].quantity++;
     } else {
-      _cartItems.add(CartItem(
-        menuItem: item,
-        modifiers: selectedModifiers ?? [],
-        extraPricePerUnit: extraPrice,
-        note: note,
-      ));
+      _cartItems.add(
+        CartItem(
+          menuItem: item,
+          modifiers: selectedModifiers ?? [],
+          extraPricePerUnit: extraPrice,
+          note: note,
+        ),
+      );
     }
     notifyListeners();
+  }
+
+  /// Resolves any scanned QR or Barcode (product barcode/SKU/ID, table QR, or coupon QR)
+  /// against both local catalog and live backend API, updating the active POS session.
+  Future<PosScanResult> processScannedCode(String rawInput) async {
+    final trimmed = rawInput.trim();
+    if (trimmed.isEmpty) {
+      return const PosScanResult(
+        type: PosScanResultType.notFound,
+        rawCode: '',
+        messageEn: 'Empty code scanned',
+        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+      );
+    }
+
+    String lookupCode = trimmed;
+    String? explicitTable;
+    String? explicitCoupon;
+
+    // 1. Parse JSON QR payloads: {"sku":"..."}, {"barcode":"..."}, {"table":"T-04"}, {"coupon":"SAVE10"}
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        final decoded = jsonDecode(trimmed);
+        if (decoded is Map) {
+          final tableVal =
+              decoded['table'] ?? decoded['tableNo'] ?? decoded['tableNumber'];
+          final couponVal =
+              decoded['coupon'] ?? decoded['couponCode'] ?? decoded['promo'];
+          final prodVal =
+              decoded['barcode'] ??
+              decoded['sku'] ??
+              decoded['productId'] ??
+              decoded['code'];
+          if (tableVal != null && tableVal.toString().trim().isNotEmpty) {
+            explicitTable = tableVal.toString().trim();
+          }
+          if (couponVal != null && couponVal.toString().trim().isNotEmpty) {
+            explicitCoupon = couponVal.toString().trim();
+          }
+          if (prodVal != null && prodVal.toString().trim().isNotEmpty) {
+            lookupCode = prodVal.toString().trim();
+          }
+        }
+      } catch (_) {}
+    } else if (trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('salepay://')) {
+      // 2. Parse URL QR codes (e.g. https://store.salepay.shop/menu?table=T-04 or ?sku=RST-01)
+      final uri = Uri.tryParse(trimmed);
+      if (uri != null) {
+        final q = uri.queryParameters;
+        if ((q['table'] ?? q['tableNo'])?.isNotEmpty == true) {
+          explicitTable = (q['table'] ?? q['tableNo'])!.trim();
+        }
+        if ((q['coupon'] ?? q['promo'])?.isNotEmpty == true) {
+          explicitCoupon = (q['coupon'] ?? q['promo'])!.trim();
+        }
+        if ((q['barcode'] ?? q['sku'] ?? q['productId'] ?? q['item'])
+                ?.isNotEmpty ==
+            true) {
+          lookupCode =
+              (q['barcode'] ?? q['sku'] ?? q['productId'] ?? q['item'])!.trim();
+        } else if (uri.pathSegments.isNotEmpty) {
+          lookupCode = uri.pathSegments.last.trim();
+        }
+      }
+    } else {
+      // 3. Parse prefixed QR strings: TABLE:T-02, COUPON:SAVE10, SKU:..., BARCODE:...
+      final upper = trimmed.toUpperCase();
+      if (upper.startsWith('TABLE:')) {
+        explicitTable = trimmed.substring(6).trim();
+      } else if (upper.startsWith('COUPON:') || upper.startsWith('PROMO:')) {
+        explicitCoupon = trimmed.substring(trimmed.indexOf(':') + 1).trim();
+      } else if (upper.startsWith('SKU:') ||
+          upper.startsWith('BARCODE:') ||
+          upper.startsWith('ITEM:')) {
+        lookupCode = trimmed.substring(trimmed.indexOf(':') + 1).trim();
+      }
+    }
+
+    // A. Explicit Table QR match
+    if (explicitTable != null && explicitTable.isNotEmpty) {
+      return _selectScannedTable(explicitTable, trimmed);
+    }
+
+    // B. Explicit Coupon QR match
+    if (explicitCoupon != null && explicitCoupon.isNotEmpty) {
+      if (applyCoupon(explicitCoupon)) {
+        final codeUp = explicitCoupon.toUpperCase();
+        return PosScanResult(
+          type: PosScanResultType.couponApplied,
+          rawCode: trimmed,
+          couponCode: codeUp,
+          messageEn: 'Coupon applied: $codeUp',
+          messageBn: 'কুপন প্রয়োগ হয়েছে: $codeUp',
+        );
+      }
+    }
+
+    // C. Search loaded POS catalog (live API products + fallback) by barcode, SKU, productId, or exact name
+    final norm = lookupCode.toLowerCase();
+    final catalog = _liveMenuItems.isNotEmpty
+        ? _liveMenuItems
+        : AppData.menuItems;
+
+    MenuItem? matched;
+    for (final item in catalog) {
+      if ((item.barcode.isNotEmpty && item.barcode.toLowerCase() == norm) ||
+          (item.sku.isNotEmpty && item.sku.toLowerCase() == norm) ||
+          (item.productId != null && item.productId!.toLowerCase() == norm) ||
+          item.id.toString() == lookupCode) {
+        matched = item;
+        break;
+      }
+    }
+
+    // Exact name match fallback (helpful for QR stickers containing dish name)
+    matched ??= catalog.cast<MenuItem?>().firstWhere(
+      (item) =>
+          item != null &&
+          (item.name.toLowerCase() == norm ||
+              item.nameBn.toLowerCase() == norm),
+      orElse: () => null,
+    );
+
+    // D. If not in local cache, query live backend API (/v1/products?search=code)
+    if (matched == null) {
+      final remoteJson = await ApiService.instance.lookupProductByCode(
+        code: lookupCode,
+        businessType: _currentBusinessType,
+      );
+      if (remoteJson != null) {
+        final nextId = _liveMenuItems.length + 1000;
+        final remoteItem = MenuItem.fromApiJson(remoteJson, nextId);
+        final alreadyIdx = _liveMenuItems.indexWhere(
+          (m) =>
+              m.productId != null &&
+              remoteItem.productId != null &&
+              m.productId == remoteItem.productId,
+        );
+        if (alreadyIdx != -1) {
+          matched = _liveMenuItems[alreadyIdx];
+        } else {
+          _liveMenuItems.add(remoteItem);
+          matched = remoteItem;
+        }
+      }
+    }
+
+    if (matched != null) {
+      addToCart(matched);
+      return PosScanResult(
+        type: PosScanResultType.productAdded,
+        rawCode: trimmed,
+        item: matched,
+        messageEn:
+            'Added: ${matched.name} (৳${matched.price.toStringAsFixed(0)})',
+        messageBn:
+            'কার্টে যোগ হয়েছে: ${matched.localizedName('bn')} (৳${matched.price.toStringAsFixed(0)})',
+      );
+    }
+
+    // E. Check if plain scanned code matches an active Restaurant Table (e.g. "T-01", "T-04")
+    final tableMatch = _tables.where((t) {
+      final tNo = (t['tableNo'] ?? '').toString().trim().toLowerCase();
+      final tId = (t['id'] ?? '').toString().trim().toLowerCase();
+      return tNo == norm || tId == norm;
+    }).toList();
+    if (tableMatch.isNotEmpty ||
+        RegExp(r'^T-\d{1,3}$', caseSensitive: false).hasMatch(lookupCode)) {
+      return _selectScannedTable(lookupCode.toUpperCase(), trimmed);
+    }
+
+    // F. Check if plain scanned code matches a valid Coupon
+    if (applyCoupon(lookupCode)) {
+      final codeUp = lookupCode.toUpperCase();
+      return PosScanResult(
+        type: PosScanResultType.couponApplied,
+        rawCode: trimmed,
+        couponCode: codeUp,
+        messageEn: 'Coupon applied: $codeUp',
+        messageBn: 'কুপন প্রয়োগ হয়েছে: $codeUp',
+      );
+    }
+
+    return PosScanResult(
+      type: PosScanResultType.notFound,
+      rawCode: trimmed,
+      messageEn: 'No item, table, or coupon matched "$lookupCode"',
+      messageBn: '"$lookupCode" এর সাথে কোনো আইটেম, টেবিল বা কুপন মেলেনি',
+    );
+  }
+
+  PosScanResult _selectScannedTable(String tableCode, String rawCode) {
+    final norm = tableCode.trim().toLowerCase();
+    Map<String, dynamic>? matchedTable;
+    for (final t in _tables) {
+      final tNo = (t['tableNo'] ?? '').toString().trim().toLowerCase();
+      final tId = (t['id'] ?? '').toString().trim().toLowerCase();
+      if (tNo == norm || tId == norm) {
+        matchedTable = t;
+        break;
+      }
+    }
+    final resolvedNo = (matchedTable?['tableNo'] ?? tableCode)
+        .toString()
+        .trim();
+    final resolvedId = matchedTable?['id']?.toString();
+    selectOrderType('dine_in');
+    selectTable(resolvedNo, tableId: resolvedId);
+    return PosScanResult(
+      type: PosScanResultType.tableSelected,
+      rawCode: rawCode,
+      tableNumber: resolvedNo,
+      messageEn: 'Table selected: $resolvedNo (Dine-In)',
+      messageBn: 'টেবিল নির্বাচিত হয়েছে: $resolvedNo (ডাইন-ইন)',
+    );
   }
 
   bool _listEquals(List<String> a, List<String> b) {
@@ -472,9 +807,6 @@ class POSProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-
-
 
   void clearCart() {
     _cartItems.clear();
@@ -564,7 +896,8 @@ class POSProvider extends ChangeNotifier {
   bool holdCurrentOrder() {
     if (_cartItems.isEmpty) return false;
 
-    final id = 'HOLD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final id =
+        'HOLD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
     final heldOrder = HeldOrder(
       id: id,
       tableNumber: _tableNumber,
@@ -617,36 +950,44 @@ class POSProvider extends ChangeNotifier {
     String? customerPhone,
     String? trxId,
   }) async {
-    final orderId = 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
+    final orderId =
+        'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
     String finalInvoiceNo = orderId;
 
     try {
       final payload = {
-        'items': _cartItems.map((c) => {
-          'productId': c.menuItem.productId ?? '012daf9f-b4c0-11f1-a8d2-30560f11c951',
-          'variantId': null,
-          'name': c.menuItem.name,
-          'qty': c.quantity,
-          'unitPrice': c.menuItem.price,
-          'discountAmount': 0,
-          'lineTotal': c.totalPrice,
-        }).toList(),
+        'items': _cartItems
+            .map(
+              (c) => {
+                'productId':
+                    c.menuItem.productId ??
+                    '012daf9f-b4c0-11f1-a8d2-30560f11c951',
+                'variantId': null,
+                'name': c.menuItem.name,
+                'qty': c.quantity,
+                'unitPrice': c.menuItem.price,
+                'discountAmount': 0,
+                'lineTotal': c.totalPrice,
+              },
+            )
+            .toList(),
         'payments': [
           {
             'method': paymentMethod.toUpperCase().contains('CASH')
                 ? 'CASH'
                 : paymentMethod.toUpperCase().contains('CARD')
-                    ? 'CARD'
-                    : 'BKASH',
+                ? 'CARD'
+                : 'BKASH',
             'amount': paidAmount ?? totalPayable,
-          }
+          },
         ],
         'discountTotal': discountValue,
         'serviceCharge': serviceCharge,
         'source': 'RESTAURANT',
         'customerName': customerName,
         'customerPhone': customerPhone,
-        'note': 'Restaurant POS | Table: $_tableNumber | Guests: $_guests | Waiter: $waiterDisplayName | ${trxId != null ? 'Trx: $trxId' : ''}',
+        'note':
+            'Restaurant POS | Table: $_tableNumber | Guests: $_guests | Waiter: $waiterDisplayName | ${trxId != null ? 'Trx: $trxId' : ''}',
       };
 
       final res = await ApiService.instance.confirmSale(

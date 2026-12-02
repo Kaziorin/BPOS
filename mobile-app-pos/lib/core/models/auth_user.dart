@@ -7,6 +7,15 @@ class AuthUser {
   final String tenantName;
   final String role;
   final List<String> businessTypes;
+  final bool isSuperAdmin;
+  final String planCode;
+  final String planName;
+  final String subscriptionStatus;
+  final bool isSubscriptionExpired;
+  final bool hasMobileAccess;
+  final String? mobileBlockCode;
+  final String? mobileBlockReason;
+  final List<String> enabledModules;
 
   const AuthUser({
     required this.id,
@@ -17,12 +26,61 @@ class AuthUser {
     required this.tenantName,
     required this.role,
     required this.businessTypes,
+    this.isSuperAdmin = false,
+    this.planCode = 'STARTER',
+    this.planName = 'Starter',
+    this.subscriptionStatus = 'ACTIVE',
+    this.isSubscriptionExpired = false,
+    this.hasMobileAccess = false,
+    this.mobileBlockCode,
+    this.mobileBlockReason,
+    this.enabledModules = const [],
   });
 
   bool get isMultiBusiness => businessTypes.length > 1;
   bool get isSingleBusiness => businessTypes.length == 1;
   String get primaryBusiness =>
       businessTypes.isNotEmpty ? businessTypes.first : 'restaurant';
+
+  AuthUser copyWith({
+    String? id,
+    String? name,
+    String? email,
+    String? token,
+    String? tenantId,
+    String? tenantName,
+    String? role,
+    List<String>? businessTypes,
+    bool? isSuperAdmin,
+    String? planCode,
+    String? planName,
+    String? subscriptionStatus,
+    bool? isSubscriptionExpired,
+    bool? hasMobileAccess,
+    String? mobileBlockCode,
+    String? mobileBlockReason,
+    List<String>? enabledModules,
+  }) {
+    return AuthUser(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      token: token ?? this.token,
+      tenantId: tenantId ?? this.tenantId,
+      tenantName: tenantName ?? this.tenantName,
+      role: role ?? this.role,
+      businessTypes: businessTypes ?? this.businessTypes,
+      isSuperAdmin: isSuperAdmin ?? this.isSuperAdmin,
+      planCode: planCode ?? this.planCode,
+      planName: planName ?? this.planName,
+      subscriptionStatus: subscriptionStatus ?? this.subscriptionStatus,
+      isSubscriptionExpired: isSubscriptionExpired ?? this.isSubscriptionExpired,
+      hasMobileAccess: hasMobileAccess ?? this.hasMobileAccess,
+      mobileBlockCode: mobileBlockCode ?? this.mobileBlockCode,
+      mobileBlockReason: mobileBlockReason ?? this.mobileBlockReason,
+      enabledModules: enabledModules ?? this.enabledModules,
+    );
+  }
 
   factory AuthUser.fromJson(Map<String, dynamic> json, {String? token}) {
     final user = json['user'] is Map<String, dynamic>
@@ -31,12 +89,26 @@ class AuthUser {
     final tenant = json['tenant'] is Map<String, dynamic>
         ? json['tenant'] as Map<String, dynamic>
         : <String, dynamic>{};
+    final subscription = json['subscription'] is Map<String, dynamic>
+        ? json['subscription'] as Map<String, dynamic>
+        : <String, dynamic>{};
 
     final rawToken = token ?? json['token'] as String? ?? '';
     final roleName = (user['roleName'] ?? user['role'] ?? 'Admin').toString();
     final userEmail = (user['email'] ?? '').toString().toLowerCase().trim();
+    final roleLower = roleName.toLowerCase().trim();
+    final superAdmin = user['isSuperAdmin'] == true ||
+        json['isSuperAdmin'] == true ||
+        roleLower == 'super admin' ||
+        roleLower == 'superadmin' ||
+        roleLower == 'system admin' ||
+        roleLower == 'super administrator' ||
+        userEmail == 'admin@gmail.com';
 
-    final rawBiz = (user['businessType'] ?? tenant['businessType'] ?? '')
+    final rawBiz = (user['businessType'] ??
+            tenant['businessType'] ??
+            subscription['businessType'] ??
+            '')
         .toString()
         .toUpperCase()
         .trim();
@@ -55,13 +127,45 @@ class AuthUser {
     if (json['businessTypes'] is List &&
         (json['businessTypes'] as List).isNotEmpty) {
       list = (json['businessTypes'] as List).map((e) => e.toString()).toList();
-    } else if (roleName.toLowerCase().contains('super admin') ||
-        userEmail == 'admin@gmail.com') {
+    } else if (superAdmin) {
       list = ['restaurant', 'pharmacy', 'grocery', 'wholesaler', 'retail'];
     } else if (rawBiz.isNotEmpty) {
       list = [normalizeBiz(rawBiz)];
     } else {
       list = ['restaurant'];
+    }
+
+    final rawMods = subscription['enabledModules'] ?? json['enabledModules'];
+    final enabledModules = rawMods is List
+        ? rawMods.map((e) => e.toString().toLowerCase().trim()).toList()
+        : <String>[];
+
+    final subStatus = (subscription['status'] ??
+            json['subscriptionStatus'] ??
+            'ACTIVE')
+        .toString()
+        .toUpperCase()
+        .trim();
+    final isExpired = subscription['isExpired'] == true ||
+        json['isSubscriptionExpired'] == true ||
+        subStatus == 'EXPIRED';
+
+    bool mobileAccess;
+    if (superAdmin) {
+      mobileAccess = true;
+    } else if (json['hasMobileAccess'] is bool) {
+      mobileAccess = json['hasMobileAccess'] as bool;
+    } else if (user['hasMobileAccess'] is bool) {
+      mobileAccess = user['hasMobileAccess'] as bool;
+    } else {
+      final activeSub = !isExpired &&
+          (subStatus == 'ACTIVE' ||
+              subStatus == 'TRIAL' ||
+              subStatus == 'TRIALING');
+      mobileAccess = activeSub &&
+          enabledModules.any(
+            (m) => m == 'mobile_pos' || m == 'mobile_app' || m == 'mobile',
+          );
     }
 
     return AuthUser(
@@ -80,6 +184,19 @@ class AuthUser {
           'SalePay POS',
       role: roleName,
       businessTypes: list,
+      isSuperAdmin: superAdmin,
+      planCode: (subscription['planCode'] ?? json['planCode'] ?? 'STARTER')
+          .toString(),
+      planName: (subscription['planName'] ?? json['planName'] ?? 'Starter')
+          .toString(),
+      subscriptionStatus: subStatus,
+      isSubscriptionExpired: isExpired,
+      hasMobileAccess: mobileAccess,
+      mobileBlockCode:
+          (json['mobileBlockCode'] ?? user['mobileBlockCode'])?.toString(),
+      mobileBlockReason:
+          (json['mobileBlockReason'] ?? user['mobileBlockReason'])?.toString(),
+      enabledModules: enabledModules,
     );
   }
 
@@ -92,5 +209,14 @@ class AuthUser {
     'tenantName': tenantName,
     'role': role,
     'businessTypes': businessTypes,
+    'isSuperAdmin': isSuperAdmin,
+    'planCode': planCode,
+    'planName': planName,
+    'subscriptionStatus': subscriptionStatus,
+    'isSubscriptionExpired': isSubscriptionExpired,
+    'hasMobileAccess': hasMobileAccess,
+    'mobileBlockCode': mobileBlockCode,
+    'mobileBlockReason': mobileBlockReason,
+    'enabledModules': enabledModules,
   };
 }

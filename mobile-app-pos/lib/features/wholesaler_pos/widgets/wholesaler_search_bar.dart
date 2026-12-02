@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
+import 'wholesaler_dialogs.dart';
 // ─────────────────────────────────────────────────────────────────
 // SEARCH + TABS + FILTER BAR
 // ─────────────────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ class _SearchInput extends StatelessWidget {
           ),
           // Barcode scanner
           GestureDetector(
-            onTap: () => _showSnack(context, '📷 Barcode scanner activated'),
+            onTap: () => showWholesalerBarcodeScanDialog(context, w),
             child: Container(
               margin: const EdgeInsets.only(right: 6),
               width: isMobile ? 32 : null,
@@ -114,7 +115,7 @@ class _SearchInput extends StatelessWidget {
                   : null,
               child: Center(
                 child: Icon(
-                  isMobile ? Icons.qr_code_scanner_rounded : Icons.crop_free_rounded,
+                  Icons.qr_code_scanner_rounded,
                   size: isMobile ? 18 : 16,
                   color: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
                 ),
@@ -124,15 +125,6 @@ class _SearchInput extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  void _showSnack(BuildContext ctx, String msg) {
-    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-      content: Text(msg),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF146EF5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-    ));
   }
 }
 

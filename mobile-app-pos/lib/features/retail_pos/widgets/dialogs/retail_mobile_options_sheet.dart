@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../providers/retail_provider.dart';
+import '../../../../core/localization/app_strings.dart';
+import '../../../../core/providers/app_provider.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/models/sales_order_model.dart';
+import '../../../../core/widgets/language_toggle.dart';
 import '../../../../core/widgets/live_sales_history_dialog.dart';
 import 'retail_dialogs.dart';
 
@@ -33,15 +37,18 @@ class RetailMobileOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final cardColor = isDark
+    final appProvider = context.watch<AppProvider>();
+    final locale = appProvider.locale;
+    final darkMode = appProvider.isDarkMode;
+    final bgColor = darkMode ? const Color(0xFF1E1E1E) : Colors.white;
+    final cardColor = darkMode
         ? const Color(0xFF262626)
         : const Color(0xFFF8FAFC);
-    final borderColor = isDark
+    final borderColor = darkMode
         ? const Color(0xFF383838)
         : const Color(0xFFE2E8F0);
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1E293B);
-    final textSecondary = isDark
+    final textPrimary = darkMode ? Colors.white : const Color(0xFF1E293B);
+    final textSecondary = darkMode
         ? Colors.grey.shade400
         : const Color(0xFF64748B);
 
@@ -186,6 +193,97 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                     vertical: 12,
                   ),
                   children: [
+                    // ── 0. LANGUAGE, THEME & HOME PREFERENCES ─────────────────
+                    _buildSectionHeader(
+                      locale == 'bn'
+                          ? 'ভাষা ও প্রিফারেন্স'
+                          : 'LANGUAGE & PREFERENCES',
+                      Icons.tune_rounded,
+                      textSecondary,
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: cardColor,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const LanguageToggle(compact: false),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              side: BorderSide(color: borderColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: () => appProvider.toggleTheme(),
+                            icon: Icon(
+                              darkMode
+                                  ? Icons.light_mode_rounded
+                                  : Icons.dark_mode_rounded,
+                              size: 15,
+                              color: const Color(0xFF8B5CF6),
+                            ),
+                            label: Text(
+                              AppStrings.get(
+                                darkMode ? 'light_mode' : 'dark_mode',
+                                locale,
+                              ),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: textPrimary,
+                              ),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              side: BorderSide(color: borderColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context);
+                              Navigator.of(context).maybePop();
+                            },
+                            icon: const Icon(
+                              Icons.home_rounded,
+                              size: 15,
+                              color: Color(0xFF8B5CF6),
+                            ),
+                            label: Text(
+                              locale == 'bn' ? 'হোম' : 'Home',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
                     // ── 1. TODAY'S METRICS CARDS ────────────────────────────────
                     _buildSectionHeader(
                       'TODAY\'S METRICS',
