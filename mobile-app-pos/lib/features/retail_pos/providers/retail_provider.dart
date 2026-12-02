@@ -712,7 +712,16 @@ class RetailProvider extends ChangeNotifier {
     _syncLiveCart();
   }
 
-  void addToCart(RetailProduct product) {
+  bool canAddProduct(RetailProduct product, {int extraQty = 1}) {
+    if (!product.trackInventory) return true;
+    if (product.stock <= 0) return false;
+    final idx = _cart.indexWhere((i) => i.product.id == product.id);
+    final currentQty = idx >= 0 ? _cart[idx].qty : 0;
+    return currentQty + extraQty <= product.stock;
+  }
+
+  bool addToCart(RetailProduct product) {
+    if (!canAddProduct(product)) return false;
     final index = _cart.indexWhere((i) => i.product.id == product.id);
     if (index >= 0) {
       _cart[index].qty += 1;
@@ -721,18 +730,23 @@ class RetailProvider extends ChangeNotifier {
     }
     notifyListeners();
     _syncLiveCart();
+    return true;
   }
 
-  void updateQty(int index, int qty) {
-    if (index >= 0 && index < _cart.length) {
-      if (qty <= 0) {
-        _cart.removeAt(index);
-      } else {
-        _cart[index].qty = qty;
+  bool updateQty(int index, int qty) {
+    if (index < 0 || index >= _cart.length) return false;
+    if (qty <= 0) {
+      _cart.removeAt(index);
+    } else {
+      final product = _cart[index].product;
+      if (product.trackInventory && (product.stock <= 0 || qty > product.stock)) {
+        return false;
       }
-      notifyListeners();
-      _syncLiveCart();
+      _cart[index].qty = qty;
     }
+    notifyListeners();
+    _syncLiveCart();
+    return true;
   }
 
   void removeFromCart(int index) {
@@ -827,6 +841,11 @@ class RetailProvider extends ChangeNotifier {
         .toString()
         .trim();
     final rawSku = (p['sku'] ?? 'SKU-$fallbackIndex').toString().trim();
+    final productType = (p['productType'] ?? 'STANDARD')
+        .toString()
+        .trim()
+        .toUpperCase();
+    final trackInventory = productType != 'SERVICE';
 
     return RetailProduct(
       id: p['id']?.toString() ?? 'prod-$fallbackIndex',
@@ -850,6 +869,7 @@ class RetailProvider extends ChangeNotifier {
       imageUrl:
           p['imageUrl']?.toString() ??
           'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80',
+      trackInventory: trackInventory,
     );
   }
 
@@ -914,7 +934,18 @@ class RetailProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
-      addToCart(matched);
+      if (!addToCart(matched)) {
+        return SmartScanOutcome(
+          isSuccess: false,
+          rawCode: parsed.raw,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.nameBn}" স্টকে নেই'
+              : '"${matched.nameBn}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
       final priceStr = matched.price.toStringAsFixed(2);
       return SmartScanOutcome(
         isSuccess: true,
@@ -994,6 +1025,20 @@ class RetailProvider extends ChangeNotifier {
   }
 
   Future<RetailSale> confirmSale({required double paidAmount, String? method}) async {
+    if (_cart.isEmpty) {
+      throw Exception('Cart is empty');
+    }
+    for (final item in _cart) {
+      if (item.product.trackInventory &&
+          (item.product.stock <= 0 || item.qty > item.product.stock)) {
+        throw Exception(
+          item.product.stock <= 0
+              ? '${item.product.name} is out of stock'
+              : 'Insufficient stock for ${item.product.name} (available: ${item.product.stock})',
+        );
+      }
+    }
+
     final finalMethod = method ?? _paymentMethod;
     final changeAmount = paidAmount > total ? paidAmount - total : 0.0;
 
@@ -1036,20 +1081,22 @@ class RetailProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error confirming retail sale with API: $e');
+      rethrow;
     }
 
-    final effectiveTotal = (res?['total'] as num?)?.toDouble() ?? total;
-    final effectivePaid = (res?['paidTotal'] as num?)?.toDouble() ?? (paidAmount > effectiveTotal ? effectiveTotal : paidAmount);
-    final effectiveTendered = (res?['tenderedAmount'] as num?)?.toDouble() ?? (res?['tendered'] as num?)?.toDouble() ?? paidAmount;
-    final effectiveChange = (res?['changeReturn'] as num?)?.toDouble() ?? (res?['change'] as num?)?.toDouble() ?? (effectiveTendered > effectiveTotal ? effectiveTendered - effectiveTotal : changeAmount);
+    final effectiveTotal = (res['total'] as num?)?.toDouble() ?? total;
+    final effectivePaid = (res['paidTotal'] as num?)?.toDouble() ?? (paidAmount > effectiveTotal ? effectiveTotal : paidAmount);
+    final effectiveTendered = (res['tenderedAmount'] as num?)?.toDouble() ?? (res['tendered'] as num?)?.toDouble() ?? paidAmount;
+    final effectiveChange = (res['changeReturn'] as num?)?.toDouble() ?? (res['change'] as num?)?.toDouble() ?? (effectiveTendered > effectiveTotal ? effectiveTendered - effectiveTotal : changeAmount);
 
+    final soldItems = List<RetailCartItem>.from(_cart);
     final sale = RetailSale(
-      id: res?['saleId']?.toString() ?? 'SALE-${DateTime.now().millisecondsSinceEpoch}',
+      id: res['saleId']?.toString() ?? 'SALE-${DateTime.now().millisecondsSinceEpoch}',
       invoiceNo: realInvoice,
-      items: List.from(_cart),
-      subtotal: (res?['subtotal'] as num?)?.toDouble() ?? subtotal,
-      discountTotal: (res?['discountTotal'] as num?)?.toDouble() ?? _discountTotal,
-      taxTotal: (res?['taxTotal'] as num?)?.toDouble() ?? taxTotal,
+      items: soldItems,
+      subtotal: (res['subtotal'] as num?)?.toDouble() ?? subtotal,
+      discountTotal: (res['discountTotal'] as num?)?.toDouble() ?? _discountTotal,
+      taxTotal: (res['taxTotal'] as num?)?.toDouble() ?? taxTotal,
       total: effectiveTotal,
       paidAmount: effectivePaid,
       tenderedAmount: effectiveTendered,
@@ -1058,10 +1105,35 @@ class RetailProvider extends ChangeNotifier {
       customerName: _selectedCustomer,
       createdAt: DateTime.now(),
     );
+    for (final sold in soldItems) {
+      if (!sold.product.trackInventory) continue;
+      final idx = _allProducts.indexWhere((p) => p.id == sold.product.id);
+      if (idx >= 0) {
+        final cur = _allProducts[idx];
+        final nextStock = (cur.stock - sold.qty).clamp(0, cur.stock);
+        _allProducts[idx] = RetailProduct(
+          id: cur.id,
+          name: cur.name,
+          nameBn: cur.nameBn,
+          unit: cur.unit,
+          unitBn: cur.unitBn,
+          price: cur.price,
+          costPrice: cur.costPrice,
+          stock: nextStock,
+          category: cur.category,
+          sku: cur.sku,
+          barcode: cur.barcode,
+          imageUrl: cur.imageUrl,
+          isActive: cur.isActive,
+          trackInventory: cur.trackInventory,
+        );
+      }
+    }
     _recentSales.insert(0, sale);
     clearCart();
     _orderNote = '';
     notifyListeners();
+    unawaited(loadProducts(businessType: 'retail'));
     return sale;
   }
 }

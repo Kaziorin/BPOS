@@ -27,6 +27,63 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _showServerUrlDialog() async {
+    final app = context.read<AppProvider>();
+    final ctrl = TextEditingController(text: ApiService.instance.baseUrl);
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          app.locale == 'bn' ? 'সার্ভার URL সেটিংস' : 'Server URL Settings',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              decoration: const InputDecoration(
+                labelText: 'API Base URL',
+                hintText: 'http://192.168.1.100:4000/api',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                ActionChip(
+                  label: const Text('USB / Web (localhost)'),
+                  onPressed: () => ctrl.text = 'http://localhost:4000/api',
+                ),
+                ActionChip(
+                  label: const Text('Emulator (10.0.2.2)'),
+                  onPressed: () => ctrl.text = 'http://10.0.2.2:4000/api',
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(app.locale == 'bn' ? 'বাতিল' : 'Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(app.locale == 'bn' ? 'সেভ' : 'Save'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (saved != null && saved.isNotEmpty && mounted) {
+      await app.setServerUrl(saved);
+    }
+  }
+
   Future<void> _handleLogin() async {
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text.trim();
@@ -483,14 +540,42 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // ── 5. TOP-RIGHT INTERNATIONAL LANGUAGE SWITCHER ──
+          // ── 5. TOP-RIGHT SERVER SETTINGS & LANGUAGE SWITCHER ──
           Positioned(
             top: 0,
             right: 0,
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.only(top: 14, right: 16),
-                child: const LanguageToggle(onDarkBackground: true),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Tooltip(
+                      message: 'Server URL (${ApiService.instance.baseUrl})',
+                      child: InkWell(
+                        onTap: _showServerUrlDialog,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.28),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.dns_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const LanguageToggle(onDarkBackground: true),
+                  ],
+                ),
               ),
             ),
           ),

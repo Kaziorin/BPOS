@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/auth_user.dart';
@@ -207,9 +208,7 @@ class POSProvider extends ChangeNotifier {
       }
     }
 
-    if (built.length > 2) {
-      _liveCategories = built;
-    }
+    _liveCategories = built;
   }
 
   void _applyTables(List<Map<String, dynamic>> rawTables) {
@@ -514,12 +513,25 @@ class POSProvider extends ChangeNotifier {
     }
   }
 
-  void addToCart(
+  int _cartQtyForMenuItem(MenuItem item) {
+    return _cartItems
+        .where((c) => c.menuItem.id == item.id && c.menuItem.productId == item.productId)
+        .fold<int>(0, (sum, c) => sum + c.quantity);
+  }
+
+  bool canAddMenuItem(MenuItem item, {int extraQty = 1}) {
+    if (!item.trackInventory) return true;
+    if (item.stock <= 0) return false;
+    return _cartQtyForMenuItem(item) + extraQty <= item.stock;
+  }
+
+  bool addToCart(
     MenuItem item, {
     List<String>? selectedModifiers,
     double extraPrice = 0.0,
     String note = '',
   }) {
+    if (!canAddMenuItem(item)) return false;
     // If it has modifiers, we look for an exact match or add new
     final existingIndex = _cartItems.indexWhere(
       (c) =>
@@ -541,6 +553,7 @@ class POSProvider extends ChangeNotifier {
       );
     }
     notifyListeners();
+    return true;
   }
 
   /// Resolves any scanned QR or Barcode (product barcode/SKU/ID, table QR, or coupon QR)
@@ -691,7 +704,19 @@ class POSProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
-      addToCart(matched);
+      if (!addToCart(matched)) {
+        return PosScanResult(
+          type: PosScanResultType.notFound,
+          rawCode: trimmed,
+          item: matched,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.localizedName('bn')}" স্টকে নেই'
+              : '"${matched.localizedName('bn')}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
       return PosScanResult(
         type: PosScanResultType.productAdded,
         rawCode: trimmed,
@@ -773,9 +798,11 @@ class POSProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementQuantity(CartItem item) {
+  bool incrementQuantity(CartItem item) {
+    if (!canAddMenuItem(item.menuItem)) return false;
     item.quantity++;
     notifyListeners();
+    return true;
   }
 
   void decrementQuantity(CartItem item) {
@@ -788,12 +815,13 @@ class POSProvider extends ChangeNotifier {
   }
 
   // ID-based methods for simple grid interactions (affects base item with no modifiers or first found)
-  void incrementById(int itemId) {
+  bool incrementById(int itemId) {
     final index = _cartItems.indexWhere((c) => c.menuItem.id == itemId);
-    if (index != -1) {
-      _cartItems[index].quantity++;
-      notifyListeners();
-    }
+    if (index == -1) return false;
+    if (!canAddMenuItem(_cartItems[index].menuItem)) return false;
+    _cartItems[index].quantity++;
+    notifyListeners();
+    return true;
   }
 
   void decrementById(int itemId) {
@@ -950,6 +978,26 @@ class POSProvider extends ChangeNotifier {
     String? customerPhone,
     String? trxId,
   }) async {
+    if (_cartItems.isEmpty) {
+      throw Exception('Cart is empty');
+    }
+    final Map<String, ({MenuItem item, int qty})> qtyByProduct = {};
+    for (final c in _cartItems) {
+      if (!c.menuItem.trackInventory) continue;
+      final key = c.menuItem.productId ?? 'id-${c.menuItem.id}';
+      final prev = qtyByProduct[key]?.qty ?? 0;
+      qtyByProduct[key] = (item: c.menuItem, qty: prev + c.quantity);
+    }
+    for (final entry in qtyByProduct.values) {
+      if (entry.item.stock <= 0 || entry.qty > entry.item.stock) {
+        throw Exception(
+          entry.item.stock <= 0
+              ? '${entry.item.name} is out of stock'
+              : 'Insufficient stock for ${entry.item.name} (available: ${entry.item.stock})',
+        );
+      }
+    }
+
     final orderId =
         'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
     String finalInvoiceNo = orderId;
@@ -1009,6 +1057,19 @@ class POSProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error placing order to backend: $e');
+      rethrow;
+    }
+
+    final soldItems = List<CartItem>.from(_cartItems);
+    for (final entry in qtyByProduct.values) {
+      final idx = _liveMenuItems.indexWhere(
+        (m) => m.productId == entry.item.productId && m.id == entry.item.id,
+      );
+      if (idx >= 0) {
+        final cur = _liveMenuItems[idx];
+        final nextStock = (cur.stock - entry.qty).clamp(0, cur.stock);
+        _liveMenuItems[idx] = cur.copyWith(stock: nextStock);
+      }
     }
 
     final completed = CompletedOrder(
@@ -1016,7 +1077,7 @@ class POSProvider extends ChangeNotifier {
       orderType: _selectedOrderType,
       tableNumber: _tableNumber,
       waiter: _waiterKey,
-      items: List.from(_cartItems),
+      items: soldItems,
       subtotal: subtotal,
       discount: discountValue,
       tax: tax,
@@ -1033,6 +1094,7 @@ class POSProvider extends ChangeNotifier {
     _completedOrders.insert(0, completed);
     clearCart();
     notifyListeners();
+    unawaited(loadProducts(businessType: _currentBusinessType));
     return completed;
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
@@ -265,8 +266,9 @@ class GroceryProvider extends ChangeNotifier {
 
   List<GroceryProduct> get filteredProducts {
     var list = _allProducts.toList();
-    if (_selectedCategory != 'All Items') {
-      list = list.where((p) => p.category == _selectedCategory).toList();
+    if (_selectedCategory != 'All Items' && _selectedCategory != 'All') {
+      final sel = _selectedCategory.trim().toLowerCase();
+      list = list.where((p) => p.category.trim().toLowerCase() == sel).toList();
     }
     if (_searchQuery.isNotEmpty) {
       final q = _searchQuery.toLowerCase();
@@ -419,7 +421,16 @@ class GroceryProvider extends ChangeNotifier {
 
   void applyCoupon() => applyCouponCode(_couponCode);
 
-  void addToCart(GroceryProduct product) {
+  bool canAddProduct(GroceryProduct product, {int extraQty = 1}) {
+    if (!product.trackInventory) return true;
+    if (product.stock <= 0) return false;
+    final idx = _cart.indexWhere((i) => i.product.id == product.id);
+    final currentQty = idx >= 0 ? _cart[idx].quantity : 0;
+    return currentQty + extraQty <= product.stock;
+  }
+
+  bool addToCart(GroceryProduct product) {
+    if (!canAddProduct(product)) return false;
     final idx = _cart.indexWhere((i) => i.product.id == product.id);
     if (idx >= 0) {
       _cart[idx].quantity++;
@@ -433,25 +444,40 @@ class GroceryProvider extends ChangeNotifier {
     _recentProducts.insert(0, product);
     if (_recentProducts.length > 8) _recentProducts.removeLast();
     notifyListeners();
+    return true;
   }
 
-  void updateQuantity(String id, int change) {
+  bool updateQuantity(String id, int change) {
     final idx = _cart.indexWhere((i) => i.product.id == id);
-    if (idx < 0) return;
-    _cart[idx].quantity += change;
-    if (_cart[idx].quantity <= 0) _cart.removeAt(idx);
+    if (idx < 0) return false;
+    final nextQty = _cart[idx].quantity + change;
+    if (nextQty <= 0) {
+      _cart.removeAt(idx);
+    } else {
+      final product = _cart[idx].product;
+      if (product.trackInventory && (product.stock <= 0 || nextQty > product.stock)) {
+        return false;
+      }
+      _cart[idx].quantity = nextQty;
+    }
     notifyListeners();
+    return true;
   }
 
-  void setQuantity(String id, int qty) {
+  bool setQuantity(String id, int qty) {
     final idx = _cart.indexWhere((i) => i.product.id == id);
-    if (idx < 0) return;
+    if (idx < 0) return false;
     if (qty <= 0) {
       _cart.removeAt(idx);
     } else {
+      final product = _cart[idx].product;
+      if (product.trackInventory && (product.stock <= 0 || qty > product.stock)) {
+        return false;
+      }
       _cart[idx].quantity = qty;
     }
     notifyListeners();
+    return true;
   }
 
   void removeItem(String id) {
@@ -545,6 +571,11 @@ class GroceryProvider extends ChangeNotifier {
         .toString()
         .trim();
     final rawSku = (p['sku'] ?? '').toString().trim();
+    final productType = (p['productType'] ?? 'STANDARD')
+        .toString()
+        .trim()
+        .toUpperCase();
+    final trackInventory = productType != 'SERVICE';
 
     return GroceryProduct(
       id: idStr,
@@ -569,6 +600,7 @@ class GroceryProvider extends ChangeNotifier {
           ? rawBarcode
           : '890100${idStr.padLeft(6, '0')}',
       sku: rawSku,
+      trackInventory: trackInventory,
     );
   }
 
@@ -649,7 +681,18 @@ class GroceryProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
-      addToCart(matched);
+      if (!addToCart(matched)) {
+        return SmartScanOutcome(
+          isSuccess: false,
+          rawCode: parsed.raw,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.nameBn}" স্টকে নেই'
+              : '"${matched.nameBn}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
       final priceStr = matched.price.toStringAsFixed(2);
       return SmartScanOutcome(
         isSuccess: true,
@@ -715,41 +758,31 @@ class GroceryProvider extends ChangeNotifier {
   }
 
   // ── Complete Sale ─────────────────────────────────────────
-  CompletedSale placeSale({
+  Future<CompletedSale> placeSale({
     required String paymentMethod,
     double cashTendered = 0,
-  }) {
+  }) async {
+    if (_cart.isEmpty) {
+      throw Exception('Cart is empty');
+    }
+    for (final item in _cart) {
+      if (item.product.trackInventory &&
+          (item.product.stock <= 0 || item.quantity > item.product.stock)) {
+        throw Exception(
+          item.product.stock <= 0
+              ? '${item.product.name} is out of stock'
+              : 'Insufficient stock for ${item.product.name} (available: ${item.product.stock})',
+        );
+      }
+    }
+
     _invoiceSeq++;
     final now = DateTime.now();
-    final inv =
+    var inv =
         'INV-${now.year.toString().substring(2)}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${_invoiceSeq.toString().padLeft(4, '0')}';
-    _invoiceNo = inv;
 
-    final sale = CompletedSale(
-      id: 'SALE-${now.millisecondsSinceEpoch.toString().substring(6)}',
-      invoiceNo: inv,
-      customerName: _customer.name,
-      items: _cart
-          .map((i) => GroceryCartItem(
-                product: i.product,
-                quantity: i.quantity,
-                discountPercent: i.discountPercent,
-              ))
-          .toList(),
-      subtotal: subtotal,
-      discount: totalDiscount,
-      vat: vat,
-      total: grandTotal,
-      paymentMethod: paymentMethod,
-      cashTendered: cashTendered,
-      change: cashTendered > grandTotal ? cashTendered - grandTotal : 0,
-      salesNote: _salesNote,
-      timestamp: now,
-    );
-
-    _completedSales.insert(0, sale);
-
-    // Sync sale with backend API
+    // Sync sale with backend API first so stock validation errors block checkout
+    Map<String, dynamic> res;
     try {
       final itemsPayload = _cart.map((c) => {
         'productId': c.product.id,
@@ -759,7 +792,7 @@ class GroceryProvider extends ChangeNotifier {
         'lineTotal': c.lineTotal,
       }).toList();
 
-      ApiService.instance.confirmSale(
+      res = await ApiService.instance.confirmSale(
         payload: {
           'items': itemsPayload,
           'payments': [
@@ -777,16 +810,66 @@ class GroceryProvider extends ChangeNotifier {
           'note': _salesNote,
         },
         businessType: 'grocery',
-      ).then((res) {
-        if (res['invoiceNo'] != null) {
-          debugPrint('Grocery sale confirmed with backend: ${res['invoiceNo']}');
-        }
-        loadProducts(businessType: 'grocery');
-      }).catchError((e) {
-        debugPrint('Error confirming grocery sale with API: $e');
-      });
+      );
+      if (res['invoiceNo'] != null) {
+        inv = res['invoiceNo'].toString();
+      }
     } catch (e) {
-      debugPrint('Error preparing grocery sale payload: $e');
+      debugPrint('Error confirming grocery sale with API: $e');
+      rethrow;
+    }
+
+    _invoiceNo = inv;
+    final soldItems = _cart
+        .map((i) => GroceryCartItem(
+              product: i.product,
+              quantity: i.quantity,
+              discountPercent: i.discountPercent,
+            ))
+        .toList();
+
+    final sale = CompletedSale(
+      id: res['saleId']?.toString() ?? 'SALE-${now.millisecondsSinceEpoch.toString().substring(6)}',
+      invoiceNo: inv,
+      customerName: _customer.name,
+      items: soldItems,
+      subtotal: subtotal,
+      discount: totalDiscount,
+      vat: vat,
+      total: grandTotal,
+      paymentMethod: paymentMethod,
+      cashTendered: cashTendered,
+      change: cashTendered > grandTotal ? cashTendered - grandTotal : 0,
+      salesNote: _salesNote,
+      timestamp: now,
+    );
+
+    _completedSales.insert(0, sale);
+
+    for (final sold in soldItems) {
+      if (!sold.product.trackInventory) continue;
+      final idx = _allProducts.indexWhere((p) => p.id == sold.product.id);
+      if (idx >= 0) {
+        final cur = _allProducts[idx];
+        final nextStock = (cur.stock - sold.quantity).clamp(0, cur.stock);
+        _allProducts[idx] = GroceryProduct(
+          id: cur.id,
+          name: cur.name,
+          nameBn: cur.nameBn,
+          unit: cur.unit,
+          unitBn: cur.unitBn,
+          price: cur.price,
+          category: cur.category,
+          imageUrl: cur.imageUrl,
+          emoji: cur.emoji,
+          colorHint: cur.colorHint,
+          offerPercent: cur.offerPercent,
+          stock: nextStock,
+          barcode: cur.barcode,
+          sku: cur.sku,
+          trackInventory: cur.trackInventory,
+        );
+      }
     }
 
     // Award loyalty points (~1 pt per 10 taka)
@@ -802,6 +885,7 @@ class GroceryProvider extends ChangeNotifier {
       _customer = updated;
     }
     clearCart();
+    unawaited(loadProducts(businessType: 'grocery'));
     return sale;
   }
 }

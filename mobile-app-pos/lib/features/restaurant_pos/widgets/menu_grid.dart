@@ -6,7 +6,47 @@ import '../../../core/providers/app_provider.dart';
 import '../../../core/models/menu_item.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import 'dialogs/pos_dialogs.dart';
+
+void _handleMenuItemAdd(
+  BuildContext context,
+  POSProvider provider,
+  MenuItem item,
+  String locale,
+) {
+  final isOutOfStock = item.trackInventory && item.stock <= 0;
+  if (isOutOfStock) {
+    showStockGuardMessage(
+      context,
+      name: item.localizedName(locale),
+      stock: item.stock,
+      isBn: locale == 'bn',
+    );
+    return;
+  }
+  if (item.modifierGroups != null) {
+    if (!provider.canAddMenuItem(item)) {
+      showStockGuardMessage(
+        context,
+        name: item.localizedName(locale),
+        stock: item.stock,
+        isBn: locale == 'bn',
+      );
+      return;
+    }
+    showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
+    return;
+  }
+  if (!provider.addToCart(item)) {
+    showStockGuardMessage(
+      context,
+      name: item.localizedName(locale),
+      stock: item.stock,
+      isBn: locale == 'bn',
+    );
+  }
+}
 
 class MenuGrid extends StatelessWidget {
   final bool isMobile;
@@ -357,13 +397,7 @@ class _MenuItemCard extends StatelessWidget {
                                           ),
                                         ),
                                         GestureDetector(
-                                          onTap: () {
-                                            if (item.modifierGroups != null) {
-                                              showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
-                                            } else {
-                                              provider.addToCart(item);
-                                            }
-                                          },
+                                          onTap: () => _handleMenuItemAdd(context, provider, item, locale),
                                           behavior: HitTestBehavior.opaque,
                                           child: Container(
                                             width: isMobile ? 18 : 30, height: double.infinity, alignment: Alignment.center,
@@ -375,18 +409,23 @@ class _MenuItemCard extends StatelessWidget {
                                     ),
                                   )
                                 : GestureDetector(
-                                    onTap: () {
-                                      if (item.modifierGroups != null) {
-                                        showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
-                                      } else {
-                                        provider.addToCart(item);
-                                      }
-                                    },
+                                    onTap: () => _handleMenuItemAdd(context, provider, item, locale),
                                     behavior: HitTestBehavior.opaque,
                                     child: Container(
                                       width: isMobile ? 26 : 34, height: isMobile ? 26 : 34,
-                                      decoration: BoxDecoration(color: primaryOrange, borderRadius: BorderRadius.circular(6)),
-                                      child: Icon(Icons.add, color: Colors.white, size: isMobile ? 16 : 22),
+                                      decoration: BoxDecoration(
+                                        color: (item.trackInventory && item.stock <= 0)
+                                            ? Colors.grey.shade400
+                                            : primaryOrange,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Icon(
+                                        (item.trackInventory && item.stock <= 0)
+                                            ? Icons.block_rounded
+                                            : Icons.add,
+                                        color: Colors.white,
+                                        size: isMobile ? 16 : 22,
+                                      ),
                                     ),
                                   ),
                           ],
@@ -401,13 +440,7 @@ class _MenuItemCard extends StatelessWidget {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: () {
-                      if (item.modifierGroups != null) {
-                        showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
-                      } else {
-                        provider.addToCart(item);
-                      }
-                    },
+                    onTap: () => _handleMenuItemAdd(context, provider, item, locale),
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
@@ -418,7 +451,19 @@ class _MenuItemCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (item.isPopular)
+                    if (item.trackInventory && item.stock <= 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+                        ),
+                      )
+                    else if (item.isPopular)
                       Container(
                         width: 26, height: 26,
                         decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
@@ -506,8 +551,26 @@ class _MenuListView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(item.localizedName(locale), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.textPrimary)),
-                        const SizedBox(height: 8),
-                        Text('৳${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textSecondary)),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Text('৳${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textSecondary)),
+                            if (item.trackInventory && item.stock <= 0) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -532,13 +595,7 @@ class _MenuListView extends StatelessWidget {
                                 child: Text(NumberUtils.toLocalized(provider.getQuantity(item.id), locale), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: primaryOrange)),
                               ),
                               GestureDetector(
-                                onTap: () {
-                                  if (item.modifierGroups != null) {
-                                    showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
-                                  } else {
-                                    provider.addToCart(item);
-                                  }
-                                },
+                                onTap: () => _handleMenuItemAdd(context, provider, item, locale),
                                 behavior: HitTestBehavior.opaque,
                                 child: Container(
                                   width: 36, height: double.infinity, alignment: Alignment.center,
@@ -550,18 +607,23 @@ class _MenuListView extends StatelessWidget {
                           ),
                         )
                       : GestureDetector(
-                          onTap: () {
-                            if (item.modifierGroups != null) {
-                              showDialog(context: context, builder: (_) => ItemCustomizationDialog(item: item));
-                            } else {
-                              provider.addToCart(item);
-                            }
-                          },
+                          onTap: () => _handleMenuItemAdd(context, provider, item, locale),
                           behavior: HitTestBehavior.opaque,
                           child: Container(
                             width: 36, height: 36,
-                            decoration: BoxDecoration(color: primaryOrange, borderRadius: BorderRadius.circular(8)),
-                            child: const Icon(Icons.add, color: Colors.white, size: 20),
+                            decoration: BoxDecoration(
+                              color: (item.trackInventory && item.stock <= 0)
+                                  ? Colors.grey.shade400
+                                  : primaryOrange,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              (item.trackInventory && item.stock <= 0)
+                                  ? Icons.block_rounded
+                                  : Icons.add,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ),
                 ],

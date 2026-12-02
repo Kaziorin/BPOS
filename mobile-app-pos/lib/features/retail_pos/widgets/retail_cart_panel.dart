@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
@@ -414,7 +415,18 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () => retailProvider.updateQty(index, item.qty + 1),
+                                onTap: () {
+                                  final ok = retailProvider.updateQty(index, item.qty + 1);
+                                  if (!ok) {
+                                    final isBn = context.read<AppProvider>().locale == 'bn';
+                                    showStockGuardMessage(
+                                      context,
+                                      name: isBn ? item.product.nameBn : item.product.name,
+                                      stock: item.product.stock,
+                                      isBn: isBn,
+                                    );
+                                  }
+                                },
                                 borderRadius: BorderRadius.circular(4),
                                 child: Container(
                                   width: 22,
@@ -1439,7 +1451,13 @@ Future<void> _showRetailQtyDialog(
                     onSubmitted: (v) {
                       final val = int.tryParse(v);
                       if (val != null && val > 0) {
-                        retailProvider.updateQty(index, val);
+                        if (!retailProvider.updateQty(index, val)) {
+                          final stock = (index >= 0 && index < retailProvider.cart.length)
+                              ? retailProvider.cart[index].product.stock
+                              : 0;
+                          showStockGuardMessage(ctx, name: productName, stock: stock);
+                          return;
+                        }
                         Navigator.pop(ctx);
                       }
                     },
@@ -1506,7 +1524,13 @@ Future<void> _showRetailQtyDialog(
                 onPressed: () {
                   final val = int.tryParse(dialogCtrl.text);
                   if (val != null && val > 0) {
-                    retailProvider.updateQty(index, val);
+                    if (!retailProvider.updateQty(index, val)) {
+                      final stock = (index >= 0 && index < retailProvider.cart.length)
+                          ? retailProvider.cart[index].product.stock
+                          : 0;
+                      showStockGuardMessage(ctx, name: productName, stock: stock);
+                      return;
+                    }
                     Navigator.pop(ctx);
                   }
                 },

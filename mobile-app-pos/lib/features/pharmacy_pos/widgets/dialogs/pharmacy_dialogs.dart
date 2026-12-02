@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/theme/theme_extensions.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/medicine_model.dart';
 import '../../models/pharmacy_cart_item.dart';
 import '../../providers/pharmacy_provider.dart';
@@ -423,9 +424,15 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
             'medicineIds': selectedMeds.map((m) => m.id).toList(),
             'date': DateTime.now(),
           });
+          int addedToCart = 0;
+          int outOfStockSkipped = 0;
           if (loadToCart) {
             for (final m in selectedMeds) {
-              provider.addToCart(m);
+              if (provider.addToCart(m)) {
+                addedToCart++;
+              } else {
+                outOfStockSkipped++;
+              }
             }
           }
           Navigator.pop(ctx);
@@ -433,10 +440,12 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
             SnackBar(
               content: Text(
                 loadToCart
-                    ? 'Rx $rxId attached & ${selectedMeds.length} medicine(s) added to cart'
+                    ? (outOfStockSkipped > 0
+                        ? 'Rx $rxId attached • Added $addedToCart item(s), $outOfStockSkipped skipped (insufficient/out of stock)'
+                        : 'Rx $rxId attached & $addedToCart medicine(s) added to cart')
                     : 'Prescription $rxId attached to order',
               ),
-              backgroundColor: primaryTeal,
+              backgroundColor: outOfStockSkipped > 0 ? Colors.orange : primaryTeal,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -1015,16 +1024,25 @@ void showPharmacyQuickRefillDialog(
                                 icon: const Icon(Icons.restart_alt, size: 16),
                                 label: const Text('Refill Now'),
                                 onPressed: () {
+                                  int addedCount = 0;
+                                  int skippedCount = 0;
                                   for (final m in items) {
-                                    provider.addToCart(m);
+                                    if (provider.addToCart(m)) {
+                                      addedCount++;
+                                    } else {
+                                      skippedCount++;
+                                    }
                                   }
                                   Navigator.pop(ctx);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Refilled ${items.length} medicines for ${refill['patient']}',
+                                        skippedCount > 0
+                                            ? 'Refilled $addedCount medicine(s) for ${refill['patient']} ($skippedCount out of stock)'
+                                            : 'Refilled $addedCount medicines for ${refill['patient']}',
                                       ),
-                                      duration: const Duration(seconds: 1),
+                                      backgroundColor: skippedCount > 0 ? Colors.orange : null,
+                                      duration: const Duration(seconds: 2),
                                     ),
                                   );
                                 },
@@ -1452,21 +1470,32 @@ void showPharmacyGenericAlternativesDialog(
                                     vertical: 6,
                                   ),
                                 ),
-                                onPressed: () {
-                                  provider.addToCart(alt);
-                                  Navigator.pop(ctx);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Added alternative "${alt.name}" to cart!',
-                                      ),
-                                      duration: const Duration(seconds: 1),
-                                    ),
-                                  );
-                                },
-                                child: const Text(
-                                  'Select',
-                                  style: TextStyle(fontSize: 11),
+                                onPressed: (alt.trackInventory && alt.stock <= 0)
+                                    ? null
+                                    : () {
+                                        if (!provider.addToCart(alt)) {
+                                          showStockGuardMessage(
+                                            context,
+                                            name: alt.name,
+                                            stock: alt.stock,
+                                          );
+                                          return;
+                                        }
+                                        Navigator.pop(ctx);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Added alternative "${alt.name}" to cart!',
+                                            ),
+                                            duration: const Duration(seconds: 1),
+                                          ),
+                                        );
+                                      },
+                                child: Text(
+                                  (alt.trackInventory && alt.stock <= 0)
+                                      ? 'Out of Stock'
+                                      : 'Select',
+                                  style: const TextStyle(fontSize: 11),
                                 ),
                               ),
                             ],
@@ -1591,28 +1620,48 @@ void showPharmacyMedicineDetailsDialog(
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryTeal,
+                      backgroundColor: (medicine.trackInventory && medicine.stock <= 0)
+                          ? Colors.grey.shade500
+                          : primaryTeal,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 8,
                       ),
                     ),
-                    icon: const Icon(Icons.add_shopping_cart, size: 16),
-                    label: const FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text('Add to Cart'),
+                    icon: Icon(
+                      (medicine.trackInventory && medicine.stock <= 0)
+                          ? Icons.block_rounded
+                          : Icons.add_shopping_cart,
+                      size: 16,
                     ),
-                    onPressed: () {
-                      provider.addToCart(medicine);
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Added "${medicine.name}" to cart!'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        (medicine.trackInventory && medicine.stock <= 0)
+                            ? 'Out of Stock'
+                            : 'Add to Cart',
+                      ),
+                    ),
+                    onPressed: (medicine.trackInventory && medicine.stock <= 0)
+                        ? null
+                        : () {
+                            if (!provider.addToCart(medicine)) {
+                              showStockGuardMessage(
+                                context,
+                                name: medicine.name,
+                                stock: medicine.stock,
+                              );
+                              return;
+                            }
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Added "${medicine.name}" to cart!'),
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                          },
                   ),
                 ),
               ],
@@ -2261,7 +2310,7 @@ class _PharmacyCheckoutPaymentModalState
     });
   }
 
-  void _submitPayment() {
+  Future<void> _submitPayment() async {
     final total = widget.provider.total;
 
     if (_selectedMethod == 'CASH') {
@@ -2296,12 +2345,18 @@ class _PharmacyCheckoutPaymentModalState
     final paid = _selectedMethod == 'CASH' ? _tenderedAmount : total;
 
     widget.provider.setPaymentMethod(_selectedMethod);
-    final order = widget.provider.completeCheckout(
-      paymentMethod: _selectedMethod,
-      tenderedAmount: paid,
-    );
-    Navigator.of(context).pop();
-    widget.onPaymentComplete(order);
+    try {
+      final order = await widget.provider.completeCheckout(
+        paymentMethod: _selectedMethod,
+        tenderedAmount: paid,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      widget.onPaymentComplete(order);
+    } catch (e) {
+      if (!mounted) return;
+      showCheckoutErrorMessage(context, error: e);
+    }
   }
 
   @override

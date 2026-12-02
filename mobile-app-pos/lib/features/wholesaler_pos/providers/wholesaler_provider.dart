@@ -249,11 +249,22 @@ class WholesalerProvider extends ChangeNotifier {
 
   // ── Products ───────────────────────────────────────────────────
   String _selectedCategory = 'All Products';
+  final List<String> _apiCategories = [];
   String _searchQuery = '';
   bool _showLowStockOnly = false;
   bool _gridView = true;
 
   String get selectedCategory => _selectedCategory;
+  List<String> get categories {
+    final set = <String>{'All Products', ..._apiCategories};
+    for (final p in _allProducts) {
+      final cat = p.category.trim();
+      if (cat.isNotEmpty && cat != 'All Products' && cat != 'All') {
+        set.add(cat);
+      }
+    }
+    return set.toList();
+  }
   String get searchQuery => _searchQuery;
   bool get showLowStockOnly => _showLowStockOnly;
   bool get isGridView => _gridView;
@@ -312,6 +323,7 @@ class WholesalerProvider extends ChangeNotifier {
     _activeSessionKey = null;
     _hasLoadedFromApi = false;
     _allProducts.clear();
+    _apiCategories.clear();
     _items.clear();
     _heldOrders.clear();
     _customers
@@ -319,7 +331,7 @@ class WholesalerProvider extends ChangeNotifier {
       ..add(_walkInCustomer);
     _selectedCustomer = _walkInCustomer;
     _searchQuery = '';
-    _selectedCategory = 'All';
+    _selectedCategory = 'All Products';
     _discountFlat = 0.0;
     _shippingCost = 0.0;
     _note = '';
@@ -340,11 +352,21 @@ class WholesalerProvider extends ChangeNotifier {
       final results = await Future.wait([
         ApiService.instance.fetchDefaultTaxRate(businessType: businessType),
         ApiService.instance.fetchProductsResult(businessType: businessType),
+        ApiService.instance.fetchCategories(businessType: businessType),
         ApiService.instance.fetchSalesOrders(businessType: businessType, limit: 50),
       ]);
       _taxRate = results[0] as double;
       final prodRes = results[1] as ({bool ok, List<Map<String, dynamic>> items});
-      final recentOrders = results[2] as List<dynamic>;
+      final apiCats = results[2] as List<Map<String, dynamic>>;
+      final recentOrders = results[3] as List<dynamic>;
+
+      _apiCategories.clear();
+      for (final c in apiCats) {
+        final name = c['name']?.toString().trim() ?? '';
+        if (name.isNotEmpty && !_apiCategories.contains(name)) {
+          _apiCategories.add(name);
+        }
+      }
 
       if (prodRes.ok) {
         _hasLoadedFromApi = true;
@@ -423,7 +445,9 @@ class WholesalerProvider extends ChangeNotifier {
     final q = _searchQuery.toLowerCase();
     var list = _allProducts.where((p) {
       final matchCat =
-          _selectedCategory == 'All Products' || p.category == _selectedCategory;
+          _selectedCategory == 'All Products' ||
+          _selectedCategory == 'All' ||
+          p.category.trim().toLowerCase() == _selectedCategory.trim().toLowerCase();
       final matchSearch =
           q.isEmpty ||
           p.name.toLowerCase().contains(q) ||
@@ -688,8 +712,8 @@ class WholesalerProvider extends ChangeNotifier {
     final index = _items.indexWhere((i) => i.product.id == productId);
     if (index != -1) {
       final item = _items[index];
-      if (item.qty >= item.product.stock) {
-        return false; // Stock limit reached
+      if (item.product.stock <= 0 || item.qty >= item.product.stock) {
+        return false; // Out of stock or stock limit reached
       }
       item.qty++;
       item.unitPrice = item.product.price;
@@ -715,11 +739,11 @@ class WholesalerProvider extends ChangeNotifier {
   void setQty(String productId, int newQty) {
     final index = _items.indexWhere((i) => i.product.id == productId);
     if (index != -1) {
-      if (newQty <= 0) {
+      final maxStock = _items[index].product.stock;
+      if (newQty <= 0 || maxStock <= 0) {
         _items.removeAt(index);
       } else {
-        final maxStock = _items[index].product.stock;
-        final finalQty = (maxStock > 0 && newQty > maxStock) ? maxStock : newQty;
+        final finalQty = newQty > maxStock ? maxStock : newQty;
         _items[index].qty = finalQty;
         _items[index].unitPrice = _items[index].product.price;
       }

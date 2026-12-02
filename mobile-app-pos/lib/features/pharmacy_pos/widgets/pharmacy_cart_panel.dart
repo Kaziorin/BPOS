@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 
@@ -347,7 +348,15 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Text('${item.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                       ),
-                      _qtyBtn(context, Icons.add, () => provider.updateQuantity(item.medicine.id, 1)),
+                      _qtyBtn(context, Icons.add, () {
+                        if (!provider.updateQuantity(item.medicine.id, 1)) {
+                          showStockGuardMessage(
+                            context,
+                            name: item.medicine.name,
+                            stock: item.medicine.stock,
+                          );
+                        }
+                      }),
                     ],
                   ),
                   const SizedBox(width: 10),

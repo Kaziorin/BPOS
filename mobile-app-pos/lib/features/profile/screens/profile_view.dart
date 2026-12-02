@@ -460,6 +460,15 @@ class ProfileView extends StatelessWidget {
                           ),
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
+                            label: locale == 'bn' ? 'সাবস্ক্রিপশন প্ল্যান' : 'Subscription Plan',
+                            value: user != null
+                                ? '${user.planName} (${user.subscriptionStatus})'
+                                : 'Starter',
+                            textPrimary: textPrimary,
+                            textSecondary: textSecondary,
+                          ),
+                          Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
+                          _InfoRow(
                             label: app.t('settings.currency', fallback: 'Currency'),
                             value: app.t('settings.currency_desc', fallback: 'Bangladeshi Taka (৳)'),
                             textPrimary: textPrimary,

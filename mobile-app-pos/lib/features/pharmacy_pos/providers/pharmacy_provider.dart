@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
@@ -148,6 +149,11 @@ class PharmacyProvider extends ChangeNotifier {
         .toString()
         .trim();
     final rawSku = (p['sku'] ?? '').toString().trim();
+    final productType = (p['productType'] ?? 'STANDARD')
+        .toString()
+        .trim()
+        .toUpperCase();
+    final trackInventory = productType != 'SERVICE';
 
     return MedicineModel(
       id: p['id']?.toString() ?? 'm-$fallbackIndex',
@@ -169,6 +175,7 @@ class PharmacyProvider extends ChangeNotifier {
       sku: rawSku,
       batchNumber: 'BAT-${DateTime.now().year}-$fallbackIndex',
       expiryDate: '12/2027',
+      trackInventory: trackInventory,
     );
   }
 
@@ -482,8 +489,9 @@ class PharmacyProvider extends ChangeNotifier {
     List<MedicineModel> temp = List.from(_allMedicines);
 
     // 1. Category Filter
-    if (_selectedCategory != 'All') {
-      temp = temp.where((m) => m.category == _selectedCategory).toList();
+    if (_selectedCategory != 'All' && _selectedCategory != 'All Medicines') {
+      final sel = _selectedCategory.trim().toLowerCase();
+      temp = temp.where((m) => m.category.trim().toLowerCase() == sel).toList();
     }
 
     // 2. Search Query Filter
@@ -636,7 +644,18 @@ class PharmacyProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
-      addToCart(matched);
+      if (!addToCart(matched)) {
+        return SmartScanOutcome(
+          isSuccess: false,
+          rawCode: parsed.raw,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.name}" স্টকে নেই'
+              : '"${matched.name}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
       final priceStr = matched.price.toStringAsFixed(2);
       final rxSuffix = matched.isRx ? ' [Rx]' : '';
       return SmartScanOutcome(
@@ -716,8 +735,20 @@ class PharmacyProvider extends ChangeNotifier {
   }
 
   // Cart operations
-  void addToCart(MedicineModel medicine) {
+  bool canAddMedicine(MedicineModel medicine, {int extraQty = 1}) {
+    if (!medicine.trackInventory) return true;
+    if (medicine.stock <= 0) return false;
+    final idx = _cart.indexWhere((item) => item.medicine.id == medicine.id);
+    final currentQty = idx >= 0 ? _cart[idx].quantity : 0;
+    return currentQty + extraQty <= medicine.stock;
+  }
+
+  bool addToCart(MedicineModel medicine) {
     _focusedMedicine = medicine;
+    if (!canAddMedicine(medicine)) {
+      notifyListeners();
+      return false;
+    }
     final existingIndex = _cart.indexWhere(
       (item) => item.medicine.id == medicine.id,
     );
@@ -727,17 +758,24 @@ class PharmacyProvider extends ChangeNotifier {
       _cart.add(PharmacyCartItem(medicine: medicine));
     }
     notifyListeners();
+    return true;
   }
 
-  void updateQuantity(String id, int change) {
+  bool updateQuantity(String id, int change) {
     final index = _cart.indexWhere((item) => item.medicine.id == id);
-    if (index >= 0) {
-      _cart[index].quantity += change;
-      if (_cart[index].quantity <= 0) {
-        _cart.removeAt(index);
+    if (index < 0) return false;
+    final nextQty = _cart[index].quantity + change;
+    if (nextQty <= 0) {
+      _cart.removeAt(index);
+    } else {
+      final med = _cart[index].medicine;
+      if (med.trackInventory && (med.stock <= 0 || nextQty > med.stock)) {
+        return false;
       }
-      notifyListeners();
+      _cart[index].quantity = nextQty;
     }
+    notifyListeners();
+    return true;
   }
 
   void removeItem(String id) {
@@ -795,33 +833,29 @@ class PharmacyProvider extends ChangeNotifier {
   }
 
   // Checkout completion
-  Map<String, dynamic> completeCheckout({
+  Future<Map<String, dynamic>> completeCheckout({
     required String paymentMethod,
     required double tenderedAmount,
-  }) {
-    final order = {
-      'invoiceNo':
-          'RX-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}',
-      'date': DateTime.now(),
-      'items': List<PharmacyCartItem>.from(_cart),
-      'subTotal': subTotal,
-      'discount': totalDiscount,
-      'discountPercent': _globalDiscount,
-      'vat': vat,
-      'total': total,
-      'paymentMethod': paymentMethod,
-      'tendered': tenderedAmount,
-      'change': (tenderedAmount - total).clamp(0.0, double.infinity),
-      'customer':
-          _selectedCustomer ?? {'name': 'Walk-in Customer', 'phone': ''},
-      'doctor': _attachedDoctor,
-      'prescription': _attachedPrescription,
-      'note': _salesNote,
-    };
+  }) async {
+    if (_cart.isEmpty) {
+      throw Exception('Cart is empty');
+    }
+    for (final item in _cart) {
+      if (item.medicine.trackInventory &&
+          (item.medicine.stock <= 0 || item.quantity > item.medicine.stock)) {
+        throw Exception(
+          item.medicine.stock <= 0
+              ? '${item.medicine.name} is out of stock'
+              : 'Insufficient stock for ${item.medicine.name} (available: ${item.medicine.stock})',
+        );
+      }
+    }
 
-    _orderHistory.insert(0, order);
+    var invoiceNo =
+        'RX-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
 
-    // Sync sale to backend database
+    // Sync sale to backend database first so insufficient stock stops checkout
+    Map<String, dynamic> res;
     try {
       final itemsPayload = _cart
           .map(
@@ -841,41 +875,68 @@ class PharmacyProvider extends ChangeNotifier {
           _selectedCustomer?['name']?.toString() ?? 'Walk-in Customer';
       final custPhone = _selectedCustomer?['phone']?.toString() ?? '';
 
-      ApiService.instance
-          .confirmSale(
-            payload: {
-              'items': itemsPayload,
-              'payments': [
-                {'method': paymentMethod, 'amount': total},
-              ],
-              'subtotal': subTotal,
-              'discountTotal': totalDiscount,
-              'taxTotal': vat,
-              'taxAmount': vat,
-              'total': total,
-              'source': 'PHARMACY',
-              if (custId != null && custId.isNotEmpty) 'customerId': custId,
-              'customerName': custName,
-              'customerPhone': custPhone.isNotEmpty && custPhone != 'N/A'
-                  ? custPhone
-                  : null,
-              'note': _salesNote,
-            },
-            businessType: 'pharmacy',
-          )
-          .then((res) {
-            if (res['invoiceNo'] != null) {
-              debugPrint('Pharmacy sale saved to DB: ${res['invoiceNo']}');
-            }
-            loadProducts(businessType: 'pharmacy');
-          })
-          .catchError((e) {
-            debugPrint('Error confirming pharmacy sale: $e');
-          });
+      res = await ApiService.instance.confirmSale(
+        payload: {
+          'items': itemsPayload,
+          'payments': [
+            {'method': paymentMethod, 'amount': total},
+          ],
+          'subtotal': subTotal,
+          'discountTotal': totalDiscount,
+          'taxTotal': vat,
+          'taxAmount': vat,
+          'total': total,
+          'source': 'PHARMACY',
+          if (custId != null && custId.isNotEmpty) 'customerId': custId,
+          'customerName': custName,
+          'customerPhone': custPhone.isNotEmpty && custPhone != 'N/A'
+              ? custPhone
+              : null,
+          'note': _salesNote,
+        },
+        businessType: 'pharmacy',
+      );
+      if (res['invoiceNo'] != null) {
+        invoiceNo = res['invoiceNo'].toString();
+        debugPrint('Pharmacy sale saved to DB: $invoiceNo');
+      }
     } catch (e) {
-      debugPrint('Error preparing pharmacy sale payload: $e');
+      debugPrint('Error confirming pharmacy sale: $e');
+      rethrow;
     }
 
+    final soldItems = List<PharmacyCartItem>.from(_cart);
+    final order = {
+      'id': res['saleId']?.toString(),
+      'invoiceNo': invoiceNo,
+      'date': DateTime.now(),
+      'items': soldItems,
+      'subTotal': subTotal,
+      'discount': totalDiscount,
+      'discountPercent': _globalDiscount,
+      'vat': vat,
+      'total': total,
+      'paymentMethod': paymentMethod,
+      'tendered': tenderedAmount,
+      'change': (tenderedAmount - total).clamp(0.0, double.infinity),
+      'customer':
+          _selectedCustomer ?? {'name': 'Walk-in Customer', 'phone': ''},
+      'doctor': _attachedDoctor,
+      'prescription': _attachedPrescription,
+      'note': _salesNote,
+    };
+
+    for (final sold in soldItems) {
+      if (!sold.medicine.trackInventory) continue;
+      final idx = _allMedicines.indexWhere((m) => m.id == sold.medicine.id);
+      if (idx >= 0) {
+        final cur = _allMedicines[idx];
+        final nextStock = (cur.stock - sold.quantity).clamp(0, cur.stock);
+        _allMedicines[idx] = cur.copyWith(stock: nextStock);
+      }
+    }
+
+    _orderHistory.insert(0, order);
     _cart.clear();
     _globalDiscount = 0.0;
     _salesNote = '';
@@ -883,6 +944,7 @@ class PharmacyProvider extends ChangeNotifier {
     _attachedDoctor = null;
     _attachedPrescription = null;
     notifyListeners();
+    unawaited(loadProducts(businessType: 'pharmacy'));
     return order;
   }
 

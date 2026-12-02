@@ -13,6 +13,7 @@ class GroceryProduct {
   final int stock;
   final String barcode;
   final String sku;
+  final bool trackInventory;
 
   const GroceryProduct({
     required this.id,
@@ -29,6 +30,7 @@ class GroceryProduct {
     this.stock = 100,
     this.barcode = '',
     this.sku = '',
+    this.trackInventory = true,
   });
 
   String localizedName(String locale) => locale == 'bn' ? nameBn : name;

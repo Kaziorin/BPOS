@@ -16,6 +16,7 @@ class MedicineModel {
   final String expiryDate;
   final String barcode;
   final String sku;
+  final bool trackInventory;
 
   const MedicineModel({
     required this.id,
@@ -35,6 +36,7 @@ class MedicineModel {
     this.expiryDate = '12/2027',
     this.barcode = '',
     this.sku = '',
+    this.trackInventory = true,
   });
 
   bool get isLowStock => stock < 20;
@@ -57,6 +59,7 @@ class MedicineModel {
     String? expiryDate,
     String? barcode,
     String? sku,
+    bool? trackInventory,
   }) {
     return MedicineModel(
       id: id ?? this.id,
@@ -76,6 +79,7 @@ class MedicineModel {
       expiryDate: expiryDate ?? this.expiryDate,
       barcode: barcode ?? this.barcode,
       sku: sku ?? this.sku,
+      trackInventory: trackInventory ?? this.trackInventory,
     );
   }
 }

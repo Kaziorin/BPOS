@@ -10,6 +10,8 @@ class MenuItem {
   final String barcode;
   final bool isPopular;
   final bool isVeg;
+  final int stock;
+  final bool trackInventory;
   final List<ModifierGroup>? modifierGroups;
 
   const MenuItem({
@@ -24,8 +26,29 @@ class MenuItem {
     this.barcode = '',
     this.isPopular = false,
     this.isVeg = false,
+    this.stock = 0,
+    this.trackInventory = false,
     this.modifierGroups,
   });
+
+  MenuItem copyWith({int? stock, bool? trackInventory}) {
+    return MenuItem(
+      id: id,
+      productId: productId,
+      name: name,
+      nameBn: nameBn,
+      price: price,
+      category: category,
+      imageUrl: imageUrl,
+      sku: sku,
+      barcode: barcode,
+      isPopular: isPopular,
+      isVeg: isVeg,
+      stock: stock ?? this.stock,
+      trackInventory: trackInventory ?? this.trackInventory,
+      modifierGroups: modifierGroups,
+    );
+  }
 
   /// Returns the locale-appropriate name.
   String localizedName(String locale) =>
@@ -47,6 +70,16 @@ class MenuItem {
     }
 
     final priceVal = parseDouble(json['sellingPrice'] ?? json['price'] ?? 0);
+    final rawStock = parseDouble(
+      json['totalStock'] ?? json['stock'] ?? json['stockQty'] ?? json['stock_qty'],
+      0.0,
+    );
+    final parsedStock = rawStock <= 0 ? 0 : rawStock.toInt();
+    final productType = (json['productType'] ?? 'STANDARD')
+        .toString()
+        .trim()
+        .toUpperCase();
+    final trackInv = productType != 'SERVICE';
     final nameStr = (json['name'] ?? 'Product $index').toString();
     final img = (json['imageUrl'] ?? '').toString();
     final skuStr = (json['sku'] ?? '').toString().trim();
@@ -87,6 +120,8 @@ class MenuItem {
       barcode: barcodeStr,
       isPopular: (json['isFeatured'] == true ||
           (json['attributes'] is Map && json['attributes']['isFeatured'] == true)),
+      stock: parsedStock,
+      trackInventory: trackInv,
       modifierGroups: modGroups,
     );
   }

@@ -166,17 +166,41 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
                     {"id": p_id, "t": tenant, "n": it.get("name", "Demo Item"), "sku": p_id, "sp": float(it.get("unitPrice", 0)), "u": u_val})
                 await db.commit()
 
-    # stock check
+    # stock check — disallow negative/zero stock by default when tenant config is absent
     cfg = (await db.execute(text("SELECT allowNegativeStock FROM tenant_inventory_configs WHERE tenantId=:t"), {"t": tenant})).first()
-    allow_negative = bool(cfg[0]) if cfg else True
+    allow_negative = bool(cfg[0]) if cfg else False
     if not allow_negative:
+        requested_by_key: dict[tuple[str, str | None], dict] = {}
         for it in items:
+            pid = str(it.get("productId") or "").strip()
+            vid = it.get("variantId")
+            qty_val = float(it.get("qty", 0) or 0)
+            if qty_val <= 0:
+                return err(f'Quantity must be greater than 0 for "{it.get("name", pid)}"', 400)
+            key = (pid, vid)
+            if key not in requested_by_key:
+                requested_by_key[key] = {"qty": 0.0, "name": it.get("name", pid)}
+            requested_by_key[key]["qty"] += qty_val
+
+        for (pid, vid), req in requested_by_key.items():
+            prod_row = (await db.execute(
+                text("SELECT productType FROM products WHERE id=:p AND tenantId=:t"),
+                {"p": pid, "t": tenant},
+            )).first()
+            p_type = str(prod_row[0] or "STANDARD").strip().upper() if prod_row else "STANDARD"
+            if p_type == "SERVICE":
+                continue
             s = (await db.execute(text(
-                "SELECT qtyOnHand, qtyReserved FROM stock WHERE tenantId=:t AND warehouseId=:w AND productId=:p AND (variantId IS NULL OR variantId = :v)"),
-                {"t": tenant, "w": warehouseId, "p": it["productId"], "v": it.get("variantId")})).first()
-            avail = (float(s[0]) - float(s[1])) if s else 0.0
-            if avail < float(it.get("qty", 0)):
-                return err(f'Insufficient stock for "{it.get("name", it["productId"])}": need {it["qty"]}, available {avail}', 400)
+                "SELECT COALESCE(SUM(qtyOnHand - qtyReserved), 0) FROM stock "
+                "WHERE tenantId=:t AND warehouseId=:w AND productId=:p "
+                "AND (:v IS NULL OR variantId = :v)"),
+                {"t": tenant, "w": warehouseId, "p": pid, "v": vid})).first()
+            avail = float(s[0]) if s and s[0] is not None else 0.0
+            if avail <= 0 or avail < req["qty"]:
+                return err(
+                    f'Insufficient stock for "{req["name"]}": need {req["qty"]}, available {avail}',
+                    400,
+                )
 
     subtotal = sum(float(i.get("qty", 0)) * float(i.get("unitPrice", 0)) - float(i.get("discountAmount", 0) or 0) for i in items)
     discountTotal = float(body.get("discountTotal", 0) or 0)

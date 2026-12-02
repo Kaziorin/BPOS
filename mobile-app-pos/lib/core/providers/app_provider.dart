@@ -12,6 +12,7 @@ class AppProvider extends ChangeNotifier {
   static const _kBusinessKey = 'bpos_selected_business';
   static const _kDarkModeKey = 'bpos_is_dark_mode';
   static const _kLocaleKey = 'bpos_locale';
+  static const _kServerUrlKey = 'bpos_server_url';
 
   bool _isDarkMode = false;
   String _locale = AppLocales.defaultCode;
@@ -56,6 +57,10 @@ class AppProvider extends ChangeNotifier {
     ApiService.instance.onAccessBlocked = _handleAccessBlocked;
     try {
       final prefs = await SharedPreferences.getInstance();
+      final savedUrl = prefs.getString(_kServerUrlKey);
+      if (savedUrl != null && savedUrl.trim().isNotEmpty) {
+        ApiService.instance.setBaseUrl(savedUrl.trim());
+      }
       _isDarkMode = prefs.getBool(_kDarkModeKey) ?? false;
       final savedLocale = prefs.getString(_kLocaleKey);
       _locale = AppLocales.isSupported(savedLocale)
@@ -135,6 +140,19 @@ class AppProvider extends ChangeNotifier {
       _isRefreshingSession = false;
       if (!silent) notifyListeners();
     }
+  }
+
+  Future<void> setServerUrl(String url) async {
+    final clean = url.trim().replaceAll(RegExp(r'/+$'), '');
+    if (clean.isEmpty) return;
+    ApiService.instance.setBaseUrl(clean);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kServerUrlKey, clean);
+    } catch (e) {
+      debugPrint('Error saving server URL: $e');
+    }
+    notifyListeners();
   }
 
   void toggleTheme() {

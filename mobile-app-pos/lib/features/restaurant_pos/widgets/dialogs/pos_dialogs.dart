@@ -8,6 +8,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/theme_extensions.dart';
 import '../../../../core/utils/number_utils.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import 'restaurant_checkout_dialog.dart';
 
 export 'restaurant_checkout_dialog.dart';
@@ -1356,18 +1357,23 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                             (_selectedMethod == 'Cash' && paid > total)
                             ? paid - total
                             : 0.0;
-                        final completedOrder = await provider.placeOrder(
-                          paymentMethod: _selectedMethod,
-                          paidAmount: paid,
-                          changeAmount: change,
-                        );
-                        if (!context.mounted) return;
-                        Navigator.of(context).pop();
-                        showRestaurantReceiptDialog(
-                          context,
-                          completedOrder,
-                          context.isDark,
-                        );
+                        try {
+                          final completedOrder = await provider.placeOrder(
+                            paymentMethod: _selectedMethod,
+                            paidAmount: paid,
+                            changeAmount: change,
+                          );
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop();
+                          showRestaurantReceiptDialog(
+                            context,
+                            completedOrder,
+                            context.isDark,
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                        }
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryOrange,
@@ -2809,6 +2815,15 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                           context,
                           listen: false,
                         );
+                        if (!pos.canAddMenuItem(widget.item, extraQty: _quantity)) {
+                          showStockGuardMessage(
+                            context,
+                            name: widget.item.localizedName(locale),
+                            stock: widget.item.stock,
+                            isBn: locale == 'bn',
+                          );
+                          return;
+                        }
                         for (int q = 0; q < _quantity; q++) {
                           pos.addToCart(
                             widget.item,

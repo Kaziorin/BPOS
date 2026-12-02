@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/widgets/stock_feedback.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WHOLESALE SALE DATA HOLDER
@@ -203,7 +204,23 @@ class _WholesalerCheckoutPaymentModalState
       methodLabel = 'B2B Credit / Ledger';
     }
 
-    Map<String, dynamic>? res;
+    if (w.items.isEmpty) {
+      showCheckoutErrorMessage(context, error: 'Order cart is empty');
+      return;
+    }
+    for (final item in w.items) {
+      if (item.product.stock <= 0 || item.qty > item.product.stock) {
+        showCheckoutErrorMessage(
+          context,
+          error: item.product.stock <= 0
+              ? '${item.product.name} is out of stock'
+              : 'Insufficient stock for ${item.product.name} (available: ${item.product.stock})',
+        );
+        return;
+      }
+    }
+
+    Map<String, dynamic> res;
     try {
       res = await ApiService.instance.confirmSale(
         businessType: 'wholesaler',
@@ -242,11 +259,13 @@ class _WholesalerCheckoutPaymentModalState
       );
     } catch (e) {
       debugPrint('Wholesale confirmSale error: $e');
+      if (!mounted) return;
+      showCheckoutErrorMessage(context, error: e);
+      return;
     }
 
     final finalOrderNo =
-        (res != null &&
-            (res['invoiceNo'] != null || res['order_number'] != null))
+        (res['invoiceNo'] != null || res['order_number'] != null)
         ? (res['invoiceNo'] ?? res['order_number']).toString()
         : w.orderNo;
 

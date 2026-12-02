@@ -29,8 +29,12 @@ class ApiService {
 
   static const String clientAppHeader = 'mobile-pos';
 
-  // For Chrome/Web and Desktop, localhost:4000 is standard.
-  String _baseUrl = 'http://localhost:4000/api';
+  // For Chrome/Web and USB-reversed Android, localhost:4000 is standard.
+  // Override via `--dart-define=API_URL=http://<LAN_IP>:4000/api` or Login Server URL setting.
+  String _baseUrl = const String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://localhost:4000/api',
+  );
   String? _authToken;
   String? _tenantId;
   bool _isSuperAdmin = false;
@@ -69,14 +73,43 @@ class ApiService {
     'retail': '19f2452c-78dc-4309-9a41-6463c93ccaf7',
   };
 
-  /// Normal tenant users ALWAYS resolve strictly to their own [_tenantId].
-  /// Platform Super Admin can switch across vertical demo tenants.
+  /// Always resolves to the logged-in user's active [_tenantId] (including
+  /// Green Valley Supermarket for admin@gmail.com) so mobile POS matches Web.
+  /// Only falls back to [businessTenantIds] when Super Admin has no tenantId.
   String? resolveTenantId(String businessType) {
+    if (_tenantId != null && _tenantId!.isNotEmpty) {
+      return _tenantId;
+    }
     final cleanBiz = businessType.toLowerCase().trim();
     if (_isSuperAdmin && businessTenantIds.containsKey(cleanBiz)) {
       return businessTenantIds[cleanBiz];
     }
     return _tenantId;
+  }
+
+  static bool isSellableProduct(Map<String, dynamic> p) {
+    final status = (p['status'] ?? '').toString().toUpperCase().trim();
+    if (status == 'INACTIVE') return false;
+
+    final pType = (p['productType'] ?? '').toString().toLowerCase().trim();
+    if (pType.contains('raw') ||
+        pType.contains('material') ||
+        pType.contains('ingredient')) {
+      return false;
+    }
+
+    final catName = (p['category'] is Map
+            ? (p['category']['name'] ?? '')
+            : (p['categoryName'] ?? p['category'] ?? ''))
+        .toString()
+        .toLowerCase()
+        .trim();
+    if (catName.contains('raw material') ||
+        catName.contains('raw_material') ||
+        catName.contains('ingredient')) {
+      return false;
+    }
+    return true;
   }
 
   void _checkBlockedResponse(http.Response resp) {
@@ -102,6 +135,35 @@ class ApiService {
   }
 
   // ── AUTHENTICATION ────────────────────────────────────────────────────────
+  Future<http.Response> _postLoginRequest(
+    String targetBaseUrl,
+    String email,
+    String password,
+  ) {
+    final uri = Uri.parse('$targetBaseUrl/auth/login');
+    return http
+        .post(
+          uri,
+          headers: const {
+            'Content-Type': 'application/json',
+            'X-Client-App': clientAppHeader,
+          },
+          body: jsonEncode({
+            'email': email,
+            'password': password,
+            'client': 'mobile',
+          }),
+        )
+        .timeout(
+          const Duration(seconds: 8),
+          onTimeout: () => throw ApiHttpException(
+            statusCode: 408,
+            message:
+                'সার্ভার সাড়া দিচ্ছে না ($targetBaseUrl)। ব্যাকএন্ড সার্ভিস চালু আছে কিনা যাচাই করুন।',
+          ),
+        );
+  }
+
   Future<AuthUser> login({
     required String email,
     required String password,
@@ -109,28 +171,22 @@ class ApiService {
     final cleanEmail = email.trim();
 
     try {
-      final uri = Uri.parse('$_baseUrl/auth/login');
-      final resp = await http
-          .post(
-            uri,
-            headers: const {
-              'Content-Type': 'application/json',
-              'X-Client-App': clientAppHeader,
-            },
-            body: jsonEncode({
-              'email': cleanEmail,
-              'password': password,
-              'client': 'mobile',
-            }),
-          )
-          .timeout(
-            const Duration(seconds: 8),
-            onTimeout: () => throw const ApiHttpException(
-              statusCode: 408,
-              message:
-                  'সার্ভার সাড়া দিচ্ছে না (Connection Timeout)। ব্যাকএন্ড সার্ভিস চালু আছে কিনা যাচাই করুন।',
-            ),
-          );
+      http.Response resp;
+      try {
+        resp = await _postLoginRequest(_baseUrl, cleanEmail, password);
+      } on http.ClientException {
+        final isAndroidNative =
+            !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+        final isLoopback =
+            _baseUrl.contains('localhost') || _baseUrl.contains('127.0.0.1');
+        if (isAndroidNative && isLoopback) {
+          const emuUrl = 'http://10.0.2.2:4000/api';
+          resp = await _postLoginRequest(emuUrl, cleanEmail, password);
+          _baseUrl = emuUrl;
+        } else {
+          rethrow;
+        }
+      }
 
       if (resp.statusCode == 200 || resp.statusCode == 201) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -158,11 +214,11 @@ class ApiService {
         code: errCode,
       );
     } on http.ClientException catch (e) {
-      debugPrint('ClientException during login: $e');
-      throw const ApiHttpException(
+      debugPrint('ClientException during login ($_baseUrl): $e');
+      throw ApiHttpException(
         statusCode: 0,
         message:
-            'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি (http://localhost:4000)। দয়া করে ব্যাকএন্ড চালু রাখুন।',
+            'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি ($_baseUrl)। দয়া করে ব্যাকএন্ড চালু রাখুন অথবা Server URL ঠিক করুন।',
       );
     }
   }
@@ -210,6 +266,214 @@ class ApiService {
   }
 
   // ── SALES ORDERS ──────────────────────────────────────────────────────────
+  Future<({
+    List<SalesOrder> orders,
+    int page,
+    int limit,
+    int total,
+    int totalPages,
+    double totalVolume,
+    int todayOrders,
+    int completedCount,
+    int pendingCount,
+  })> fetchSalesOrdersPage({
+    required String businessType,
+    String search = '',
+    String status = '',
+    String source = '',
+    int page = 1,
+    int limit = 15,
+  }) async {
+    if (!isAuthenticated) {
+      return (
+        orders: const <SalesOrder>[],
+        page: page,
+        limit: limit,
+        total: 0,
+        totalPages: 1,
+        totalVolume: 0.0,
+        todayOrders: 0,
+        completedCount: 0,
+        pendingCount: 0,
+      );
+    }
+    final cleanBiz = businessType.toLowerCase().trim();
+    final queryParams = <String, String>{
+      'page': page.toString(),
+      'limit': limit.toString(),
+    };
+    if (search.trim().isNotEmpty) queryParams['search'] = search.trim();
+    if (status.trim().isNotEmpty && status != 'ALL') {
+      queryParams['status'] = status.trim();
+    }
+    if (source.trim().isNotEmpty && source != 'ALL') {
+      queryParams['source'] = source.trim();
+    }
+
+    final reqHeaders = await _authHeaders(cleanBiz);
+
+    try {
+      final uri = Uri.parse('$_baseUrl/v1/sales/orders')
+          .replace(queryParameters: queryParams);
+      final resp = await http
+          .get(uri, headers: reqHeaders)
+          .timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(resp);
+
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(resp.body);
+        List list = [];
+        Map<String, dynamic>? pag;
+
+        if (data is Map) {
+          if (data['data'] is List) {
+            list = data['data'] as List;
+          } else if (data['orders'] is List) {
+            list = data['orders'] as List;
+          }
+          if (data['pagination'] is Map) {
+            pag = Map<String, dynamic>.from(data['pagination'] as Map);
+          } else if (data['meta'] is Map) {
+            pag = Map<String, dynamic>.from(data['meta'] as Map);
+          }
+        } else if (data is List) {
+          list = data;
+        }
+
+        final orders = list
+            .whereType<Map>()
+            .map(
+              (e) => SalesOrder.fromJson(
+                Map<String, dynamic>.from(e),
+                defaultBiz: cleanBiz,
+              ),
+            )
+            .toList();
+
+        final total = (pag?['total'] as num?)?.toInt() ?? orders.length;
+        final resLimit = (pag?['limit'] as num?)?.toInt() ?? limit;
+        final resPage = (pag?['page'] as num?)?.toInt() ?? page;
+        final totalPages = (pag?['totalPages'] as num?)?.toInt() ??
+            (resLimit > 0 ? ((total + resLimit - 1) ~/ resLimit).clamp(1, 9999) : 1);
+        final totalVol = (pag?['totalVolume'] as num?)?.toDouble() ??
+            orders.fold<double>(0.0, (s, o) => s + o.total);
+        final todayOrders = (pag?['todayOrders'] as num?)?.toInt() ??
+            orders.where((o) => o.isToday).length;
+        final completedCount = (pag?['completedCount'] as num?)?.toInt() ??
+            orders
+                .where((o) =>
+                    o.status == 'COMPLETED' ||
+                    o.status == 'CONFIRMED' ||
+                    o.status == 'PAID' ||
+                    o.status == 'DELIVERED')
+                .length;
+        final pendingCount = (pag?['pendingCount'] as num?)?.toInt() ??
+            orders
+                .where((o) =>
+                    o.status == 'PENDING' ||
+                    o.status == 'PICKING' ||
+                    o.status == 'STOCK_RESERVED' ||
+                    (o.status != 'CANCELLED' && o.dueTotal > 0))
+                .length;
+
+        return (
+          orders: orders,
+          page: resPage,
+          limit: resLimit,
+          total: total,
+          totalPages: totalPages < 1 ? 1 : totalPages,
+          totalVolume: totalVol,
+          todayOrders: todayOrders,
+          completedCount: completedCount,
+          pendingCount: pendingCount,
+        );
+      } else {
+        debugPrint(
+          'Failed to load orders: status ${resp.statusCode}, body: ${resp.body}',
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching sales orders from backend: $e');
+    }
+
+    return (
+      orders: const <SalesOrder>[],
+      page: page,
+      limit: limit,
+      total: 0,
+      totalPages: 1,
+      totalVolume: 0.0,
+      todayOrders: 0,
+      completedCount: 0,
+      pendingCount: 0,
+    );
+  }
+
+  Future<Map<String, dynamic>> voidSaleOrder({
+    required String orderId,
+    required String businessType,
+    String reason = 'Voided from Mobile App',
+  }) async {
+    final headers = await _authHeaders(businessType);
+    final uri = Uri.parse('$_baseUrl/v1/pos/sales/$orderId/void');
+    var resp = await http
+        .post(uri, headers: headers, body: jsonEncode({'reason': reason}))
+        .timeout(const Duration(seconds: 8));
+    _checkBlockedResponse(resp);
+
+    if (resp.statusCode == 404) {
+      final invUri = Uri.parse('$_baseUrl/v1/invoices/$orderId/void');
+      resp = await http
+          .post(invUri, headers: headers, body: jsonEncode({'reason': reason}))
+          .timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(resp);
+    }
+
+    final decoded = jsonDecode(resp.body);
+    if (resp.statusCode >= 200 && resp.statusCode < 300) {
+      return decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{'voided': true};
+    }
+    final err = (decoded is Map)
+        ? (decoded['error'] ?? decoded['detail'] ?? 'Failed to void order')
+        : 'Failed to void order';
+    throw Exception(err.toString());
+  }
+
+  Future<Map<String, dynamic>> collectOrderPayment({
+    required String orderId,
+    required double amount,
+    required String method,
+    required String businessType,
+  }) async {
+    final headers = await _authHeaders(businessType);
+    final uri = Uri.parse('$_baseUrl/v1/invoices/$orderId/payments');
+    final resp = await http
+        .post(
+          uri,
+          headers: headers,
+          body: jsonEncode({
+            'amount': amount,
+            'method': method,
+            'reference': 'Collected via Mobile App',
+          }),
+        )
+        .timeout(const Duration(seconds: 8));
+    _checkBlockedResponse(resp);
+
+    final decoded = jsonDecode(resp.body);
+    if (resp.statusCode >= 200 && resp.statusCode < 300) {
+      return decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{'ok': true};
+    }
+    final err = (decoded is Map)
+        ? (decoded['error'] ?? decoded['detail'] ?? 'Payment failed')
+        : 'Payment failed';
+    throw Exception(err.toString());
+  }
+
   Future<List<SalesOrder>> fetchSalesOrders({
     required String businessType,
     String search = '',
@@ -218,68 +482,68 @@ class ApiService {
     int page = 1,
     int limit = 50,
   }) async {
-    if (!isAuthenticated) return [];
-    final cleanBiz = businessType.toLowerCase().trim();
-    final queryParams = <String, String>{
-      'page': page.toString(),
-      'limit': limit.toString(),
-    };
-    if (search.trim().isNotEmpty) queryParams['search'] = search.trim();
-    if (status.trim().isNotEmpty && status != 'ALL') queryParams['status'] = status.trim();
-    if (source.trim().isNotEmpty && source != 'ALL') queryParams['source'] = source.trim();
-
-    final reqHeaders = await _authHeaders(cleanBiz);
-
-    try {
-      final uri = Uri.parse('$_baseUrl/v1/sales/orders').replace(queryParameters: queryParams);
-      final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 8));
-      _checkBlockedResponse(resp);
-
-      if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body);
-        List list = [];
-        if (data is Map && data['data'] is List) {
-          list = data['data'] as List;
-        } else if (data is Map && data['orders'] is List) {
-          list = data['orders'] as List;
-        } else if (data is List) {
-          list = data;
-        }
-
-        return list
-            .map((e) => SalesOrder.fromJson(e as Map<String, dynamic>, defaultBiz: cleanBiz))
-            .toList();
-      } else {
-        debugPrint('Failed to load orders: status ${resp.statusCode}, body: ${resp.body}');
-      }
-    } catch (e) {
-      debugPrint('Error fetching sales orders from backend: $e');
-    }
-
-    return [];
+    final res = await fetchSalesOrdersPage(
+      businessType: businessType,
+      search: search,
+      status: status,
+      source: source,
+      page: page,
+      limit: limit,
+    );
+    return res.orders;
   }
 
   // ── PRODUCTS (System POS catalog per tenant) ──────────────────────────────
   Future<({bool ok, List<Map<String, dynamic>> items})> fetchProductsResult({
     required String businessType,
-    int limit = 200,
+    int limit = 500,
+    bool activeOnly = true,
   }) async {
     if (!isAuthenticated) {
       return (ok: false, items: const <Map<String, dynamic>>[]);
     }
     final reqHeaders = await _authHeaders(businessType);
+    final perPage = limit.clamp(1, 500);
+    final List<Map<String, dynamic>> allItems = [];
+    final Set<String> seenIds = {};
 
     try {
-      final uri = Uri.parse('$_baseUrl/v1/products?limit=$limit');
-      final resp = await http.get(uri, headers: reqHeaders).timeout(const Duration(seconds: 8));
-      _checkBlockedResponse(resp);
+      int page = 1;
+      bool anySuccess = false;
+      while (page <= 10) {
+        final uri = Uri.parse(
+          '$_baseUrl/v1/products?page=$page&limit=$perPage${activeOnly ? '&status=ACTIVE' : ''}',
+        );
+        final resp = await http
+            .get(uri, headers: reqHeaders)
+            .timeout(const Duration(seconds: 10));
+        _checkBlockedResponse(resp);
 
-      if (resp.statusCode == 200) {
+        if (resp.statusCode != 200) {
+          debugPrint(
+            'Failed to load products (page $page): status ${resp.statusCode}, body: ${resp.body}',
+          );
+          if (!anySuccess) {
+            return (ok: false, items: const <Map<String, dynamic>>[]);
+          }
+          break;
+        }
+
+        anySuccess = true;
         final data = jsonDecode(resp.body);
-        return (ok: true, items: _extractList(data));
-      } else {
-        debugPrint('Failed to load products: status ${resp.statusCode}, body: ${resp.body}');
+        final pageItems = _extractList(data);
+        for (final p in pageItems) {
+          if (activeOnly && !isSellableProduct(p)) continue;
+          final pid = (p['id'] ?? '').toString();
+          if (pid.isEmpty || seenIds.add(pid)) {
+            allItems.add(p);
+          }
+        }
+
+        if (pageItems.length < perPage) break;
+        page++;
       }
+      return (ok: true, items: allItems);
     } catch (e) {
       debugPrint('Error fetching products from backend: $e');
     }
@@ -587,20 +851,36 @@ class ApiService {
   Future<List<Map<String, dynamic>>> fetchCategories({
     required String businessType,
   }) async {
+    if (!isAuthenticated) return [];
     try {
       final headers = await _authHeaders(businessType);
-      final cleanBiz = businessType.toUpperCase().trim();
-      final uri = Uri.parse('$_baseUrl/v1/categories?businessType=$cleanBiz');
-      final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 8));
-      if (resp.statusCode == 200) {
-        final list = _extractList(jsonDecode(resp.body));
-        if (list.isNotEmpty) return list;
+      final cleanRaw = businessType.toUpperCase().trim();
+      final mappedBiz = cleanRaw == 'WHOLESALER' ? 'WHOLESALE' : cleanRaw;
+
+      List<Map<String, dynamic>> filterActive(List<Map<String, dynamic>> list) {
+        return list
+            .where((c) => (c['status'] ?? '').toString().toUpperCase().trim() != 'INACTIVE')
+            .toList();
       }
+
+      if (mappedBiz.isNotEmpty) {
+        final uri = Uri.parse(
+          '$_baseUrl/v1/products/categories?businessType=$mappedBiz&status=ACTIVE',
+        );
+        final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+        _checkBlockedResponse(resp);
+        if (resp.statusCode == 200) {
+          final active = filterActive(_extractList(jsonDecode(resp.body)));
+          if (active.isNotEmpty) return active;
+        }
+      }
+
       // Fallback without businessType filter in case categories don't have businessTypes tagged
-      final allUri = Uri.parse('$_baseUrl/v1/categories');
+      final allUri = Uri.parse('$_baseUrl/v1/products/categories?status=ACTIVE');
       final allResp = await http.get(allUri, headers: headers).timeout(const Duration(seconds: 8));
+      _checkBlockedResponse(allResp);
       if (allResp.statusCode == 200) {
-        return _extractList(jsonDecode(allResp.body));
+        return filterActive(_extractList(jsonDecode(allResp.body)));
       }
     } catch (e) {
       debugPrint('Error fetching categories: $e');

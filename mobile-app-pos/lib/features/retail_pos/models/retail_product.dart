@@ -12,6 +12,7 @@ class RetailProduct {
   final String barcode;
   final String imageUrl;
   final bool isActive;
+  final bool trackInventory;
 
   const RetailProduct({
     required this.id,
@@ -27,5 +28,6 @@ class RetailProduct {
     required this.barcode,
     required this.imageUrl,
     this.isActive = true,
+    this.trackInventory = true,
   });
 }

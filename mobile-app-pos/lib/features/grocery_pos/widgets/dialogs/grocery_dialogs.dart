@@ -6,6 +6,7 @@ import '../../../../core/providers/app_provider.dart';
 import '../../../../core/utils/number_utils.dart';
 import '../../../../core/widgets/live_sales_history_dialog.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/grocery_product.dart';
 import '../../models/grocery_sale.dart';
 import '../../providers/grocery_provider.dart';
@@ -451,25 +452,31 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
               child: ElevatedButton(
                 onPressed: (_method == 'Cash' && _cashTendered < total)
                     ? null
-                    : () {
+                    : () async {
                         provider.setPayment(_method);
-                        final sale = provider.placeSale(
-                          paymentMethod: _method == 'Split'
-                              ? 'Split ($_splitPeople)'
-                              : _method,
-                          cashTendered: _method == 'Cash'
-                              ? _cashTendered
-                              : total,
-                        );
-                        Navigator.pop(context);
-                        showDialog(
-                          context: context,
-                          barrierColor: Colors.black.withValues(alpha: 0.55),
-                          builder: (_) => ChangeNotifierProvider.value(
-                            value: provider,
-                            child: GroceryBillPrintDialog(sale: sale),
-                          ),
-                        );
+                        try {
+                          final sale = await provider.placeSale(
+                            paymentMethod: _method == 'Split'
+                                ? 'Split ($_splitPeople)'
+                                : _method,
+                            cashTendered: _method == 'Cash'
+                                ? _cashTendered
+                                : total,
+                          );
+                          if (!context.mounted) return;
+                          Navigator.pop(context);
+                          showDialog(
+                            context: context,
+                            barrierColor: Colors.black.withValues(alpha: 0.55),
+                            builder: (_) => ChangeNotifierProvider.value(
+                              value: provider,
+                              child: GroceryBillPrintDialog(sale: sale),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                        }
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: GroceryColors.primary,
@@ -2185,13 +2192,31 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
                 ),
               const SizedBox(height: 10),
               ElevatedButton.icon(
-                onPressed: () {
-                  provider.addToCart(_found!);
-                  Navigator.pop(context);
-                  gSnack(context, isBn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
-                },
-                icon: const Icon(Icons.add_shopping_cart),
-                label: Text(AppStrings.get('add_to_cart', locale)),
+                onPressed: (_found!.trackInventory && _found!.stock <= 0)
+                    ? null
+                    : () {
+                        if (!provider.addToCart(_found!)) {
+                          showStockGuardMessage(
+                            context,
+                            name: _found!.localizedName(locale),
+                            stock: _found!.stock,
+                            isBn: isBn,
+                          );
+                          return;
+                        }
+                        Navigator.pop(context);
+                        gSnack(context, isBn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
+                      },
+                icon: Icon(
+                  (_found!.trackInventory && _found!.stock <= 0)
+                      ? Icons.block_rounded
+                      : Icons.add_shopping_cart,
+                ),
+                label: Text(
+                  (_found!.trackInventory && _found!.stock <= 0)
+                      ? (isBn ? 'স্টকে নেই' : 'Out of Stock')
+                      : AppStrings.get('add_to_cart', locale),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: GroceryColors.primary,
                   foregroundColor: Colors.white,
@@ -2277,7 +2302,15 @@ class GroceryProductListDialog extends StatelessWidget {
                       ),
                     ),
                     onTap: () {
-                      provider.addToCart(p);
+                      if ((p.trackInventory && p.stock <= 0) || !provider.addToCart(p)) {
+                        showStockGuardMessage(
+                          context,
+                          name: p.localizedName(locale),
+                          stock: p.stock,
+                          isBn: locale == 'bn',
+                        );
+                        return;
+                      }
                       Navigator.pop(context);
                       gSnack(
                         context,

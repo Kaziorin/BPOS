@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/models/sales_order_model.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/services/thermal_printer_service.dart';
 import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/fullscreen_button.dart';
@@ -31,43 +35,83 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
   String _selectedStatus = 'ALL';
   String _searchQuery = '';
   final TextEditingController _searchCtrl = TextEditingController();
+  final ScrollController _scrollCtrl = ScrollController();
+  Timer? _searchDebounce;
   bool _isLoading = false;
   List<SalesOrder> _orders = [];
+
+  int _currentPage = 1;
+  int _pageSize = 15;
+  int _totalOrders = 0;
+  int _totalPages = 1;
+  double _totalVolume = 0.0;
+  int _todayOrders = 0;
+  int _completedCount = 0;
+  int _pendingCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _loadOrders();
+    _loadOrders(resetPage: true);
   }
 
   @override
   void didUpdateWidget(covariant BusinessSalesOrdersScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.businessType != widget.businessType) {
-      _loadOrders();
+      _loadOrders(resetPage: true);
     }
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchCtrl.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _loadOrders() async {
-    setState(() => _isLoading = true);
+  void _onSearchChanged(String val) {
+    setState(() => _searchQuery = val);
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) _loadOrders(resetPage: true);
+    });
+  }
+
+  Future<void> _loadOrders({int? page, bool resetPage = false}) async {
+    final targetPage = resetPage ? 1 : (page ?? _currentPage);
+    setState(() {
+      _currentPage = targetPage;
+      _isLoading = true;
+    });
     try {
-      final orders = await ApiService.instance.fetchSalesOrders(
+      final result = await ApiService.instance.fetchSalesOrdersPage(
         businessType: widget.businessType,
         search: _searchQuery,
         status: _selectedStatus,
-        limit: 100,
+        page: targetPage,
+        limit: _pageSize,
       );
       if (mounted) {
         setState(() {
-          _orders = orders;
+          _orders = result.orders;
+          _currentPage = result.page;
+          _totalOrders = result.total;
+          _totalPages = result.totalPages;
+          _totalVolume = result.totalVolume;
+          _todayOrders = result.todayOrders;
+          _completedCount = result.completedCount;
+          _pendingCount = result.pendingCount;
           _isLoading = false;
         });
+        if (page != null && _scrollCtrl.hasClients) {
+          _scrollCtrl.animateTo(
+            0,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOut,
+          );
+        }
       }
     } catch (_) {
       if (mounted) setState(() => _isLoading = false);
@@ -75,7 +119,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
   }
 
   // ── CSV EXPORT ──
-  void _exportOrdersCsv(BuildContext context, String locale) {
+  Future<void> _exportOrdersCsv(BuildContext context, String locale) async {
     if (_orders.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -127,7 +171,16 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
     final fileName =
         'sales_orders_${DateTime.now().toIso8601String().substring(0, 10)}.csv';
 
-    exportCsvFile(csvContent, fileName);
+    final exportedTarget = await exportCsvFile(csvContent, fileName);
+    if (!context.mounted) return;
+
+    final exportMsg = exportedTarget == 'clipboard'
+        ? (locale == 'bn'
+            ? 'CSV ক্লিপবোর্ডে কপি করা হয়েছে'
+            : 'CSV copied to clipboard')
+        : (locale == 'bn'
+            ? 'CSV এক্সপোর্ট সম্পন্ন ($exportedTarget)'
+            : 'Sales orders exported ($exportedTarget)');
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -139,13 +192,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               size: 20,
             ),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                locale == 'bn'
-                    ? 'CSV ডাউনলোড সম্পন্ন হয়েছে ($fileName)'
-                    : 'Sales orders exported successfully ($fileName)',
-              ),
-            ),
+            Expanded(child: Text(exportMsg)),
           ],
         ),
         backgroundColor: const Color(0xFF10B981),
@@ -214,7 +261,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
     }
   }
 
-  void _openPosScreen(BuildContext context) {
+  Future<void> _openPosScreen(BuildContext context) async {
     Widget target;
     switch (widget.businessType.toLowerCase()) {
       case 'restaurant':
@@ -235,7 +282,10 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
         break;
     }
 
-    Navigator.push(context, MaterialPageRoute(builder: (_) => target));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => target));
+    if (mounted) {
+      _loadOrders(resetPage: true);
+    }
   }
 
   @override
@@ -259,27 +309,35 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
         ? const Color(0xFF94A3B8)
         : const Color(0xFF64748B);
 
-    // KPI Metrics calculation
-    final totalOrdersCount = _orders.length;
-    final todayOrdersCount = _orders.where((o) => o.isToday).length;
-    final totalVolume = _orders.fold<double>(0, (sum, o) => sum + o.total);
-    final completedCount = _orders
-        .where(
-          (o) =>
-              o.status == 'COMPLETED' ||
-              o.status == 'CONFIRMED' ||
-              o.status == 'PAID' ||
-              o.status == 'DELIVERED',
-        )
-        .length;
-    final pendingCount = _orders
-        .where(
-          (o) =>
-              o.status == 'PENDING' ||
-              o.status == 'PICKING' ||
-              o.status == 'STOCK_RESERVED',
-        )
-        .length;
+    // KPI Metrics calculation (overall totals from backend pagination)
+    final totalOrdersCount = _totalOrders > 0 ? _totalOrders : _orders.length;
+    final todayOrdersCount = _totalOrders > 0
+        ? _todayOrders
+        : _orders.where((o) => o.isToday).length;
+    final totalVolume = _totalVolume > 0
+        ? _totalVolume
+        : _orders.fold<double>(0, (sum, o) => sum + o.total);
+    final completedCount = _totalOrders > 0
+        ? _completedCount
+        : _orders
+            .where(
+              (o) =>
+                  o.status == 'COMPLETED' ||
+                  o.status == 'CONFIRMED' ||
+                  o.status == 'PAID' ||
+                  o.status == 'DELIVERED',
+            )
+            .length;
+    final pendingCount = _totalOrders > 0
+        ? _pendingCount
+        : _orders
+            .where(
+              (o) =>
+                  o.status == 'PENDING' ||
+                  o.status == 'PICKING' ||
+                  o.status == 'STOCK_RESERVED',
+            )
+            .length;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -316,6 +374,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                     backgroundColor: cardBg,
                     onRefresh: () async => _loadOrders(),
                     child: SingleChildScrollView(
+                      controller: _scrollCtrl,
                       physics: const AlwaysScrollableScrollPhysics(
                         parent: BouncingScrollPhysics(),
                       ),
@@ -365,15 +424,12 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               _FilterSearchBar(
                                 searchCtrl: _searchCtrl,
                                 selectedStatus: _selectedStatus,
-                                onSearch: (val) {
-                                  setState(() => _searchQuery = val);
-                                  _loadOrders();
-                                },
+                                onSearch: _onSearchChanged,
                                 onStatusChanged: (val) {
                                   setState(() => _selectedStatus = val);
-                                  _loadOrders();
+                                  _loadOrders(resetPage: true);
                                 },
-                                onRefresh: _loadOrders,
+                                onRefresh: () => _loadOrders(),
                                 locale: locale,
                                 isDark: isDark,
                                 isMobile: isMobile,
@@ -470,6 +526,30 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                         bizTheme,
                                       ),
                                 ),
+                              if (!_isLoading &&
+                                  (_orders.isNotEmpty || _totalOrders > 0)) ...[
+                                const SizedBox(height: 14),
+                                _OrdersPaginationBar(
+                                  currentPage: _currentPage,
+                                  totalPages: _totalPages,
+                                  pageSize: _pageSize,
+                                  totalItems: _totalOrders,
+                                  visibleCount: _orders.length,
+                                  locale: locale,
+                                  isDark: isDark,
+                                  isMobile: isMobile,
+                                  cardBg: cardBg,
+                                  borderColor: borderColor,
+                                  textPrimary: textPrimary,
+                                  textSecondary: textSecondary,
+                                  accentColor: bizTheme.primary,
+                                  onPageChanged: (p) => _loadOrders(page: p),
+                                  onPageSizeChanged: (size) {
+                                    setState(() => _pageSize = size);
+                                    _loadOrders(resetPage: true);
+                                  },
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -603,7 +683,9 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  locale == 'bn' ? bizTheme.titleBn : bizTheme.titleEn,
+                  (user?.tenantName ?? '').toString().trim().isNotEmpty
+                      ? user!.tenantName.toString().trim()
+                      : (locale == 'bn' ? bizTheme.titleBn : bizTheme.titleEn),
                   style: TextStyle(
                     fontSize: isMobile ? 14.5 : 17,
                     fontWeight: FontWeight.w900,
@@ -874,6 +956,10 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       final o = recentAlerts[i];
                       final timeStr = DateFormat('hh:mm a').format(o.orderDate);
                       return ListTile(
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _showOrderDetailsModal(context, o, bizTheme);
+                        },
                         contentPadding: const EdgeInsets.symmetric(vertical: 4),
                         leading: Container(
                           width: 38,
@@ -968,7 +1054,10 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    NumberUtils.formatNumber(_orders.length, locale),
+                    NumberUtils.formatNumber(
+                      _totalOrders > 0 ? _totalOrders : _orders.length,
+                      locale,
+                    ),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1770,36 +1859,167 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                 ),
               ),
 
-              // Bottom Actions: Print Receipt
+              // Bottom Actions: Collect Due / Void / Print Receipt
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    _showReceiptPrintModal(context, order, biz);
-                  },
-                  icon: const Icon(
-                    Icons.print_rounded,
-                    color: Colors.white,
-                    size: 17,
-                  ),
-                  label: Text(
-                    locale == 'bn'
-                        ? 'রসিদ প্রিভিউ ও প্রিন্ট'
-                        : 'Print Sales Receipt',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: biz.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (order.dueTotal > 0 &&
+                        order.status != 'CANCELLED' &&
+                        order.status != 'VOID') ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                _showCollectPaymentDialog(context, order, biz);
+                              },
+                              icon: const Icon(
+                                Icons.payments_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              label: Text(
+                                locale == 'bn'
+                                    ? 'বকেয়া আদায়'
+                                    : 'Collect Payment',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF10B981),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _confirmVoidOrder(context, order);
+                            },
+                            icon: const Icon(Icons.block_rounded, size: 16),
+                            label: Text(locale == 'bn' ? 'বাতিল' : 'Void'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFE11D48),
+                              side: const BorderSide(color: Color(0xFFFECDD3)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ] else if (order.status != 'CANCELLED' &&
+                        order.status != 'VOID') ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                _showReceiptPrintModal(context, order, biz);
+                              },
+                              icon: const Icon(
+                                Icons.print_rounded,
+                                color: Colors.white,
+                                size: 17,
+                              ),
+                              label: Text(
+                                locale == 'bn'
+                                    ? 'রসিদ প্রিভিউ ও প্রিন্ট'
+                                    : 'Print Sales Receipt',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: biz.primary,
+                                padding: const EdgeInsets.symmetric(vertical: 13),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              _confirmVoidOrder(context, order);
+                            },
+                            icon: const Icon(Icons.block_rounded, size: 16),
+                            label: Text(locale == 'bn' ? 'বাতিল' : 'Void'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFE11D48),
+                              side: const BorderSide(color: Color(0xFFFECDD3)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 13,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if ((order.dueTotal > 0 &&
+                            order.status != 'CANCELLED' &&
+                            order.status != 'VOID') ||
+                        order.status == 'CANCELLED' ||
+                        order.status == 'VOID') ...[
+                      if (order.dueTotal > 0 &&
+                          order.status != 'CANCELLED' &&
+                          order.status != 'VOID')
+                        const SizedBox(height: 0),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _showReceiptPrintModal(context, order, biz);
+                        },
+                        icon: const Icon(
+                          Icons.print_rounded,
+                          color: Colors.white,
+                          size: 17,
+                        ),
+                        label: Text(
+                          locale == 'bn'
+                              ? 'রসিদ প্রিভিউ ও প্রিন্ট'
+                              : 'Print Sales Receipt',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: biz.primary,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -1809,13 +2029,195 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
     );
   }
 
+  Future<void> _showCollectPaymentDialog(
+    BuildContext context,
+    SalesOrder order,
+    _BusinessTheme biz,
+  ) async {
+    final locale = context.read<AppProvider>().locale;
+    final amountCtrl = TextEditingController(
+      text: order.dueTotal.toStringAsFixed(2),
+    );
+    String method = 'CASH';
+    bool submitting = false;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text(
+            locale == 'bn'
+                ? 'বকেয়া পেমেন্ট গ্রহণ (${order.orderNo})'
+                : 'Collect Due Payment (${order.orderNo})',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: amountCtrl,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: locale == 'bn' ? 'পরিমাণ (৳)' : 'Amount (৳)',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: method,
+                decoration: InputDecoration(
+                  labelText: locale == 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method',
+                  border: const OutlineInputBorder(),
+                ),
+                items: const ['CASH', 'CARD', 'BKASH', 'NAGAD', 'BANK_TRANSFER']
+                    .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setDlgState(() => method = v);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: submitting ? null : () => Navigator.pop(ctx),
+              child: Text(locale == 'bn' ? 'বাতিল' : 'Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: submitting
+                  ? null
+                  : () async {
+                      final amt = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                      if (amt <= 0) return;
+                      setDlgState(() => submitting = true);
+                      try {
+                        await ApiService.instance.collectOrderPayment(
+                          orderId: order.id,
+                          amount: amt,
+                          method: method,
+                          businessType: widget.businessType,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (mounted) {
+                          _loadOrders();
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                locale == 'bn'
+                                    ? 'পেমেন্ট সফলভাবে গ্রহণ হয়েছে'
+                                    : 'Payment collected successfully',
+                              ),
+                              backgroundColor: const Color(0xFF10B981),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        setDlgState(() => submitting = false);
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(e.toString().replaceAll('Exception: ', '')),
+                              backgroundColor: const Color(0xFFEF4444),
+                            ),
+                          );
+                        }
+                      }
+                    },
+              style: ElevatedButton.styleFrom(backgroundColor: biz.primary),
+              child: submitting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      locale == 'bn' ? 'জমা দিন' : 'Record Payment',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+    amountCtrl.dispose();
+  }
+
+  Future<void> _confirmVoidOrder(
+    BuildContext context,
+    SalesOrder order,
+  ) async {
+    final locale = context.read<AppProvider>().locale;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          locale == 'bn'
+              ? 'ইনভয়েস বাতিল করবেন?'
+              : 'Void / Cancel Invoice?',
+        ),
+        content: Text(
+          locale == 'bn'
+              ? '${order.orderNo} বাতিল করলে স্টক পুনরায় সমন্বয় হবে।'
+              : 'Voiding ${order.orderNo} will cancel the invoice and restore stock in the system.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(locale == 'bn' ? 'না' : 'Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(locale == 'bn' ? 'হ্যাঁ, বাতিল করুন' : 'Void Invoice'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await ApiService.instance.voidSaleOrder(
+        orderId: order.id,
+        businessType: widget.businessType,
+      );
+      if (!mounted) return;
+      _loadOrders();
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(
+          content: Text(
+            locale == 'bn'
+                ? '${order.orderNo} সফলভাবে বাতিল হয়েছে'
+                : '${order.orderNo} voided successfully',
+          ),
+          backgroundColor: const Color(0xFF10B981),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll('Exception: ', '')),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+    }
+  }
+
   // ── RECEIPT VIEW & PRINT MODAL (Pixel-Perfect Matching POS Thermal Receipt) ──
   void _showReceiptPrintModal(
     BuildContext context,
     SalesOrder order,
     _BusinessTheme biz,
   ) {
-    final isDark = context.read<AppProvider>().isDarkMode;
+    final app = context.read<AppProvider>();
+    final isDark = app.isDarkMode;
+    final storeName = (app.currentUser?.tenantName ?? '').trim().isNotEmpty
+        ? app.currentUser!.tenantName.trim()
+        : (app.locale == 'bn' ? biz.titleBn : biz.titleEn);
 
     showDialog(
       context: context,
@@ -1825,6 +2227,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
         biz: biz,
         isDark: isDark,
         businessType: widget.businessType,
+        storeName: storeName,
       ),
     );
   }
@@ -1838,12 +2241,14 @@ class _SalesOrderReceiptModal extends StatelessWidget {
   final _BusinessTheme biz;
   final bool isDark;
   final String businessType;
+  final String storeName;
 
   const _SalesOrderReceiptModal({
     required this.order,
     required this.biz,
     required this.isDark,
     required this.businessType,
+    required this.storeName,
   });
 
   String _formatDate(DateTime dt) {
@@ -2038,11 +2443,12 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      'SALEPAY POS',
+                      storeName.toUpperCase(),
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 1.8,
+                        letterSpacing: 1.4,
                         color: textDark,
                         fontFamily: 'monospace',
                       ),
@@ -2051,7 +2457,10 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                   const SizedBox(height: 4),
                   Center(
                     child: Text(
-                      'Dhaka Flagship Outlet • Counter #POS-01',
+                      order.branchName.isNotEmpty
+                          ? '${order.branchName} · Cashier: ${order.cashierName}'
+                          : 'Cashier: ${order.cashierName}',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 9.5,
                         color: textMuted,
@@ -2062,7 +2471,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                   const SizedBox(height: 2),
                   Center(
                     child: Text(
-                      'BIN / VAT Reg No: 002938194-0101 • Mushak-6.3',
+                      'Mushak-6.3 · ${businessType.toUpperCase()}',
                       style: TextStyle(
                         fontSize: 9,
                         color: textMuted,
@@ -2618,17 +3027,111 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                   // Print Thermal (80mm)
                   Expanded(
                     child: InkWell(
-                      onTap: () {
-                        printWebDocument();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Printing Thermal Receipt (80mm) for ${order.orderNo}...',
-                            ),
-                            duration: const Duration(seconds: 2),
-                            backgroundColor: biz.primary,
-                          ),
+                      onTap: () async {
+                        final receiptData = MobileReceiptData(
+                          storeName: storeName,
+                          storeAddress: order.branchName.isNotEmpty ? order.branchName : null,
+                          invoiceNo: order.orderNo,
+                          dateStr: _formatDate(order.orderDate),
+                          items: order.items
+                              .map((it) => ReceiptLineItem(
+                                    name: it.name,
+                                    qty: it.qty,
+                                    unitPrice: it.unitPrice,
+                                    lineTotal: it.lineTotal,
+                                  ))
+                              .toList(),
+                          subtotal: order.subtotal,
+                          vatAmount: order.taxTotal,
+                          discountTotal: order.discountTotal,
+                          netPayable: order.total,
+                          paidAmount: order.paidTotal,
+                          changeAmount: order.changeReturn,
+                          paymentMethod: order.paymentMethod,
+                          currencyCode: 'BDT',
                         );
+                        final printed = await printWebDocument(receiptData: receiptData);
+                        if (!context.mounted) return;
+                        if (printed) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Printed Thermal Receipt (80mm) for ${order.orderNo}',
+                              ),
+                              duration: const Duration(seconds: 2),
+                              backgroundColor: biz.primary,
+                            ),
+                          );
+                        } else {
+                          final ipCtrl = TextEditingController();
+                          final prefs = await SharedPreferences.getInstance();
+                          ipCtrl.text = prefs.getString('bpos_printer_ip') ?? '';
+                          if (!context.mounted) {
+                            ipCtrl.dispose();
+                            return;
+                          }
+                          await showDialog(
+                            context: context,
+                            builder: (pCtx) => AlertDialog(
+                              title: const Text('Thermal Printer / Receipt'),
+                              content: TextField(
+                                controller: ipCtrl,
+                                decoration: const InputDecoration(
+                                  labelText: 'Wi-Fi / LAN Printer IP (Port 9100)',
+                                  hintText: '192.168.1.200',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () async {
+                                    final lines = [
+                                      storeName,
+                                      'Invoice: ${order.orderNo}',
+                                      'Date: ${_formatDate(order.orderDate)}',
+                                      'Customer: ${order.customerName}',
+                                      '--------------------------------',
+                                      ...order.items.map((i) => '${i.name} x${i.qty} = ${i.lineTotal.toStringAsFixed(2)}'),
+                                      '--------------------------------',
+                                      'Total: ${order.total.toStringAsFixed(2)}',
+                                      'Paid: ${order.paidTotal.toStringAsFixed(2)} (${order.paymentMethod})',
+                                    ].join('\n');
+                                    await Clipboard.setData(ClipboardData(text: lines));
+                                    if (pCtx.mounted) Navigator.pop(pCtx);
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Receipt copied to clipboard')),
+                                      );
+                                    }
+                                  },
+                                  child: const Text('Copy Receipt'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () async {
+                                    final host = ipCtrl.text.trim();
+                                    if (host.isEmpty) return;
+                                    await prefs.setString('bpos_printer_ip', host);
+                                    final bytes = ThermalPrinterService.buildEscPosReceipt(receiptData);
+                                    final okPrint = await ThermalPrinterService.printViaWifi(host: host, bytes: bytes);
+                                    if (pCtx.mounted) Navigator.pop(pCtx);
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(okPrint
+                                              ? 'Sent receipt to printer ($host)'
+                                              : 'Could not reach printer at $host:9100'),
+                                          backgroundColor: okPrint ? biz.primary : const Color(0xFFEF4444),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  child: const Text('Save & Print'),
+                                ),
+                              ],
+                            ),
+                          );
+                          ipCtrl.dispose();
+                        }
                       },
                       borderRadius: BorderRadius.circular(4),
                       child: Container(
@@ -3966,6 +4469,275 @@ class _EmptyOrdersView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _OrdersPaginationBar extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final int pageSize;
+  final int totalItems;
+  final int visibleCount;
+  final String locale;
+  final bool isDark;
+  final bool isMobile;
+  final Color cardBg;
+  final Color borderColor;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color accentColor;
+  final ValueChanged<int> onPageChanged;
+  final ValueChanged<int> onPageSizeChanged;
+
+  const _OrdersPaginationBar({
+    required this.currentPage,
+    required this.totalPages,
+    required this.pageSize,
+    required this.totalItems,
+    required this.visibleCount,
+    required this.locale,
+    required this.isDark,
+    required this.isMobile,
+    required this.cardBg,
+    required this.borderColor,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.accentColor,
+    required this.onPageChanged,
+    required this.onPageSizeChanged,
+  });
+
+  List<int?> _visiblePageTokens() {
+    if (totalPages <= 5) {
+      return List<int?>.generate(totalPages, (i) => i + 1);
+    }
+    final tokens = <int?>[1];
+    final start = (currentPage - 1).clamp(2, totalPages - 1);
+    final end = (currentPage + 1).clamp(2, totalPages - 1);
+    if (start > 2) tokens.add(null); // ellipsis
+    for (int p = start; p <= end; p++) {
+      tokens.add(p);
+    }
+    if (end < totalPages - 1) tokens.add(null);
+    tokens.add(totalPages);
+    return tokens;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveTotal = totalItems > 0 ? totalItems : visibleCount;
+    final startIdx = visibleCount == 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
+    final endIdx = visibleCount == 0
+        ? 0
+        : (startIdx + visibleCount - 1).clamp(startIdx, effectiveTotal);
+
+    final rangeText = locale == 'bn'
+        ? 'দেখানো হচ্ছে ${NumberUtils.toLocalized(startIdx, locale)}–${NumberUtils.toLocalized(endIdx, locale)} / মোট ${NumberUtils.toLocalized(effectiveTotal, locale)}টি'
+        : 'Showing $startIdx–$endIdx of $effectiveTotal';
+
+    final pageTokens = _visiblePageTokens();
+
+    final summaryRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            rangeText,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: textSecondary,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Container(
+          height: 30,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1F1E26) : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: borderColor),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int>(
+              value: const [10, 15, 25, 50].contains(pageSize) ? pageSize : 15,
+              isDense: true,
+              dropdownColor: cardBg,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: textPrimary,
+              ),
+              items: const [10, 15, 25, 50]
+                  .map(
+                    (s) => DropdownMenuItem<int>(
+                      value: s,
+                      child: Text(
+                        locale == 'bn'
+                            ? '${NumberUtils.toLocalized(s, locale)}/পৃষ্ঠা'
+                            : '$s/page',
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v != null && v != pageSize) {
+                  onPageSizeChanged(v);
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final controlsRow = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _PageNavButton(
+          icon: Icons.chevron_left_rounded,
+          enabled: currentPage > 1,
+          isDark: isDark,
+          borderColor: borderColor,
+          textPrimary: textPrimary,
+          textSecondary: textSecondary,
+          onTap: () => onPageChanged(currentPage - 1),
+        ),
+        ...pageTokens.map((token) {
+          if (token == null) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                '...',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: textSecondary,
+                ),
+              ),
+            );
+          }
+          final isSelected = token == currentPage;
+          return InkWell(
+            onTap: isSelected ? null : () => onPageChanged(token),
+            borderRadius: BorderRadius.circular(8),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? accentColor
+                    : (isDark
+                        ? const Color(0xFF1F1E26)
+                        : const Color(0xFFF8FAFC)),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected ? accentColor : borderColor,
+                ),
+              ),
+              child: Text(
+                NumberUtils.toLocalized(token, locale),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: isSelected ? Colors.white : textPrimary,
+                ),
+              ),
+            ),
+          );
+        }),
+        _PageNavButton(
+          icon: Icons.chevron_right_rounded,
+          enabled: currentPage < totalPages,
+          isDark: isDark,
+          borderColor: borderColor,
+          textPrimary: textPrimary,
+          textSecondary: textSecondary,
+          onTap: () => onPageChanged(currentPage + 1),
+        ),
+      ],
+    );
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 16,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+      ),
+      child: isMobile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                summaryRow,
+                const SizedBox(height: 10),
+                controlsRow,
+              ],
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(child: summaryRow),
+                const SizedBox(width: 12),
+                controlsRow,
+              ],
+            ),
+    );
+  }
+}
+
+class _PageNavButton extends StatelessWidget {
+  final IconData icon;
+  final bool enabled;
+  final bool isDark;
+  final Color borderColor;
+  final Color textPrimary;
+  final Color textSecondary;
+  final VoidCallback onTap;
+
+  const _PageNavButton({
+    required this.icon,
+    required this.enabled,
+    required this.isDark,
+    required this.borderColor,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1F1E26) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: borderColor),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: enabled
+              ? textPrimary
+              : textSecondary.withValues(alpha: 0.4),
+        ),
       ),
     );
   }

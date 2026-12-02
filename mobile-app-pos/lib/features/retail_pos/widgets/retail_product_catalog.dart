@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../models/retail_cart_item.dart';
 import '../models/retail_product.dart';
 import '../providers/retail_provider.dart';
@@ -77,6 +78,8 @@ class RetailProductCatalog extends StatelessWidget {
           (item) => item.product.id == p.id,
           orElse: () => RetailCartItem(product: p, qty: 0),
         );
+        final isOutOfStock = p.trackInventory && p.stock <= 0;
+        final isLowStock = p.trackInventory && p.stock > 0 && p.stock <= 5;
 
         return Container(
           padding: const EdgeInsets.all(8),
@@ -129,8 +132,15 @@ class RetailProductCatalog extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      'SKU: ${p.sku} • Stock: ${p.stock}',
-                      style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8), fontFamily: 'monospace'),
+                      'SKU: ${p.sku} • ${isOutOfStock ? 'Out of Stock' : 'Stock: ${p.stock}'}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: isOutOfStock
+                            ? const Color(0xFFEF4444)
+                            : (isLowStock ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8)),
+                        fontWeight: isOutOfStock ? FontWeight.w700 : FontWeight.normal,
+                        fontFamily: 'monospace',
+                      ),
                     ),
                   ],
                 ),
@@ -145,17 +155,27 @@ class RetailProductCatalog extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               InkWell(
-                onTap: () => retailProvider.addToCart(p),
+                onTap: () {
+                  final isBn = context.read<AppProvider>().locale == 'bn';
+                  if (isOutOfStock || !retailProvider.addToCart(p)) {
+                    showStockGuardMessage(
+                      context,
+                      name: isBn ? p.nameBn : p.name,
+                      stock: p.stock,
+                      isBn: isBn,
+                    );
+                  }
+                },
                 borderRadius: BorderRadius.circular(4),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8B5CF6),
+                    color: isOutOfStock ? Colors.grey.shade500 : const Color(0xFF8B5CF6),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    '+ Add',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: Text(
+                    isOutOfStock ? 'Out' : '+ Add',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ),
               ),
@@ -201,9 +221,28 @@ class RetailProductCatalog extends StatelessWidget {
               (item) => item.product.id == p.id,
               orElse: () => RetailCartItem(product: p, qty: 0),
             );
+            final isOutOfStock = p.trackInventory && p.stock <= 0;
+            final isLowStock = p.trackInventory && p.stock > 0 && p.stock <= 5;
+            final stockStatusLabel = isOutOfStock
+                ? 'Out of Stock'
+                : (isLowStock ? 'Low Stock' : 'In Stock');
+            final stockStatusColor = isOutOfStock
+                ? const Color(0xFFEF4444)
+                : (isLowStock ? const Color(0xFFF59E0B) : const Color(0xFF10B981));
+            void handleAdd() {
+              final isBn = context.read<AppProvider>().locale == 'bn';
+              if (isOutOfStock || !retailProvider.addToCart(p)) {
+                showStockGuardMessage(
+                  context,
+                  name: isBn ? p.nameBn : p.name,
+                  stock: p.stock,
+                  isBn: isBn,
+                );
+              }
+            }
 
             return GestureDetector(
-              onTap: () => retailProvider.addToCart(p),
+              onTap: handleAdd,
               child: Container(
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF242424) : Colors.white,
@@ -293,11 +332,13 @@ class RetailProductCatalog extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B).withValues(alpha: 0.85),
+                                color: isOutOfStock
+                                    ? const Color(0xFFEF4444)
+                                    : const Color(0xFF1E293B).withValues(alpha: 0.85),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                '${p.stock}',
+                                isOutOfStock ? 'Out of Stock' : '${p.stock}',
                                 style: const TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
@@ -392,19 +433,19 @@ class RetailProductCatalog extends StatelessWidget {
                                           Container(
                                             width: 4.5,
                                             height: 4.5,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFF10B981),
+                                            decoration: BoxDecoration(
+                                              color: stockStatusColor,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
                                           const SizedBox(width: 3),
-                                          const Flexible(
+                                          Flexible(
                                             child: Text(
-                                              'In Stock',
+                                              stockStatusLabel,
                                               style: TextStyle(
                                                 fontSize: 8,
                                                 fontWeight: FontWeight.w600,
-                                                color: Color(0xFF10B981),
+                                                color: stockStatusColor,
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -417,23 +458,31 @@ class RetailProductCatalog extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 2),
                                 InkWell(
-                                  onTap: () => retailProvider.addToCart(p),
+                                  onTap: handleAdd,
                                   borderRadius: BorderRadius.circular(4),
                                   child: Container(
                                     width: 24,
                                     height: 24,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF8B5CF6),
+                                      color: isOutOfStock
+                                          ? Colors.grey.shade400
+                                          : const Color(0xFF8B5CF6),
                                       borderRadius: BorderRadius.circular(4),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 1.5),
-                                        ),
-                                      ],
+                                      boxShadow: isOutOfStock
+                                          ? null
+                                          : [
+                                              BoxShadow(
+                                                color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 1.5),
+                                              ),
+                                            ],
                                     ),
-                                    child: const Icon(Icons.add_rounded, size: 15, color: Colors.white),
+                                    child: Icon(
+                                      isOutOfStock ? Icons.block_rounded : Icons.add_rounded,
+                                      size: 15,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ],
