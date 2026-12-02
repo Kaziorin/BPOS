@@ -10,6 +10,7 @@ export interface PosBrandLogoProps {
   subTextClassName?: string;
   className?: string;
   size?: "sm" | "md";
+  showLabel?: boolean;
 }
 
 export function PosBrandLogo({
@@ -18,6 +19,7 @@ export function PosBrandLogo({
   subTextClassName,
   className,
   size = "md",
+  showLabel = true,
 }: PosBrandLogoProps) {
   const src =
     variant === "white"
@@ -42,7 +44,8 @@ export function PosBrandLogo({
           size === "sm" ? "h-[24px] sm:h-[26px]" : "h-[26px] sm:h-[28px]",
         )}
       />
-      <span
+      {showLabel && label && (
+        <span
         className={cn(
           "mt-1 w-full text-center font-black uppercase leading-none whitespace-nowrap",
           size === "sm" ? "text-[8.5px] sm:text-[9px]" : "text-[9px] sm:text-[9.5px]",
@@ -53,6 +56,7 @@ export function PosBrandLogo({
       >
         {label}
       </span>
+      )}
     </div>
   );
 }

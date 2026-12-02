@@ -398,7 +398,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language switcher"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand-border/70 bg-white/95 px-3 text-xs font-bold text-slate-700 shadow-xs transition-all hover:border-brand-border hover:bg-white hover:text-brand-primary focus:border-brand-primary focus:outline-none cursor-pointer"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-brand-primary focus:border-brand-primary focus:outline-none cursor-pointer"
       >
         <Globe className="h-3.5 w-3.5 text-brand-primary shrink-0" />
         <span>{current.shortLabel}</span>

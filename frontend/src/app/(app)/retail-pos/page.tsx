@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth";
 import { LanguageToggle } from "@/lib/i18n";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
+import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "./ReceiptModal";
@@ -1589,20 +1590,12 @@ export default function PosPage() {
           <PosBrandLogo
             label="Retail POS"
             variant="blue"
-            subTextClassName="text-violet-700"
             size="sm"
+            showLabel={false}
           />
-          <div className="hidden xl:flex flex-col justify-center pl-2 ml-1 border-l border-slate-200 leading-tight">
-            <span className="text-[10px] font-bold bg-violet-100/80 text-violet-700 px-2 py-0.5 rounded-full border border-violet-200/80 w-fit">
-              Premium
-            </span>
-            <p className="text-[10.5px] text-slate-500 font-medium mt-0.5 whitespace-nowrap">
-              T-01 &nbsp;•&nbsp; {tenantInfo?.branch?.name || "Main Branch"}
-            </p>
-          </div>
         </div>
 
-        {/* Center Search Bar with Focus Glow */}
+        {/* Center Search Bar */}
         <div className="flex-1 max-w-lg mx-4 h-9 flex items-center">
           <div className="relative w-full h-9 flex items-center">
             <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
@@ -1612,8 +1605,8 @@ export default function PosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={handleSearchKey}
-              placeholder="Search product or click 🎤 to speak..."
-              className="w-full h-9 pl-9 pr-16 bg-slate-50 border border-slate-200 rounded-full text-xs text-gray-600 placeholder-slate-400 focus:outline-none focus:ring-3 focus:ring-violet-400/25 focus:border-violet-400 focus:bg-white shadow-2xs focus:shadow-md transition-all duration-200"
+              placeholder="Search product or scan barcode..."
+              className="w-full h-9 pl-9 pr-16 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary focus:bg-white transition-all"
             />
             <div className="absolute right-2.5 flex items-center gap-1.5">
               <button
@@ -1646,12 +1639,12 @@ export default function PosPage() {
           <button
             onClick={toggleFullscreen}
             title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-            className="w-9 h-9 rounded-sm border border-slate-200 bg-white hover:bg-violet-50/60 text-gray-600 flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
           >
             {isFullscreen ? (
-              <Minimize size={16} className="text-violet-500" />
+              <Minimize size={16} />
             ) : (
-              <Maximize size={16} className="text-violet-500" />
+              <Maximize size={16} />
             )}
           </button>
 
@@ -1661,50 +1654,47 @@ export default function PosPage() {
             variant="primary"
             size="sm"
             onClick={() => { loadHolds(); setShowHolds(true); }}
-            leftIcon={<Zap size={14} className="text-amber-300 fill-amber-300 animate-pulse" />}
+            leftIcon={<Zap size={14} />}
             rightIcon={<ChevronDown size={13} />}
-            className="rounded-full !px-3.5"
+            className="rounded-lg !px-3.5"
           >
             Quick Actions
           </CustomButton>
 
           {/* Date & Time */}
-          <div className="hidden lg:flex items-center gap-1.5 h-9 px-3 rounded-full border border-slate-200 bg-slate-50 text-slate-600 shrink-0 text-xs font-medium shadow-2xs">
-            <Clock size={14} className="text-violet-400" />
+          <div className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 shrink-0 text-xs font-medium">
+            <Clock size={14} className="text-slate-400" />
             <div className="flex flex-col leading-none">
-              <span className="font-bold text-gray-600 text-[11px]">
+              <span className="font-semibold text-slate-700 text-[11px] tabular-nums">
                 {currentTime.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
               </span>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-slate-500 tabular-nums">
                 {currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
           </div>
 
           {/* Cashier Selector */}
-          <div className="flex items-center gap-1.5 h-9 px-3 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer shrink-0 shadow-2xs btn-3d">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-400 to-indigo-400 text-white flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer shrink-0">
+            <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0">
               <User size={12} />
             </div>
             <div className="flex flex-col leading-none">
               <span className="text-[10px] text-slate-400 font-medium">Cashier</span>
-              <span className="text-xs font-bold text-gray-600 hidden sm:block">
+              <span className="text-xs font-semibold text-slate-700 hidden sm:block">
                 {cashierName}
               </span>
             </div>
             <ChevronDown size={11} className="text-slate-400" />
           </div>
 
-          {/* Status Badge with Radar Ping VFX & Pending Sync Count */}
+          {/* Status Badge & Pending Sync Count */}
           <div className="flex items-center gap-2">
             <div className={cn(
-              "flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold border shrink-0 shadow-2xs",
-              online ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200"
+              "flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border shrink-0",
+              online ? "bg-emerald-50/80 text-emerald-700 border-emerald-200" : "bg-rose-50/80 text-rose-700 border-rose-200"
             )}>
-              <div className="relative flex items-center justify-center w-2 h-2">
-                {online && <span className="radar-ring" />}
-                <span className={cn("relative w-2 h-2 rounded-full", online ? "bg-emerald-500" : "bg-rose-500 animate-pulse")} />
-              </div>
+              <span className={cn("w-2 h-2 rounded-full", online ? "bg-emerald-500" : "bg-rose-500")} />
               <span>{online ? "Online" : "Offline"}</span>
             </div>
 
@@ -1712,11 +1702,11 @@ export default function PosPage() {
               <button
                 type="button"
                 onClick={handleManualSync}
-                title="Click to sync offline sales to server"
-                className="flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors shadow-2xs cursor-pointer animate-pulse"
+                title="Sync offline sales to server"
+                className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer"
               >
                 <RefreshCw size={13} className={cn(syncStatus.syncing && "animate-spin")} />
-                <span>{syncStatus.pendingCount} Pending Sync</span>
+                <span className="tabular-nums">{syncStatus.pendingCount} pending</span>
               </button>
             )}
           </div>
@@ -1724,104 +1714,80 @@ export default function PosPage() {
       </header>
 
       {/* ── 2. METRICS & INSIGHTS BAR ── */}
-      <div className="flex items-center gap-2.5 px-3.5 py-2 bg-white border-b border-slate-200 shrink-0 w-full overflow-x-auto scrollbar-hide">
+      <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50/70 border-b border-slate-200 shrink-0 w-full overflow-x-auto scrollbar-hide">
         {/* 1. Sales Today */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-slate-200/90 bg-white flex-1 min-w-[130px] hover:border-violet-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="p-1.5 rounded-sm bg-violet-50 text-violet-600 border border-violet-100 shrink-0 shadow-2xs"><TrendingUp size={15} /></div>
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[135px] shadow-2xs">
+          <div className="p-1.5 rounded-md bg-sky-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[10px] font-semibold uppercase text-slate-500 tracking-wide truncate">Sales Today</p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-gray-600 truncate">{fmt(todaySales)}</span>
-              <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded-full border border-emerald-200 shrink-0 shadow-2xs">+12.5%</span>
-            </div>
+            <p className="text-[11px] font-medium text-sky-800/80 truncate">Sales today</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
           </div>
         </div>
 
         {/* 2. Transactions */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-slate-200/90 bg-white flex-1 min-w-[120px] hover:border-violet-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="p-1.5 rounded-sm bg-blue-50 text-blue-600 border border-blue-100 shrink-0 shadow-2xs"><Receipt size={15} /></div>
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-indigo-200 bg-indigo-50/70 flex-1 min-w-[125px] shadow-2xs">
+          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><Receipt size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[10px] font-semibold uppercase text-slate-500 tracking-wide truncate">Transactions</p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-gray-600 truncate">{todayTxCount}</span>
-              <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded-full border border-emerald-200 shrink-0 shadow-2xs">+8.1%</span>
-            </div>
+            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Transactions</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
           </div>
         </div>
 
         {/* 3. Avg. Sale */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-slate-200/90 bg-white flex-1 min-w-[120px] hover:border-violet-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="p-1.5 rounded-sm bg-amber-50 text-amber-600 border border-amber-100 shrink-0 shadow-2xs"><Tag size={15} /></div>
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-amber-200 bg-amber-50/75 flex-1 min-w-[125px] shadow-2xs">
+          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Tag size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[10px] font-semibold uppercase text-slate-500 tracking-wide truncate">Avg. Sale</p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-gray-600 truncate">{fmt(avgSale)}</span>
-              <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded-full border border-emerald-200 shrink-0 shadow-2xs">+5.2%</span>
-            </div>
+            <p className="text-[11px] font-medium text-amber-800/80 truncate">Avg. sale</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
           </div>
         </div>
 
         {/* 4. Items Sold */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-slate-200/90 bg-white flex-1 min-w-[115px] hover:border-violet-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-          <div className="p-1.5 rounded-sm bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0 shadow-2xs"><Package size={15} /></div>
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[120px] shadow-2xs">
+          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Package size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[10px] font-semibold uppercase text-slate-500 tracking-wide truncate">Items Sold</p>
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-gray-600 truncate">{todayItemsSold}</span>
-              <span className="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded-full border border-emerald-200 shrink-0 shadow-2xs">+10.1%</span>
-            </div>
+            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Items sold</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
           </div>
         </div>
 
         {/* 5. Stock Alerts */}
         <div
           onClick={() => setActiveEnterpriseModal("warehouse")}
-          title="Click to inspect low-stock & warehouse inventory"
-          className="flex items-center gap-2.5 h-12 px-3 rounded-sm border border-rose-200 bg-rose-50/50 flex-1 min-w-[115px] hover:border-rose-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+          title="Inspect low-stock & warehouse inventory"
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-rose-200 bg-rose-50/80 flex-1 min-w-[125px] hover:border-rose-300 transition-colors cursor-pointer shadow-2xs"
         >
-          <div className="p-1.5 rounded-sm bg-rose-100 text-rose-500 border border-rose-200 shrink-0 shadow-2xs"><Bell size={15} /></div>
+          <div className="p-1.5 rounded-md bg-rose-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[10px] font-semibold uppercase text-rose-600 tracking-wide truncate">Stock Alerts</p>
+            <p className="text-[11px] font-medium text-rose-800/80 truncate">Stock alerts</p>
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold text-rose-600 truncate">
+              <span className="text-sm font-bold text-rose-700 tabular-nums truncate">
                 {products.filter((p) => Number(p.stockQty ?? 0) <= 5).length}
               </span>
-              <span className="text-[9px] font-bold text-rose-500 bg-rose-100 px-1 py-0.5 rounded-full shrink-0 shadow-2xs animate-pulse">View</span>
+              <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
             </div>
           </div>
         </div>
 
-        {/* 6. AI Insights with VFX Breathing Pulse & Interactive Modal */}
+        {/* 6. AI Insights */}
         <div
           onClick={() => setShowAiModal(true)}
-          className="flex items-center gap-2.5 h-12 px-3 rounded-sm bg-gradient-to-r from-violet-50 via-purple-50/60 to-indigo-50 border border-violet-200/90 flex-[1.4] min-w-[200px] vfx-ai-card transition-all cursor-pointer hover:border-violet-400 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] group"
-          title="Click to view AI Insights & Smart Recommendations"
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md bg-cyan-50/80 border border-cyan-200 flex-[1.4] min-w-[200px] transition-colors cursor-pointer hover:border-brand-primary shadow-2xs"
+          title="View AI insights & recommendations"
         >
-          <div className="p-1.5 rounded-sm bg-gradient-to-br from-violet-500 to-indigo-400 text-white shrink-0 shadow-sm shadow-violet-200 vfx-float group-hover:scale-110 transition-transform"><Bot size={15} /></div>
+          <div className="p-1.5 rounded-md bg-brand-primary text-white shrink-0 shadow-xs"><Bot size={15} /></div>
           <div className="leading-tight min-w-0 flex-1 truncate">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-extrabold uppercase text-violet-600 tracking-wide">AI Insights</span>
-              <span className="text-[8px] bg-violet-100 text-violet-700 px-1.5 py-0.2 rounded-full font-bold border border-violet-200">Live</span>
+              <span className="text-[11px] font-semibold text-brand-primary">Insights</span>
             </div>
-            <p className="text-xs font-bold text-gray-600 truncate">
+            <p className="text-xs font-semibold text-slate-800 tabular-nums truncate">
               {biTargetData?.targetRevenue > 0
-                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of Monthly Target`
-                : `${products.length} Active SKUs Analyzed`}
+                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of monthly target`
+                : `${products.length} active SKUs`}
             </p>
-            <p className="text-[10px] text-violet-500 font-medium truncate">Click to view smart suggestions</p>
+            <p className="text-[10px] text-cyan-800/75 font-medium truncate">View smart suggestions</p>
           </div>
         </div>
-
-        {/* 7. Add Customer */}
-        <CustomButton
-          type="button"
-          variant="primary"
-          onClick={() => setShowCustomerModal(true)}
-          leftIcon={<User size={15} />}
-          className="h-12 !rounded-sm flex-1 min-w-[130px] !text-xs font-bold shadow-2xs"
-        >
-          Add Customer
-        </CustomButton>
       </div>
 
       {/* ── 3. MAIN CONTENT BODY ──────────────────────────────────── */}
@@ -1830,17 +1796,18 @@ export default function PosPage() {
         {/* ── LEFT: Product Catalog ───────────────────────────────── */}
         <div className="flex flex-col flex-1 min-w-0 bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden">
 
-          {/* Category Tabs Bar */}
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-2 bg-slate-50/50">
-            <div className="flex-1 overflow-x-auto scrollbar-hide">
-              <CustomTabs
-                tabs={categoryTabs}
-                activeTab={activeCategory}
-                onChange={(catId) => { setActiveCategory(catId); setCurrentPage(1); }}
-                themeColor="violet"
-                activeClassName="bg-gradient-to-r from-violet-500 to-indigo-400 text-white shadow-sm shadow-violet-200 font-bold rounded-full px-4 py-1.5 btn-3d"
-                inactiveClassName="border border-slate-200 bg-white text-slate-600 hover:bg-violet-50/70 hover:border-violet-300 hover:text-violet-600 rounded-full px-4 py-1.5 shadow-2xs transition-all duration-150"
-                className="w-full border-none shadow-none bg-transparent p-0 gap-1.5"
+          {/* Category Filter Dropdown & View Toggle */}
+          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-3 bg-slate-50/70">
+            <div className="w-64 sm:w-72">
+              <CustomSelect
+                aria-label="Filter by category"
+                value={activeCategory}
+                onChange={(e) => { setActiveCategory(e.target.value); setCurrentPage(1); }}
+                options={categoryTabs.map((t) => ({
+                  value: t.id,
+                  label: t.badge !== undefined ? `${t.label} (${t.badge})` : t.label,
+                }))}
+                className="!h-9 !rounded-lg text-xs font-semibold"
               />
             </div>
             {/* View Mode Toggle */}
@@ -1907,10 +1874,10 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "group relative flex flex-col bg-white border rounded-sm cursor-pointer overflow-hidden card-3d",
+                        "group relative flex flex-col bg-white border rounded-md cursor-pointer overflow-hidden transition-all shadow-xs",
                         outOfStock ? "border-slate-200 opacity-50 cursor-not-allowed"
-                          : inCart ? "border-violet-400 ring-2 ring-violet-400/40 shadow-md shadow-violet-200/50"
-                          : "border-slate-200/90 hover:border-violet-300"
+                          : inCart ? "border-brand-primary ring-2 ring-brand-primary/25 bg-sky-50/50"
+                          : "border-slate-200/90 hover:border-brand-primary/60 hover:shadow-sm"
                       )}
                     >
                       {/* Product Image with Specular Light Effect */}
@@ -1922,7 +1889,7 @@ export default function PosPage() {
                           {outOfStock ? "Out of Stock" : `${stock}`}
                         </span>
                         {inCart && (
-                          <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-gradient-to-r from-violet-500 to-indigo-400 text-white flex items-center justify-center text-[10px] font-bold z-10 shadow-md shadow-violet-500/40 ring-2 ring-white">
+                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-primary text-white flex items-center justify-center text-[10px] font-semibold tabular-nums z-10 ring-2 ring-white">
                             {inCart.qty}
                           </span>
                         )}
@@ -1962,13 +1929,13 @@ export default function PosPage() {
                         })()}
                       </div>
                       {/* Card Bottom */}
-                      <div className="p-2 flex flex-col gap-1 bg-white">
-                        <p className="text-[11px] font-semibold text-gray-600 truncate leading-tight group-hover:text-violet-600 transition-colors" title={p.name}>
+                      <div className="p-2.5 flex flex-col gap-1 bg-sky-50/55 border-t border-sky-100/80">
+                        <p className="text-[11px] font-semibold text-slate-700 truncate leading-tight group-hover:text-brand-primary transition-colors" title={p.name}>
                           {p.name}
                         </p>
                         <p className="text-[10px] text-slate-400 font-mono">SKU: {p.sku}</p>
                         <div className="flex items-center justify-between mt-0.5 min-h-[28px]">
-                          <span className="text-xs font-black text-slate-800">{fmt(price)}</span>
+                          <span className="text-xs font-bold text-brand-primary tabular-nums">{fmt(price)}</span>
                           {!outOfStock && (
                             <CustomButton
                               type="button"
@@ -2051,7 +2018,7 @@ export default function PosPage() {
             <span className="text-xs font-semibold text-slate-600">
               Showing {paginatedProducts.length} of {filteredProducts.length} products (Page {currentPage} of {totalPages})
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               <CustomButton
                 type="button"
                 variant="outline"
@@ -2059,25 +2026,48 @@ export default function PosPage() {
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                 leftIcon={<ChevronLeft size={13} />}
-                className="!h-7 !px-2.5 !rounded-sm text-xs font-bold"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Prev
               </CustomButton>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={cn(
-                    "w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center",
-                    currentPage === page
-                      ? "bg-brand-gradient text-white shadow-brand-button"
-                      : "bg-white border border-brand-border text-slate-700 hover:bg-brand-50 hover:text-brand-primary hover:border-brand-primary shadow-2xs"
-                  )}
-                >
-                  {page}
-                </button>
-              ))}
+              {(() => {
+                const items: Array<number | "left-dots" | "right-dots"> = [];
+                if (totalPages <= 7) {
+                  for (let i = 1; i <= totalPages; i++) items.push(i);
+                } else {
+                  items.push(1);
+                  if (currentPage > 3) items.push("left-dots");
+                  const start = Math.max(2, currentPage - 1);
+                  const end = Math.min(totalPages - 1, currentPage + 1);
+                  for (let i = start; i <= end; i++) items.push(i);
+                  if (currentPage < totalPages - 2) items.push("right-dots");
+                  items.push(totalPages);
+                }
+                return items.map((entry) =>
+                  typeof entry === "string" ? (
+                    <span
+                      key={entry}
+                      className="w-6 h-7 flex items-center justify-center text-xs text-slate-400 select-none"
+                    >
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={entry}
+                      type="button"
+                      onClick={() => setCurrentPage(entry)}
+                      className={cn(
+                        "min-w-7 h-7 px-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer flex items-center justify-center",
+                        currentPage === entry
+                          ? "bg-brand-primary text-white shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-brand-primary hover:border-brand-primary/50"
+                      )}
+                    >
+                      {entry}
+                    </button>
+                  )
+                );
+              })()}
               <CustomButton
                 type="button"
                 variant="outline"
@@ -2085,7 +2075,7 @@ export default function PosPage() {
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                 rightIcon={<ChevronRight size={13} />}
-                className="!h-7 !px-2.5 !rounded-sm text-xs font-bold"
+                className="!h-7 !px-2.5 !rounded-md text-xs font-semibold"
               >
                 Next
               </CustomButton>
@@ -2237,20 +2227,20 @@ export default function PosPage() {
                 </div>
               </div>
 
-              {/* Right Column: Total Payable Card (Ultra-Premium 3D Glass Card with Light Violet Gradient & VFX Radial Glow) */}
-              <div className="payable-card-3d flex flex-col justify-between p-3.5 rounded-sm bg-gradient-to-br from-violet-100/95 via-purple-50/80 to-indigo-50/90 border border-violet-200/90 shadow-sm">
-                <span className="text-[11px] font-bold text-slate-600">Total Payable</span>
-                <span className="text-2xl font-black text-violet-700 tracking-tight">{fmt(total)}</span>
+              {/* Right Column: Total Payable Card */}
+              <div className="flex flex-col justify-between p-3.5 rounded-md bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-50 border border-sky-200 shadow-xs">
+                <span className="text-[11px] font-semibold text-sky-900/75">Total payable</span>
+                <span className="text-2xl font-bold text-brand-primary tracking-tight tabular-nums">{fmt(total)}</span>
                 {discountTotal > 0 && (
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600">
+                  <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 tabular-nums">
                     <Tag size={10} className="shrink-0" />
-                    <span>You Save {fmt(discountTotal)}</span>
+                    <span>Save {fmt(discountTotal)}</span>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Payment Methods with 3D tactile tile interactions */}
+            {/* Payment Methods */}
             <div className="grid grid-cols-5 gap-1.5">
               {PAYMENT_METHODS.map((pm) => (
                 <button
@@ -2258,14 +2248,14 @@ export default function PosPage() {
                   type="button"
                   onClick={() => { setActivePaymentMethod(pm.method); setPayments([{ method: pm.method, amount: total }]); }}
                   className={cn(
-                    "flex flex-col items-center justify-center gap-1 p-1.5 rounded-sm border text-center transition-all duration-150 cursor-pointer h-14 relative",
+                    "flex flex-col items-center justify-center gap-1 p-1.5 rounded-md border text-center transition-all cursor-pointer h-14 relative",
                     activePaymentMethod === pm.method
-                      ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button ring-2 ring-violet-400/40"
-                      : "bg-white text-slate-700 border-slate-200 hover:bg-brand-50 hover:border-brand-primary hover:text-brand-primary shadow-2xs hover:shadow-xs"
+                      ? "bg-brand-gradient text-white border-brand-primary shadow-brand-button"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-sky-50/70 hover:border-brand-primary/50 hover:text-brand-primary"
                   )}
                 >
                   <pm.icon size={16} />
-                  <span className="text-[10px] font-bold leading-none">{pm.label}</span>
+                  <span className="text-[10px] font-semibold leading-none">{pm.label}</span>
                 </button>
               ))}
             </div>
@@ -2277,8 +2267,8 @@ export default function PosPage() {
                 variant="outline"
                 onClick={holdSale}
                 disabled={cart.length === 0}
-                leftIcon={<PauseCircle size={16} className="text-violet-500" />}
-                className="flex-1 !h-12 !rounded-sm !text-xs font-bold"
+                leftIcon={<PauseCircle size={16} />}
+                className="flex-1 !h-12 !rounded-md !text-xs font-semibold"
               >
                 Save &amp; Hold
               </CustomButton>
@@ -2289,7 +2279,7 @@ export default function PosPage() {
                 variant="primary"
                 disabled={cart.length === 0 || submitting}
                 onClick={openCheckoutModal}
-                className="flex-[2] !h-12 !rounded-sm !text-sm font-bold flex !items-center !justify-between !px-4"
+                className="flex-[2] !h-12 !rounded-md !text-sm font-bold flex !items-center !justify-between !px-4"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <CheckCircle2 size={18} className="shrink-0" />
@@ -3551,11 +3541,11 @@ export default function PosPage() {
             title={cfg.title}
             subtitle={cfg.subtitle}
             icon={cfg.icon}
-            size="xl"
+            size="4xl"
           >
             <div className="space-y-4">
               {activeEnterpriseModal === "branch" && (
-                <div className="space-y-2.5 max-h-[52vh] overflow-y-auto">
+                <div className="space-y-2.5 max-h-[70vh] overflow-y-auto">
                   {branchesList.length === 0 ? (
                     <p className="text-xs text-slate-400 text-center py-6">No branches returned from server.</p>
                   ) : (
@@ -3618,7 +3608,7 @@ export default function PosPage() {
               )}
 
               {activeEnterpriseModal === "warehouse" && (
-                <div className="space-y-3 max-h-[55vh] overflow-y-auto">
+                <div className="space-y-4 max-h-[72vh] overflow-y-auto pr-1">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div className="p-3 rounded-sm bg-slate-50 border border-slate-200">
                       <span className="text-[10px] font-bold text-slate-400 uppercase block">Total Catalog SKUs</span>
@@ -3637,7 +3627,7 @@ export default function PosPage() {
                   {warehousesList.length > 0 && (
                     <div className="space-y-1.5">
                       <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Connected Warehouses</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         {warehousesList.map((w: any) => (
                           <div key={w.id} className="p-2.5 rounded-sm border border-slate-200 bg-white flex items-center justify-between">
                             <div className="min-w-0">
