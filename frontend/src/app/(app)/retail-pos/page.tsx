@@ -1874,23 +1874,42 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "group relative flex flex-col bg-white border rounded-md cursor-pointer overflow-hidden transition-all shadow-xs",
-                        outOfStock ? "border-slate-200 opacity-50 cursor-not-allowed"
-                          : inCart ? "border-brand-primary ring-2 ring-brand-primary/25 bg-sky-50/50"
-                          : "border-slate-200/90 hover:border-brand-primary/60 hover:shadow-sm"
+                        "group relative flex flex-col bg-white border rounded-xl cursor-pointer overflow-hidden transition-all duration-200 shadow-sm",
+                        outOfStock
+                          ? "border-slate-200 opacity-55 cursor-not-allowed"
+                          : inCart
+                            ? "border-brand-primary ring-2 ring-brand-primary/30 shadow-md shadow-sky-200/60 -translate-y-0.5"
+                            : "border-slate-200/90 hover:border-brand-primary hover:shadow-lg hover:shadow-sky-100/80 hover:-translate-y-0.5"
                       )}
                     >
-                      {/* Product Image with Specular Light Effect */}
-                      <div className="w-full h-24 bg-slate-100 flex items-center justify-center relative overflow-hidden shrink-0 before:absolute before:inset-x-0 before:top-0 before:h-[1px] before:bg-gradient-to-r before:from-transparent before:via-white/70 before:to-transparent before:z-10">
+                      {/* Top Accent Bar */}
+                      <div className={cn(
+                        "h-1 w-full shrink-0 transition-colors",
+                        inCart ? "bg-brand-gradient" : "bg-sky-100 group-hover:bg-brand-gradient"
+                      )} />
+                      {/* Product Image Stage */}
+                      <div
+                        className="w-full h-28 flex items-center justify-center relative overflow-hidden shrink-0 border-b border-slate-100"
+                        style={{ backgroundImage: "radial-gradient(#bae6fd 1px, transparent 1px)", backgroundSize: "12px 12px", backgroundColor: "#f0f9ff" }}
+                      >
                         <span className={cn(
-                          "absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-sm z-10 shadow-2xs",
-                          outOfStock ? "bg-rose-500 text-white" : "bg-slate-800/80 text-white backdrop-blur-xs"
+                          "absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-xs tabular-nums",
+                          outOfStock
+                            ? "bg-rose-600 text-white"
+                            : stock <= 5
+                              ? "bg-amber-500 text-white"
+                              : "bg-emerald-600 text-white"
                         )}>
-                          {outOfStock ? "Out of Stock" : `${stock}`}
+                          {outOfStock ? "Out of stock" : `${stock} left`}
                         </span>
                         {inCart && (
-                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-brand-primary text-white flex items-center justify-center text-[10px] font-semibold tabular-nums z-10 ring-2 ring-white">
+                          <span className="absolute top-2 right-2 min-w-6 h-6 px-1.5 rounded-full bg-brand-gradient text-white flex items-center justify-center text-[11px] font-bold tabular-nums z-10 ring-2 ring-white shadow-sm">
                             {inCart.qty}
+                          </span>
+                        )}
+                        {(p as any).category?.name && (
+                          <span className="absolute bottom-1.5 left-2 max-w-[85%] truncate text-[9.5px] font-semibold bg-white/90 backdrop-blur-xs text-sky-800 border border-sky-200/80 px-1.5 py-0.5 rounded z-10">
+                            {(p as any).category.name}
                           </span>
                         )}
                         {(() => {
@@ -1910,45 +1929,53 @@ export default function PosPage() {
                                   const fallback = img.nextElementSibling as HTMLElement | null;
                                   if (fallback) fallback.style.display = "flex";
                                 }}
-                                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300 ease-out"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
                               />
                               <div
                                 style={{ display: "none" }}
-                                className="w-full h-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5"
+                                className="w-full h-full flex-col items-center justify-center gap-1"
                               >
-                                <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
-                                <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                                <div className="w-11 h-11 rounded-xl bg-white border border-sky-200 shadow-sm flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
+                                  <ShoppingBag size={20} />
+                                </div>
                               </div>
                             </>
                           ) : (
-                            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 gap-0.5">
-                              <Package size={22} className="opacity-40 group-hover:scale-110 transition-transform duration-200" />
-                              <span className="text-[9px] font-bold uppercase opacity-50">No Image</span>
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-1">
+                              <div className="w-11 h-11 rounded-xl bg-white border border-sky-200 shadow-sm flex items-center justify-center text-brand-primary group-hover:scale-105 transition-transform">
+                                <ShoppingBag size={20} />
+                              </div>
                             </div>
                           );
                         })()}
                       </div>
-                      {/* Card Bottom */}
-                      <div className="p-2.5 flex flex-col gap-1 bg-sky-50/55 border-t border-sky-100/80">
-                        <p className="text-[11px] font-semibold text-slate-700 truncate leading-tight group-hover:text-brand-primary transition-colors" title={p.name}>
+                      {/* Card Info */}
+                      <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5 bg-white">
+                        <p className="text-xs font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-brand-primary transition-colors min-h-[32px]" title={p.name}>
                           {p.name}
                         </p>
-                        <p className="text-[10px] text-slate-400 font-mono">SKU: {p.sku}</p>
-                        <div className="flex items-center justify-between mt-0.5 min-h-[28px]">
-                          <span className="text-xs font-bold text-brand-primary tabular-nums">{fmt(price)}</span>
-                          {!outOfStock && (
-                            <CustomButton
-                              type="button"
-                              variant="primary"
-                              size="xs"
-                              onClick={(e) => { e.stopPropagation(); addProduct(p); }}
-                              className="!w-7 !h-7 !p-0 !min-w-0 !rounded-md flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button"
-                              title="Add to Order"
-                            >
-                              <Plus size={14} className="stroke-[2.5]" />
-                            </CustomButton>
-                          )}
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="inline-block text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-mono truncate max-w-full">
+                            {p.sku}
+                          </span>
                         </div>
+                      </div>
+                      {/* Card Price Footer */}
+                      <div className="px-2.5 py-2 flex items-center justify-between gap-1.5 bg-gradient-to-r from-sky-50 via-blue-50/80 to-cyan-50 border-t border-sky-200/70">
+                        <span className="text-sm font-extrabold text-brand-primary tabular-nums">{fmt(price)}</span>
+                        {!outOfStock && (
+                          <CustomButton
+                            type="button"
+                            variant="primary"
+                            size="xs"
+                            onClick={(e) => { e.stopPropagation(); addProduct(p); }}
+                            leftIcon={<Plus size={12} className="stroke-[2.5]" />}
+                            className="!h-7 !px-2.5 !rounded-md flex items-center justify-center shrink-0 cursor-pointer shadow-brand-button !text-[11px] font-bold"
+                            title="Add to Order"
+                          >
+                            Add
+                          </CustomButton>
+                        )}
                       </div>
                     </div>
                   );
@@ -1965,8 +1992,8 @@ export default function PosPage() {
                       key={p.id}
                       onClick={() => !outOfStock && addProduct(p)}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-sm border border-slate-200/80 bg-white transition",
-                        outOfStock ? "opacity-60 cursor-not-allowed" : "hover:border-violet-300 hover:shadow-xs cursor-pointer"
+                        "flex items-center justify-between p-2.5 rounded-lg border border-slate-200/90 bg-white transition",
+                        outOfStock ? "opacity-60 cursor-not-allowed" : "hover:border-brand-primary/60 hover:bg-sky-50/40 hover:shadow-xs cursor-pointer"
                       )}
                     >
                       <div className="flex items-center gap-3">
@@ -2441,6 +2468,7 @@ export default function PosPage() {
               sub: string;
               sub2: string;
               color: string;
+              cardTone: string;
             }[] = [
               {
                 key: "branch",
@@ -2448,15 +2476,17 @@ export default function PosPage() {
                 title: "Multi-Branch",
                 sub: `${totalBranchCount} ${totalBranchCount === 1 ? "Branch" : "Branches"}`,
                 sub2: tenantInfo?.branch?.name || branchesList[0]?.name || (online ? "Sync Active" : "Offline"),
-                color: "from-violet-400 to-indigo-400",
+                color: "bg-sky-600",
+                cardTone: "bg-sky-50/75 border-sky-200 hover:border-sky-400",
               },
               {
                 key: "warehouse",
                 icon: Package,
-                title: "Central Warehouse",
+                title: "Warehouse",
                 sub: activeWarehouseName,
                 sub2: products.length > 0 ? `Stock: ${stockHealthPct}% (${inStockSkus}/${products.length})` : `${warehousesList.length || 1} Warehouse`,
-                color: "from-blue-500 to-blue-600",
+                color: "bg-blue-600",
+                cardTone: "bg-blue-50/75 border-blue-200 hover:border-blue-400",
               },
               {
                 key: "accounting",
@@ -2464,15 +2494,17 @@ export default function PosPage() {
                 title: "Accounting",
                 sub: todayDue > 0 ? `Due: ${fmt(todayDue)}` : "Today's Collection",
                 sub2: fmt(todayCollection),
-                color: "from-emerald-500 to-emerald-600",
+                color: "bg-emerald-600",
+                cardTone: "bg-emerald-50/75 border-emerald-200 hover:border-emerald-400",
               },
               {
                 key: "hr",
                 icon: Users,
-                title: "HR",
+                title: "HR & Staff",
                 sub: "Total Employees",
                 sub2: `${employeesCount} Staff`,
-                color: "from-amber-500 to-amber-600",
+                color: "bg-amber-500",
+                cardTone: "bg-amber-50/75 border-amber-200 hover:border-amber-400",
               },
               {
                 key: "bi",
@@ -2480,7 +2512,8 @@ export default function PosPage() {
                 title: "BI Dashboard",
                 sub: "Sales vs Target",
                 sub2: biPct !== null ? `${biPct}% · ${biStatusText}` : fmt(todaySales),
-                color: "from-cyan-500 to-cyan-600",
+                color: "bg-cyan-600",
+                cardTone: "bg-cyan-50/75 border-cyan-200 hover:border-cyan-400",
               },
               {
                 key: "ai",
@@ -2488,7 +2521,8 @@ export default function PosPage() {
                 title: "AI Assistant",
                 sub: "Smart Suggestion",
                 sub2: lowStockSkus > 0 ? `${lowStockSkus} Stock Alert${lowStockSkus > 1 ? "s" : ""}` : `${aiRecommendations.length} Picks Ready`,
-                color: "from-rose-500 to-rose-600",
+                color: "bg-rose-600",
+                cardTone: "bg-rose-50/75 border-rose-200 hover:border-rose-400",
               },
               {
                 key: "franchise",
@@ -2496,12 +2530,13 @@ export default function PosPage() {
                 title: "Franchise",
                 sub: `${franchisesList.length} ${franchisesList.length === 1 ? "Outlet" : "Outlets"}`,
                 sub2: `${activeFranchisesCount} Active`,
-                color: "from-indigo-400 to-violet-400",
+                color: "bg-indigo-600",
+                cardTone: "bg-indigo-50/75 border-indigo-200 hover:border-indigo-400",
               },
             ];
 
             return (
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-2">
                 {enterpriseModules.map((mod) => (
                   <button
                     key={mod.key}
@@ -2515,17 +2550,17 @@ export default function PosPage() {
                     }}
                     title={`Open ${mod.title} details & actions`}
                     className={cn(
-                      "flex items-center gap-1.5 p-1.5 rounded-sm bg-slate-50/70 border border-slate-200/80 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer min-w-0 group text-left",
-                      mod.key === "ai" && "ring-1 ring-violet-300/50 bg-violet-50/30"
+                      "flex items-center gap-2 p-2 rounded-md border hover:shadow-sm transition-all duration-150 cursor-pointer min-w-0 group text-left shadow-2xs",
+                      mod.cardTone
                     )}
                   >
-                    <div className={cn("p-1.5 rounded-sm bg-gradient-to-br text-white shrink-0 shadow-2xs group-hover:scale-110 transition-transform duration-200", mod.color)}>
-                      <mod.icon size={13} />
+                    <div className={cn("p-1.5 rounded-md text-white shrink-0 shadow-xs", mod.color)}>
+                      <mod.icon size={14} />
                     </div>
                     <div className="leading-tight min-w-0 flex-1 truncate">
-                      <span className="text-[10px] font-bold text-gray-600 block truncate">{mod.title}</span>
-                      <span className="text-[9px] font-medium text-slate-500 block truncate">{mod.sub}</span>
-                      <span className="text-[9px] font-bold text-violet-600 block truncate">{mod.sub2}</span>
+                      <span className="text-[10.5px] font-bold text-slate-800 block truncate">{mod.title}</span>
+                      <span className="text-[9.5px] font-medium text-slate-500 block truncate">{mod.sub}</span>
+                      <span className="text-[9.5px] font-bold text-brand-primary tabular-nums block truncate">{mod.sub2}</span>
                     </div>
                   </button>
                 ))}
@@ -2534,7 +2569,7 @@ export default function PosPage() {
           })()}
 
           {/* Bottom Toolbar (8 Buttons spanning 100% of left column) */}
-          <div className="grid grid-cols-8 gap-1.5">
+          <div className="grid grid-cols-8 gap-2">
             {[
               { label: "Hold Orders", fkey: "", icon: PauseCircle, action: () => { loadHolds(); setShowHolds(true); } },
               { label: "Recent Orders", fkey: "", icon: Clock, action: () => { fetchRecentOrders(); setShowRecentOrders(true); } },
@@ -2551,8 +2586,8 @@ export default function PosPage() {
                 variant="outline"
                 size="xs"
                 onClick={btn.action}
-                leftIcon={<btn.icon size={13} className="text-violet-600 shrink-0" />}
-                className="!h-8 !px-1.5 !rounded-sm !text-[11px] font-bold !justify-center truncate hover:!text-violet-700"
+                leftIcon={<btn.icon size={13} className="text-brand-primary shrink-0" />}
+                className="!h-8 !px-2 !rounded-md !text-[11px] font-semibold !justify-center truncate bg-white hover:!bg-sky-50 hover:!border-brand-primary/60 hover:!text-brand-primary"
               >
                 <span className="truncate">{btn.label}</span>
               </CustomButton>
@@ -2563,39 +2598,36 @@ export default function PosPage() {
         {/* Right Column: Today's Summary & System Status (Aligned with Cart) */}
         <div className="w-[440px] xl:w-[480px] shrink-0 flex items-stretch gap-2">
           {/* Today's Summary Card */}
-          <div className="flex-1 p-2.5 rounded-sm bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between shadow-2xs hover:border-violet-300 hover:shadow-xs transition-all duration-200">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Today&apos;s Summary</span>
+          <div className="flex-1 p-2.5 rounded-md bg-gradient-to-br from-sky-50/90 to-white border border-sky-200 flex flex-col justify-between shadow-2xs">
+            <span className="text-[10.5px] font-semibold text-sky-900 block">Today&apos;s summary</span>
             <div className="grid grid-cols-4 gap-1 mt-1 text-center">
               <div className="min-w-0">
-                <span className="text-[9px] text-slate-400 block font-medium">Sales</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{fmt(todaySales)}</span>
+                <span className="text-[9.5px] text-slate-500 block font-medium">Sales</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
               </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Transactions</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{todayTxCount}</span>
+              <div className="min-w-0 border-l border-sky-200/80 pl-1">
+                <span className="text-[9.5px] text-slate-500 block font-medium">Txns</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
               </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Avg. Sale</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{fmt(avgSale)}</span>
+              <div className="min-w-0 border-l border-sky-200/80 pl-1">
+                <span className="text-[9.5px] text-slate-500 block font-medium">Avg.</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
               </div>
-              <div className="min-w-0 border-l border-slate-200 pl-1">
-                <span className="text-[9px] text-slate-400 block font-medium">Items Sold</span>
-                <span className="text-xs font-extrabold text-gray-600 truncate block">{todayItemsSold}</span>
+              <div className="min-w-0 border-l border-sky-200/80 pl-1">
+                <span className="text-[9.5px] text-slate-500 block font-medium">Items</span>
+                <span className="text-xs font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
               </div>
             </div>
           </div>
 
           {/* System Status Card */}
           <div className={cn(
-            "w-[145px] shrink-0 p-2.5 rounded-sm bg-slate-50/80 border flex flex-col justify-between shadow-2xs transition-all duration-200",
-            online ? "border-slate-200/80 hover:border-emerald-300" : "border-amber-300 bg-amber-50/50"
+            "w-[145px] shrink-0 p-2.5 rounded-md border flex flex-col justify-between shadow-2xs transition-colors",
+            online ? "border-emerald-200 bg-emerald-50/70" : "border-amber-300 bg-amber-50/70"
           )}>
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">System Status</span>
+            <span className="text-[10.5px] font-semibold text-slate-700 block">System status</span>
             <div className="flex items-center gap-1.5 mt-1">
-              <div className="relative flex items-center justify-center w-2 h-2 shrink-0">
-                {online && <span className="radar-ring" />}
-                <span className={cn("relative w-2 h-2 rounded-full shrink-0", online ? "bg-emerald-500" : "bg-amber-500")} />
-              </div>
+              <span className={cn("w-2 h-2 rounded-full shrink-0", online ? "bg-emerald-500" : "bg-amber-500")} />
               {online ? (
                 <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
               ) : (

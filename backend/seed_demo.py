@@ -468,6 +468,56 @@ def main() -> None:
     except Exception as e:
         print(f"Grocery seeding notice: {e}")
 
+    seed_product_images()
+
+
+def seed_product_images() -> int:
+    """Populate real local /pos-items/*.png images for any dummy product missing or with broken imageUrl."""
+    from pathlib import Path
+
+    pub_dir = Path(__file__).resolve().parent.parent / "frontend" / "public"
+    prefix_map = [
+        (("bakery", "cake", "bread", "croissant", "biscuit", "bun", "butter", "yeast"), "bakery"),
+        (("pharma", "syrup", "tablet", "capsule", "medicine", "dettol", "paracetamol"), "pharma"),
+        (("salon", "spa", "facial", "parfum", "hair", "bridal", "massage", "makeup"), "salon"),
+        (("burger", "coffee", "espresso", "pizza", "biryani", "pasta", "patty", "noodles", "rest"), "rest"),
+        (("wholesale", "bulk", "sack", "carton", "case of"), "wholesale"),
+        (("franchise", "fryer", "cups"), "fran"),
+        (("pallet", "sugar", "oil", "raw", "mfg"), "mfg"),
+        (("repair", "screen", "battery", "lab-"), "repair"),
+    ]
+
+    updated = 0
+    with sync_engine.connect() as conn:
+        rows = conn.execute(text("SELECT id, name, sku, imageUrl FROM products")).fetchall()
+        for idx, (pid, name, sku, url) in enumerate(rows):
+            needs_fix = not url or (
+                str(url).startswith("/pos-items/") and not (pub_dir / str(url).lstrip("/")).exists()
+            )
+            if not needs_fix:
+                continue
+
+            haystack = f"{name or ''} {sku or ''} {url or ''}".lower()
+            group = "retail"
+            for keywords, grp in prefix_map:
+                if any(kw in haystack for kw in keywords):
+                    group = grp
+                    break
+
+            slot = (idx % 6) + 1
+            candidate = f"/pos-items/{group}-{slot}.png"
+            if not (pub_dir / candidate.lstrip("/")).exists():
+                candidate = f"/pos-items/retail-{(idx % 6) + 1}.png"
+
+            conn.execute(
+                text("UPDATE products SET imageUrl = :img WHERE id = :id"),
+                {"img": candidate, "id": pid},
+            )
+            updated += 1
+        conn.commit()
+    print(f"Seeded/updated product images for {updated} products.")
+    return updated
+
 
 if __name__ == "__main__":
     main()
