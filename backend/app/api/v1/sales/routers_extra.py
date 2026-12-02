@@ -596,24 +596,56 @@ async def list_sales_orders(
         pos_where += " AND (s.invoiceNo LIKE :s OR c.name LIKE :s OR c.phone LIKE :s)"
         params["s"] = f"%{search}%"
     if status:
-        b2b_where += " AND so.status = :st"
-        pos_where += " AND s.status = :st"
-        params["st"] = status
+        st_u = status.strip().upper()
+        if st_u == "PAID":
+            b2b_where += " AND so.status = :st"
+            pos_where += " AND (s.status = :st OR s.paymentStatus = 'PAID')"
+            params["st"] = st_u
+        elif st_u == "PENDING":
+            b2b_where += " AND so.status IN ('PENDING', 'PICKING', 'STOCK_RESERVED')"
+            pos_where += " AND s.status != 'CANCELLED' AND (s.status IN ('PENDING', 'PICKING', 'STOCK_RESERVED') OR s.dueTotal > 0)"
+        else:
+            b2b_where += " AND so.status = :st"
+            pos_where += " AND s.status = :st"
+            params["st"] = st_u
+
+    pos_kpi_expr = (
+        "COUNT(*) AS cnt, COALESCE(SUM(total), 0) AS vol, "
+        "COALESCE(SUM(CASE WHEN DATE(createdAt) = CURDATE() THEN 1 ELSE 0 END), 0) AS todayCnt, "
+        "COALESCE(SUM(CASE WHEN status IN ('COMPLETED','CONFIRMED','PAID','DELIVERED') THEN 1 ELSE 0 END), 0) AS compCnt, "
+        "COALESCE(SUM(CASE WHEN status IN ('PENDING','PICKING','STOCK_RESERVED') OR (status != 'CANCELLED' AND dueTotal > 0) THEN 1 ELSE 0 END), 0) AS pendCnt"
+    )
+    b2b_kpi_expr = (
+        "COUNT(*) AS cnt, COALESCE(SUM(total), 0) AS vol, "
+        "COALESCE(SUM(CASE WHEN DATE(createdAt) = CURDATE() THEN 1 ELSE 0 END), 0) AS todayCnt, "
+        "COALESCE(SUM(CASE WHEN status IN ('COMPLETED','CONFIRMED','PAID','DELIVERED') THEN 1 ELSE 0 END), 0) AS compCnt, "
+        "COALESCE(SUM(CASE WHEN status IN ('PENDING','PICKING','STOCK_RESERVED') THEN 1 ELSE 0 END), 0) AS pendCnt"
+    )
+
+    today_orders = 0
+    completed_count = 0
+    pending_count = 0
 
     if src_norm in ("B2B", "CORPORATE"):
         pos_b2b_where = "s.tenantId = :t AND (s.source = 'B2B' OR s.source = 'CORPORATE')"
         if search:
             pos_b2b_where += " AND (s.invoiceNo LIKE :s OR c.name LIKE :s OR c.phone LIKE :s)"
         if status:
-            pos_b2b_where += " AND s.status = :st"
+            st_u = status.strip().upper()
+            if st_u == "PAID":
+                pos_b2b_where += " AND (s.status = :st OR s.paymentStatus = 'PAID')"
+            elif st_u == "PENDING":
+                pos_b2b_where += " AND s.status != 'CANCELLED' AND (s.status IN ('PENDING', 'PICKING', 'STOCK_RESERVED') OR s.dueTotal > 0)"
+            else:
+                pos_b2b_where += " AND s.status = :st"
 
-        b2b_cnt = (await db.execute(text(f"SELECT COUNT(*) FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).scalar() or 0
-        pos_cnt = (await db.execute(text(f"SELECT COUNT(*) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_b2b_where}"), params)).scalar() or 0
-        total = b2b_cnt + pos_cnt
-
-        b2b_sum = (await db.execute(text(f"SELECT COALESCE(SUM(so.total), 0) FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).scalar() or 0
-        pos_sum = (await db.execute(text(f"SELECT COALESCE(SUM(s.total), 0) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_b2b_where}"), params)).scalar() or 0
-        total_vol = float(b2b_sum or 0) + float(pos_sum or 0)
+        b2b_k = (await db.execute(text(f"SELECT {b2b_kpi_expr.replace('total', 'so.total').replace('createdAt', 'so.createdAt').replace('status', 'so.status')} FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).first()
+        pos_k = (await db.execute(text(f"SELECT {pos_kpi_expr.replace('total', 's.total').replace('createdAt', 's.createdAt').replace('status', 's.status').replace('dueTotal', 's.dueTotal')} FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_b2b_where}"), params)).first()
+        total = int((b2b_k[0] or 0) + (pos_k[0] or 0))
+        total_vol = float((b2b_k[1] or 0) + (pos_k[1] or 0))
+        today_orders = int((b2b_k[2] or 0) + (pos_k[2] or 0))
+        completed_count = int((b2b_k[3] or 0) + (pos_k[3] or 0))
+        pending_count = int((b2b_k[4] or 0) + (pos_k[4] or 0))
 
         rows = rows_to_dicts((await db.execute(text(f"""
             SELECT * FROM (
@@ -656,8 +688,12 @@ async def list_sales_orders(
             pos_where += " AND (s.source = 'RETAIL' OR s.source = 'POS' OR s.source IS NULL)"
         else:
             pos_where += f" AND (s.source = '{src_norm}' OR s.source = 'POS' OR s.source IS NULL)"
-        total = (await db.execute(text(f"SELECT COUNT(*) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).scalar() or 0
-        total_vol = (await db.execute(text(f"SELECT COALESCE(SUM(s.total), 0) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).scalar() or 0
+        pos_k = (await db.execute(text(f"SELECT {pos_kpi_expr.replace('total', 's.total').replace('createdAt', 's.createdAt').replace('status', 's.status').replace('dueTotal', 's.dueTotal')} FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).first()
+        total = int(pos_k[0] or 0)
+        total_vol = float(pos_k[1] or 0)
+        today_orders = int(pos_k[2] or 0)
+        completed_count = int(pos_k[3] or 0)
+        pending_count = int(pos_k[4] or 0)
         rows = rows_to_dicts((await db.execute(text(f"""
             SELECT s.id, s.invoiceNo AS orderNo, COALESCE(s.source, 'POS') AS source, s.status, s.subtotal, s.total,
                    s.discountTotal, s.taxTotal, COALESCE(s.serviceCharge, 0.00) AS serviceCharge,
@@ -675,13 +711,13 @@ async def list_sales_orders(
             ORDER BY s.createdAt DESC LIMIT :lim OFFSET :off
         """), {**params, "lim": lim, "off": off})).fetchall())
     else:
-        b2b_cnt = (await db.execute(text(f"SELECT COUNT(*) FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).scalar() or 0
-        pos_cnt = (await db.execute(text(f"SELECT COUNT(*) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).scalar() or 0
-        total = b2b_cnt + pos_cnt
-
-        b2b_sum = (await db.execute(text(f"SELECT COALESCE(SUM(so.total), 0) FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).scalar() or 0
-        pos_sum = (await db.execute(text(f"SELECT COALESCE(SUM(s.total), 0) FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).scalar() or 0
-        total_vol = float(b2b_sum or 0) + float(pos_sum or 0)
+        b2b_k = (await db.execute(text(f"SELECT {b2b_kpi_expr.replace('total', 'so.total').replace('createdAt', 'so.createdAt').replace('status', 'so.status')} FROM sales_orders so LEFT JOIN customers c ON c.id = so.customerId WHERE {b2b_where}"), params)).first()
+        pos_k = (await db.execute(text(f"SELECT {pos_kpi_expr.replace('total', 's.total').replace('createdAt', 's.createdAt').replace('status', 's.status').replace('dueTotal', 's.dueTotal')} FROM sales s LEFT JOIN customers c ON c.id = s.customerId WHERE {pos_where}"), params)).first()
+        total = int((b2b_k[0] or 0) + (pos_k[0] or 0))
+        total_vol = float((b2b_k[1] or 0) + (pos_k[1] or 0))
+        today_orders = int((b2b_k[2] or 0) + (pos_k[2] or 0))
+        completed_count = int((b2b_k[3] or 0) + (pos_k[3] or 0))
+        pending_count = int((b2b_k[4] or 0) + (pos_k[4] or 0))
 
         rows = rows_to_dicts((await db.execute(text(f"""
             SELECT * FROM (
@@ -789,7 +825,10 @@ async def list_sales_orders(
             "limit": lim,
             "total": total,
             "totalPages": max(1, math.ceil(total / lim)) if lim else 1,
-            "totalVolume": round(total_vol, 2)
+            "totalVolume": round(total_vol, 2),
+            "todayOrders": today_orders,
+            "completedCount": completed_count,
+            "pendingCount": pending_count,
         }
     })
 
@@ -1146,39 +1185,48 @@ async def record_invoice_payment(invoiceId: str, body: dict, user: AuthUser = De
     amount = float(body.get("amount", 0) or 0)
     if amount <= 0: return err("Payment amount must be greater than 0", 400)
 
-    inv = (await db.execute(text("SELECT id, branchId, customerId, total, paidTotal, status, invoiceNo FROM invoices WHERE id=:id AND tenantId=:t FOR UPDATE"),
+    inv = (await db.execute(text("SELECT id, branchId, customerId, total, paidTotal, status, invoiceNo, saleId FROM invoices WHERE (id=:id OR saleId=:id) AND tenantId=:t LIMIT 1 FOR UPDATE"),
                             {"id": invoiceId, "t": tenantId})).first()
     if not inv: return err("Invoice not found", 404)
     if inv[5] == "VOID": return err("Cannot accept payment for a void invoice", 400)
     if inv[5] == "PAID": return err("Invoice is already fully paid", 400)
 
+    real_inv_id = inv[0]
+    linked_sale_id = inv[7]
     tot = float(inv[3])
     prev_paid = float(inv[4])
-    new_paid = prev_paid + amount
+    new_paid = min(tot, prev_paid + amount)
+    new_due = max(0.0, round(tot - new_paid, 2))
     new_status = "PAID" if new_paid >= tot - 0.01 else "PARTIALLY_PAID"
+    sale_pay_status = "PAID" if new_status == "PAID" else "PARTIAL"
 
     branchId = body.get("branchId") or inv[1]
     customerId = inv[2]
 
     async with txn(db):
         await db.execute(text("""
-            INSERT INTO payments (id, tenantId, branchId, invoiceId, customerId, method, amount,
+            INSERT INTO payments (id, tenantId, branchId, saleId, invoiceId, customerId, method, amount,
                                  reference, status, createdBy, updatedAt)
-            VALUES (UUID(), :t, :b, :inv, :c, :m, :amt, :ref, 'COMPLETED', :u, NOW())
+            VALUES (UUID(), :t, :b, :sid, :inv, :c, :m, :amt, :ref, 'COMPLETED', :u, NOW())
         """), {
-            "t": tenantId, "b": branchId, "inv": invoiceId, "c": customerId,
+            "t": tenantId, "b": branchId, "sid": linked_sale_id, "inv": real_inv_id, "c": customerId,
             "m": body.get("method", "CASH"), "amt": amount,
             "ref": body.get("reference", f"Payment for {inv[6]}"), "u": user.id
         })
 
         await db.execute(text("UPDATE invoices SET paidTotal=:p, status=:s, updatedAt=NOW() WHERE id=:id"),
-                         {"p": new_paid, "s": new_status, "id": invoiceId})
+                         {"p": new_paid, "s": new_status, "id": real_inv_id})
+
+        if linked_sale_id:
+            await db.execute(text(
+                "UPDATE sales SET paidTotal=:p, dueTotal=:d, paymentStatus=:ps, updatedBy=:u, updatedAt=NOW() WHERE id=:sid"
+            ), {"p": new_paid, "d": new_due, "ps": sale_pay_status, "u": user.id, "sid": linked_sale_id})
 
         if customerId:
             await db.execute(text("UPDATE customers SET currentDue = GREATEST(0, currentDue - :amt) WHERE id=:c"),
                              {"amt": amount, "c": customerId})
 
-    return ok({"invoiceId": invoiceId, "paidTotal": new_paid, "status": new_status, "allocated": amount}, 201)
+    return ok({"invoiceId": real_inv_id, "saleId": linked_sale_id, "paidTotal": new_paid, "dueTotal": new_due, "status": new_status, "allocated": amount}, 201)
 
 
 @router.post("/api/v1/invoices/payments/allocate")

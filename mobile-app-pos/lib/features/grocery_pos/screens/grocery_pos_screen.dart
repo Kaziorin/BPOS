@@ -35,6 +35,11 @@ class _GroceryPOSScreenState extends State<GroceryPOSScreen>
     );
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _fadeCtrl.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<GroceryProvider>().loadProducts(businessType: 'grocery');
+      }
+    });
   }
 
   @override

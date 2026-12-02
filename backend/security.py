@@ -61,7 +61,13 @@ _BILLING_EXEMPT_PREFIXES = (
 )
 
 
-async def _enforce_subscription_active(db: AsyncSession, tenant_id: str, path: str, is_super: bool) -> None:
+async def _enforce_subscription_active(
+    db: AsyncSession,
+    tenant_id: str,
+    path: str,
+    is_super: bool,
+    client_app: str = "",
+) -> None:
     if is_super or not tenant_id:
         return
     if any(path.startswith(p) for p in _BILLING_EXEMPT_PREFIXES):
@@ -73,13 +79,25 @@ async def _enforce_subscription_active(db: AsyncSession, tenant_id: str, path: s
         ),
         {"t": tenant_id},
     )).first()
-    if not sub:
-        return
-    sub_status = (sub[0] or "").upper()
-    exp_at = sub[1]
-    from datetime import datetime
-    if sub_status == "EXPIRED" or (exp_at is not None and exp_at <= datetime.utcnow()):
-        raise HTTPException(403, "Subscription expired — please renew your plan")
+    if sub:
+        sub_status = (sub[0] or "").upper()
+        exp_at = sub[1]
+        from datetime import datetime
+        if sub_status in ("EXPIRED", "CANCELLED", "SUSPENDED", "PENDING_PAYMENT", "TRIAL_REQUESTED") or (
+            exp_at is not None and exp_at <= datetime.utcnow()
+        ):
+            raise HTTPException(403, "Subscription expired or inactive — please renew your plan")
+
+    if "mobile" in (client_app or "").strip().lower():
+        from app.api.v1.saas.entitlements import (
+            evaluate_mobile_app_access,
+            get_tenant_subscription_payload,
+        )
+
+        sub_payload = await get_tenant_subscription_payload(db, tenant_id)
+        has_mobile, _, mobile_reason = evaluate_mobile_app_access(sub_payload)
+        if not has_mobile:
+            raise HTTPException(403, mobile_reason)
 
 
 async def require_auth(request: Request, db: AsyncSession = Depends(get_db)) -> AuthUser:
@@ -106,7 +124,13 @@ async def require_auth(request: Request, db: AsyncSession = Depends(get_db)) -> 
         is_super = role_l in ("super admin", "superadmin", "system admin") or email_l == "admin@gmail.com"
         if (user_row[2] or "").upper() == "SUSPENDED" and not is_super:
             raise HTTPException(403, "Your business account has been suspended")
-        await _enforce_subscription_active(db, payload.get("tenantId", ""), request.url.path, is_super)
+        await _enforce_subscription_active(
+            db,
+            payload.get("tenantId", ""),
+            request.url.path,
+            is_super,
+            request.headers.get("x-client-app", ""),
+        )
 
     request.state.user = AuthUser(payload)
     return request.state.user
@@ -132,17 +156,21 @@ async def resolve_tenant(
     role_name = (payload.get("roleName") or "").lower() if payload else ""
     user_email = (payload.get("email") or "").lower() if payload else ""
     is_super = role_name in ("super admin", "superadmin", "system admin") or user_email == "admin@gmail.com"
+    client_app = request.headers.get("x-client-app", "")
+    is_mobile_client = "mobile" in client_app.lower()
     if not ident:
         if token_tenant:
             if not is_super:
                 t_row = (await db.execute(text("SELECT status FROM tenants WHERE id = :t"), {"t": token_tenant})).first()
                 if t_row and (t_row[0] or "").upper() == "SUSPENDED":
                     raise HTTPException(403, "Your business account has been suspended")
-                await _enforce_subscription_active(db, token_tenant, request.url.path, is_super)
+                await _enforce_subscription_active(db, token_tenant, request.url.path, is_super, client_app)
             request.state.tenantId = token_tenant
             return token_tenant
         row = (await db.execute(text("SELECT id FROM tenants LIMIT 1"))).first()
         if row:
+            if is_mobile_client and not is_super:
+                await _enforce_subscription_active(db, row[0], request.url.path, False, client_app)
             request.state.tenantId = row[0]
             return row[0]
         raise HTTPException(401, "Missing x-tenant-id header — no active tenant found")
@@ -169,6 +197,8 @@ async def resolve_tenant(
         raise HTTPException(403, "Token tenant does not match x-tenant-id header")
     if token_tenant and (row[1] or "").upper() == "SUSPENDED" and not is_super:
         raise HTTPException(403, "Your business account has been suspended")
+    if (token_tenant or is_mobile_client) and not is_super:
+        await _enforce_subscription_active(db, row[0], request.url.path, is_super, client_app)
 
     request.state.tenantId = row[0]
     return row[0]
@@ -221,7 +251,13 @@ def require_permission(*codes: str):
                 raise HTTPException(401, "User account not found or deactivated")
             if (user_row[2] or "").upper() == "SUSPENDED" and not is_super:
                 raise HTTPException(403, "Your business account has been suspended")
-            await _enforce_subscription_active(db, payload.get("tenantId", ""), request.url.path, is_super)
+            await _enforce_subscription_active(
+                db,
+                payload.get("tenantId", ""),
+                request.url.path,
+                is_super,
+                request.headers.get("x-client-app", ""),
+            )
 
         user = AuthUser(payload)
         request.state.user = user

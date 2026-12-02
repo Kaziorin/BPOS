@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../models/grocery_product.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
@@ -75,23 +76,59 @@ class ProductGrid extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 0.72,
-            ),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              return _ProductCard(
-                product: products[index],
-                locale: locale,
-                isDark: isDark,
-                index: index,
-              );
-            },
+          child: RefreshIndicator(
+            color: GroceryColors.primary,
+            onRefresh: () => context.read<GroceryProvider>().loadProducts(businessType: 'grocery'),
+            child: products.isEmpty
+                ? LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.inventory_2_outlined, size: 44, color: GroceryColors.textSecondary(isDark)),
+                              const SizedBox(height: 8),
+                              Text(
+                                'No products found',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: GroceryColors.textSecondary(isDark),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              TextButton.icon(
+                                onPressed: () => context.read<GroceryProvider>().loadProducts(businessType: 'grocery'),
+                                icon: const Icon(Icons.refresh_rounded, size: 16),
+                                label: const Text('Refresh'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : GridView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.72,
+                    ),
+                    itemCount: products.length,
+                    itemBuilder: (context, index) {
+                      return _ProductCard(
+                        product: products[index],
+                        locale: locale,
+                        isDark: isDark,
+                        index: index,
+                      );
+                    },
+                  ),
           ),
         ),
       ],
@@ -198,35 +235,76 @@ class _ProductCardState extends State<_ProductCard>
               color: Colors.transparent,
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => context.read<GroceryProvider>().addToCart(p),
+                onTap: () {
+                  final isOutOfStock = p.trackInventory && p.stock <= 0;
+                  if (isOutOfStock || !context.read<GroceryProvider>().addToCart(p)) {
+                    showStockGuardMessage(
+                      context,
+                      name: p.localizedName(widget.locale),
+                      stock: p.stock,
+                      isBn: widget.locale == 'bn',
+                    );
+                  }
+                },
                 child: Padding(
                   padding: const EdgeInsets.all(10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Image
+                      // Image + stock badge
                       Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? GroceryColors.primary.withValues(alpha: 0.08)
-                                : _bgTint,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: CachedNetworkImage(
-                              imageUrl: p.imageUrl,
-                              fit: BoxFit.cover,
-                              placeholder: (_, _) => Center(
-                                child: Text(p.emoji, style: const TextStyle(fontSize: 36)),
+                        child: Stack(
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              height: double.infinity,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? GroceryColors.primary.withValues(alpha: 0.08)
+                                    : _bgTint,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              errorWidget: (_, _, _) => Center(
-                                child: Text(p.emoji, style: const TextStyle(fontSize: 36)),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: CachedNetworkImage(
+                                  imageUrl: p.imageUrl,
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, _) => Center(
+                                    child: Text(p.emoji, style: const TextStyle(fontSize: 36)),
+                                  ),
+                                  errorWidget: (_, _, _) => Center(
+                                    child: Text(p.emoji, style: const TextStyle(fontSize: 36)),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                            if (p.trackInventory)
+                              Positioned(
+                                top: 6,
+                                left: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: p.stock <= 0
+                                        ? const Color(0xFFEF4444)
+                                        : (p.stock <= 5
+                                            ? const Color(0xFFF59E0B)
+                                            : const Color(0xFF10B981)),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    p.stock <= 0
+                                        ? (widget.locale == 'bn' ? 'স্টক নেই' : 'Out of Stock')
+                                        : NumberUtils.toLocalized(p.stock, widget.locale),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -240,13 +318,30 @@ class _ProductCardState extends State<_ProductCard>
                           color: GroceryColors.textPrimary(isDark),
                         ),
                       ),
-                      Text(
-                        p.localizedUnit(widget.locale),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: GroceryColors.textSecondary(isDark),
-                          fontWeight: FontWeight.w500,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              p.localizedUnit(widget.locale),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: GroceryColors.textSecondary(isDark),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          if (p.trackInventory && p.stock <= 0)
+                            Text(
+                              widget.locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFFEF4444),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -266,17 +361,28 @@ class _ProductCardState extends State<_ProductCard>
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              gradient: GroceryColors.primaryGradient,
+                              color: (p.trackInventory && p.stock <= 0) ? Colors.grey.shade400 : null,
+                              gradient: (p.trackInventory && p.stock <= 0)
+                                  ? null
+                                  : GroceryColors.primaryGradient,
                               borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: GroceryColors.primary.withValues(alpha: 0.4),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                              boxShadow: (p.trackInventory && p.stock <= 0)
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: GroceryColors.primary.withValues(alpha: 0.4),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                             ),
-                            child: const Icon(Icons.add_rounded, color: Colors.white, size: 18),
+                            child: Icon(
+                              (p.trackInventory && p.stock <= 0)
+                                  ? Icons.block_rounded
+                                  : Icons.add_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                           ),
                         ],
                       ),

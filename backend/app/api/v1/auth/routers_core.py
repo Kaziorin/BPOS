@@ -16,7 +16,7 @@ router = APIRouter()
 
 
 @router.post("/api/auth/login")
-async def login(body: dict, db: AsyncSession = Depends(get_db)):
+async def login(body: dict, request: Request, db: AsyncSession = Depends(get_db)):
     email = (body.get("email") or "").strip().lower()
     password = body.get("password") or ""
     ident = (body.get("tenantId") or body.get("tenant") or "").strip()
@@ -56,14 +56,33 @@ async def login(body: dict, db: AsyncSession = Depends(get_db)):
         }
     )
     # Fetch unified subscription & enabled modules for the tenant
-    from app.api.v1.saas.entitlements import get_tenant_subscription_payload
+    from app.api.v1.saas.entitlements import (
+        evaluate_mobile_app_access,
+        get_tenant_subscription_payload,
+    )
 
     sub_data = await get_tenant_subscription_payload(db, row.tenantId, row.businessType or "RETAIL")
     bt = sub_data.get("businessType") or row.businessType or "RETAIL"
+    has_mobile, mobile_code, mobile_reason = evaluate_mobile_app_access(sub_data, role_name, row.email or "")
+
+    client_type = (str(body.get("client") or request.headers.get("x-client-app") or "")).strip().lower()
+    if "mobile" in client_type and not has_mobile:
+        return ApiJSONResponse(
+            {
+                "error": mobile_reason,
+                "code": mobile_code or "MOBILE_ACCESS_DENIED",
+                "hasMobileAccess": False,
+                "subscription": sub_data,
+            },
+            status_code=403,
+        )
 
     return ApiJSONResponse(
         {
             "token": token,
+            "hasMobileAccess": has_mobile,
+            "mobileBlockCode": mobile_code,
+            "mobileBlockReason": mobile_reason,
             "user": {
                 "id": row.id,
                 "name": row.name,
@@ -74,6 +93,8 @@ async def login(body: dict, db: AsyncSession = Depends(get_db)):
                 "role": role_name,
                 "roleName": role_name,
                 "businessType": bt,
+                "isSuperAdmin": is_super,
+                "hasMobileAccess": has_mobile,
             },
             "tenant": {
                 "id": row.tenantId,
@@ -88,14 +109,23 @@ async def login(body: dict, db: AsyncSession = Depends(get_db)):
 
 @router.get("/api/auth/me")
 @router.get("/api/v1/auth/me")
-async def get_me(user: AuthUser = Depends(require_auth), db: AsyncSession = Depends(get_db)):
-    from app.api.v1.saas.entitlements import get_tenant_subscription_payload
+async def get_me(request: Request, user: AuthUser = Depends(require_auth), db: AsyncSession = Depends(get_db)):
+    from app.api.v1.saas.entitlements import (
+        evaluate_mobile_app_access,
+        get_tenant_subscription_payload,
+        is_super_admin_user,
+    )
 
     role = user.roleName or user.role or ""
     sub_data = await get_tenant_subscription_payload(db, user.tenantId, user.businessType or "RETAIL")
     bt = sub_data.get("businessType") or user.businessType or "RETAIL"
+    is_super = is_super_admin_user(role, user.email or "")
+    has_mobile, mobile_code, mobile_reason = evaluate_mobile_app_access(sub_data, role, user.email or "")
 
     return ok({
+        "hasMobileAccess": has_mobile,
+        "mobileBlockCode": mobile_code,
+        "mobileBlockReason": mobile_reason,
         "user": {
             "id": user.id,
             "name": user.name,
@@ -105,6 +135,8 @@ async def get_me(user: AuthUser = Depends(require_auth), db: AsyncSession = Depe
             "role": role,
             "roleName": role,
             "businessType": bt,
+            "isSuperAdmin": is_super,
+            "hasMobileAccess": has_mobile,
         },
         "subscription": sub_data,
     })

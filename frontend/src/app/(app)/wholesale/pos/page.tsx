@@ -235,6 +235,47 @@ function WholesalePOSInner() {
           list = applyBatchStock(list, batches.value);
         }
         list = list.map((p) => (p.imageUrl ? p : { ...p, imageUrl: null }));
+        const NON_WS_PREFIXES = [
+          "RET-", "RST-", "RES-", "BAK-", "PHM-", "SLN-", "SAL-",
+          "REP-", "RPR-", "LAB-", "BUR-", "TEST-",
+        ];
+        const NON_WS_EXACT = new Set(["JEANS", "HNS", "LAY", "COKE", "WTR", "MILK", "FRT"]);
+        const NON_WS_CATS = new Set([
+          "salon", "salon & beauty", "salon services", "pharmacy", "antibiotics",
+          "first aid", "bakery", "cake & pastry", "bread & bakery", "cookies & biscuits",
+          "burgers", "restaurant", "repair", "repair services", "laptop parts",
+        ]);
+        const nonRetail = list.filter((p) => {
+          const pType = String((p as any).productType || "STANDARD").toUpperCase();
+          if (pType === "SERVICE" || pType === "RECIPE") return false;
+          const sku = String(p.sku || "").trim().toUpperCase();
+          if (NON_WS_EXACT.has(sku)) return false;
+          if (NON_WS_PREFIXES.some((pfx) => sku.startsWith(pfx))) return false;
+          const cat = String(p.categoryName || "").trim().toLowerCase();
+          if (cat && NON_WS_CATS.has(cat)) return false;
+          return true;
+        });
+        const strictWholesale = nonRetail.filter((p) => {
+          const sku = String(p.sku || "").trim().toUpperCase();
+          const name = String(p.name || "").toLowerCase();
+          const cat = String(p.categoryName || "").toLowerCase();
+          return (
+            sku.startsWith("WH-") ||
+            sku.startsWith("WHS-") ||
+            sku.startsWith("WHL-") ||
+            sku.startsWith("WS-") ||
+            sku.startsWith("BULK-") ||
+            cat.includes("wholesale") ||
+            cat.includes("bulk") ||
+            name.includes("carton") ||
+            name.includes("bulk") ||
+            name.includes("pallet") ||
+            name.includes("case of") ||
+            name.includes("sack") ||
+            name.includes("wholesale")
+          );
+        });
+        list = strictWholesale.length >= 8 ? strictWholesale : (nonRetail.length > 0 ? nonRetail : list);
       }
       setProducts(list);
 
@@ -660,68 +701,54 @@ function WholesalePOSInner() {
     <div
       data-theme="wholesale"
       className={cn(
-        "relative flex h-screen w-screen flex-col overflow-hidden transition-colors duration-300",
-        darkMode ? "dark bg-slate-950" : "",
+        "theme-wholesale relative flex h-screen w-screen flex-col overflow-hidden transition-colors duration-300",
+        darkMode ? "dark bg-slate-950" : "bg-[#f4f8ff]",
       )}
       style={{
         fontFamily: "var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif",
-        background: darkMode ? undefined : "linear-gradient(180deg, #D8EEFC 0%, #E8F4FC 30%, #F5FAFE 70%, #C9E8FD 100%)",
       }}
     >
-      {/* Background layer */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        {darkMode ? (
-          <>
-            <div className="absolute inset-0 bg-slate-950" />
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900/50 to-slate-950" />
-            <div className="absolute -top-32 -right-24 h-[420px] w-[420px] rounded-full bg-blue-600/10 blur-3xl" />
-            <div className="absolute top-1/3 -left-24 h-[360px] w-[360px] rounded-full bg-indigo-500/5 blur-3xl" />
-          </>
-        ) : (
-          <>
-            {/* Soft ambient blue glows */}
-            <div className="absolute -top-40 -right-32 h-[500px] w-[500px] rounded-full opacity-60"
-              style={{ background: "radial-gradient(circle, #B7E0FC 0%, transparent 70%)" }} />
-            <div className="absolute bottom-0 -left-20 h-[400px] w-[400px] rounded-full opacity-40"
-              style={{ background: "radial-gradient(circle, #C9E8FD 0%, transparent 70%)" }} />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full opacity-20"
-              style={{ background: "radial-gradient(circle, #B7E0FC 0%, transparent 70%)" }} />
-          </>
-        )}
-      </div>
+      <WholesalePOSHeader
+        orderNo={orderSeq}
+        customer={selectedCustomer || {
+          id: "N/A",
+          name: "No Customer Selected",
+          phone: "N/A",
+          tier: "Standard",
+          creditLimit: 0,
+          availableCredit: 0,
+          outstanding: 0,
+        }}
+        stats={stats}
+        search={search}
+        setSearch={setSearch}
+        searchRef={searchRef}
+        cashierName={user?.name || "Staff"}
+        online={online}
+        onQuickAction={(id) => {
+          if (id === "sales") window.open("/sales/orders", "_blank");
+          else if (id === "warehouse") window.open("/inventory", "_blank");
+          else if (id === "credit") window.open("/credit", "_blank");
+          else if (id === "delivery") window.open("/delivery", "_blank");
+          else if (id === "commission") window.open("/commission", "_blank");
+        }}
+        darkMode={darkMode}
+        isFullscreen={isFullscreen}
+        onToggleDarkMode={() => setDarkMode((v) => !v)}
+        onToggleFullscreen={toggleFullscreen}
+        onSelectCustomer={() => setCustomerModalOpen(true)}
+      />
 
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-2.5">
-        <WholesalePOSHeader
-          orderNo={orderSeq}
-          customer={selectedCustomer || {
-            id: "N/A",
-            name: "No Customer Selected",
-            phone: "N/A",
-            tier: "Standard",
-            creditLimit: 0,
-            availableCredit: 0,
-            outstanding: 0,
-          }}
-          stats={stats}
-          darkMode={darkMode}
-          isFullscreen={isFullscreen}
-          onToggleDarkMode={() => setDarkMode((v) => !v)}
-          onToggleFullscreen={toggleFullscreen}
-          onSelectCustomer={() => setCustomerModalOpen(true)}
-        />
 
         <div className="flex min-h-0 flex-1 gap-2.5 flex-col md:flex-row overflow-hidden">
           <div
             className={cn(
-              "flex min-w-0 flex-1 flex-col rounded-sm p-3 backdrop-blur-md transition-all md:min-h-0",
+              "flex min-w-0 flex-1 flex-col rounded-lg border p-3 transition-all md:min-h-0",
               darkMode
-                ? "border border-slate-700/80 bg-slate-900/70 shadow-lg"
-                : "shadow-[0_2px_16px_rgba(20,110,245,0.08)]",
+                ? "border-slate-700/80 bg-slate-900/70 shadow-lg"
+                : "border-slate-200 bg-white shadow-xs",
             )}
-            style={darkMode ? undefined : {
-              background: "#FFFFFF",
-              border: "1px solid #DCE8F2",
-            }}
           >
             {loading ? (
               <div className="flex flex-1 items-center justify-center">
@@ -739,6 +766,7 @@ function WholesalePOSInner() {
                 lowStockOnly={lowStockOnly}
                 setLowStockOnly={setLowStockOnly}
                 products={products}
+                cartQtyByProductId={Object.fromEntries(cart.map((c) => [c.productId, c.qty]))}
                 onTapProduct={addProduct}
                 warehouseName={ctx.warehouse?.name || "All Warehouses"}
                 onScan={() => searchRef.current?.focus()}
@@ -755,7 +783,7 @@ function WholesalePOSInner() {
           </div>
 
           <div
-            className="flex w-full shrink-0 md:w-[340px] lg:w-[380px] xl:w-[400px]"
+            className="flex w-full shrink-0 md:w-[380px] lg:w-[420px] xl:w-[460px]"
           >
             <WholesalePOSRightPanel
               cart={cart}
@@ -774,6 +802,10 @@ function WholesalePOSInner() {
               onRemove={onRemove}
               onClearCart={onClearCart}
               onScanItem={() => searchRef.current?.focus()}
+              onSelectCustomer={() => setCustomerModalOpen(true)}
+              customerName={selectedCustomer?.name}
+              payMethod={wsPayMethod}
+              onChangePayMethod={setWsPayMethod}
               onHold={holdOrder}
               onProceed={() => setCheckoutOpen(true)}
               note={note}
@@ -791,6 +823,7 @@ function WholesalePOSInner() {
           deliveryMethod="Standard"
           paymentTerm="30 Days"
           commission={5}
+          stats={stats}
           onUtility={(id) => {
             if (id === "customer") setCustomerModalOpen(true);
             else if (id === "hold") holdOrder();

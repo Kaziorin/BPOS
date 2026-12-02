@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../models/retail_product.dart';
 import '../../providers/retail_provider.dart';
+import '../../../../core/providers/app_provider.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/models/sales_order_model.dart';
 import '../../../../core/widgets/live_sales_history_dialog.dart';
+import '../../../../core/widgets/smart_scanner_dialog.dart';
 
 // ── Dialog Helper Functions ──────────────────────────────────────────────────
 
@@ -1461,4 +1464,59 @@ class RetailRecentOrdersModal extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens the live camera + USB/Bluetooth HID QR/barcode scanner for Retail POS.
+void showRetailBarcodeScanDialog(
+  BuildContext context,
+  RetailProvider retailProvider, {
+  TextEditingController? searchController,
+}) {
+  final locale = context.read<AppProvider>().locale;
+  const retailPurple = Color(0xFF7C3AED);
+
+  final quickChips = <SmartScannerQuickChip>[
+    for (final p
+        in retailProvider.allProducts
+            .where((m) => m.barcode.isNotEmpty || m.sku.isNotEmpty)
+            .take(3))
+      SmartScannerQuickChip(
+        icon: Icons.shopping_bag_rounded,
+        color: retailPurple,
+        code: p.barcode.isNotEmpty ? p.barcode : p.sku,
+        label:
+            '${p.barcode.isNotEmpty ? p.barcode : p.sku} · ${locale == 'bn' && p.nameBn.isNotEmpty ? p.nameBn : p.name}',
+      ),
+    const SmartScannerQuickChip(
+      icon: Icons.local_offer_rounded,
+      color: Color(0xFF10B981),
+      code: 'SAVE10',
+      label: 'SAVE10',
+    ),
+  ];
+
+  showDialog(
+    context: context,
+    builder: (_) => ChangeNotifierProvider<RetailProvider>.value(
+      value: retailProvider,
+      child: SmartScannerDialog(
+        accentColor: retailPurple,
+        titleEn: 'Retail Barcode & QR Scanner',
+        titleBn: 'রিটেইল বারকোড ও QR স্ক্যানার',
+        subtitleEn: 'Scan product barcode, SKU, or promo QR',
+        subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট QR স্ক্যান করুন',
+        inputHintEn: 'Barcode / SKU / product name...',
+        inputHintBn: 'বারকোড / SKU / পণ্যের নাম লিখুন...',
+        quickChips: quickChips,
+        cartCountBuilder: (ctx) => ctx.watch<RetailProvider>().totalItemCount,
+        onScan: retailProvider.processScannedCode,
+        onFallbackSearch: (code) {
+          retailProvider.setSearchQuery(code);
+          if (searchController != null) {
+            searchController.text = code;
+          }
+        },
+      ),
+    ),
+  );
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../models/grocery_cart_item.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
@@ -479,8 +480,19 @@ class _QtyStepper extends StatelessWidget {
               ),
             ),
           ),
-          _stepBtn(Icons.add_rounded, () => context.read<GroceryProvider>().updateQuantity(id, 1),
-              green: true, btnSize: btnSize, iconSize: iconSize),
+          _stepBtn(Icons.add_rounded, () {
+            final gProv = context.read<GroceryProvider>();
+            if (!gProv.updateQuantity(id, 1)) {
+              final matched = gProv.cart.where((e) => e.product.id == id);
+              final p = matched.isNotEmpty ? matched.first.product : null;
+              showStockGuardMessage(
+                context,
+                name: p?.localizedName(locale) ?? 'Item',
+                stock: p?.stock ?? 0,
+                isBn: locale == 'bn',
+              );
+            }
+          }, green: true, btnSize: btnSize, iconSize: iconSize),
         ],
       ),
     );
@@ -1178,7 +1190,16 @@ class _POSCalculatorPad extends StatelessWidget {
               const SizedBox(width: 3),
               _calcKey('+', isDark: isDark, onTap: () {
                 if (provider.cart.isNotEmpty) {
-                  provider.updateQuantity(provider.cart.last.product.id, 1);
+                  final last = provider.cart.last;
+                  if (!provider.updateQuantity(last.product.id, 1)) {
+                    final loc = context.read<AppProvider>().locale;
+                    showStockGuardMessage(
+                      context,
+                      name: last.product.localizedName(loc),
+                      stock: last.product.stock,
+                      isBn: loc == 'bn',
+                    );
+                  }
                 }
               }),
             ],

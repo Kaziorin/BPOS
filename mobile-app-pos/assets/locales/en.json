@@ -17,6 +17,30 @@
     "sign_in": "Sign In",
     "enter_email_pass": "Please enter both email and password"
   },
+  "nav": {
+    "home": "Home",
+    "pos": "POS",
+    "profile": "Profile"
+  },
+  "profile": {
+    "title": "My Profile",
+    "workspace": "Workspace & Store",
+    "active_terminal": "Active Terminal",
+    "authorized_terminals": "Terminals",
+    "cloud_status": "Cloud Sync",
+    "online": "Active",
+    "switch_business": "Switch Business Terminal",
+    "switch_business_sub": "Change active store vertical",
+    "preferences": "Preferences",
+    "account_info": "Account Information",
+    "email": "Email Address",
+    "role": "Role",
+    "store": "Store / Tenant",
+    "sign_out": "Sign Out",
+    "sign_out_title": "Sign Out of SalePay?",
+    "sign_out_msg": "You will need to sign in again to access your POS workspace.",
+    "open_pos": "Launch POS Register"
+  },
   "common": {
     "cancel": "Cancel",
     "save": "Save",

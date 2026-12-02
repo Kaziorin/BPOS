@@ -4,11 +4,13 @@ import 'package:provider/provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/providers/app_provider.dart';
 import '../../../../core/utils/number_utils.dart';
+import '../../../../core/widgets/live_sales_history_dialog.dart';
+import '../../../../core/widgets/smart_scanner_dialog.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/grocery_product.dart';
 import '../../models/grocery_sale.dart';
 import '../../providers/grocery_provider.dart';
 import '../../theme/grocery_colors.dart';
-import '../../../../core/widgets/live_sales_history_dialog.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // Helpers
@@ -450,25 +452,31 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
               child: ElevatedButton(
                 onPressed: (_method == 'Cash' && _cashTendered < total)
                     ? null
-                    : () {
+                    : () async {
                         provider.setPayment(_method);
-                        final sale = provider.placeSale(
-                          paymentMethod: _method == 'Split'
-                              ? 'Split ($_splitPeople)'
-                              : _method,
-                          cashTendered: _method == 'Cash'
-                              ? _cashTendered
-                              : total,
-                        );
-                        Navigator.pop(context);
-                        showDialog(
-                          context: context,
-                          barrierColor: Colors.black.withValues(alpha: 0.55),
-                          builder: (_) => ChangeNotifierProvider.value(
-                            value: provider,
-                            child: GroceryBillPrintDialog(sale: sale),
-                          ),
-                        );
+                        try {
+                          final sale = await provider.placeSale(
+                            paymentMethod: _method == 'Split'
+                                ? 'Split ($_splitPeople)'
+                                : _method,
+                            cashTendered: _method == 'Cash'
+                                ? _cashTendered
+                                : total,
+                          );
+                          if (!context.mounted) return;
+                          Navigator.pop(context);
+                          showDialog(
+                            context: context,
+                            barrierColor: Colors.black.withValues(alpha: 0.55),
+                            builder: (_) => ChangeNotifierProvider.value(
+                              value: provider,
+                              child: GroceryBillPrintDialog(sale: sale),
+                            ),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                        }
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: GroceryColors.primary,
@@ -2184,13 +2192,31 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
                 ),
               const SizedBox(height: 10),
               ElevatedButton.icon(
-                onPressed: () {
-                  provider.addToCart(_found!);
-                  Navigator.pop(context);
-                  gSnack(context, isBn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
-                },
-                icon: const Icon(Icons.add_shopping_cart),
-                label: Text(AppStrings.get('add_to_cart', locale)),
+                onPressed: (_found!.trackInventory && _found!.stock <= 0)
+                    ? null
+                    : () {
+                        if (!provider.addToCart(_found!)) {
+                          showStockGuardMessage(
+                            context,
+                            name: _found!.localizedName(locale),
+                            stock: _found!.stock,
+                            isBn: isBn,
+                          );
+                          return;
+                        }
+                        Navigator.pop(context);
+                        gSnack(context, isBn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
+                      },
+                icon: Icon(
+                  (_found!.trackInventory && _found!.stock <= 0)
+                      ? Icons.block_rounded
+                      : Icons.add_shopping_cart,
+                ),
+                label: Text(
+                  (_found!.trackInventory && _found!.stock <= 0)
+                      ? (isBn ? 'স্টকে নেই' : 'Out of Stock')
+                      : AppStrings.get('add_to_cart', locale),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: GroceryColors.primary,
                   foregroundColor: Colors.white,
@@ -2276,7 +2302,15 @@ class GroceryProductListDialog extends StatelessWidget {
                       ),
                     ),
                     onTap: () {
-                      provider.addToCart(p);
+                      if ((p.trackInventory && p.stock <= 0) || !provider.addToCart(p)) {
+                        showStockGuardMessage(
+                          context,
+                          name: p.localizedName(locale),
+                          stock: p.stock,
+                          isBn: locale == 'bn',
+                        );
+                        return;
+                      }
                       Navigator.pop(context);
                       gSnack(
                         context,
@@ -2297,100 +2331,45 @@ class GroceryProductListDialog extends StatelessWidget {
   }
 }
 
-class GroceryBarcodeDialog extends StatefulWidget {
+class GroceryBarcodeDialog extends StatelessWidget {
   const GroceryBarcodeDialog({super.key});
-  @override
-  State<GroceryBarcodeDialog> createState() => _GroceryBarcodeDialogState();
-}
-
-class _GroceryBarcodeDialogState extends State<GroceryBarcodeDialog> {
-  final _ctrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _lookup() {
-    final provider = context.read<GroceryProvider>();
-    final locale = context.read<AppProvider>().locale;
-    final p = provider.findByBarcodeOrId(_ctrl.text);
-    if (p != null) {
-      provider.addToCart(p);
-      Navigator.pop(context);
-      gSnack(
-        context,
-        '${p.localizedName(locale)} ${locale == 'bn' ? 'যোগ হয়েছে' : 'added'}',
-      );
-    } else {
-      gSnack(
-        context,
-        locale == 'bn' ? 'বারকোড পাওয়া যায়নি' : 'Barcode not found',
-        color: Colors.red.shade700,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
+    final provider = context.read<GroceryProvider>();
 
-    return AlertDialog(
-      backgroundColor: GroceryColors.cardBg(isDark),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(
-        AppStrings.get('barcode_lookup', locale),
-        style: const TextStyle(fontWeight: FontWeight.w800),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              border: Border.all(color: GroceryColors.primary, width: 2),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.qr_code_scanner_rounded,
-              size: 64,
-              color: GroceryColors.primary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _ctrl,
-            autofocus: true,
-            onSubmitted: (_) => _lookup(),
-            decoration: InputDecoration(
-              hintText: isBn
-                  ? 'বারকোড বা প্রোডাক্ট ID (1-18)'
-                  : 'Barcode or product ID (1-18)',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(AppStrings.get('close', locale)),
+    final quickChips = <SmartScannerQuickChip>[
+      for (final p in provider.allProducts.take(3))
+        SmartScannerQuickChip(
+          icon: Icons.shopping_basket_rounded,
+          color: GroceryColors.primary,
+          code: p.barcode.isNotEmpty
+              ? p.barcode
+              : (p.sku.isNotEmpty ? p.sku : p.id),
+          label:
+              '${p.barcode.isNotEmpty ? p.barcode : (p.sku.isNotEmpty ? p.sku : p.id)} · ${p.localizedName(locale)}',
         ),
-        ElevatedButton(
-          onPressed: _lookup,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: GroceryColors.primary,
-            foregroundColor: Colors.white,
-          ),
-          child: Text(AppStrings.get('apply', locale)),
-        ),
-      ],
+      const SmartScannerQuickChip(
+        icon: Icons.local_offer_rounded,
+        color: Color(0xFFF59E0B),
+        code: 'SAVE10',
+        label: 'SAVE10',
+      ),
+    ];
+
+    return SmartScannerDialog(
+      accentColor: GroceryColors.primary,
+      titleEn: 'Grocery Barcode & QR Scanner',
+      titleBn: 'গ্রোসারি বারকোড ও QR স্ক্যানার',
+      subtitleEn: 'Scan product barcode, SKU, or promo coupon QR',
+      subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট কুপন স্ক্যান করুন',
+      inputHintEn: 'Barcode / SKU / product ID...',
+      inputHintBn: 'বারকোড / SKU / প্রোডাক্ট ID লিখুন...',
+      quickChips: quickChips,
+      cartCountBuilder: (ctx) => ctx.watch<GroceryProvider>().totalQty,
+      onScan: provider.processScannedCode,
+      onFallbackSearch: (code) => provider.setSearchQuery(code),
     );
   }
 }

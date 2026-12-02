@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
+import 'wholesaler_dialogs.dart';
 // ─────────────────────────────────────────────────────────────────
 // SEARCH + TABS + FILTER BAR
 // ─────────────────────────────────────────────────────────────────
@@ -98,7 +99,7 @@ class _SearchInput extends StatelessWidget {
           ),
           // Barcode scanner
           GestureDetector(
-            onTap: () => _showSnack(context, '📷 Barcode scanner activated'),
+            onTap: () => showWholesalerBarcodeScanDialog(context, w),
             child: Container(
               margin: const EdgeInsets.only(right: 6),
               width: isMobile ? 32 : null,
@@ -114,7 +115,7 @@ class _SearchInput extends StatelessWidget {
                   : null,
               child: Center(
                 child: Icon(
-                  isMobile ? Icons.qr_code_scanner_rounded : Icons.crop_free_rounded,
+                  Icons.qr_code_scanner_rounded,
                   size: isMobile ? 18 : 16,
                   color: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
                 ),
@@ -124,15 +125,6 @@ class _SearchInput extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  void _showSnack(BuildContext ctx, String msg) {
-    ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
-      content: Text(msg),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF146EF5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-    ));
   }
 }
 
@@ -607,37 +599,41 @@ class _ViewBtn extends StatelessWidget {
 class WholesalerCategoryChips extends StatelessWidget {
   const WholesalerCategoryChips({super.key});
 
-  static const _cats = [
-    ('All Products', Icons.grid_view_rounded),
-    ('Electronics', Icons.headphones_outlined),
-    ('Mobiles', Icons.smartphone_rounded),
-    ('Computers', Icons.laptop_rounded),
-    ('Accessories', Icons.inventory_2_outlined),
-    ('Home Appliances', Icons.home_outlined),
-    ('Fashion', Icons.checkroom_rounded),
-    ('Sports', Icons.fitness_center_rounded),
-  ];
+  static IconData _iconForCategory(String name) {
+    final l = name.toLowerCase();
+    if (l == 'all products' || l == 'all') return Icons.grid_view_rounded;
+    if (l.contains('electr')) return Icons.headphones_outlined;
+    if (l.contains('mobile') || l.contains('phone')) return Icons.smartphone_rounded;
+    if (l.contains('comput') || l.contains('laptop')) return Icons.laptop_rounded;
+    if (l.contains('home') || l.contains('applianc')) return Icons.home_outlined;
+    if (l.contains('fashion') || l.contains('cloth') || l.contains('apparel')) return Icons.checkroom_rounded;
+    if (l.contains('sport') || l.contains('fit')) return Icons.fitness_center_rounded;
+    if (l.contains('food') || l.contains('beverag') || l.contains('grocer')) return Icons.local_grocery_store_rounded;
+    if (l.contains('pharma') || l.contains('med')) return Icons.medical_services_outlined;
+    return Icons.category_outlined;
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.watch<AppProvider>().isDarkMode;
     final w = context.watch<WholesalerProvider>();
+    final cats = w.categories;
 
     return SizedBox(
       height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        itemCount: _cats.length,
+        itemCount: cats.length,
         separatorBuilder: (_, _) => const SizedBox(width: 6),
         itemBuilder: (ctx, i) {
-          final c = _cats[i];
+          final cat = cats[i];
           return _CategoryChip(
-            label: c.$1,
-            icon: c.$2,
-            selected: w.selectedCategory == c.$1,
+            label: cat,
+            icon: _iconForCategory(cat),
+            selected: w.selectedCategory.toLowerCase() == cat.toLowerCase(),
             isDark: isDark,
-            onTap: () => w.setCategory(c.$1),
+            onTap: () => w.setCategory(cat),
           );
         },
       ),

@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/widgets/smart_scanner_dialog.dart';
 import '../models/retail_product.dart';
 import '../models/retail_cart_item.dart';
 import '../models/retail_sale.dart';
@@ -413,14 +415,59 @@ class RetailProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _apiCustomers = [];
   List<Map<String, dynamic>> get apiCustomers => _apiCustomers;
 
-  RetailProvider() {
-    loadProducts(businessType: 'retail');
-    loadCustomers();
-    _initLiveCart();
+  http.Client? _sseClient;
+  StreamSubscription<String>? _sseSubscription;
+  String? _activeSessionKey;
+
+  RetailProvider();
+
+  void syncSession(AuthUser? user, {String? activeBusiness}) {
+    if (user == null || !user.hasMobileAccess) {
+      if (_activeSessionKey != null) {
+        resetSession(notify: false);
+      }
+      return;
+    }
+    final key = '${user.tenantId}:${user.id}';
+    if (_activeSessionKey != key) {
+      resetSession(notify: false);
+      _activeSessionKey = key;
+      if (activeBusiness == 'retail' ||
+          user.businessTypes.contains('retail')) {
+        Future.microtask(() async {
+          await loadProducts(businessType: 'retail');
+          await loadCustomers();
+          _initLiveCart();
+        });
+      }
+    }
+  }
+
+  void resetSession({bool notify = true}) {
+    _activeSessionKey = null;
+    _hasLoadedFromApi = false;
+    _sseSubscription?.cancel();
+    _sseSubscription = null;
+    _sseClient?.close();
+    _sseClient = null;
+    _allProducts.clear();
+    _dynamicCategories.clear();
+    _apiCustomers = [];
+    _cart.clear();
+    _heldSales.clear();
+    _recentSales.clear();
+    _searchQuery = '';
+    _selectedCategory = 'All';
+    _selectedCustomer = 'Walk-in Customer';
+    _discountTotal = 0.0;
+    _serviceCharge = 0.0;
+    _orderNote = '';
+    if (notify) notifyListeners();
   }
 
   void _initLiveCart() {
-    // 1. Initial live cart restore from backend
+    if (!ApiService.instance.isAuthenticated) return;
+    // 1. Initial live cart restore from backend for the active tenant
     ApiService.instance.fetchActiveCart(businessType: 'retail').then((live) {
       if (live != null && live['items'] is List) {
         final items = live['items'] as List;
@@ -431,20 +478,34 @@ class RetailProvider extends ChangeNotifier {
       }
     }).catchError((_) {});
 
-    // 2. Start SSE listener for real-time live cart updates from web POS
+    // 2. Start SSE listener for real-time live cart updates for this tenant
     _startSseListener();
   }
 
   void _startSseListener() {
-    final tenantId = ApiService.businessTenantIds['retail'] ?? '19f2452c-78dc-4309-9a41-6463c93ccaf7';
-    final streamUri = Uri.parse('${ApiService.instance.baseUrl}/v1/realtime/stream?channel=POS&tenantId=$tenantId');
+    final tenantId = ApiService.instance.resolveTenantId('retail');
+    final token = ApiService.instance.authToken;
+    if (tenantId == null || tenantId.isEmpty || token == null || token.isEmpty) {
+      return;
+    }
+
+    _sseSubscription?.cancel();
+    _sseClient?.close();
+
+    final streamUri = Uri.parse(
+      '${ApiService.instance.baseUrl}/v1/realtime/stream?channel=POS&tenantId=$tenantId',
+    );
     final client = http.Client();
+    _sseClient = client;
     final request = http.Request('GET', streamUri);
     request.headers['Accept'] = 'text/event-stream';
     request.headers['Cache-Control'] = 'no-cache';
+    request.headers['Authorization'] = 'Bearer $token';
+    request.headers['X-Tenant-ID'] = tenantId;
+    request.headers['X-Client-App'] = ApiService.clientAppHeader;
 
     client.send(request).then((response) {
-      response.stream
+      _sseSubscription = response.stream
           .transform(utf8.decoder)
           .transform(const LineSplitter())
           .listen((line) {
@@ -464,6 +525,13 @@ class RetailProvider extends ChangeNotifier {
         }
       }, onError: (_) {});
     }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _sseSubscription?.cancel();
+    _sseClient?.close();
+    super.dispose();
   }
 
   void _applyIncomingCart(List rawItems, Map<String, dynamic> payload) {
@@ -570,8 +638,11 @@ class RetailProvider extends ChangeNotifier {
   double get discountTotal => _discountTotal;
   double get serviceCharge => _serviceCharge;
 
+  bool _hasLoadedFromApi = false;
+  bool get hasLoadedFromApi => _hasLoadedFromApi;
+
   List<String> get categories {
-    if (_dynamicCategories.isNotEmpty) {
+    if (_hasLoadedFromApi || _dynamicCategories.isNotEmpty) {
       return ['All', ..._dynamicCategories.where((c) => c != 'All' && c != 'All Products')];
     }
     return [
@@ -599,7 +670,8 @@ class RetailProvider extends ChangeNotifier {
           p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           p.nameBn.contains(_searchQuery) ||
           p.sku.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          p.barcode.contains(_searchQuery);
+          p.barcode.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          p.id.toLowerCase().contains(_searchQuery.toLowerCase());
       final matchesCat = _selectedCategory == 'All' ||
           _selectedCategory == 'All Products' ||
           p.category.toLowerCase() == _selectedCategory.toLowerCase();
@@ -640,7 +712,16 @@ class RetailProvider extends ChangeNotifier {
     _syncLiveCart();
   }
 
-  void addToCart(RetailProduct product) {
+  bool canAddProduct(RetailProduct product, {int extraQty = 1}) {
+    if (!product.trackInventory) return true;
+    if (product.stock <= 0) return false;
+    final idx = _cart.indexWhere((i) => i.product.id == product.id);
+    final currentQty = idx >= 0 ? _cart[idx].qty : 0;
+    return currentQty + extraQty <= product.stock;
+  }
+
+  bool addToCart(RetailProduct product) {
+    if (!canAddProduct(product)) return false;
     final index = _cart.indexWhere((i) => i.product.id == product.id);
     if (index >= 0) {
       _cart[index].qty += 1;
@@ -649,18 +730,23 @@ class RetailProvider extends ChangeNotifier {
     }
     notifyListeners();
     _syncLiveCart();
+    return true;
   }
 
-  void updateQty(int index, int qty) {
-    if (index >= 0 && index < _cart.length) {
-      if (qty <= 0) {
-        _cart.removeAt(index);
-      } else {
-        _cart[index].qty = qty;
+  bool updateQty(int index, int qty) {
+    if (index < 0 || index >= _cart.length) return false;
+    if (qty <= 0) {
+      _cart.removeAt(index);
+    } else {
+      final product = _cart[index].product;
+      if (product.trackInventory && (product.stock <= 0 || qty > product.stock)) {
+        return false;
       }
-      notifyListeners();
-      _syncLiveCart();
+      _cart[index].qty = qty;
     }
+    notifyListeners();
+    _syncLiveCart();
+    return true;
   }
 
   void removeFromCart(int index) {
@@ -717,6 +803,166 @@ class RetailProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  RetailProduct _retailProductFromApi(
+    Map<String, dynamic> p,
+    int fallbackIndex,
+  ) {
+    final sellingPrice =
+        (p['sellingPrice'] as num?)?.toDouble() ??
+        (p['price'] as num?)?.toDouble() ??
+        100.0;
+    final costPrice =
+        (p['costPrice'] as num?)?.toDouble() ?? (sellingPrice * 0.8);
+    final rawStock =
+        (p['totalStock'] as num?)?.toDouble() ??
+        (p['stock'] as num?)?.toDouble() ??
+        (p['stockQty'] as num?)?.toDouble() ??
+        (p['stock_qty'] as num?)?.toDouble() ??
+        0.0;
+    final stock = rawStock <= 0 ? 0 : rawStock.toInt();
+
+    String catName = 'General';
+    if (p['category'] is Map && (p['category'] as Map)['name'] != null) {
+      catName = (p['category'] as Map)['name'].toString();
+    } else if (p['categoryName'] != null) {
+      catName = p['categoryName'].toString();
+    } else if (p['category'] != null) {
+      catName = p['category'].toString();
+    }
+
+    String unitName = 'pcs';
+    if (p['unit'] is Map && (p['unit'] as Map)['name'] != null) {
+      unitName = (p['unit'] as Map)['name'].toString();
+    } else if (p['unit'] != null) {
+      unitName = p['unit'].toString();
+    }
+
+    final rawBarcode = (p['barcode'] ?? p['ean'] ?? p['upc'] ?? '')
+        .toString()
+        .trim();
+    final rawSku = (p['sku'] ?? 'SKU-$fallbackIndex').toString().trim();
+    final productType = (p['productType'] ?? 'STANDARD')
+        .toString()
+        .trim()
+        .toUpperCase();
+    final trackInventory = productType != 'SERVICE';
+
+    return RetailProduct(
+      id: p['id']?.toString() ?? 'prod-$fallbackIndex',
+      name: p['name']?.toString() ?? 'Product $fallbackIndex',
+      nameBn:
+          p['nameBn']?.toString() ??
+          p['name']?.toString() ??
+          'Product $fallbackIndex',
+      unit: unitName,
+      unitBn: 'পিস',
+      price: sellingPrice,
+      costPrice: costPrice,
+      stock: stock,
+      category: catName,
+      sku: rawSku,
+      barcode: rawBarcode.isNotEmpty
+          ? rawBarcode
+          : (rawSku.isNotEmpty
+                ? rawSku
+                : '8941100112${fallbackIndex.toString().padLeft(3, '0')}'),
+      imageUrl:
+          p['imageUrl']?.toString() ??
+          'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80',
+      trackInventory: trackInventory,
+    );
+  }
+
+  /// Processes any scanned barcode/QR string (product barcode, SKU, ID,
+  /// JSON/URL QR, or discount QR) against local catalog + live retail API.
+  Future<SmartScanOutcome> processScannedCode(String rawInput) async {
+    final parsed = ParsedScanPayload.parse(rawInput);
+    if (parsed.raw.isEmpty) {
+      return const SmartScanOutcome(
+        isSuccess: false,
+        rawCode: '',
+        messageEn: 'Empty code scanned',
+        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+      );
+    }
+
+    if (parsed.discountPercent != null && parsed.discountPercent! > 0) {
+      final pct = parsed.discountPercent!.clamp(0.0, 100.0);
+      final discVal = subtotal > 0 ? (subtotal * pct / 100.0) : pct;
+      setDiscount(discVal);
+      final pctText = pct.toStringAsFixed(pct % 1 == 0 ? 0 : 1);
+      return SmartScanOutcome(
+        isSuccess: true,
+        rawCode: parsed.raw,
+        messageEn: 'Applied $pctText% discount',
+        messageBn: '$pctText% ডিসকাউন্ট প্রয়োগ হয়েছে',
+      );
+    }
+
+    final lookupCode = parsed.lookupCode;
+    final norm = lookupCode.toLowerCase();
+    RetailProduct? matched;
+    for (final p in _allProducts) {
+      if ((p.barcode.isNotEmpty && p.barcode.toLowerCase() == norm) ||
+          (p.sku.isNotEmpty && p.sku.toLowerCase() == norm) ||
+          p.id.toLowerCase() == norm ||
+          p.name.toLowerCase() == norm ||
+          p.nameBn.toLowerCase() == norm) {
+        matched = p;
+        break;
+      }
+    }
+
+    if (matched == null && lookupCode.isNotEmpty) {
+      final apiProduct = await ApiService.instance.lookupProductByCode(
+        code: lookupCode,
+        businessType: 'retail',
+      );
+      if (apiProduct != null) {
+        final parsedProd = _retailProductFromApi(
+          apiProduct,
+          _allProducts.length,
+        );
+        final idx = _allProducts.indexWhere((p) => p.id == parsedProd.id);
+        if (idx >= 0) {
+          matched = _allProducts[idx];
+        } else {
+          _allProducts.insert(0, parsedProd);
+          matched = parsedProd;
+        }
+      }
+    }
+
+    if (matched != null) {
+      if (!addToCart(matched)) {
+        return SmartScanOutcome(
+          isSuccess: false,
+          rawCode: parsed.raw,
+          messageEn: matched.stock <= 0
+              ? '"${matched.name}" is out of stock'
+              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
+          messageBn: matched.stock <= 0
+              ? '"${matched.nameBn}" স্টকে নেই'
+              : '"${matched.nameBn}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+        );
+      }
+      final priceStr = matched.price.toStringAsFixed(2);
+      return SmartScanOutcome(
+        isSuccess: true,
+        rawCode: parsed.raw,
+        messageEn: 'Added "${matched.name}" (৳$priceStr)',
+        messageBn: 'কার্টে যোগ হয়েছে: ${matched.nameBn} (৳$priceStr)',
+      );
+    }
+
+    return SmartScanOutcome(
+      isSuccess: false,
+      rawCode: lookupCode,
+      messageEn: 'No product matched "$lookupCode"',
+      messageBn: '"$lookupCode" কোডের কোনো পণ্য পাওয়া যায়নি',
+    );
+  }
+
   Future<void> loadCustomers() async {
     try {
       final list = await ApiService.instance.fetchCustomers(businessType: 'retail');
@@ -730,6 +976,7 @@ class RetailProvider extends ChangeNotifier {
   }
 
   Future<void> loadProducts({String businessType = 'retail'}) async {
+    if (!ApiService.instance.isAuthenticated) return;
     _isLoadingProducts = true;
     notifyListeners();
     try {
@@ -739,59 +986,30 @@ class RetailProvider extends ChangeNotifier {
         _taxRate = systemTax;
       }
 
-      // 2. Fetch products from API
-      final apiProducts = await ApiService.instance.fetchProducts(businessType: businessType);
-      if (apiProducts.isNotEmpty) {
+      // 2. Fetch products & categories from API for the active tenant
+      final results = await Future.wait([
+        ApiService.instance.fetchProductsResult(businessType: businessType),
+        ApiService.instance.fetchCategories(businessType: businessType),
+      ]);
+      final prodRes = results[0] as ({bool ok, List<Map<String, dynamic>> items});
+      final apiCats = results[1] as List<Map<String, dynamic>>;
+
+      if (prodRes.ok) {
+        _hasLoadedFromApi = true;
         final List<RetailProduct> loaded = [];
-        final Set<String> dynCategories = {'All', 'All Products'};
+        final Set<String> dynCategories = {'All'};
 
-        for (int i = 0; i < apiProducts.length; i++) {
-          final p = apiProducts[i];
-          final sellingPrice = (p['sellingPrice'] as num?)?.toDouble() ??
-              (p['price'] as num?)?.toDouble() ??
-              100.0;
-          final costPrice = (p['costPrice'] as num?)?.toDouble() ?? (sellingPrice * 0.8);
-          final rawStock = (p['totalStock'] as num?)?.toDouble() ??
-              (p['stock'] as num?)?.toDouble() ??
-              (p['stockQty'] as num?)?.toDouble() ??
-              (p['stock_qty'] as num?)?.toDouble() ??
-              0.0;
-          final stock = rawStock <= 0 ? 0 : rawStock.toInt();
+        for (final c in apiCats) {
+          final name = c['name']?.toString().trim() ?? '';
+          if (name.isNotEmpty) dynCategories.add(name);
+        }
 
-          String catName = 'General';
-          if (p['category'] is Map && (p['category'] as Map)['name'] != null) {
-            catName = (p['category'] as Map)['name'].toString();
-          } else if (p['categoryName'] != null) {
-            catName = p['categoryName'].toString();
-          } else if (p['category'] != null) {
-            catName = p['category'].toString();
+        for (int i = 0; i < prodRes.items.length; i++) {
+          final product = _retailProductFromApi(prodRes.items[i], i);
+          if (product.category.isNotEmpty) {
+            dynCategories.add(product.category);
           }
-          if (catName.isNotEmpty) {
-            dynCategories.add(catName);
-          }
-
-          String unitName = 'pcs';
-          if (p['unit'] is Map && (p['unit'] as Map)['name'] != null) {
-            unitName = (p['unit'] as Map)['name'].toString();
-          } else if (p['unit'] != null) {
-            unitName = p['unit'].toString();
-          }
-
-          loaded.add(RetailProduct(
-            id: p['id']?.toString() ?? 'prod-$i',
-            name: p['name']?.toString() ?? 'Product $i',
-            nameBn: p['nameBn']?.toString() ?? p['name']?.toString() ?? 'Product $i',
-            unit: unitName,
-            unitBn: 'পিস',
-            price: sellingPrice,
-            costPrice: costPrice,
-            stock: stock,
-            category: catName,
-            sku: p['sku']?.toString() ?? 'SKU-$i',
-            barcode: p['barcode']?.toString() ?? p['sku']?.toString() ?? '8941100112${i.toString().padLeft(3, '0')}',
-            imageUrl: p['imageUrl']?.toString() ??
-                'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=80',
-          ));
+          loaded.add(product);
         }
         _allProducts.clear();
         _allProducts.addAll(loaded);
@@ -807,6 +1025,20 @@ class RetailProvider extends ChangeNotifier {
   }
 
   Future<RetailSale> confirmSale({required double paidAmount, String? method}) async {
+    if (_cart.isEmpty) {
+      throw Exception('Cart is empty');
+    }
+    for (final item in _cart) {
+      if (item.product.trackInventory &&
+          (item.product.stock <= 0 || item.qty > item.product.stock)) {
+        throw Exception(
+          item.product.stock <= 0
+              ? '${item.product.name} is out of stock'
+              : 'Insufficient stock for ${item.product.name} (available: ${item.product.stock})',
+        );
+      }
+    }
+
     final finalMethod = method ?? _paymentMethod;
     final changeAmount = paidAmount > total ? paidAmount - total : 0.0;
 
@@ -849,20 +1081,22 @@ class RetailProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error confirming retail sale with API: $e');
+      rethrow;
     }
 
-    final effectiveTotal = (res?['total'] as num?)?.toDouble() ?? total;
-    final effectivePaid = (res?['paidTotal'] as num?)?.toDouble() ?? (paidAmount > effectiveTotal ? effectiveTotal : paidAmount);
-    final effectiveTendered = (res?['tenderedAmount'] as num?)?.toDouble() ?? (res?['tendered'] as num?)?.toDouble() ?? paidAmount;
-    final effectiveChange = (res?['changeReturn'] as num?)?.toDouble() ?? (res?['change'] as num?)?.toDouble() ?? (effectiveTendered > effectiveTotal ? effectiveTendered - effectiveTotal : changeAmount);
+    final effectiveTotal = (res['total'] as num?)?.toDouble() ?? total;
+    final effectivePaid = (res['paidTotal'] as num?)?.toDouble() ?? (paidAmount > effectiveTotal ? effectiveTotal : paidAmount);
+    final effectiveTendered = (res['tenderedAmount'] as num?)?.toDouble() ?? (res['tendered'] as num?)?.toDouble() ?? paidAmount;
+    final effectiveChange = (res['changeReturn'] as num?)?.toDouble() ?? (res['change'] as num?)?.toDouble() ?? (effectiveTendered > effectiveTotal ? effectiveTendered - effectiveTotal : changeAmount);
 
+    final soldItems = List<RetailCartItem>.from(_cart);
     final sale = RetailSale(
-      id: res?['saleId']?.toString() ?? 'SALE-${DateTime.now().millisecondsSinceEpoch}',
+      id: res['saleId']?.toString() ?? 'SALE-${DateTime.now().millisecondsSinceEpoch}',
       invoiceNo: realInvoice,
-      items: List.from(_cart),
-      subtotal: (res?['subtotal'] as num?)?.toDouble() ?? subtotal,
-      discountTotal: (res?['discountTotal'] as num?)?.toDouble() ?? _discountTotal,
-      taxTotal: (res?['taxTotal'] as num?)?.toDouble() ?? taxTotal,
+      items: soldItems,
+      subtotal: (res['subtotal'] as num?)?.toDouble() ?? subtotal,
+      discountTotal: (res['discountTotal'] as num?)?.toDouble() ?? _discountTotal,
+      taxTotal: (res['taxTotal'] as num?)?.toDouble() ?? taxTotal,
       total: effectiveTotal,
       paidAmount: effectivePaid,
       tenderedAmount: effectiveTendered,
@@ -871,10 +1105,35 @@ class RetailProvider extends ChangeNotifier {
       customerName: _selectedCustomer,
       createdAt: DateTime.now(),
     );
+    for (final sold in soldItems) {
+      if (!sold.product.trackInventory) continue;
+      final idx = _allProducts.indexWhere((p) => p.id == sold.product.id);
+      if (idx >= 0) {
+        final cur = _allProducts[idx];
+        final nextStock = (cur.stock - sold.qty).clamp(0, cur.stock);
+        _allProducts[idx] = RetailProduct(
+          id: cur.id,
+          name: cur.name,
+          nameBn: cur.nameBn,
+          unit: cur.unit,
+          unitBn: cur.unitBn,
+          price: cur.price,
+          costPrice: cur.costPrice,
+          stock: nextStock,
+          category: cur.category,
+          sku: cur.sku,
+          barcode: cur.barcode,
+          imageUrl: cur.imageUrl,
+          isActive: cur.isActive,
+          trackInventory: cur.trackInventory,
+        );
+      }
+    }
     _recentSales.insert(0, sale);
     clearCart();
     _orderNote = '';
     notifyListeners();
+    unawaited(loadProducts(businessType: 'retail'));
     return sale;
   }
 }

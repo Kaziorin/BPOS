@@ -7,6 +7,8 @@ import '../../../../core/providers/app_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/theme_extensions.dart';
 import '../../../../core/utils/number_utils.dart';
+import '../../../../core/widgets/smart_scanner_dialog.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import 'restaurant_checkout_dialog.dart';
 
 export 'restaurant_checkout_dialog.dart';
@@ -1355,18 +1357,23 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                             (_selectedMethod == 'Cash' && paid > total)
                             ? paid - total
                             : 0.0;
-                        final completedOrder = await provider.placeOrder(
-                          paymentMethod: _selectedMethod,
-                          paidAmount: paid,
-                          changeAmount: change,
-                        );
-                        if (!context.mounted) return;
-                        Navigator.of(context).pop();
-                        showRestaurantReceiptDialog(
-                          context,
-                          completedOrder,
-                          context.isDark,
-                        );
+                        try {
+                          final completedOrder = await provider.placeOrder(
+                            paymentMethod: _selectedMethod,
+                            paidAmount: paid,
+                            changeAmount: change,
+                          );
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop();
+                          showRestaurantReceiptDialog(
+                            context,
+                            completedOrder,
+                            context.isDark,
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                        }
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryOrange,
@@ -1543,7 +1550,7 @@ class NotificationListDialog extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// BARCODE SCANNER DIALOG
+// BARCODE & QR SCANNER DIALOG (Live Camera + USB HID / Manual)
 // ─────────────────────────────────────────────────────────────────
 class BarcodeScannerDialog extends StatelessWidget {
   const BarcodeScannerDialog({super.key});
@@ -1551,49 +1558,63 @@ class BarcodeScannerDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
-    final primaryOrange = const Color(0xFFFF6D00);
-    return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Text(
-        isBn ? 'স্ক্যানার সক্রিয়' : 'Scanner Active',
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ),
-      content: SizedBox(
-        width: 300,
-        height: 240,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                border: Border.all(color: primaryOrange, width: 3),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(
-                Icons.qr_code_scanner,
-                size: 80,
-                color: primaryOrange,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isBn
-                  ? 'ক্যামেরাটি QR / বারকোডের দিকে ধরুন'
-                  : 'Point camera at QR / Barcode',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ],
+    final posProvider = context.read<POSProvider>();
+    final liveItems = posProvider.liveMenuItems.isNotEmpty
+        ? posProvider.liveMenuItems
+        : AppData.menuItems;
+
+    final quickChips = <SmartScannerQuickChip>[
+      for (final item
+          in liveItems
+              .where((m) => m.barcode.isNotEmpty || m.sku.isNotEmpty)
+              .take(3))
+        SmartScannerQuickChip(
+          icon: Icons.fastfood_rounded,
+          color: const Color(0xFFFF6D00),
+          code: item.barcode.isNotEmpty ? item.barcode : item.sku,
+          label:
+              '${item.barcode.isNotEmpty ? item.barcode : item.sku} · ${item.localizedName(locale)}',
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppStrings.get('close', locale)),
+      if (liveItems.isNotEmpty || posProvider.tables.isNotEmpty) ...[
+        SmartScannerQuickChip(
+          icon: Icons.table_restaurant_rounded,
+          color: const Color(0xFF0284C7),
+          code: posProvider.tables.isNotEmpty
+              ? (posProvider.tables.first['tableNo'] ?? 'T-01').toString()
+              : 'T-01',
+          label: posProvider.tables.isNotEmpty
+              ? (posProvider.tables.first['tableNo'] ?? 'T-01').toString()
+              : 'T-01',
+        ),
+        const SmartScannerQuickChip(
+          icon: Icons.local_offer_rounded,
+          color: Color(0xFF10B981),
+          code: 'SAVE10',
+          label: 'SAVE10',
         ),
       ],
+    ];
+
+    return SmartScannerDialog(
+      accentColor: const Color(0xFFFF6D00),
+      titleEn: 'QR & Barcode Scanner',
+      titleBn: 'QR ও বারকোড স্ক্যানার',
+      subtitleEn: 'Scan item barcode, table QR, or coupon',
+      subtitleBn: 'আইটেম, টেবিল QR বা কুপন স্ক্যান করুন',
+      inputHintEn: 'Barcode / SKU / Table (T-01) / Coupon...',
+      inputHintBn: 'বারকোড / SKU / টেবিল (T-01) / কুপন...',
+      quickChips: quickChips,
+      cartCountBuilder: (ctx) => ctx.watch<POSProvider>().totalItemCount,
+      onScan: (code) async {
+        final res = await posProvider.processScannedCode(code);
+        return SmartScanOutcome(
+          isSuccess: res.isSuccess,
+          rawCode: res.rawCode,
+          messageEn: res.messageEn,
+          messageBn: res.messageBn,
+        );
+      },
+      onFallbackSearch: (code) => posProvider.setSearchQuery(code),
     );
   }
 }
@@ -2794,6 +2815,15 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                           context,
                           listen: false,
                         );
+                        if (!pos.canAddMenuItem(widget.item, extraQty: _quantity)) {
+                          showStockGuardMessage(
+                            context,
+                            name: widget.item.localizedName(locale),
+                            stock: widget.item.stock,
+                            isBn: locale == 'bn',
+                          );
+                          return;
+                        }
                         for (int q = 0; q < _quantity; q++) {
                           pos.addToCart(
                             widget.item,

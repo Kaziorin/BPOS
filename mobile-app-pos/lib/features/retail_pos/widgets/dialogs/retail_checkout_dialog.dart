@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/retail_sale.dart';
 import '../../providers/retail_provider.dart';
 
@@ -132,13 +133,18 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
     final paid = _selectedMethod == 'CASH' ? _tenderedAmount : total;
 
     widget.retailProvider.setPaymentMethod(_selectedMethod);
-    final sale = await widget.retailProvider.confirmSale(
-      paidAmount: paid,
-      method: _selectedMethod,
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    widget.onPaymentComplete(sale);
+    try {
+      final sale = await widget.retailProvider.confirmSale(
+        paidAmount: paid,
+        method: _selectedMethod,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      widget.onPaymentComplete(sale);
+    } catch (e) {
+      if (!mounted) return;
+      showCheckoutErrorMessage(context, error: e);
+    }
   }
 
   @override

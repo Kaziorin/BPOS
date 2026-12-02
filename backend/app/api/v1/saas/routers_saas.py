@@ -216,12 +216,19 @@ async def create_subscription(
         "VALUES (:id, :t, :s, :a, 'PENDING', :bp)"),
         {"id": invoice_id, "t": tenantId, "s": sub_id,
          "a": float(plan[5] if isinstance(plan, tuple) else 0), "bp": cycle})
-    # Sync tenant modules to the newly selected plan
+    # Sync tenant modules to the newly selected plan & add-ons
     from app.api.v1.saas.entitlements import sync_tenant_modules
 
     t_row = (await db.execute(text("SELECT businessType FROM tenants WHERE id=:t"), {"t": tenantId})).first()
     plan_code = plan.code if hasattr(plan, "code") else "STARTER"
-    await sync_tenant_modules(db, tenantId, (t_row[0] if t_row and t_row[0] else "RETAIL"), plan_code)
+    selected_addons = body.get("selectedAddons") or body.get("addons")
+    await sync_tenant_modules(
+        db,
+        tenantId,
+        (t_row[0] if t_row and t_row[0] else "RETAIL"),
+        plan_code,
+        selected_addons,
+    )
 
     await db.commit()
     return ok({"id": sub_id, "status": "TRIAL", "trialEndsAt": str(now + timedelta(days=trial_days))}, 201)
@@ -248,19 +255,28 @@ async def update_subscription(
             fields.append("cancelledAt=NOW()")
     if "billingCycle" in body:
         fields.append("billingCycle=:bc"); params["bc"] = body["billingCycle"]
-    if not fields: return err("Nothing to update", 400)
-    fields.append("updatedAt=NOW()")
+    selected_addons = body.get("selectedAddons") if "selectedAddons" in body else body.get("addons")
+    if not fields and selected_addons is None:
+        return err("Nothing to update", 400)
+    if fields:
+        fields.append("updatedAt=NOW()")
+        await db.execute(text(
+            f"UPDATE saas_subscriptions SET {', '.join(fields)} WHERE tenantId=:t ORDER BY createdAt DESC LIMIT 1"), params)
 
-    await db.execute(text(
-        f"UPDATE saas_subscriptions SET {', '.join(fields)} WHERE tenantId=:t ORDER BY createdAt DESC LIMIT 1"), params)
-
-    if "planId" in body:
+    if "planId" in body or selected_addons is not None:
         from app.api.v1.saas.entitlements import sync_tenant_modules
 
-        plan_row = (await db.execute(text("SELECT code FROM saas_plans WHERE id=:id"), {"id": body["planId"]})).first()
+        plan_id = body.get("planId") or getattr(sub, "planId", None)
+        plan_row = (await db.execute(text("SELECT code FROM saas_plans WHERE id=:id"), {"id": plan_id})).first()
         t_row = (await db.execute(text("SELECT businessType FROM tenants WHERE id=:t"), {"t": tenantId})).first()
         if plan_row:
-            await sync_tenant_modules(db, tenantId, (t_row[0] if t_row and t_row[0] else "RETAIL"), plan_row[0])
+            await sync_tenant_modules(
+                db,
+                tenantId,
+                (t_row[0] if t_row and t_row[0] else "RETAIL"),
+                plan_row[0],
+                selected_addons,
+            )
 
     await db.commit()
     return ok({"updated": True})
@@ -422,18 +438,24 @@ async def list_feature_flags(
             try: r["config"] = json.loads(r["config"])
             except: pass
     # Also list all known modules
+    from app.api.v1.saas.entitlements import ADDON_FLAG_CODES
+
     all_modules = [
         "POS", "INVENTORY", "ACCOUNTING", "HRM", "DELIVERY", "RESTAURANT", "SALON",
         "MANUFACTURING", "FRANCHISE", "LOYALTY", "MARKETING", "REPORTS", "AI",
         "TASKS", "APPROVALS", "NOTIFICATIONS", "SYNC", "DOCUMENTS", "INVOICING",
+        "MOBILE_POS", "ECOMMERCE", "WEBSITE_BUILDER", "MULTI_BRANCH",
+        "RESTAURANT_KDS", "RESTAURANT_TABLES", "RESTAURANT_QR_MENU",
+        "PHARMACY_BATCH", "PRESCRIPTION_MGMT", "BARCODE_HARDWARE",
     ]
     flags = {f["moduleCode"]: f for f in rows}
+    addon_upper = {a.upper() for a in ADDON_FLAG_CODES}
     result = []
     for mod in all_modules:
         if mod in flags:
             result.append(flags[mod])
         else:
-            result.append({"moduleCode": mod, "isEnabled": True, "config": None})
+            result.append({"moduleCode": mod, "isEnabled": mod not in addon_upper, "config": None})
     return ok(result)
 
 

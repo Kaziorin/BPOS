@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/providers/app_provider.dart';
-import '../../../core/theme/theme_extensions.dart';
-
+import '../../../../core/theme/theme_extensions.dart';
+import '../../../../core/utils/fullscreen_helper.dart' as fs;
+import '../../../../core/utils/number_utils.dart';
+import '../../../../core/widgets/fullscreen_button.dart';
+import '../../../../core/widgets/language_toggle.dart';
+import '../../../../core/widgets/live_sales_history_dialog.dart';
 import '../providers/pharmacy_provider.dart';
-import '../../../core/widgets/fullscreen_button.dart';
-import '../../../core/widgets/language_toggle.dart';
 import 'dialogs/pharmacy_dialogs.dart';
-import '../../../core/widgets/live_sales_history_dialog.dart';
 
 class PharmacyHeader extends StatelessWidget {
   final bool isMobile;
@@ -15,158 +17,163 @@ class PharmacyHeader extends StatelessWidget {
 
   const PharmacyHeader({super.key, this.isMobile = false, this.onOpenCart});
 
+  static const Color _primaryTeal = Color(0xFF009688);
+
+  void _goHome(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    const primaryTeal = Color(0xFF009688);
-    final buttonBg = primaryTeal.withValues(alpha: 0.1);
+    final buttonBg = _primaryTeal.withValues(alpha: 0.1);
     final appProvider = context.watch<AppProvider>();
+    final locale = appProvider.locale;
+    final pharmacyProvider = context.watch<PharmacyProvider>();
 
     if (isMobile) {
-      return Consumer<PharmacyProvider>(
-        builder: (context, pharmacyProvider, _) {
-          return Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                // Logo Icon + Text
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        color: primaryTeal,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Image.asset(
-                        'assets/icon/Glossy 3D Shopping Cart Logo.png',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'SalePay',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: primaryTeal,
-                            height: 1.1,
-                          ),
+      final iconColor = context.isDark
+          ? Colors.white
+          : const Color(0xFF1E293B);
+      return Container(
+        height: 60,
+        color: context.isDark ? context.cardBg : Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          children: [
+            // Clickable Logo -> Home (matching Restaurant POS)
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _goHome(context),
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: _primaryTeal,
+                          shape: BoxShape.circle,
                         ),
-                        Text(
-                          'Pharmacy',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: Image.asset(
+                          'assets/icon/Glossy 3D Shopping Cart Logo.png',
+                          fit: BoxFit.contain,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 8),
-
-                // Search Bar
-                Expanded(
-                  child: Container(
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    decoration: BoxDecoration(
-                      color: context.isDark
-                          ? context.scaffoldBg
-                          : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(18.0),
-                      border: Border.all(
-                        color: context.isDark
-                            ? context.dividerColor
-                            : Colors.grey.shade200,
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.search_rounded,
-                          color: Colors.grey.shade500,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: TextField(
-                            onChanged: (val) =>
-                                pharmacyProvider.setSearchQuery(val),
-                            style: const TextStyle(fontSize: 12),
-                            decoration: InputDecoration(
-                              hintText: 'Search medicine...',
-                              hintStyle: TextStyle(
-                                color: Colors.grey.shade400,
-                                fontSize: 11,
-                              ),
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
+                      const SizedBox(width: 8),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'SalePay Pharmacy',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: _primaryTeal,
+                              height: 1.1,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                          Text(
+                            'POS SYSTEM',
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 4),
-                const LanguageToggle(compact: true),
-                const SizedBox(width: 2),
-
-                // Theme Toggle
-                IconButton(
-                  onPressed: () => appProvider.toggleTheme(),
-                  icon: Icon(
-                    appProvider.isDarkMode
-                        ? Icons.light_mode_rounded
-                        : Icons.dark_mode_rounded,
-                    color: Colors.grey.shade600,
-                    size: 20,
-                  ),
-                  tooltip: appProvider.isDarkMode ? 'Light Mode' : 'Dark Mode',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                ),
-                const SizedBox(width: 2),
-
-                // Home Button (on mobile view)
-                IconButton(
-                  onPressed: () {
-                    if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop();
-                    } else {
-                      Navigator.of(context).maybePop();
-                    }
-                  },
-                  icon: const Icon(
-                    Icons.home_rounded,
-                    color: primaryTeal,
-                    size: 20,
-                  ),
-                  tooltip: 'Home',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                ),
-              ],
+              ),
             ),
-          );
-        },
+
+            const SizedBox(width: 4),
+
+            // Right Action Icons (Search toggle, Scanner, Notifications, 3-dot Menu)
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          pharmacyProvider.isMobileSearchOpen
+                              ? Icons.close_rounded
+                              : Icons.search_rounded,
+                          color: pharmacyProvider.isMobileSearchOpen
+                              ? _primaryTeal
+                              : iconColor,
+                          size: 24,
+                        ),
+                        onPressed: pharmacyProvider.toggleMobileSearch,
+                        constraints: const BoxConstraints(
+                          minWidth: 38,
+                          minHeight: 38,
+                        ),
+                        padding: EdgeInsets.zero,
+                        splashRadius: 22,
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: Icon(
+                          Icons.qr_code_scanner_rounded,
+                          color: iconColor,
+                          size: 24,
+                        ),
+                        onPressed: () => showPharmacyBarcodeScanDialog(
+                          context,
+                          pharmacyProvider,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 38,
+                          minHeight: 38,
+                        ),
+                        padding: EdgeInsets.zero,
+                        splashRadius: 22,
+                      ),
+                      const SizedBox(width: 4),
+                      _NotificationBellButton(
+                        iconColor: iconColor,
+                        locale: locale,
+                        isMobile: true,
+                        onTap: () => showPharmacyNotificationDialog(
+                          context,
+                          pharmacyProvider,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      _PharmacyMoreMenu(
+                        iconColor: iconColor,
+                        locale: locale,
+                        isMobile: true,
+                        onGoHome: () => _goHome(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -180,13 +187,7 @@ class PharmacyHeader extends StatelessWidget {
             Material(
               color: Colors.transparent,
               child: InkWell(
-                onTap: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  } else {
-                    Navigator.of(context).maybePop();
-                  }
-                },
+                onTap: () => _goHome(context),
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   width: 36,
@@ -214,47 +215,52 @@ class PharmacyHeader extends StatelessWidget {
             const SizedBox(width: 12),
           ],
 
-          // ── LOGO ──
-          Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(
-                  color: primaryTeal,
-                  shape: BoxShape.circle,
-                ),
-                child: Image.asset(
-                  'assets/icon/Glossy 3D Shopping Cart Logo.png',
-                  fit: BoxFit.contain,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'MediCare',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: primaryTeal,
-                      height: 1.1,
-                    ),
+          // ── CLICKABLE LOGO ──
+          InkWell(
+            onTap: () => _goHome(context),
+            borderRadius: BorderRadius.circular(10),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    color: _primaryTeal,
+                    shape: BoxShape.circle,
                   ),
-                  Text(
-                    'Pharmacy',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Image.asset(
+                    'assets/icon/Glossy 3D Shopping Cart Logo.png',
+                    fit: BoxFit.contain,
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'SalePay Pharmacy',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: _primaryTeal,
+                        height: 1.1,
+                      ),
+                    ),
+                    Text(
+                      'POS SYSTEM',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
 
           const SizedBox(width: 24),
@@ -295,8 +301,9 @@ class PharmacyHeader extends StatelessWidget {
                           context.read<PharmacyProvider>().setSearchQuery(val),
                       style: const TextStyle(fontSize: 13),
                       decoration: InputDecoration(
-                        hintText:
-                            'Search medicine by name, brand or barcode...',
+                        hintText: locale == 'bn'
+                            ? 'নাম, ব্র্যান্ড বা বারকোড দিয়ে ঔষধ খুঁজুন...'
+                            : 'Search medicine by name, brand or barcode...',
                         hintStyle: TextStyle(
                           color: Colors.grey.shade400,
                           fontSize: 13,
@@ -331,7 +338,7 @@ class PharmacyHeader extends StatelessWidget {
           _HeaderActionButton(
             icon: Icons.camera_alt_outlined,
             label: 'Scan Rx',
-            color: primaryTeal,
+            color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyScanRxDialog(
               context,
@@ -340,9 +347,9 @@ class PharmacyHeader extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           _HeaderActionButton(
-            icon: Icons.barcode_reader,
+            icon: Icons.qr_code_scanner_rounded,
             label: 'Scan Barcode',
-            color: primaryTeal,
+            color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyBarcodeScanDialog(
               context,
@@ -353,7 +360,7 @@ class PharmacyHeader extends StatelessWidget {
           _HeaderActionButton(
             icon: Icons.refresh_rounded,
             label: 'Quick Refill',
-            color: primaryTeal,
+            color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyQuickRefillDialog(
               context,
@@ -364,7 +371,7 @@ class PharmacyHeader extends StatelessWidget {
           _HeaderActionButton(
             icon: Icons.add_rounded,
             label: 'Add Medicine',
-            color: primaryTeal,
+            color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyAddMedicineDialog(
               context,
@@ -375,7 +382,7 @@ class PharmacyHeader extends StatelessWidget {
           _HeaderActionButton(
             icon: Icons.receipt_long_rounded,
             label: 'Sales History',
-            color: primaryTeal,
+            color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () =>
                 showLiveSalesHistoryDialog(context, businessType: 'pharmacy'),
@@ -412,8 +419,309 @@ class PharmacyHeader extends StatelessWidget {
                 ? 'Switch to Light Mode'
                 : 'Switch to Dark Mode',
           ),
+
+          _NotificationBellButton(
+            iconColor: Colors.grey.shade600,
+            locale: locale,
+            isMobile: false,
+            onTap: () =>
+                showPharmacyNotificationDialog(context, pharmacyProvider),
+          ),
+          _PharmacyMoreMenu(
+            iconColor: Colors.grey.shade600,
+            locale: locale,
+            isMobile: false,
+            onGoHome: () => _goHome(context),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _NotificationBellButton extends StatelessWidget {
+  final Color iconColor;
+  final String locale;
+  final bool isMobile;
+  final VoidCallback onTap;
+
+  const _NotificationBellButton({
+    required this.iconColor,
+    required this.locale,
+    required this.isMobile,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        IconButton(
+          icon: Icon(
+            Icons.notifications_none_rounded,
+            color: iconColor,
+            size: isMobile ? 24 : 22,
+          ),
+          onPressed: onTap,
+          constraints: isMobile
+              ? const BoxConstraints(minWidth: 38, minHeight: 38)
+              : const BoxConstraints(minWidth: 44, minHeight: 44),
+          padding: isMobile ? EdgeInsets.zero : const EdgeInsets.all(8),
+          splashRadius: isMobile ? 22 : 24,
+        ),
+        Positioned(
+          top: isMobile ? 4 : 7,
+          right: isMobile ? 4 : 7,
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: const BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              NumberUtils.toLocalized(3, locale),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PharmacyMoreMenu extends StatelessWidget {
+  final Color iconColor;
+  final String locale;
+  final bool isMobile;
+  final VoidCallback onGoHome;
+
+  const _PharmacyMoreMenu({
+    required this.iconColor,
+    required this.locale,
+    required this.isMobile,
+    required this.onGoHome,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const primaryTeal = Color(0xFF009688);
+    final isBn = locale == 'bn';
+    final textStyle = TextStyle(color: context.textPrimary);
+
+    return PopupMenuButton<String>(
+      color: context.cardBg,
+      offset: Offset(0, isMobile ? 44 : 52),
+      constraints: isMobile
+          ? const BoxConstraints(minWidth: 38, minHeight: 38)
+          : null,
+      padding: isMobile ? EdgeInsets.zero : const EdgeInsets.all(8),
+      icon: Icon(Icons.more_vert_rounded, color: iconColor, size: 25),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onSelected: (val) {
+        final pharmacyProvider = context.read<PharmacyProvider>();
+        final appProvider = context.read<AppProvider>();
+
+        switch (val) {
+          case 'home':
+            onGoHome();
+          case 'sales_history':
+            showLiveSalesHistoryDialog(context, businessType: 'pharmacy');
+          case 'toggle_fullscreen':
+            fs.toggleFullscreen();
+          case 'toggle_theme':
+            appProvider.toggleTheme();
+          case 'toggle_lang':
+            appProvider.toggleLocale();
+          case 'scan_rx':
+            showPharmacyScanRxDialog(context, pharmacyProvider);
+          case 'quick_refill':
+            showPharmacyQuickRefillDialog(context, pharmacyProvider);
+          case 'add_medicine':
+            showPharmacyAddMedicineDialog(context, pharmacyProvider);
+          case 'held_bills':
+            showPharmacyHeldBillsDialog(context, pharmacyProvider);
+          case 'clear_cart':
+            pharmacyProvider.clearCart();
+        }
+      },
+      itemBuilder: (context) {
+        final appProvider = context.read<AppProvider>();
+        final pharmacyProvider = context.read<PharmacyProvider>();
+        final heldCount = pharmacyProvider.heldBills.length;
+
+        return [
+          PopupMenuItem(
+            value: 'home',
+            child: Row(
+              children: [
+                const Icon(Icons.home_rounded, size: 18, color: primaryTeal),
+                const SizedBox(width: 8),
+                Text(isBn ? 'হোম' : 'Home', style: textStyle),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'sales_history',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.receipt_long_rounded,
+                  size: 18,
+                  color: primaryTeal,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isBn ? 'সেলস হিস্ট্রি (লাইভ)' : 'Sales History (Live)',
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'toggle_fullscreen',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.fullscreen_rounded,
+                  size: 18,
+                  color: primaryTeal,
+                ),
+                const SizedBox(width: 8),
+                Text(AppStrings.get('fullscreen', locale), style: textStyle),
+              ],
+            ),
+          ),
+          const PopupMenuDivider(),
+          if (isMobile) ...[
+            PopupMenuItem(
+              value: 'toggle_theme',
+              child: Row(
+                children: [
+                  Icon(
+                    appProvider.isDarkMode
+                        ? Icons.light_mode_rounded
+                        : Icons.dark_mode_rounded,
+                    size: 18,
+                    color: primaryTeal,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    AppStrings.get(
+                      appProvider.isDarkMode ? 'light_mode' : 'dark_mode',
+                      locale,
+                    ),
+                    style: textStyle,
+                  ),
+                ],
+              ),
+            ),
+            PopupMenuItem(
+              value: 'toggle_lang',
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.language_rounded,
+                    size: 18,
+                    color: primaryTeal,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    appProvider.locale == 'en' ? 'বাংলা' : 'English',
+                    style: textStyle,
+                  ),
+                ],
+              ),
+            ),
+            const PopupMenuDivider(),
+          ],
+          PopupMenuItem(
+            value: 'scan_rx',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.camera_alt_outlined,
+                  size: 18,
+                  color: Colors.purple,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isBn ? 'প্রেসক্রিপশন স্ক্যান' : 'Scan Rx',
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'quick_refill',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.refresh_rounded,
+                  size: 18,
+                  color: Colors.orange,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isBn ? 'কুইক রিফিল' : 'Quick Refill',
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'add_medicine',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.add_circle_outline_rounded,
+                  size: 18,
+                  color: primaryTeal,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isBn ? 'ঔষধ যোগ করুন' : 'Add Medicine',
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'held_bills',
+            child: Row(
+              children: [
+                const Icon(Icons.pause_circle_outline_rounded, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  heldCount > 0
+                      ? '${AppStrings.get('held_orders', locale)} ($heldCount)'
+                      : AppStrings.get('held_orders', locale),
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'clear_cart',
+            child: Row(
+              children: [
+                const Icon(Icons.cleaning_services_rounded, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  AppStrings.get('clear_cart_menu', locale),
+                  style: textStyle,
+                ),
+              ],
+            ),
+          ),
+        ];
+      },
     );
   }
 }

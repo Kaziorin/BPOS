@@ -13,7 +13,7 @@ import {
   ListFilter, Building2, Store, Users, FileText, PieChart,
   Bot, Calculator, Check, ArrowUpRight, Briefcase, Network,
   Receipt, X, RefreshCw, Printer, Maximize, Minimize,
-  Sparkles, AlertTriangle, Mic, MicOff, Camera
+  Sparkles, AlertTriangle, Mic, MicOff, Camera, Truck, ClipboardList
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -22,6 +22,7 @@ import { LanguageToggle } from "@/lib/i18n";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomSelect } from "@/components/custom/CustomSelect";
+import { CustomCheckbox } from "@/components/custom/CustomCheckbox";
 import { CustomTabs, type TabItem } from "@/components/custom/CustomTabs";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "./ReceiptModal";
@@ -180,6 +181,8 @@ export default function PosPage() {
   const [products, setProducts] = useState<CachedProduct[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"name-asc" | "name-desc" | "price-asc" | "price-desc" | "stock">("name-asc");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -758,9 +761,9 @@ export default function PosPage() {
     });
   }, [products]);
 
-  // ── Filtered products by category & search ──
+  // ── Filtered products by category, search, low stock & sort ──
   const filteredProducts = useMemo(() => {
-    let base = retailProducts;
+    let base = [...retailProducts];
     if (search.trim()) {
       const term = search.toLowerCase();
       base = base.filter(
@@ -773,8 +776,27 @@ export default function PosPage() {
         return catName === activeCategory || (p as any).categoryId === activeCategory || (p as any).category === activeCategory;
       });
     }
+    if (lowStockOnly) {
+      base = base.filter((p) => Number(p.stockQty ?? 0) > 0 && Number(p.stockQty ?? 0) <= 10);
+    }
+    switch (sortBy) {
+      case "name-desc":
+        base.sort((a, b) => b.name.localeCompare(a.name));
+        break;
+      case "price-asc":
+        base.sort((a, b) => Number(a.sellingPrice) - Number(b.sellingPrice));
+        break;
+      case "price-desc":
+        base.sort((a, b) => Number(b.sellingPrice) - Number(a.sellingPrice));
+        break;
+      case "stock":
+        base.sort((a, b) => Number(b.stockQty ?? 0) - Number(a.stockQty ?? 0));
+        break;
+      default:
+        base.sort((a, b) => a.name.localeCompare(b.name));
+    }
     return base;
-  }, [retailProducts, search, activeCategory]);
+  }, [retailProducts, search, activeCategory, lowStockOnly, sortBy]);
 
   const categories = useMemo(() => getCategories(retailProducts, apiCategories), [retailProducts, apiCategories]);
 
@@ -1692,14 +1714,16 @@ export default function PosPage() {
           </CustomButton>
 
           {/* Date & Time */}
-          <div className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 shrink-0 text-xs font-medium">
-            <Clock size={14} className="text-slate-400" />
-            <div className="flex flex-col leading-none">
-              <span className="font-semibold text-slate-700 text-[11px] tabular-nums">
-                {currentTime.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          <div className="hidden lg:flex items-center gap-2.5 h-9 px-3 rounded-lg border border-slate-200 bg-white shadow-2xs shrink-0">
+            <div className="w-6 h-6 rounded-md bg-violet-50 text-brand-primary flex items-center justify-center shrink-0">
+              <Clock size={13} strokeWidth={2.3} />
+            </div>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
+                {currentTime.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
               </span>
-              <span className="text-[10px] text-slate-500 tabular-nums">
-                {currentTime.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+              <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                {currentTime.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
               </span>
             </div>
           </div>
@@ -1745,43 +1769,58 @@ export default function PosPage() {
 
       {/* ── 2. METRICS & INSIGHTS BAR ── */}
       <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50/70 border-b border-slate-200 shrink-0 w-full overflow-x-auto scrollbar-hide">
-        {/* 1. Sales Today */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[135px] shadow-2xs">
+        {/* 1. Today's Sales */}
+        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[125px] shadow-2xs">
           <div className="p-1.5 rounded-md bg-sky-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-sky-800/80 truncate">Sales today</p>
+            <p className="text-[11px] font-medium text-sky-800/80 truncate">Today&apos;s Sales</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
           </div>
         </div>
 
-        {/* 2. Transactions */}
+        {/* 2. Orders */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-indigo-200 bg-indigo-50/70 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><Receipt size={15} /></div>
+          <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><ShoppingBag size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Transactions</p>
+            <p className="text-[11px] font-medium text-indigo-800/80 truncate">Orders</p>
             <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
           </div>
         </div>
 
-        {/* 3. Avg. Sale */}
+        {/* 3. Delivery */}
         <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-amber-200 bg-amber-50/75 flex-1 min-w-[125px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Tag size={15} /></div>
+          <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Truck size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-amber-800/80 truncate">Avg. sale</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(avgSale)}</span>
+            <p className="text-[11px] font-medium text-amber-800/80 truncate">Delivery</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">0</span>
           </div>
         </div>
 
-        {/* 4. Items Sold */}
-        <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[120px] shadow-2xs">
-          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Package size={15} /></div>
+        {/* 4. Customers */}
+        <div
+          onClick={() => setShowCustomerModal(true)}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[125px] hover:border-emerald-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Users size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Items sold</p>
-            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayItemsSold}</span>
+            <p className="text-[11px] font-medium text-emerald-800/80 truncate">Customers</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{customers.length}</span>
           </div>
         </div>
 
-        {/* 5. Stock Alerts */}
+        {/* 5. Pending Orders */}
+        <div
+          onClick={() => { loadHolds(); setShowHolds(true); }}
+          className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-cyan-200 bg-cyan-50/75 flex-1 min-w-[125px] hover:border-cyan-300 transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="p-1.5 rounded-md bg-cyan-600 text-white shrink-0 shadow-xs"><ClipboardList size={15} /></div>
+          <div className="leading-tight min-w-0">
+            <p className="text-[11px] font-medium text-cyan-800/80 truncate">Pending Orders</p>
+            <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{holds.length}</span>
+          </div>
+        </div>
+
+        {/* 6. Low Stock Alerts */}
         <div
           onClick={() => setActiveEnterpriseModal("warehouse")}
           title="Inspect low-stock & warehouse inventory"
@@ -1789,33 +1828,13 @@ export default function PosPage() {
         >
           <div className="p-1.5 rounded-md bg-rose-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] font-medium text-rose-800/80 truncate">Stock alerts</p>
+            <p className="text-[11px] font-medium text-rose-800/80 truncate">Low Stock Alerts</p>
             <div className="flex items-center gap-1.5">
               <span className="text-sm font-bold text-rose-700 tabular-nums truncate">
                 {products.filter((p) => Number(p.stockQty ?? 0) <= 5).length}
               </span>
               <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
             </div>
-          </div>
-        </div>
-
-        {/* 6. AI Insights */}
-        <div
-          onClick={() => setShowAiModal(true)}
-          className="flex items-center gap-2.5 h-12 px-3 rounded-md bg-cyan-50/80 border border-cyan-200 flex-[1.4] min-w-[200px] transition-colors cursor-pointer hover:border-brand-primary shadow-2xs"
-          title="View AI insights & recommendations"
-        >
-          <div className="p-1.5 rounded-md bg-brand-primary text-white shrink-0 shadow-xs"><Bot size={15} /></div>
-          <div className="leading-tight min-w-0 flex-1 truncate">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-brand-primary">Insights</span>
-            </div>
-            <p className="text-xs font-semibold text-slate-800 tabular-nums truncate">
-              {biTargetData?.targetRevenue > 0
-                ? `${Math.round((Number(biTargetData.currentRevenue || 0) / Number(biTargetData.targetRevenue || 1)) * 100)}% of monthly target`
-                : `${products.length} active SKUs`}
-            </p>
-            <p className="text-[10px] text-cyan-800/75 font-medium truncate">View smart suggestions</p>
           </div>
         </div>
       </div>
@@ -1826,38 +1845,110 @@ export default function PosPage() {
         {/* ── LEFT: Product Catalog ───────────────────────────────── */}
         <div className="flex flex-col flex-1 min-w-0 bg-white rounded-sm border border-slate-200 shadow-sm overflow-hidden">
 
-          {/* Category Filter Dropdown & View Toggle */}
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-3 bg-slate-50/70">
-            <div className="w-64 sm:w-72">
+          {/* Single-line Category, Warehouse, Low Stock, Sort & Grid/List Toolbar */}
+          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-2 bg-slate-50/70 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2 shrink-0">
               <CustomSelect
                 aria-label="Filter by category"
                 value={activeCategory}
                 onChange={(e) => { setActiveCategory(e.target.value); setCurrentPage(1); }}
                 options={categoryTabs.map((t) => ({
                   value: t.id,
-                  label: t.badge !== undefined ? `${t.label} (${t.badge})` : t.label,
+                  label: t.id === "All" ? "All Categories" : (t.badge !== undefined ? `${t.label} (${t.badge})` : t.label),
                 }))}
-                className="!h-9 !rounded-lg text-xs font-semibold"
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-violet-50/60 !border-violet-200 !text-violet-900 focus:!border-brand-primary"
+                containerClassName="w-[205px]"
               />
+
+              <CustomSelect
+                aria-label="Warehouse"
+                value="all"
+                onChange={() => {}}
+                options={[
+                  {
+                    value: "all",
+                    label: tenantInfo?.warehouse?.name ? `Warehouse: ${tenantInfo.warehouse.name}` : "All Warehouses",
+                  },
+                ]}
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-white !border-slate-200 !text-slate-700"
+                containerClassName="w-[165px]"
+              />
+
+              <div
+                className={cn(
+                  "inline-flex h-8 items-center rounded-md border px-2.5 transition-colors shrink-0",
+                  lowStockOnly
+                    ? "border-amber-400 bg-amber-100/80 shadow-2xs"
+                    : "border-amber-200 bg-amber-50/60 hover:bg-amber-50",
+                )}
+              >
+                <CustomCheckbox
+                  themeColor="amber"
+                  label={
+                    <span className="text-[11px] font-semibold whitespace-nowrap text-amber-800">
+                      Low Stock Only
+                    </span>
+                  }
+                  checked={lowStockOnly}
+                  onChange={(e) => { setLowStockOnly(e.target.checked); setCurrentPage(1); }}
+                />
+              </div>
+
+              {(search.trim() || activeCategory !== "All" || lowStockOnly || sortBy !== "name-asc") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setActiveCategory("All");
+                    setLowStockOnly(false);
+                    setSortBy("name-asc");
+                    setCurrentPage(1);
+                  }}
+                  className="inline-flex h-8 items-center gap-1 rounded-md border border-rose-200 bg-rose-50/70 px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0"
+                >
+                  <RotateCcw size={12} />
+                  Reset
+                </button>
+              )}
             </div>
-            {/* View Mode Toggle */}
-            <div className="h-8 flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-full border border-slate-200 shrink-0">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={cn("h-7 px-3 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
-                  viewMode === "grid" ? "bg-white text-violet-600 border border-slate-200 shadow-xs scale-100" : "text-slate-500 hover:text-gray-600"
-                )}
-              >
-                <LayoutGrid size={13} /><span>Grid</span>
-              </button>
-              <button
-                onClick={() => setViewMode("list")}
-                className={cn("h-7 px-3 rounded-full text-xs font-bold transition-all flex items-center gap-1 cursor-pointer",
-                  viewMode === "list" ? "bg-white text-violet-600 border border-slate-200 shadow-xs scale-100" : "text-slate-500 hover:text-gray-600"
-                )}
-              >
-                <ListFilter size={13} /><span>List</span>
-              </button>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <CustomSelect
+                aria-label="Sort products"
+                value={sortBy}
+                onChange={(e) => { setSortBy(e.target.value as any); setCurrentPage(1); }}
+                options={[
+                  { value: "name-asc", label: "Sort: Name A-Z" },
+                  { value: "name-desc", label: "Sort: Name Z-A" },
+                  { value: "price-asc", label: "Sort: Price ↑" },
+                  { value: "price-desc", label: "Sort: Price ↓" },
+                  { value: "stock", label: "Sort: Stock" },
+                ]}
+                className="!h-8 !rounded-md !py-1 !text-[11px] !font-semibold !bg-white !border-slate-200 !text-slate-700"
+                containerClassName="w-[140px]"
+              />
+
+              {/* View Mode Toggle */}
+              <div className="h-8 flex items-center gap-0.5 bg-white p-0.5 rounded-md border border-slate-200 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={cn("h-7 px-2.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer",
+                    viewMode === "grid" ? "bg-brand-gradient text-white shadow-xs" : "text-slate-500 hover:text-brand-primary"
+                  )}
+                >
+                  <LayoutGrid size={13} /><span>Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={cn("h-7 px-2.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer",
+                    viewMode === "list" ? "bg-brand-gradient text-white shadow-xs" : "text-slate-500 hover:text-brand-primary"
+                  )}
+                >
+                  <ListFilter size={13} /><span>List</span>
+                </button>
+              </div>
             </div>
           </div>
 

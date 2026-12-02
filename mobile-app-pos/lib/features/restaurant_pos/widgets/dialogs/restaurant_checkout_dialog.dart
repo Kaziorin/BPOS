@@ -5,6 +5,7 @@ import '../../../../core/providers/pos_provider.dart';
 import '../../../../core/providers/app_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/number_utils.dart';
+import '../../../../core/widgets/stock_feedback.dart';
 
 void showRestaurantReceiptDialog(BuildContext context, CompletedOrder order, bool isDark) {
   showDialog(
@@ -143,24 +144,33 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
     if (_selectedMethod == 'MOBILE_PAY') methodLabel = '$_mobileProvider (Mobile)';
     if (_selectedMethod == 'CUSTOMER_DUE') methodLabel = 'Customer Due';
 
-    final order = await widget.posProvider.placeOrder(
-      paymentMethod: methodLabel,
-      paidAmount: paid,
-      changeAmount: change,
-      customerName: _customerNameCtrl.text.trim().isNotEmpty
-          ? _customerNameCtrl.text.trim()
-          : (_selectedMethod == 'CUSTOMER_DUE' ? 'Guest (${widget.posProvider.tableNumber})' : null),
-      customerPhone: _customerPhoneCtrl.text.trim().isNotEmpty
-          ? _customerPhoneCtrl.text.trim()
-          : null,
-      trxId: _selectedMethod == 'MOBILE_PAY'
-          ? _trxIdCtrl.text.trim()
-          : (_selectedMethod == 'CARD' ? _cardAuthCtrl.text.trim() : null),
-    );
+    try {
+      final order = await widget.posProvider.placeOrder(
+        paymentMethod: methodLabel,
+        paidAmount: paid,
+        changeAmount: change,
+        customerName: _customerNameCtrl.text.trim().isNotEmpty
+            ? _customerNameCtrl.text.trim()
+            : (_selectedMethod == 'CUSTOMER_DUE' ? 'Guest (${widget.posProvider.tableNumber})' : null),
+        customerPhone: _customerPhoneCtrl.text.trim().isNotEmpty
+            ? _customerPhoneCtrl.text.trim()
+            : null,
+        trxId: _selectedMethod == 'MOBILE_PAY'
+            ? _trxIdCtrl.text.trim()
+            : (_selectedMethod == 'CARD' ? _cardAuthCtrl.text.trim() : null),
+      );
 
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    widget.onPaymentComplete(order);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      widget.onPaymentComplete(order);
+    } catch (e) {
+      if (!mounted) return;
+      showCheckoutErrorMessage(
+        context,
+        error: e,
+        isBn: context.read<AppProvider>().locale == 'bn',
+      );
+    }
   }
 
   @override

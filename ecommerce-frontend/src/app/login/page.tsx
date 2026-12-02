@@ -26,7 +26,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const explicitRedirect = searchParams.get("redirect");
 
-  const { customer, adminUser, isLoading: authLoading, login, register } = useAuth();
+  const { customer, adminUser, isAdmin, isLoading: authLoading, login, register } = useAuth();
   const { storeName } = useStoreConfig();
   const { theme } = useTheme();
 
@@ -42,7 +42,7 @@ function LoginContent() {
   // Role-based redirect once authenticated
   useEffect(() => {
     if (authLoading) return;
-    if (adminUser) {
+    if (adminUser && isAdmin) {
       const adminTarget =
         explicitRedirect && !explicitRedirect.startsWith("/account")
           ? explicitRedirect
@@ -51,9 +51,9 @@ function LoginContent() {
     } else if (customer) {
       router.replace(explicitRedirect || "/");
     }
-  }, [customer, adminUser, authLoading, explicitRedirect, router]);
+  }, [customer, adminUser, isAdmin, authLoading, explicitRedirect, router]);
 
-  if (authLoading || adminUser || customer) {
+  if (authLoading || (adminUser && isAdmin) || customer) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-sm font-medium text-stone-500">
         Redirecting...

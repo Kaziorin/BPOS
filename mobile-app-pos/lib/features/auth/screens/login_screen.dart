@@ -27,6 +27,63 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _showServerUrlDialog() async {
+    final app = context.read<AppProvider>();
+    final ctrl = TextEditingController(text: ApiService.instance.baseUrl);
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          app.locale == 'bn' ? 'সার্ভার URL সেটিংস' : 'Server URL Settings',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              decoration: const InputDecoration(
+                labelText: 'API Base URL',
+                hintText: 'http://192.168.1.100:4000/api',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                ActionChip(
+                  label: const Text('USB / Web (localhost)'),
+                  onPressed: () => ctrl.text = 'http://localhost:4000/api',
+                ),
+                ActionChip(
+                  label: const Text('Emulator (10.0.2.2)'),
+                  onPressed: () => ctrl.text = 'http://10.0.2.2:4000/api',
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(app.locale == 'bn' ? 'বাতিল' : 'Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(app.locale == 'bn' ? 'সেভ' : 'Save'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (saved != null && saved.isNotEmpty && mounted) {
+      await app.setServerUrl(saved);
+    }
+  }
+
   Future<void> _handleLogin() async {
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text.trim();
@@ -51,6 +108,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
       context.read<AppProvider>().login(user);
+    } on ApiHttpException catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMsg = e.message;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         final cleanErr = e.toString().replaceAll('Exception: ', '').trim();
@@ -320,67 +384,77 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              InkWell(
-                                onTap: () =>
-                                    setState(() => _rememberMe = !_rememberMe),
-                                borderRadius: BorderRadius.circular(4),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: Checkbox(
-                                        value: _rememberMe,
-                                        onChanged: (v) => setState(
-                                          () => _rememberMe = v ?? false,
-                                        ),
-                                        activeColor: const Color(0xFF0284C7),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                              Flexible(
+                                child: InkWell(
+                                  onTap: () =>
+                                      setState(() => _rememberMe = !_rememberMe),
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        height: 18,
+                                        width: 18,
+                                        child: Checkbox(
+                                          value: _rememberMe,
+                                          onChanged: (v) => setState(
+                                            () => _rememberMe = v ?? false,
+                                          ),
+                                          activeColor: const Color(0xFF0284C7),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          side: const BorderSide(
+                                            color: Color(0xFFBAE6FD),
+                                            width: 1.5,
                                           ),
                                         ),
-                                        side: const BorderSide(
-                                          color: Color(0xFFBAE6FD),
-                                          width: 1.5,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          app.t('auth.remember_me'),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF475569),
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      app.t('auth.remember_me'),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xFF475569),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                              TextButton(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        app.t('auth.forgot_password_msg'),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          app.t('auth.forgot_password_msg'),
+                                        ),
+                                        duration: const Duration(seconds: 2),
                                       ),
-                                      duration: const Duration(seconds: 2),
+                                    );
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    app.t('auth.forgot_password'),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF0284C7),
                                     ),
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: Text(
-                                  app.t('auth.forgot_password'),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF0284C7),
                                   ),
                                 ),
                               ),
@@ -466,14 +540,42 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // ── 5. TOP-RIGHT INTERNATIONAL LANGUAGE SWITCHER ──
+          // ── 5. TOP-RIGHT SERVER SETTINGS & LANGUAGE SWITCHER ──
           Positioned(
             top: 0,
             right: 0,
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.only(top: 14, right: 16),
-                child: const LanguageToggle(onDarkBackground: true),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Tooltip(
+                      message: 'Server URL (${ApiService.instance.baseUrl})',
+                      child: InkWell(
+                        onTap: _showServerUrlDialog,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.28),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.dns_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const LanguageToggle(onDarkBackground: true),
+                  ],
+                ),
               ),
             ),
           ),

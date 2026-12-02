@@ -6,6 +6,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/models/menu_item.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import 'dialogs/pos_dialogs.dart';
 import 'bottom_action_bar.dart';
 
@@ -352,7 +353,17 @@ class _OrderItemRow extends StatelessWidget {
                   child: _QuantityControl(
                     quantity: item.quantity,
                     onDecrement: () => provider.decrementQuantity(item),
-                    onIncrement: () => provider.incrementQuantity(item),
+                    onIncrement: () {
+                      if (!provider.incrementQuantity(item)) {
+                        final locale = context.read<AppProvider>().locale;
+                        showStockGuardMessage(
+                          context,
+                          name: item.menuItem.localizedName(locale),
+                          stock: item.menuItem.stock,
+                          isBn: locale == 'bn',
+                        );
+                      }
+                    },
                   ),
                 ),
               ),

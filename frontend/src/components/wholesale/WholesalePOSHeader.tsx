@@ -1,11 +1,10 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { ReactElement, RefObject } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Settings2,
   Sun,
   Moon,
   Maximize,
@@ -16,6 +15,17 @@ import {
   Users,
   ClipboardList,
   AlertTriangle,
+  Search,
+  ScanLine,
+  Zap,
+  ChevronDown,
+  FileText,
+  Warehouse,
+  CreditCard,
+  Percent,
+  X,
+  Clock,
+  User,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -33,6 +43,12 @@ interface WholesalePOSHeaderProps {
   orderNo: string;
   customer: WsCustomerProfile;
   stats: WsStats;
+  search?: string;
+  setSearch?: (v: string) => void;
+  searchRef?: RefObject<HTMLInputElement | null>;
+  onQuickAction?: (id: string) => void;
+  cashierName?: string;
+  online?: boolean;
   darkMode?: boolean;
   isFullscreen?: boolean;
   onToggleDarkMode?: () => void;
@@ -41,18 +57,30 @@ interface WholesalePOSHeaderProps {
   onOpenSettings?: () => void;
 }
 
+const HEADER_QUICK_ACTIONS = [
+  { id: "sales", label: "Sales Orders", Icon: FileText },
+  { id: "warehouse", label: "Warehouse Inventory", Icon: Warehouse },
+  { id: "credit", label: "Customer Credit", Icon: CreditCard },
+  { id: "delivery", label: "Deliveries", Icon: Truck },
+  { id: "commission", label: "Commissions", Icon: Percent },
+];
+
 export function WholesalePOSHeader({
-  orderNo,
-  customer,
   stats,
+  search = "",
+  setSearch,
+  searchRef,
+  onQuickAction,
+  cashierName = "Staff",
+  online = true,
   darkMode = false,
   isFullscreen = false,
   onToggleDarkMode,
   onToggleFullscreen,
   onSelectCustomer,
-  onOpenSettings,
 }: WholesalePOSHeaderProps): ReactElement {
   const [now, setNow] = useState(() => new Date());
+  const [quickOpen, setQuickOpen] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -64,10 +92,10 @@ export function WholesalePOSHeader({
     minute: "2-digit",
     hour12: true,
   });
-  const dateStr = now.toLocaleDateString("en-GB", {
-    day: "numeric",
+  const dateStr = now.toLocaleDateString("en-US", {
+    weekday: "short",
     month: "short",
-    year: "numeric",
+    day: "numeric",
   });
 
   const metricCards: { label: string; value: string; Icon: LucideIcon; tone: StatTone }[] = [
@@ -79,198 +107,279 @@ export function WholesalePOSHeader({
     { label: "Low Stock Alerts", value: String(stats.lowStockAlerts), Icon: AlertTriangle, tone: "red" },
   ];
 
-  // Ice Blue theme colors (inline styles for precision)
-  const iceBorder = "#DCE8F2";
-  const iceCard = "#FFFFFF";
-  const iceBlue = "#146EF5";
-  const darkText = "#10213D";
-  const mutedText = "#64748B";
-
   return (
-    <div className="shrink-0 space-y-2.5">
+    <div className="shrink-0">
+      {/* ── 1. TOP HEADER BAR (Retail POS layout, Wholesale Blue theme) ── */}
       <header
         className={cn(
-          "flex items-center gap-4 rounded-sm px-5 py-3 backdrop-blur-xl transition-all",
-          darkMode
-            ? "border border-slate-700/80 bg-slate-900/75 shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
-            : "shadow-[0_2px_12px_rgba(20,110,245,0.08)]",
+          "flex items-center justify-between px-4 py-2 border-b z-30 shrink-0 shadow-xs",
+          darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200",
         )}
-        style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
       >
-        <Link
-          href="/wholesale"
-          className="flex items-center gap-2.5 min-w-0 shrink-0 pr-2 group cursor-pointer transition-all active:scale-95"
-          title="Back to Wholesale Hub"
-        >
-          <div
+        {/* Left Branding & Navigation */}
+        <div className="flex items-center gap-2.5 h-9 shrink-0">
+          <Link
+            href="/wholesale"
+            title="Back to Wholesale Hub"
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border transition-all group-hover:scale-105",
+              "w-9 h-9 rounded-sm border flex items-center justify-center shadow-xs transition-all duration-150 active:scale-95 cursor-pointer shrink-0",
               darkMode
-                ? "border-slate-700 bg-slate-800 text-slate-300 group-hover:border-slate-600 group-hover:text-white"
-                : "border-slate-200 bg-slate-100 text-slate-600 group-hover:border-blue-400 group-hover:bg-blue-50 group-hover:text-blue-600",
+                ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+                : "border-slate-200 bg-white hover:bg-blue-50 hover:text-brand-primary text-gray-600",
             )}
           >
-            <ArrowLeft size={16} strokeWidth={2.4} className="transition-transform group-hover:-translate-x-0.5" />
-          </div>
+            <ArrowLeft size={17} />
+          </Link>
           <PosBrandLogo
             label="Wholesale POS"
             variant={darkMode ? "white" : "blue"}
-            subTextClassName={darkMode ? "text-blue-400" : "text-[#146EF5]"}
+            size="sm"
+            showLabel={false}
           />
-        </Link>
+        </div>
 
-        <div className="hidden flex-1 md:block" />
-
-        <CustomButton
-          variant="outline"
-          darkMode={darkMode}
-          onClick={onSelectCustomer}
-          className={cn(
-            "flex min-w-0 max-w-full flex-1 items-center gap-0 overflow-hidden rounded-sm px-4 py-2 text-left transition-all md:flex-none md:max-w-none h-auto",
-            darkMode
-              ? "!border-slate-700 !bg-slate-800/90 !text-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.25)] hover:!border-slate-600 hover:!bg-slate-800"
-              : "hover:shadow-md",
-          )}
-          style={darkMode ? undefined : { background: "#F5FAFE", border: `1px solid ${iceBorder}` }}
-        >
-          <div className="min-w-0 shrink pr-4 sm:pr-5 text-left">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn("truncate text-[14px] font-extrabold", darkMode ? "text-slate-100" : "")}
-                style={darkMode ? undefined : { color: darkText }}
+        {/* Center Search Bar */}
+        <div className="flex-1 max-w-lg mx-4 h-9 flex items-center">
+          <div className="relative w-full h-9 flex items-center">
+            <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+            <input
+              ref={searchRef}
+              type="text"
+              value={search}
+              onChange={(e) => setSearch?.(e.target.value)}
+              placeholder="Search product or scan barcode..."
+              className={cn(
+                "w-full h-9 pl-9 pr-14 rounded-lg border text-xs transition-all focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary",
+                darkMode
+                  ? "bg-slate-800 border-slate-700 text-slate-100 placeholder-slate-500 focus:bg-slate-800"
+                  : "bg-slate-50 border-slate-200 text-slate-700 placeholder-slate-400 focus:bg-white",
+              )}
+            />
+            <div className="absolute right-2.5 flex items-center gap-1">
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch?.("")}
+                  className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
+                  title="Clear search"
+                >
+                  <X size={13} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => searchRef?.current?.focus()}
+                title="Barcode Scanner Mode"
+                className="p-1 text-slate-400 hover:text-brand-primary transition-transform active:scale-90 cursor-pointer"
               >
-                {customer.name}
-              </span>
-              <CustomBadge
-                tone="primary"
-                className={cn(
-                  "!shrink-0 !px-2 !py-0.5 !text-[10px] !font-black uppercase tracking-tighter",
-                  darkMode ? "!bg-blue-500/20 !text-blue-300 !border !border-blue-400/30" : "",
-                )}
-                style={darkMode ? undefined : { background: "#EBF3FE", color: iceBlue, border: `1px solid #BEDCFD` }}
-              >
-                {customer.tier} Customer
-              </CustomBadge>
+                <ScanLine size={14} />
+              </button>
             </div>
-            <p
-              className={cn("mt-0.5 truncate text-[11px] font-semibold", darkMode ? "text-slate-400" : "")}
-              style={darkMode ? undefined : { color: mutedText }}
-            >
-              {customer.id} <span className={cn("mx-0.5", darkMode ? "text-slate-600" : "text-slate-300")}>•</span>{" "}
-              {customer.phone}
-            </p>
           </div>
+        </div>
 
-          <Divider darkMode={darkMode} />
-          <Metric label="Credit Limit" value={fmt(customer.creditLimit)} valueClass={darkMode ? "text-slate-100" : "text-gray-600"} darkMode={darkMode} />
-          <Divider darkMode={darkMode} />
-          <Metric label="Available Credit" value={fmt(customer.availableCredit)} valueClass={darkMode ? "text-emerald-400 font-black" : "text-emerald-600 font-black"} darkMode={darkMode} />
-          <Divider darkMode={darkMode} />
-          <Metric label="Outstanding" value={fmt(customer.outstanding)} valueClass={darkMode ? "text-rose-400 font-black" : "text-rose-600 font-black"} darkMode={darkMode} />
-        </CustomButton>
-
-        <div className="flex shrink-0 items-center gap-2.5 pl-1">
+        {/* Right Actions & Operator */}
+        <div className="flex items-center gap-2 h-9 shrink-0">
           <LanguageToggle />
-          <div className="hidden text-right sm:block">
-            <p className={cn("text-[14px] font-extrabold leading-tight tabular-nums", darkMode ? "text-slate-100" : "text-gray-600")}>
-              {timeStr}
-            </p>
-            <p className={cn("mt-0.5 text-[11px] font-semibold", darkMode ? "text-slate-400" : "text-slate-500")}>{dateStr}</p>
-          </div>
 
-          {/* Light / Dark mode switch */}
+          {/* Dark Mode Toggle */}
           <button
             type="button"
-            role="switch"
-            aria-checked={darkMode}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             onClick={onToggleDarkMode}
+            title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             className={cn(
-              "relative inline-flex h-9 w-[68px] shrink-0 items-center rounded-full border p-1 transition-colors duration-300 cursor-pointer shadow-sm",
+              "w-9 h-9 rounded-lg border flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0",
               darkMode
-                ? "border-slate-600 bg-slate-800"
-                : "border-slate-300 bg-slate-200/80",
+                ? "border-slate-700 bg-slate-800 text-amber-400 hover:bg-slate-700"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600",
             )}
           >
-            <span
-              className={cn(
-                "absolute inset-y-1 left-1 flex h-7 w-7 items-center justify-center rounded-full shadow-md transition-transform duration-300",
-                darkMode
-                  ? "translate-x-[30px] bg-blue-600 text-white"
-                  : "translate-x-0 bg-white text-amber-500 border border-slate-200",
-              )}
-            >
-              {darkMode ? <Moon size={14} strokeWidth={2.2} /> : <Sun size={14} strokeWidth={2.2} />}
-            </span>
-            <span className="pointer-events-none flex w-full items-center justify-between px-1.5 text-[9px] font-bold uppercase tracking-wide">
-              <span className={cn(darkMode ? "text-slate-600" : "text-amber-600")}>
-                <Sun size={11} />
-              </span>
-              <span className={cn(darkMode ? "text-blue-300" : "text-slate-400")}>
-                <Moon size={11} />
-              </span>
-            </span>
+            {darkMode ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
-          {/* Fullscreen Toggle */}
+          {/* Fullscreen Button */}
           {onToggleFullscreen && (
-            <CustomButton
-              variant="outline"
-              size="xs"
-              darkMode={darkMode}
+            <button
+              type="button"
               onClick={onToggleFullscreen}
-              title={isFullscreen ? "Exit Fullscreen (F)" : "Full Screen (F)"}
+              title={isFullscreen ? "Exit Fullscreen (F)" : "Fullscreen (F)"}
               className={cn(
-                "h-9 w-9 !p-0 rounded-sm border flex items-center justify-center shrink-0 shadow-sm",
+                "w-9 h-9 rounded-lg border flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0",
                 darkMode
-                  ? "!border-slate-700 !bg-slate-800 !text-slate-200 hover:!border-slate-600 hover:!bg-slate-700 hover:!text-white"
-                  : "!border-slate-300 !bg-slate-100 !text-gray-600 hover:!border-blue-400 hover:!bg-blue-50 hover:!text-blue-600",
+                  ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                  : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600",
               )}
             >
-              {isFullscreen ? <Minimize size={16} strokeWidth={2.2} /> : <Maximize size={16} strokeWidth={2.2} />}
-            </CustomButton>
+              {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
+            </button>
           )}
+
+          {/* Quick Actions CustomButton */}
+          {onQuickAction && (
+            <div className="relative">
+              <CustomButton
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setQuickOpen((v) => !v)}
+                leftIcon={<Zap size={14} />}
+                rightIcon={<ChevronDown size={13} />}
+                className="rounded-lg !px-3.5 cursor-pointer"
+              >
+                Quick Actions
+              </CustomButton>
+              {quickOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setQuickOpen(false)} />
+                  <div
+                    className={cn(
+                      "absolute right-0 mt-1.5 w-52 rounded-lg border shadow-xl p-1.5 z-40",
+                      darkMode ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200",
+                    )}
+                  >
+                    {HEADER_QUICK_ACTIONS.map((qa) => (
+                      <button
+                        key={qa.id}
+                        type="button"
+                        onClick={() => {
+                          setQuickOpen(false);
+                          onQuickAction(qa.id);
+                        }}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-semibold transition cursor-pointer",
+                          darkMode
+                            ? "text-slate-200 hover:bg-slate-800"
+                            : "text-slate-700 hover:bg-blue-50 hover:text-brand-primary",
+                        )}
+                      >
+                        <qa.Icon size={14} className="text-brand-primary" />
+                        <span>{qa.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Date & Time */}
+          <div
+            className={cn(
+              "hidden lg:flex items-center gap-2.5 h-9 px-3 rounded-lg border shadow-2xs shrink-0",
+              darkMode ? "border-slate-700 bg-slate-800 text-slate-300" : "border-slate-200 bg-white text-slate-600",
+            )}
+          >
+            <div
+              className={cn(
+                "w-6 h-6 rounded-md flex items-center justify-center shrink-0",
+                darkMode ? "bg-slate-700 text-sky-400" : "bg-blue-50 text-brand-primary",
+              )}
+            >
+              <Clock size={13} strokeWidth={2.3} />
+            </div>
+            <div className="flex flex-col leading-none gap-0.5">
+              <span className={cn("font-extrabold text-[12.5px] tabular-nums tracking-tight", darkMode ? "text-slate-100" : "text-slate-900")}>
+                {timeStr}
+              </span>
+              <span className={cn("text-[10px] font-semibold tabular-nums", darkMode ? "text-slate-400" : "text-slate-500")}>
+                {dateStr}
+              </span>
+            </div>
+          </div>
+
+          {/* Cashier / Customer Selector */}
+          <button
+            type="button"
+            onClick={onSelectCustomer}
+            title="Select Wholesale Customer"
+            className={cn(
+              "flex items-center gap-2 h-9 px-3 rounded-lg border transition-colors cursor-pointer shrink-0",
+              darkMode
+                ? "border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700",
+            )}
+          >
+            <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <User size={12} />
+            </div>
+            <div className="flex flex-col leading-none text-left">
+              <span className="text-[10px] text-slate-400 font-medium">Cashier</span>
+              <span className={cn("text-xs font-semibold hidden sm:block truncate max-w-[115px]", darkMode ? "text-slate-100" : "text-slate-700")}>
+                {cashierName}
+              </span>
+            </div>
+            <ChevronDown size={11} className="text-slate-400" />
+          </button>
+
+          {/* Status Badge */}
+          <div
+            className={cn(
+              "flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border shrink-0",
+              online
+                ? "bg-emerald-50/80 text-emerald-700 border-emerald-200"
+                : "bg-rose-50/80 text-rose-700 border-rose-200",
+            )}
+          >
+            <span className={cn("w-2 h-2 rounded-full", online ? "bg-emerald-500" : "bg-rose-500")} />
+            <span>{online ? "Online" : "Offline"}</span>
+          </div>
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {metricCards.map((m) => (
-          <div key={m.label}>
+      {/* ── 2. METRICS & INSIGHTS BAR (matching Retail POS strip) ── */}
+      <div
+        className={cn(
+          "flex items-center gap-2.5 px-3.5 py-2 border-b shrink-0 w-full overflow-x-auto no-scrollbar",
+          darkMode ? "bg-slate-900/60 border-slate-800" : "bg-slate-50/70 border-slate-200",
+        )}
+      >
+        {metricCards.map((m, idx) => {
+          const cardStyles = [
+            { card: "border-sky-200 bg-sky-50/80", icon: "bg-sky-600 text-white", label: "text-sky-800/80" },
+            { card: "border-blue-200 bg-blue-50/70", icon: "bg-blue-600 text-white", label: "text-blue-800/80" },
+            { card: "border-amber-200 bg-amber-50/75", icon: "bg-amber-500 text-white", label: "text-amber-800/80" },
+            { card: "border-emerald-200 bg-emerald-50/75", icon: "bg-emerald-600 text-white", label: "text-emerald-800/80" },
+            { card: "border-cyan-200 bg-cyan-50/75", icon: "bg-cyan-600 text-white", label: "text-cyan-800/80" },
+            { card: "border-rose-200 bg-rose-50/80", icon: "bg-rose-600 text-white", label: "text-rose-800/80" },
+          ];
+          const style = cardStyles[idx % cardStyles.length];
+          const isLowStockCard = idx === 5;
+          return (
             <div
+              key={m.label}
               className={cn(
-                "flex items-center gap-2.5 rounded-sm p-2.5 transition-all shadow-sm cursor-default",
-                darkMode
-                  ? "border border-slate-700/80 bg-slate-900/60"
-                  : "hover:shadow-md",
+                "flex items-center gap-2.5 h-12 px-3 rounded-md border flex-1 min-w-[125px] shadow-2xs",
+                darkMode ? "border-slate-700/80 bg-slate-900/80" : style.card,
               )}
-              style={darkMode ? undefined : { background: iceCard, border: `1px solid ${iceBorder}` }}
             >
               <div
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-sm",
-                  darkMode ? "bg-slate-800 border border-slate-700 text-slate-300" : "",
+                  "p-1.5 rounded-md shrink-0 shadow-xs",
+                  darkMode ? "bg-slate-800 text-sky-400" : style.icon,
                 )}
-                style={darkMode ? undefined : { background: "#EBF3FE", color: iceBlue }}
               >
-                <m.Icon size={17} strokeWidth={2.2} />
+                <m.Icon size={15} />
               </div>
-              <div className="min-w-0 overflow-hidden leading-tight">
-                <p
-                  className={cn("truncate text-[10px] font-bold uppercase tracking-wider", darkMode ? "text-slate-400" : "")}
-                  style={darkMode ? undefined : { color: mutedText }}
-                >
+              <div className="leading-tight min-w-0">
+                <p className={cn("text-[11px] font-medium truncate", darkMode ? "text-slate-400" : style.label)}>
                   {m.label}
                 </p>
-                <p
-                  className={cn("truncate text-[14px] font-extrabold tabular-nums mt-0.5", darkMode ? "text-slate-100" : "")}
-                  style={darkMode ? undefined : { color: darkText }}
-                >
-                  {m.value}
-                </p>
+                {isLowStockCard ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className={cn("text-sm font-bold tabular-nums truncate", darkMode ? "text-rose-400" : "text-rose-700")}>
+                      {m.value}
+                    </span>
+                    <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
+                  </div>
+                ) : (
+                  <span className={cn("text-sm font-bold tabular-nums truncate block", darkMode ? "text-slate-100" : "text-slate-900")}>
+                    {m.value}
+                  </span>
+                )}
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

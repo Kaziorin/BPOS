@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../providers/pharmacy_provider.dart';
 import '../models/medicine_model.dart';
 import 'dialogs/pharmacy_dialogs.dart';
@@ -70,42 +71,67 @@ class MedicineGrid extends StatelessWidget {
               final items = prov.filteredMedicines;
 
               if (items.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade400),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No medicines found matching filters',
-                        style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold),
+                return RefreshIndicator(
+                  onRefresh: () => prov.loadProducts(businessType: 'pharmacy'),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade400),
+                              const SizedBox(height: 8),
+                              Text(
+                                'No medicines found matching filters',
+                                style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  TextButton(
+                                    onPressed: () {
+                                      prov.setCategory('All');
+                                      prov.setFilterTag('All Medicines');
+                                      prov.setSearchQuery('');
+                                    },
+                                    child: const Text('Reset Filters'),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => prov.loadProducts(businessType: 'pharmacy'),
+                                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                                    label: const Text('Refresh'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () {
-                          prov.setCategory('All');
-                          prov.setFilterTag('All Medicines');
-                          prov.setSearchQuery('');
-                        },
-                        child: const Text('Reset All Filters'),
-                      ),
-                    ],
+                    ),
                   ),
                 );
               }
 
-              return GridView.builder(
-                padding: const EdgeInsets.only(bottom: 20),
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: isMobile ? 185 : 220,
-                  mainAxisExtent: isMobile ? 205 : 210,
-                  crossAxisSpacing: isMobile ? 8 : 12,
-                  mainAxisSpacing: isMobile ? 8 : 12,
+              return RefreshIndicator(
+                onRefresh: () => prov.loadProducts(businessType: 'pharmacy'),
+                child: GridView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 20),
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: isMobile ? 185 : 220,
+                    mainAxisExtent: isMobile ? 205 : 210,
+                    crossAxisSpacing: isMobile ? 8 : 12,
+                    mainAxisSpacing: isMobile ? 8 : 12,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    return _MedicineCard(medicine: items[index]);
+                  },
                 ),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  return _MedicineCard(medicine: items[index]);
-                },
               );
             },
           ),
@@ -398,10 +424,14 @@ class _MedicineCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Stock: ${medicine.stock} • ${medicine.manufacturer.split(' ').first}',
+                          (medicine.trackInventory && medicine.stock <= 0)
+                              ? 'Out of Stock • ${medicine.manufacturer.split(' ').first}'
+                              : 'Stock: ${medicine.stock} • ${medicine.manufacturer.split(' ').first}',
                           style: TextStyle(
                             fontSize: 9.5,
-                            color: medicine.isLowStock ? Colors.orange : Colors.grey,
+                            color: (medicine.trackInventory && medicine.stock <= 0)
+                                ? const Color(0xFFEF4444)
+                                : (medicine.isLowStock ? Colors.orange : Colors.grey),
                             fontWeight: FontWeight.bold,
                           ),
                           maxLines: 1,
@@ -422,15 +452,31 @@ class _MedicineCard extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: () {
-                            provider.addToCart(medicine);
+                            final outOfStock =
+                                medicine.trackInventory && medicine.stock <= 0;
+                            if (outOfStock || !provider.addToCart(medicine)) {
+                              showStockGuardMessage(
+                                context,
+                                name: medicine.name,
+                                stock: medicine.stock,
+                              );
+                            }
                           },
                           child: Container(
                             padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                              color: primaryTeal,
+                            decoration: BoxDecoration(
+                              color: (medicine.trackInventory && medicine.stock <= 0)
+                                  ? Colors.grey.shade400
+                                  : primaryTeal,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.add, size: 18, color: Colors.white),
+                            child: Icon(
+                              (medicine.trackInventory && medicine.stock <= 0)
+                                  ? Icons.block_rounded
+                                  : Icons.add,
+                              size: 18,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ],

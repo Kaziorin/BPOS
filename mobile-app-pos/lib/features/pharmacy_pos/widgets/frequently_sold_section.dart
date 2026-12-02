@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
+import '../../../core/widgets/stock_feedback.dart';
 import '../providers/pharmacy_provider.dart';
 import '../models/medicine_model.dart';
 
@@ -153,15 +154,32 @@ class _MedicineCard extends StatelessWidget {
               ),
               InkWell(
                 onTap: () {
-                  context.read<PharmacyProvider>().addToCart(medicine);
+                  final outOfStock =
+                      medicine.trackInventory && medicine.stock <= 0;
+                  if (outOfStock ||
+                      !context.read<PharmacyProvider>().addToCart(medicine)) {
+                    showStockGuardMessage(
+                      context,
+                      name: medicine.name,
+                      stock: medicine.stock,
+                    );
+                  }
                 },
                 child: Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF009688),
+                  decoration: BoxDecoration(
+                    color: (medicine.trackInventory && medicine.stock <= 0)
+                        ? Colors.grey.shade400
+                        : const Color(0xFF009688),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 16),
+                  child: Icon(
+                    (medicine.trackInventory && medicine.stock <= 0)
+                        ? Icons.block_rounded
+                        : Icons.add_rounded,
+                    color: Colors.white,
+                    size: 16,
+                  ),
                 ),
               ),
             ],
