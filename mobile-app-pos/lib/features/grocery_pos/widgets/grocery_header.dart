@@ -7,6 +7,7 @@ import '../../../core/utils/number_utils.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import 'dialogs/grocery_dialogs.dart';
 
 class GroceryHeader extends StatelessWidget {
@@ -80,11 +81,7 @@ class GroceryHeader extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           // Language
-          _LangChip(
-            label: locale == 'en' ? 'BN' : 'EN',
-            isDark: isDark,
-            onTap: () => app.setLocale(locale == 'en' ? 'bn' : 'en'),
-          ),
+          const LanguageToggle(compact: true),
           const SizedBox(width: 4),
           // Back
           _IconChip(
@@ -429,50 +426,6 @@ class _IconChip extends StatelessWidget {
             border: Border.all(color: GroceryColors.border(isDark)),
           ),
           child: Icon(icon, size: 18, color: GroceryColors.primaryDark),
-        ),
-      ),
-    );
-  }
-}
-
-class _LangChip extends StatelessWidget {
-  final String label;
-  final bool isDark;
-  final VoidCallback onTap;
-  const _LangChip({
-    required this.label,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            gradient: GroceryColors.primaryGradient,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: GroceryColors.primary.withValues(alpha: 0.3),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-            ),
-          ),
         ),
       ),
     );

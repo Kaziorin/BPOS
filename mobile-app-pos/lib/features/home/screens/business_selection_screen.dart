@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/widgets/language_toggle.dart';
 
 class BusinessSelectionScreen extends StatelessWidget {
   const BusinessSelectionScreen({super.key});
@@ -164,6 +165,11 @@ class BusinessSelectionScreen extends StatelessWidget {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                const LanguageToggle(
+                                  onDarkBackground: true,
+                                  compact: true,
+                                ),
+                                const SizedBox(width: 8),
                                 _HeaderGlassButton(
                                   child: IconButton(
                                     constraints: const BoxConstraints(
@@ -206,15 +212,24 @@ class BusinessSelectionScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Text(
-                          locale == 'bn'
-                              ? 'আপনার সক্রিয় পিওএস টার্মিনাল বেছে নিন'
-                              : 'Select Active Business Terminal',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: -0.3,
+                        SizedBox(
+                          width: double.infinity,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              locale == 'bn'
+                                  ? 'আপনার সক্রিয় পিওএস টার্মিনাল বেছে নিন'
+                                  : 'Select Active Business Terminal',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),

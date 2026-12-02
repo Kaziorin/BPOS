@@ -7,6 +7,7 @@ import '../../../core/providers/app_provider.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
+import '../../../core/widgets/language_toggle.dart';
 import '../../restaurant_pos/screens/pos_screen.dart';
 import '../../pharmacy_pos/screens/pharmacy_pos_screen.dart';
 import '../../grocery_pos/screens/grocery_pos_screen.dart';
@@ -703,6 +704,10 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             ),
             const SizedBox(width: 6),
           ],
+
+          // ── LANGUAGE TOGGLE ──
+          const LanguageToggle(compact: true),
+          const SizedBox(width: 6),
 
           // ── THEME TOGGLE (IN SLEEK MATCHING CONTAINER) ──
           Container(

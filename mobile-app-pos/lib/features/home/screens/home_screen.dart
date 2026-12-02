@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/localization/app_strings.dart';
+import '../../../core/widgets/language_toggle.dart';
 import '../../restaurant_pos/screens/restaurant_dashboard_screen.dart';
 import '../../pharmacy_pos/screens/pharmacy_dashboard_screen.dart';
 import '../../grocery_pos/screens/grocery_dashboard_screen.dart';
@@ -95,8 +96,10 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                   ],
 
-                  // 3-dot menu for mobile (Settings, Theme, Lang)
-                  if (MediaQuery.of(context).size.width < 600)
+                  // Language & 3-dot menu for mobile (Settings, Theme, Lang)
+                  if (MediaQuery.of(context).size.width < 600) ...[
+                    const LanguageToggle(compact: true),
+                    const SizedBox(width: 4),
                     PopupMenuButton<String>(
                       icon: Icon(Icons.more_vert_rounded, color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
                       color: surfaceColor,
@@ -107,7 +110,7 @@ class HomeScreen extends StatelessWidget {
                         } else if (val == 'toggle_theme') {
                           appProvider.toggleTheme();
                         } else if (val == 'toggle_lang') {
-                          appProvider.setLocale(appProvider.locale == 'en' ? 'bn' : 'en');
+                          appProvider.toggleLocale();
                         }
                       },
                       itemBuilder: (context) => [
@@ -145,6 +148,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ],
                 ],
               ),
             ),
@@ -280,28 +284,7 @@ class _HeaderLangButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        appProvider.setLocale(appProvider.locale == 'en' ? 'bn' : 'en');
-      },
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.1)),
-        ),
-        child: Text(
-          appProvider.locale == 'en' ? 'BN' : 'EN',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
-          ),
-        ),
-      ),
-    );
+    return const LanguageToggle();
   }
 }
 
@@ -424,29 +407,7 @@ class _SettingsDialog extends StatelessWidget {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _LangButton(
-                      label: 'English',
-                      flag: '🇬🇧',
-                      selected: locale == 'en',
-                      isDark: isDark,
-                      onTap: () => appProvider.setLocale('en'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _LangButton(
-                      label: 'বাংলা',
-                      flag: '🇧🇩',
-                      selected: locale == 'bn',
-                      isDark: isDark,
-                      onTap: () => appProvider.setLocale('bn'),
-                    ),
-                  ),
-                ],
-              ),
+              child: LanguageSelectorWrap(isDark: isDark),
             ),
 
             Divider(color: dividerColor, height: 20, indent: 16, endIndent: 16),
@@ -537,60 +498,6 @@ class _SettingsSectionHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ── Language Button ──────────────────────────────────────────────
-class _LangButton extends StatelessWidget {
-  final String label;
-  final String flag;
-  final bool selected;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _LangButton({
-    required this.label,
-    required this.flag,
-    required this.selected,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  static const primaryOrange = Color(0xFFFF6D00);
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? primaryOrange.withValues(alpha: isDark ? 0.2 : 0.1)
-              : (isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? primaryOrange : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: Column(
-          children: [
-            Text(flag, style: const TextStyle(fontSize: 22)),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: selected ? primaryOrange : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
