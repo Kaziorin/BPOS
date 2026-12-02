@@ -164,20 +164,35 @@ class _LogoWidget extends StatelessWidget {
   final bool isMobile;
   const _LogoWidget({this.isMobile = false});
 
+  void _goHome(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset(
-          'assets/icon/Glossy 3D Shopping Cart Logo.png',
-          width: isMobile ? 34 : 44,
-          height: isMobile ? 34 : 44,
-          fit: BoxFit.contain,
-        ),
-        SizedBox(width: isMobile ? 6 : 8),
-        Column(
-          mainAxisSize: MainAxisSize.min,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _goHome(context),
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/icon/Glossy 3D Shopping Cart Logo.png',
+                width: isMobile ? 34 : 44,
+                height: isMobile ? 34 : 44,
+                fit: BoxFit.contain,
+              ),
+              SizedBox(width: isMobile ? 6 : 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -200,9 +215,12 @@ class _LogoWidget extends StatelessWidget {
                 height: 1.2,
               ),
             ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -509,23 +527,8 @@ class _RightIcons extends StatelessWidget {
           const SizedBox(width: 4),
         ],
 
-        // Fullscreen on Desktop / Home button on Mobile
-        if (isMobile) ...[
-          IconButton(
-            icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
-            tooltip: locale == 'bn' ? 'হোম' : 'Home',
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                Navigator.of(context).maybePop();
-              }
-            },
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-            padding: EdgeInsets.zero,
-            splashRadius: 20,
-          ),
-        ] else ...[
+        // Fullscreen on Desktop
+        if (!isMobile) ...[
           FullscreenButton(
             iconColor: Colors.white,
             iconSize: 24,
@@ -555,7 +558,13 @@ class _RightIcons extends StatelessWidget {
               listen: false,
             );
             final appProv = Provider.of<AppProvider>(context, listen: false);
-            if (val == 'sales_history') {
+            if (val == 'home') {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                Navigator.of(context).maybePop();
+              }
+            } else if (val == 'sales_history') {
               showLiveSalesHistoryDialog(context, businessType: 'restaurant');
             } else if (val == 'waiter') {
               showDialog(
@@ -620,6 +629,23 @@ class _RightIcons extends StatelessWidget {
             );
 
             return [
+              PopupMenuItem(
+                value: 'home',
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.home_rounded,
+                      size: 18,
+                      color: Color(0xFFFF6D00),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      locale == 'bn' ? 'হোম' : 'Home',
+                      style: textStyle,
+                    ),
+                  ],
+                ),
+              ),
               PopupMenuItem(
                 value: 'sales_history',
                 child: Row(
