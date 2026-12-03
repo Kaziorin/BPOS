@@ -63,6 +63,7 @@ for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":%WEBSITE_PORT% " ^| findstr
 
 if exist "frontend\.next\dev\lock" del /f /q "frontend\.next\dev\lock" >nul 2>&1
 if exist "ecommerce-frontend\.next\dev\lock" del /f /q "ecommerce-frontend\.next\dev\lock" >nul 2>&1
+if exist "website-frontend\.next\dev\lock" del /f /q "website-frontend\.next\dev\lock" >nul 2>&1
 
 :: Check MySQL connectivity from backend\.env (+ .env.<APP_ENV>)
 python -c "import os,socket; from urllib.parse import urlparse; bd=r'%~dp0backend'; env={}; [env.update({l.split('=',1)[0].strip():l.split('=',1)[1].strip().strip(chr(34)+chr(39))}) for p in [os.path.join(bd,'.env')] if os.path.exists(p) for l in open(p,encoding='utf-8') if l.strip() and not l.strip().startswith('#') and '=' in l]; app_env=env.get('APP_ENV','local').strip().lower(); pf=os.path.join(bd,f'.env.{app_env}'); [env.update({l.split('=',1)[0].strip():l.split('=',1)[1].strip().strip(chr(34)+chr(39))}) for l in open(pf,encoding='utf-8') if l.strip() and not l.strip().startswith('#') and '=' in l] if os.path.exists(pf) else None; u=urlparse(env['DATABASE_URL']) if env.get('DATABASE_URL') else None; h=(u.hostname if u and u.hostname else env.get('DB_HOST','localhost')); p=(u.port if u and u.port else int(env.get('DB_PORT','3306'))); s=socket.socket(); s.settimeout(2.5); res=s.connect_ex((h,p)); s.close(); print(f'[OK] MySQL reachable at {h}:{p} (profile: {app_env})' if res==0 else f'[WARNING] Cannot reach MySQL at {h}:{p} (profile: {app_env}).')"
@@ -104,12 +105,12 @@ if not exist "frontend\node_modules" (
 )
 
 echo.
-echo [1/2] Starting FastAPI Backend in new window (Port %BACKEND_PORT%)...
+echo [1/4] Starting FastAPI Backend in new window - Port %BACKEND_PORT%...
 start "Blue Oceans POS - Backend (%BACKEND_PORT%)" /D "%~dp0backend" cmd /k "venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port %BACKEND_PORT% --reload"
 
 timeout /t 4 /nobreak >nul
 
-echo [2/4] Starting Next.js POS Frontend in new window (Port %FRONTEND_PORT%)...
+echo [2/4] Starting Next.js POS Frontend in new window - Port %FRONTEND_PORT%...
 start "SalePay POS - Frontend (%FRONTEND_PORT%)" /D "%~dp0frontend" cmd /k "npm run dev -- -p %FRONTEND_PORT%"
 
 if exist "ecommerce-frontend\package.json" (
@@ -119,19 +120,19 @@ if exist "ecommerce-frontend\package.json" (
         call npm install
         popd
     )
-    echo [3/4] Starting E-Commerce Storefront in new window (Port %ECOMMERCE_PORT%)...
-    start "SalePay E-Commerce (%ECOMMERCE_PORT%)" /D "%~dp0ecommerce-frontend" cmd /k "npm run dev -- -p %ECOMMERCE_PORT%"
+    echo [3/4] Starting E-Commerce Storefront in new window - Port %ECOMMERCE_PORT%...
+    start "SalePay E-Commerce - %ECOMMERCE_PORT%" /D "%~dp0ecommerce-frontend" cmd /k "npx next dev -p %ECOMMERCE_PORT%"
 )
 
 if exist "website-frontend\package.json" (
     if not exist "website-frontend\node_modules" (
-        echo [4/4] Installing Dynamic Business Website dependencies...
+        echo [INFO] Installing Dynamic Business Website dependencies...
         pushd "website-frontend"
         call npm install
         popd
     )
-    echo [4/4] Starting Dynamic Business Website in new window (Port %WEBSITE_PORT%)...
-    start "SalePay Dynamic Website (%WEBSITE_PORT%)" /D "%~dp0website-frontend" cmd /k "npm run dev"
+    echo [4/4] Starting Dynamic Business Website in new window - Port %WEBSITE_PORT%...
+    start "SalePay Dynamic Website - %WEBSITE_PORT%" /D "%~dp0website-frontend" cmd /k "npx next dev -p %WEBSITE_PORT%"
 )
 
 timeout /t 5 /nobreak >nul
@@ -144,19 +145,19 @@ if "%CHROME_EXE%"=="" if exist "%ProgramFiles(x86)%\Google\Chrome\Application\ch
 if "%CHROME_EXE%"=="" if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "CHROME_EXE=%LocalAppData%\Google\Chrome\Application\chrome.exe"
 
 if not "%CHROME_EXE%"=="" (
-    start "" "%CHROME_EXE%" "http://localhost:%FRONTEND_PORT%" "http://localhost:%ECOMMERCE_PORT%" "http://localhost:%WEBSITE_PORT%"
+    start "" "%CHROME_EXE%" "http://localhost:%FRONTEND_PORT%/enterprice-pos" "http://localhost:%ECOMMERCE_PORT%/enterprice-pos/store" "http://localhost:%WEBSITE_PORT%/enterprice-pos/website"
 ) else (
-    start "" "http://localhost:%FRONTEND_PORT%"
-    start "" "http://localhost:%ECOMMERCE_PORT%"
-    start "" "http://localhost:%WEBSITE_PORT%"
+    start "" "http://localhost:%FRONTEND_PORT%/enterprice-pos"
+    start "" "http://localhost:%ECOMMERCE_PORT%/enterprice-pos/store"
+    start "" "http://localhost:%WEBSITE_PORT%/enterprice-pos/website"
 )
 
 echo.
 echo =====================================================================
 echo    SALEPAY ENTERPRISE IS LAUNCHED!
-echo    - POS System:      http://localhost:%FRONTEND_PORT%
-echo    - E-Commerce:      http://localhost:%ECOMMERCE_PORT%
-echo    - Dynamic Website: http://localhost:%WEBSITE_PORT%
+echo    - POS System:      http://localhost:%FRONTEND_PORT%/enterprice-pos
+echo    - E-Commerce:      http://localhost:%ECOMMERCE_PORT%/enterprice-pos/store
+echo    - Dynamic Website: http://localhost:%WEBSITE_PORT%/enterprice-pos/website
 echo    - Backend API:     http://localhost:%BACKEND_PORT%
 echo    - API Swagger:     http://localhost:%BACKEND_PORT%/docs
 echo =====================================================================
