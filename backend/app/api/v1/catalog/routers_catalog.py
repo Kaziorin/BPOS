@@ -90,6 +90,13 @@ async def list_products(
             "LOWER(c2.name) LIKE '%pharma%' OR LOWER(c2.name) LIKE '%medicine%' OR LOWER(c2.name) LIKE '%antibiotic%' OR LOWER(c2.name) LIKE '%first aid%' OR LOWER(c2.name) LIKE '%vitamin%'))"
             ")"
         )
+    elif vertical == "grocery":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
+            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
+        )
     elif vertical == "restaurant":
         where += (
             " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
