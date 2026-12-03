@@ -343,13 +343,23 @@ async def pay_subscription(
     user: AuthUser = Depends(require_auth),
     db: AsyncSession = Depends(get_db),
 ):
-    """Complete payment via SSLCommerz (or any gateway) to activate subscription."""
+    """Complete payment via SSLCommerz (or any gateway) to activate or upgrade subscription."""
     sub_id = body.get("subscriptionId")
     tenant_id = body.get("tenantId") or getattr(user, "tenantId", None)
+    plan_id = body.get("planId")
+    plan_code = body.get("planCode")
     trx_id = body.get("transactionId") or f"SSL-{uuid.uuid4().hex[:8].upper()}"
     amount = float(body.get("amount", 0))
     now = datetime.utcnow()
     period_end = now + timedelta(days=30)
+
+    if not plan_id and plan_code:
+        p_row = (await db.execute(
+            text("SELECT id FROM saas_plans WHERE UPPER(code) = :c LIMIT 1"),
+            {"c": str(plan_code).strip().upper()},
+        )).first()
+        if p_row:
+            plan_id = p_row[0]
 
     if not sub_id and tenant_id:
         sub_row = (await db.execute(text(
@@ -359,23 +369,42 @@ async def pay_subscription(
             sub_id = sub_row[0]
 
     if sub_id:
-        await db.execute(text("""
-            UPDATE saas_subscriptions
-            SET status = 'ACTIVE', trialEndsAt = NULL, currentPeriodStart = :now, currentPeriodEnd = :pe, updatedAt = NOW()
-            WHERE id = :id
-        """), {"id": sub_id, "now": now, "pe": period_end})
+        if plan_id:
+            await db.execute(text("""
+                UPDATE saas_subscriptions
+                SET planId = :pid, status = 'ACTIVE', trialEndsAt = NULL, currentPeriodStart = :now, currentPeriodEnd = :pe, updatedAt = NOW()
+                WHERE id = :id
+            """), {"pid": plan_id, "id": sub_id, "now": now, "pe": period_end})
+        else:
+            await db.execute(text("""
+                UPDATE saas_subscriptions
+                SET status = 'ACTIVE', trialEndsAt = NULL, currentPeriodStart = :now, currentPeriodEnd = :pe, updatedAt = NOW()
+                WHERE id = :id
+            """), {"id": sub_id, "now": now, "pe": period_end})
 
         sub = (await db.execute(text("SELECT tenantId FROM saas_subscriptions WHERE id = :id"), {"id": sub_id})).first()
         if sub:
-            await db.execute(text("UPDATE tenants SET status = 'ACTIVE' WHERE id = :t"), {"t": sub[0]})
+            tenant_id = sub[0]
+            await db.execute(text("UPDATE tenants SET status = 'ACTIVE' WHERE id = :t"), {"t": tenant_id})
             inv_id = str(uuid.uuid4())
             await db.execute(text("""
                 INSERT INTO saas_invoices (id, tenantId, subscriptionId, amount, status, billingPeriod, paidAt, createdAt)
                 VALUES (:id, :t, :s, :a, 'PAID', 'MONTHLY', NOW(), NOW())
-            """), {"id": inv_id, "t": sub[0], "s": sub_id, "a": amount})
+            """), {"id": inv_id, "t": tenant_id, "s": sub_id, "a": amount})
+    elif tenant_id and plan_id:
+        sub_id = str(uuid.uuid4())
+        await db.execute(text("""
+            INSERT INTO saas_subscriptions (id, tenantId, planId, status, billingCycle, currentPeriodStart, currentPeriodEnd, createdAt, updatedAt)
+            VALUES (:id, :t, :pid, 'ACTIVE', 'MONTHLY', :now, :pe, NOW(), NOW())
+        """), {"id": sub_id, "t": tenant_id, "pid": plan_id, "now": now, "pe": period_end})
+        await db.execute(text("UPDATE tenants SET status = 'ACTIVE' WHERE id = :t"), {"t": tenant_id})
 
     await db.commit()
-    return ok({"status": "ACTIVE", "transactionId": trx_id, "message": "Subscription paid and activated"})
+    sub_payload = None
+    if tenant_id:
+        from app.api.v1.saas.entitlements import get_tenant_subscription_payload
+        sub_payload = await get_tenant_subscription_payload(db, tenant_id)
+    return ok({"status": "ACTIVE", "transactionId": trx_id, "subscription": sub_payload, "message": "Subscription paid and activated"})
 
 
 # ═══════════════════════════════════════════════════════════════════

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import {
   CreditCard,
@@ -109,6 +110,12 @@ const currency = (v: number) =>
 function SaaSContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { user } = useAuth();
+  const isSuperAdmin =
+    (user?.email || "").trim().toLowerCase() === "admin@gmail.com" ||
+    ["super admin", "superadmin", "system admin", "super administrator"].includes(
+      String((user as any)?.roleName || user?.role || "").trim().toLowerCase()
+    );
 
   const rawTab = (searchParams.get("tab")?.toLowerCase() || "overview") as TabType;
   const validTab = TABS.some((t) => t.id === rawTab) ? rawTab : "overview";
@@ -133,6 +140,7 @@ function SaaSContent() {
   const [approving, setApproving] = useState(false);
   const [showSslModal, setShowSslModal] = useState(false);
   const [sslModalAmount, setSslModalAmount] = useState(2999);
+  const [selectedUpgradePlan, setSelectedUpgradePlan] = useState<any>(null);
 
   // Search & Filter & Pagination
   const [tenantSearch, setTenantSearch] = useState("");
@@ -228,9 +236,17 @@ function SaaSContent() {
           }
         }
       } else if (tab === "plans") {
-        const r: any = await api.get("/api/v1/saas/plans");
-        const d = r?.data || r;
-        setPlans(Array.isArray(d) ? d : []);
+        const [pRes, sRes] = await Promise.allSettled([
+          api.get("/api/v1/saas/plans"),
+          api.get("/api/v1/saas/subscription"),
+        ]);
+        if (pRes.status === "fulfilled") {
+          const d = (pRes.value as any)?.data || pRes.value;
+          setPlans(Array.isArray(d) ? d : []);
+        }
+        if (sRes.status === "fulfilled") {
+          setSubscription((sRes.value as any)?.data || sRes.value);
+        }
       } else if (tab === "subscription") {
         const r: any = await api.get("/api/v1/saas/subscription");
         setSubscription(r?.data || r);
@@ -296,16 +312,28 @@ function SaaSContent() {
 
   const handleSslPaymentSuccess = async (data: SslPaymentSuccessData) => {
     try {
-      await api.post("/api/v1/saas/subscription/pay", {
+      const res: any = await api.post("/api/v1/saas/subscription/pay", {
         subscriptionId: subscription?.id,
+        planId: selectedUpgradePlan?.id,
+        planCode: selectedUpgradePlan?.code,
         transactionId: data.transactionId,
         amount: data.amount,
       });
+      const updatedSub = res?.data?.subscription || res?.subscription;
+      if (updatedSub && typeof window !== "undefined") {
+        localStorage.setItem("modernpos_subscription", JSON.stringify(updatedSub));
+        setSubscription(updatedSub);
+      }
+      setSelectedUpgradePlan(null);
       showToast(`Payment of ৳${data.amount} successful! Subscription activated.`);
-      loadData("subscription");
+      if (typeof window !== "undefined") {
+        setTimeout(() => window.location.reload(), 600);
+      } else {
+        loadData(activeTab);
+      }
     } catch (e: any) {
       showToast(e.message || "Payment recorded, reloading subscription...");
-      loadData("subscription");
+      loadData(activeTab);
     }
   };
 
@@ -1170,13 +1198,36 @@ function SaaSContent() {
 
                         {/* Action Button */}
                         <div className="pt-4 border-t border-slate-100">
-                          <CustomButton
-                            variant={isBusiness ? "primary" : "outline"}
-                            className="w-full text-xs font-bold"
-                            onClick={() => handleOpenEditPlan(p)}
-                          >
-                            Edit Plan Details & Pricing
-                          </CustomButton>
+                          {isSuperAdmin ? (
+                            <CustomButton
+                              variant={isBusiness ? "primary" : "outline"}
+                              className="w-full text-xs font-bold"
+                              onClick={() => handleOpenEditPlan(p)}
+                            >
+                              Edit Plan Details &amp; Pricing
+                            </CustomButton>
+                          ) : (() => {
+                            const isCurrentPlan =
+                              (subscription?.planCode &&
+                                String(subscription.planCode).toUpperCase() === String(p.code).toUpperCase()) ||
+                              (subscription?.planId && subscription.planId === p.id);
+                            return (
+                              <CustomButton
+                                variant={isCurrentPlan ? "outline" : isBusiness ? "primary" : "primary"}
+                                disabled={Boolean(isCurrentPlan)}
+                                className="w-full text-xs font-bold"
+                                onClick={() => {
+                                  setSelectedUpgradePlan(p);
+                                  setSslModalAmount(Number(p.monthlyPrice || 0));
+                                  setShowSslModal(true);
+                                }}
+                              >
+                                {isCurrentPlan
+                                  ? "Current Active Plan"
+                                  : `Upgrade / Subscribe — ৳${Number(p.monthlyPrice || 0).toLocaleString()}/mo`}
+                              </CustomButton>
+                            );
+                          })()}
                         </div>
                       </div>
                     );
