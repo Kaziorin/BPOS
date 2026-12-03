@@ -146,6 +146,25 @@ async def list_products(
             " OR LOWER(c2.name) LIKE '%croissant%'))"
             ")"
         )
+    elif vertical == "repair":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
+            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'REST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
+            " AND UPPER(p.sku) NOT LIKE 'GRC-%' AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
+            " AND UPPER(p.sku) NOT LIKE 'FD-%' AND UPPER(p.sku) NOT LIKE 'FOOD-%' AND UPPER(p.sku) NOT LIKE 'CAFE-%'"
+            " AND UPPER(p.sku) NOT LIKE 'TEST-%'"
+            " AND ("
+            "UPPER(p.sku) LIKE 'RPR-%' OR UPPER(p.sku) LIKE 'REP-%'"
+            " OR LOWER(COALESCE(p.productType, '')) IN ('repair', 'spare_part', 'spare_parts', 'part', 'parts')"
+            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
+            "LOWER(c2.name) LIKE '%repair%' OR LOWER(c2.name) LIKE '%spare%' OR LOWER(c2.name) LIKE '%display%'"
+            " OR LOWER(c2.name) LIKE '%batter%' OR LOWER(c2.name) LIKE '%laptop part%' OR LOWER(c2.name) LIKE '%charging%'"
+            " OR LOWER(c2.name) LIKE '%ic & board%' OR LOWER(c2.name) LIKE '%housing%' OR LOWER(c2.name) LIKE '%cooling%'"
+            " OR LOWER(c2.name) LIKE '%storage & ram%'))"
+            ")"
+        )
     if warehouseId:
         where += " AND EXISTS (SELECT 1 FROM stock st WHERE st.productId = p.id AND st.tenantId = p.tenantId AND st.warehouseId = :wh)"
 
