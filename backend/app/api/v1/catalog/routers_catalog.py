@@ -117,6 +117,28 @@ async def list_products(
             " OR LOWER(c2.name) LIKE '%coffee%' OR LOWER(c2.name) LIKE '%tea%'))"
             ")"
         )
+    elif vertical == "bakery":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
+            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RPR-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'GRC-%'"
+            " AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%' AND UPPER(p.sku) NOT LIKE 'RST-%'"
+            " AND UPPER(p.sku) NOT LIKE 'REST-%' AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%' AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%'"
+            " AND UPPER(p.sku) NOT LIKE 'TEST-%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
+            " AND ("
+            "UPPER(p.sku) LIKE 'BAK-%'"
+            " OR LOWER(COALESCE(p.productType, '')) IN ('bakery', 'pastry', 'bread', 'cake')"
+            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
+            "LOWER(c2.name) LIKE '%bakery%' OR LOWER(c2.name) LIKE '%bread%' OR LOWER(c2.name) LIKE '%cake%'"
+            " OR LOWER(c2.name) LIKE '%pastry%' OR LOWER(c2.name) LIKE '%cookie%' OR LOWER(c2.name) LIKE '%biscuit%'"
+            " OR LOWER(c2.name) LIKE '%savory%' OR LOWER(c2.name) LIKE '%donut%' OR LOWER(c2.name) LIKE '%muffin%'"
+            " OR LOWER(c2.name) LIKE '%croissant%'))"
+            ")"
+        )
     if warehouseId:
         where += " AND EXISTS (SELECT 1 FROM stock st WHERE st.productId = p.id AND st.tenantId = p.tenantId AND st.warehouseId = :wh)"
 
