@@ -14,6 +14,8 @@ import {
   Trash2,
   Printer,
   ChevronLeft,
+  ChevronRight,
+  ArrowUpDown,
   Users,
   LayoutGrid,
   List,
@@ -333,6 +335,12 @@ export default function RestaurantPOSPage() {
   const [searchResults, setSearchResults] = useState<MenuItem[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [sortBy, setSortBy] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [rawIngredientIds, setRawIngredientIds] = useState<Set<string>>(new Set());
+  const ITEMS_PER_PAGE = 20;
   const [orderNote, setOrderNote] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -524,22 +532,24 @@ export default function RestaurantPOSPage() {
     try {
       let loadedProducts: MenuItem[] = [];
 
-      // 1. Fetch products for this tenant
+      // 1. Fetch products for this tenant (restaurant vertical, page 1)
       try {
         const [resProd, resRecipes]: [any, any] = await Promise.all([
-          api.get("/products", { params: { limit: 150 } }),
+          api.get("/products", { params: { page: 1, limit: ITEMS_PER_PAGE, vertical: "restaurant", status: "ACTIVE" } }),
           api.get("/v1/restaurant/recipes").catch(() => ({ data: [] })),
         ]);
         const pData = (resProd?.data as any)?.data ?? resProd?.data ?? resProd ?? [];
+        const pag = (resProd?.data as any)?.pagination ?? resProd?.pagination;
         const recipeList = (resRecipes?.data as any)?.data ?? resRecipes?.data ?? resRecipes ?? [];
         
         // Collect product IDs that are raw ingredients in recipes
-        const rawIngredientIds = new Set<string>();
+        const ingIds = new Set<string>();
         if (Array.isArray(recipeList)) {
           recipeList.forEach((r: any) => {
-            if (r.ingredientProductId) rawIngredientIds.add(String(r.ingredientProductId));
+            if (r.ingredientProductId) ingIds.add(String(r.ingredientProductId));
           });
         }
+        setRawIngredientIds(ingIds);
 
         if (Array.isArray(pData) && pData.length > 0) {
           // Strictly exclude inactive items, raw materials, ingredients, or items used in recipes
@@ -569,7 +579,7 @@ export default function RestaurantPOSPage() {
             }
 
             // Exclude if explicitly marked as ingredient in recipes
-            if (p.id && rawIngredientIds.has(String(p.id))) {
+            if (p.id && ingIds.has(String(p.id))) {
               return false;
             }
 
@@ -578,6 +588,8 @@ export default function RestaurantPOSPage() {
 
           loadedProducts = sellableProducts.map((p: any) => mapApiProductToMenuItem(p));
           setProducts(loadedProducts);
+          setTotalProducts(pag?.total ?? loadedProducts.length);
+          setTotalPages(pag?.totalPages ?? 1);
           setCart((prev) =>
             prev.map((cItem) => {
               const matched = loadedProducts.find((p) => p.id === cItem.productId);
@@ -593,10 +605,14 @@ export default function RestaurantPOSPage() {
           );
         } else {
           setProducts([]);
+          setTotalProducts(0);
+          setTotalPages(1);
           loadedProducts = [];
         }
       } catch (errProd) {
         setProducts([]);
+        setTotalProducts(0);
+        setTotalPages(1);
         loadedProducts = [];
       }
 
@@ -656,13 +672,29 @@ export default function RestaurantPOSPage() {
       ];
 
       if (Array.isArray(dbCategoriesList) && dbCategoriesList.length > 0) {
+        const RESTAURANT_CAT_KEYWORDS = [
+          "biryani", "burger", "pizza", "pasta", "grill", "bbq", "curry", "curries",
+          "salad", "sandwich", "soup", "starter", "side", "dessert", "beverage",
+          "drink", "restaurant", "food", "cake", "pastry", "bakery", "cookie",
+          "snack", "bread", "savory", "rice", "noodle", "coffee", "tea",
+        ];
+        const loadedCatNames = new Set(
+          loadedProducts.map((p) => getCategoryName(p.category).toLowerCase()).filter(Boolean)
+        );
+        const isRestaurantCategory = (catName: string) => {
+          const lower = catName.toLowerCase();
+          if (lower.includes("raw material") || lower.includes("ingredient") || lower.includes("processing")) return false;
+          if (loadedCatNames.has(lower)) return true;
+          return RESTAURANT_CAT_KEYWORDS.some((kw) => lower.includes(kw));
+        };
+
         const mainCatMap: Record<string, CategorySidebarItem> = {};
         const subCatMap: Record<string, { id: string; label: string }[]> = {};
 
-        // First pass: separate main categories & subcategories
+        // First pass: separate main categories & subcategories (restaurant-relevant only)
         dbCategoriesList.forEach((cat: any) => {
           const name = cat.name || cat.label || cat.title;
-          if (!name) return;
+          if (!name || !isRestaurantCategory(name)) return;
 
           if (cat.parentId) {
             const pId = String(cat.parentId);
@@ -967,18 +999,41 @@ export default function RestaurantPOSPage() {
   ]);
 
   // ── Header search: query the API so the search works across ALL restaurant products ──
+  // Reset to page 1 when server-side filters or sort change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchFilter, selectedCategory, sortBy]);
+
+  // Server-side paginated product fetch (with search, category, vertical="restaurant", and sortBy)
   useEffect(() => {
     const q = searchFilter.trim();
-    if (q.length < 2) {
-      setSearchResults(null);
-      setSearching(false);
-      return;
-    }
-    setSearching(true);
+    const matchedCat =
+      selectedCategory !== "All Items" && selectedCategory !== "Popular"
+        ? dbCategories.find(
+            (c: any) =>
+              String(c.name || c.label || c.title || "").toLowerCase() ===
+              selectedCategory.toLowerCase()
+          )
+        : null;
+
+    let cancelled = false;
+    if (q) setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const res: any = await api.get("/products", { params: { search: q, limit: 60 } });
+        const res: any = await api.get("/products", {
+          params: {
+            page: currentPage,
+            limit: ITEMS_PER_PAGE,
+            search: q || undefined,
+            categoryId: matchedCat?.id || undefined,
+            vertical: "restaurant",
+            status: "ACTIVE",
+            sortBy: sortBy || undefined,
+          },
+        });
+        if (cancelled) return;
         const pData = (res?.data as any)?.data ?? res?.data ?? res ?? [];
+        const pag = (res?.data as any)?.pagination ?? res?.pagination;
         const sellable = Array.isArray(pData)
           ? pData.filter((p: any) => {
               if (p.status && String(p.status).toUpperCase() === "INACTIVE") return false;
@@ -1000,18 +1055,31 @@ export default function RestaurantPOSPage() {
               ) {
                 return false;
               }
+              if (p.id && rawIngredientIds.has(String(p.id))) return false;
               return true;
             })
           : [];
-        setSearchResults(sellable.map((p: any) => mapApiProductToMenuItem(p)));
+        const mapped = sellable.map((p: any) => mapApiProductToMenuItem(p));
+        setProducts(mapped);
+        setSearchResults(null);
+        setTotalProducts(pag?.total ?? mapped.length);
+        setTotalPages(pag?.totalPages ?? 1);
       } catch {
-        setSearchResults([]);
+        if (!cancelled) {
+          setProducts([]);
+          setTotalProducts(0);
+          setTotalPages(1);
+        }
       } finally {
-        setSearching(false);
+        if (!cancelled) setSearching(false);
       }
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchFilter]);
+    }, q ? 250 : 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [currentPage, searchFilter, selectedCategory, sortBy, dbCategories, rawIngredientIds]);
 
   // ── Select Section & Table modal helpers ──
   const sectionTabs: TabItem[] = useMemo(() => {
@@ -2282,30 +2350,47 @@ export default function RestaurantPOSPage() {
             </div>
           )}
 
-          <div className="flex-none p-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <div className="flex-none p-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50">
             <h2 className="text-xs font-bold text-gray-600 tracking-tight flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-orange-500 shadow-xs shadow-orange-500/50" />
-              {selectedCategory} ({filteredProducts.length})
+              {selectedCategory} ({totalProducts || filteredProducts.length})
             </h2>
-            <div className="flex items-center gap-1 bg-slate-200/70 p-0.5 rounded-sm">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`p-1 rounded-sm text-xs font-bold transition ${viewMode === "grid"
-                  ? "bg-white text-orange-600 shadow-2xs"
-                  : "text-gray-500 hover:text-gray-600"
-                  }`}
-              >
-                <LayoutGrid size={14} />
-              </button>
-              <button
-                onClick={() => setViewMode("list")}
-                className={`p-1 rounded-sm text-xs font-bold transition ${viewMode === "list"
-                  ? "bg-white text-orange-600 shadow-2xs"
-                  : "text-gray-500 hover:text-gray-600"
-                  }`}
-              >
-                <List size={14} />
-              </button>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-sm px-2 py-1 shadow-2xs">
+                <ArrowUpDown size={13} className="text-gray-400 shrink-0" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort products"
+                  className="bg-transparent text-xs font-semibold text-gray-700 focus:outline-none cursor-pointer pr-1"
+                >
+                  <option value="">Sort: Default</option>
+                  <option value="name-asc">Name: A → Z</option>
+                  <option value="name-desc">Name: Z → A</option>
+                  <option value="price-asc">Price: Low → High</option>
+                  <option value="price-desc">Price: High → Low</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-1 bg-slate-200/70 p-0.5 rounded-sm">
+                <button
+                  onClick={() => setViewMode("grid")}
+                  className={`p-1 rounded-sm text-xs font-bold transition ${viewMode === "grid"
+                    ? "bg-white text-orange-600 shadow-2xs"
+                    : "text-gray-500 hover:text-gray-600"
+                    }`}
+                >
+                  <LayoutGrid size={14} />
+                </button>
+                <button
+                  onClick={() => setViewMode("list")}
+                  className={`p-1 rounded-sm text-xs font-bold transition ${viewMode === "list"
+                    ? "bg-white text-orange-600 shadow-2xs"
+                    : "text-gray-500 hover:text-gray-600"
+                    }`}
+                >
+                  <List size={14} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -2458,6 +2543,53 @@ export default function RestaurantPOSPage() {
               </div>
             )}
           </div>
+
+          {totalPages > 1 && (
+            <div className="flex-none px-3 py-2 border-t border-slate-100 bg-white flex items-center justify-between gap-2 text-xs">
+              <span className="text-gray-500 font-medium">
+                Page <strong className="text-gray-800">{currentPage}</strong> of{" "}
+                <strong className="text-gray-800">{totalPages}</strong> ({totalProducts} items)
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="flex items-center gap-0.5 px-2 py-1 rounded-sm border border-slate-200 bg-white text-gray-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                >
+                  <ChevronLeft size={13} /> Prev
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+                  .map((p, idx, arr) => (
+                    <span key={p} className="flex items-center gap-1">
+                      {idx > 0 && arr[idx - 1] !== p - 1 && (
+                        <span className="px-1 text-gray-400">...</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(p)}
+                        className={`min-w-[26px] h-[26px] px-1.5 rounded-sm font-bold transition cursor-pointer ${
+                          p === currentPage
+                            ? "bg-orange-600 text-white shadow-2xs"
+                            : "border border-slate-200 bg-white text-gray-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    </span>
+                  ))}
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="flex items-center gap-0.5 px-2 py-1 rounded-sm border border-slate-200 bg-white text-gray-700 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                >
+                  Next <ChevronRight size={13} />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Bottom Toolbar Row under Menu */}
           <div className="flex-none p-2.5 border-t border-slate-200 bg-slate-50/70 grid grid-cols-4 sm:grid-cols-8 gap-2">

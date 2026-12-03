@@ -90,6 +90,33 @@ async def list_products(
             "LOWER(c2.name) LIKE '%pharma%' OR LOWER(c2.name) LIKE '%medicine%' OR LOWER(c2.name) LIKE '%antibiotic%' OR LOWER(c2.name) LIKE '%first aid%' OR LOWER(c2.name) LIKE '%vitamin%'))"
             ")"
         )
+    elif vertical == "restaurant":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
+            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RPR-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'GRC-%'"
+            " AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%' AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%'"
+            " AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%' AND UPPER(p.sku) NOT LIKE 'TEST-%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
+            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
+            " AND ("
+            "UPPER(p.sku) LIKE 'RST-%' OR UPPER(p.sku) LIKE 'REST-%' OR UPPER(p.sku) LIKE 'FD-%' OR UPPER(p.sku) LIKE 'FOOD-%' OR UPPER(p.sku) LIKE 'CAFE-%'"
+            " OR LOWER(COALESCE(p.productType, '')) IN ('restaurant', 'food', 'menu_item', 'dish', 'beverage')"
+            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
+            "LOWER(c2.name) LIKE '%biryani%' OR LOWER(c2.name) LIKE '%burger%' OR LOWER(c2.name) LIKE '%pizza%'"
+            " OR LOWER(c2.name) LIKE '%pasta%' OR LOWER(c2.name) LIKE '%grill%' OR LOWER(c2.name) LIKE '%bbq%'"
+            " OR LOWER(c2.name) LIKE '%curry%' OR LOWER(c2.name) LIKE '%curries%' OR LOWER(c2.name) LIKE '%salad%'"
+            " OR LOWER(c2.name) LIKE '%sandwich%' OR LOWER(c2.name) LIKE '%soup%' OR LOWER(c2.name) LIKE '%starter%'"
+            " OR LOWER(c2.name) LIKE '%side%' OR LOWER(c2.name) LIKE '%dessert%' OR LOWER(c2.name) LIKE '%beverage%'"
+            " OR LOWER(c2.name) LIKE '%drink%' OR LOWER(c2.name) LIKE '%restaurant%' OR LOWER(c2.name) LIKE '%food%'"
+            " OR LOWER(c2.name) LIKE '%cake%' OR LOWER(c2.name) LIKE '%pastry%' OR LOWER(c2.name) LIKE '%bakery%'"
+            " OR LOWER(c2.name) LIKE '%cookie%' OR LOWER(c2.name) LIKE '%snack%' OR LOWER(c2.name) LIKE '%bread%'"
+            " OR LOWER(c2.name) LIKE '%savory%' OR LOWER(c2.name) LIKE '%rice%' OR LOWER(c2.name) LIKE '%noodle%'"
+            " OR LOWER(c2.name) LIKE '%coffee%' OR LOWER(c2.name) LIKE '%tea%'))"
+            ")"
+        )
     if warehouseId:
         where += " AND EXISTS (SELECT 1 FROM stock st WHERE st.productId = p.id AND st.tenantId = p.tenantId AND st.warehouseId = :wh)"
 
