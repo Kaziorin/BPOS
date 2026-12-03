@@ -14,29 +14,9 @@ import api, { getTenantSlug } from "./api";
 
 const STORAGE_KEY_PREFIX = "shopease_builder_theme_";
 
-export function getThemeForBusinessType(businessType?: string): ThemeConfig {
-  const bt = (businessType || "RETAIL").toUpperCase();
-  if (bt.includes("RESTAURANT") || bt.includes("CAFE")) {
-    return JSON.parse(JSON.stringify(DEFAULT_RESTAURANT_THEME));
-  }
-  if (bt.includes("PHARMACY") || bt.includes("HEALTH")) {
-    return JSON.parse(JSON.stringify(DEFAULT_PHARMACY_THEME));
-  }
-  if (bt.includes("GROCERY") || bt.includes("SUPERMARKET")) {
-    return JSON.parse(JSON.stringify(DEFAULT_SIDEBAR_THEME));
-  }
-  if (bt.includes("SALON") || bt.includes("SPA") || bt.includes("BEAUTY")) {
-    return JSON.parse(JSON.stringify(DEFAULT_BEAUTY_THEME));
-  }
-  if (bt.includes("BAKERY") || bt.includes("FOOD") || bt.includes("MANUFACTURING")) {
-    return JSON.parse(JSON.stringify(DEFAULT_RESTAURANT_THEME));
-  }
-  if (bt.includes("WHOLESALE") || bt.includes("B2B") || bt.includes("REPAIR")) {
-    return JSON.parse(JSON.stringify(DEFAULT_ELECTRONICS_THEME));
-  }
-  if (bt.includes("FRANCHISE")) {
-    return JSON.parse(JSON.stringify(DEFAULT_DARK_LUXURY_THEME));
-  }
+export function getThemeForBusinessType(_businessType?: string): ThemeConfig {
+  // Use the single unified Retail storefront theme (DEFAULT_VIBRANT_THEME) as the default
+  // for all business types; tenants can still customize their own theme in Visual Builder (/setup).
   return JSON.parse(JSON.stringify(DEFAULT_VIBRANT_THEME));
 }
 
