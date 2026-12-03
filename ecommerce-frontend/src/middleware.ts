@@ -24,8 +24,12 @@ export function middleware(req: NextRequest) {
         tenantSlug = cleanHost.replace(/^www\./, "");
       }
     } else {
-      // Local development fallback
-      tenantSlug = process.env.NEXT_PUBLIC_DEFAULT_TENANT_SLUG || "default-store";
+      // Local development: preserve existing cookie if set, otherwise fallback to default
+      const existingCookie = req.cookies.get("current_tenant_slug")?.value;
+      tenantSlug =
+        existingCookie && existingCookie !== "default-store" && existingCookie !== "demo-shop"
+          ? existingCookie
+          : process.env.NEXT_PUBLIC_DEFAULT_TENANT_SLUG || "default-store";
     }
   }
 

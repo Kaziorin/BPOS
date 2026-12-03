@@ -31,9 +31,9 @@ def _uid() -> str:
 
 def _require_super_admin(user: AuthUser) -> None:
     """Enforce Super Admin access on platform-wide endpoints."""
-    role = (user.roleName or "").lower()
-    email = (user.email or "").lower()
-    if role not in ("super admin", "superadmin", "system admin") and email != "admin@gmail.com":
+    role = (user.roleName or "").strip().lower()
+    email = (user.email or "").strip().lower()
+    if role not in ("super admin", "superadmin", "super_admin", "super administrator", "system admin", "system administrator") and email != "admin@gmail.com":
         raise HTTPException(403, "Super Admin access required")
 
 

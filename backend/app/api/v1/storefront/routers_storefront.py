@@ -311,7 +311,27 @@ async def list_storefront_products(
     db: AsyncSession = Depends(get_db),
 ):
     """Public customer-facing product search and listing."""
-    where = "p.tenantId = :t AND p.status = 'ACTIVE'"
+    t_row = (await db.execute(text("SELECT businessType FROM tenants WHERE id=:t"), {"t": tenantId})).first()
+    tenant_bt = (t_row[0] if t_row and t_row[0] else "").strip().upper()
+
+    where = (
+        "p.tenantId = :t AND p.status = 'ACTIVE'"
+        " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
+        " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
+        " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
+        " AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%' AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%'"
+    )
+    if tenant_bt == "RETAIL":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%' AND UPPER(p.sku) NOT LIKE 'RPR-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'MFG-%'"
+            " AND UPPER(p.sku) NOT LIKE 'WHS-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
+        )
+    elif tenant_bt == "PHARMACY":
+        where += " AND (UPPER(p.sku) LIKE 'PHM-%' OR UPPER(p.sku) LIKE 'MED-%' OR UPPER(p.sku) LIKE 'RX-%' OR UPPER(p.sku) NOT LIKE '%-%')"
+    elif tenant_bt == "RESTAURANT":
+        where += " AND (UPPER(p.sku) LIKE 'RST-%' OR UPPER(p.sku) LIKE 'REST-%' OR UPPER(p.sku) LIKE 'FD-%' OR UPPER(p.sku) NOT LIKE '%-%')"
     params: dict = {"t": tenantId}
 
     if search:

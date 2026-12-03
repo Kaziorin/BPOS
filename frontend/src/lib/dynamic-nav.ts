@@ -980,9 +980,12 @@ export function useDynamicNav() {
       .map((group) => {
       const groupRequiredTier = group.requiredPlan ? PLAN_TIER_RANK[group.requiredPlan] || 1 : 1;
       const groupSubInactive = !ctx.isSubscriptionActive && group.title !== "System & Settings";
+      const hasEnterpriseEcommerce = (addon?: string) =>
+        Boolean(addon && addon.toLowerCase() === "ecommerce" && userTier >= (PLAN_TIER_RANK["ENTERPRISE"] || 3));
       const groupAddonMissing =
         group.requiredAddon &&
-        !enabledModules.has(group.requiredAddon.toLowerCase());
+        !enabledModules.has(group.requiredAddon.toLowerCase()) &&
+        !hasEnterpriseEcommerce(group.requiredAddon);
       const groupPlanMissing = userTier < groupRequiredTier;
 
       const groupLocked = Boolean(groupSubInactive || groupPlanMissing || groupAddonMissing);
@@ -1024,7 +1027,8 @@ export function useDynamicNav() {
         const itemRequiredTier = item.requiredPlan ? PLAN_TIER_RANK[item.requiredPlan] || 1 : 1;
         const itemAddonMissing =
           item.requiredAddon &&
-          !enabledModules.has(item.requiredAddon.toLowerCase());
+          !enabledModules.has(item.requiredAddon.toLowerCase()) &&
+          !hasEnterpriseEcommerce(item.requiredAddon);
         const itemPlanMissing = userTier < itemRequiredTier;
 
         const isLocked = Boolean(groupLocked || itemPlanMissing || itemAddonMissing);

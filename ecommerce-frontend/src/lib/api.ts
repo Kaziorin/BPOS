@@ -19,13 +19,29 @@ export function getTenantSlug(): string {
     return storeParam;
   }
 
-  // 2. Check document cookie set by middleware
+  // 2. Check document cookie set by middleware (unless it's the generic fallback and an SSO token is present)
   const match = document.cookie.match(new RegExp("(^| )current_tenant_slug=([^;]+)"));
-  if (match && match[2]) {
-    return decodeURIComponent(match[2]);
+  const cookieSlug = match && match[2] ? decodeURIComponent(match[2]) : "";
+  if (cookieSlug && cookieSlug !== "demo-shop" && cookieSlug !== "default-store") {
+    return cookieSlug;
   }
 
-  // 3. Check hostname subdomain (e.g. aarong.bpos.com)
+  // 3. Check logged-in POS SSO token's tenantId before falling back to demo-shop
+  try {
+    const posToken = localStorage.getItem("modernpos_token");
+    if (posToken && posToken.includes(".")) {
+      const payload = JSON.parse(atob(posToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload?.tenantId) {
+        return String(payload.tenantId);
+      }
+    }
+  } catch {}
+
+  if (cookieSlug) {
+    return cookieSlug;
+  }
+
+  // 4. Check hostname subdomain (e.g. aarong.bpos.com)
   const host = window.location.hostname;
   if (host && !host.includes("localhost") && !host.startsWith("127.0.0.1")) {
     const parts = host.split(".");
@@ -35,7 +51,7 @@ export function getTenantSlug(): string {
     return host.replace(/^www\./, "");
   }
 
-  // 4. Default fallback
+  // 5. Default fallback
   return process.env.NEXT_PUBLIC_DEFAULT_TENANT_SLUG || "demo-shop";
 }
 

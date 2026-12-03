@@ -136,6 +136,7 @@ function SaaSContent() {
 
   // Search & Filter & Pagination
   const [tenantSearch, setTenantSearch] = useState("");
+  const [debouncedTenantSearch, setDebouncedTenantSearch] = useState("");
   const [tenantStatusFilter, setTenantStatusFilter] = useState("ALL");
   const [tenantPage, setTenantPage] = useState(1);
   const [tenantLimit, setTenantLimit] = useState(10);
@@ -195,15 +196,22 @@ function SaaSContent() {
     setTimeout(() => setSaveToast(null), 4000);
   };
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedTenantSearch(tenantSearch), 350);
+    return () => clearTimeout(t);
+  }, [tenantSearch]);
+
   const loadData = useCallback(async (tab: TabType) => {
-    setLoading(true);
+    if (tab !== "overview" || platformTenants.length === 0) {
+      setLoading(true);
+    }
     try {
       if (tab === "overview") {
         const qs = new URLSearchParams({
           page: String(tenantPage),
           limit: String(tenantLimit),
           status: tenantStatusFilter,
-          search: tenantSearch,
+          search: debouncedTenantSearch,
         }).toString();
         const [ov, st] = await Promise.allSettled([
           api.get<any>("/api/v1/saas/platform/overview"),
@@ -259,7 +267,7 @@ function SaaSContent() {
     } finally {
       setLoading(false);
     }
-  }, [tenantPage, tenantLimit, tenantStatusFilter, tenantSearch]);
+  }, [tenantPage, tenantLimit, tenantStatusFilter, debouncedTenantSearch]);
 
   const fetchTrialRequests = useCallback(async () => {
     setLoadingTrials(true);
@@ -457,7 +465,6 @@ function SaaSContent() {
       setEditingPlan(null);
       await loadData("plans");
     } catch (err: any) {
-      console.error("Failed to update plan:", err);
       showToast(err?.message || "Failed to update plan details");
     } finally {
       setSavingPlan(false);

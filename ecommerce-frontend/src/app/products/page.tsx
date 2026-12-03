@@ -199,8 +199,8 @@ function ProductsContent() {
     ? "New Arrivals"
     : "All Products";
 
-  const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_LIMIT + 1;
-  const endItem = Math.min(totalCount, (page - 1) * PAGE_LIMIT + products.length);
+  const startItem = totalCount === 0 ? 0 : (page - 1) * pageLimit + 1;
+  const endItem = Math.min(totalCount, (page - 1) * pageLimit + products.length);
   const pageNumbers = buildPageNumbers(page, totalPages);
 
   const renderFiltersPanel = () => (

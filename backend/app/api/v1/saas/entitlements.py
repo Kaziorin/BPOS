@@ -133,6 +133,7 @@ def compute_enabled_module_codes(
             ({str(c).lower() for c in (all_module_codes or ())} - VERTICAL_MODULE_CODES - ADDON_FLAG_CODES)
             | ADVANCE_MODULES
             | {bt_code}
+            | {"ecommerce", "ecommerce_sync", "website_builder", "website_module"}
         )
     elif norm_plan == "BUSINESS":
         enabled = set(ADVANCE_MODULES) | {bt_code}
@@ -319,14 +320,18 @@ async def get_tenant_subscription_payload(
 
     flag_rows = (
         await db.execute(
-            text("SELECT moduleCode FROM feature_flags WHERE tenantId = :t AND isEnabled = 1"),
+            text("SELECT moduleCode, isEnabled FROM feature_flags WHERE tenantId = :t"),
             {"t": tenant_id},
         )
     ).fetchall()
+    disabled_flags: set[str] = set()
     for f in flag_rows:
         fc = (f[0] or "").strip().lower()
-        if fc in ADDON_FLAG_CODES:
+        is_en = bool(f[1])
+        if is_en and fc in ADDON_FLAG_CODES:
             enabled_mods |= expand_addon_codes([fc])
+        elif not is_en and fc:
+            disabled_flags |= expand_addon_codes([fc])
 
     # Clamp vertical, plan-gated, and add-on modules unless granted by plan or explicit feature_flags.
     # Also clear enabledModules if subscription is expired, pending payment, suspended, or cancelled.
@@ -342,13 +347,15 @@ async def get_tenant_subscription_payload(
             else None
         )
         allowed_by_plan = compute_enabled_module_codes(business_type, norm_plan, None, all_db_codes)
+        if norm_plan == "ENTERPRISE":
+            enabled_mods |= {"ecommerce", "ecommerce_sync", "website_builder", "website_module"}
         explicit_flags = {
             (f[0] or "").strip().lower()
             for f in flag_rows
-            if (f[0] or "").strip().lower() in ADDON_FLAG_CODES
+            if bool(f[1]) and (f[0] or "").strip().lower() in ADDON_FLAG_CODES
         }
         allowed_mods = allowed_by_plan | expand_addon_codes(explicit_flags)
-        enabled_mods = enabled_mods & allowed_mods
+        enabled_mods = (enabled_mods & allowed_mods) - disabled_flags
 
     return {
         **sub_meta,
