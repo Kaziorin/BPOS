@@ -123,6 +123,46 @@ export function toRegisterProduct(row: ApiProductRow): RegisterProduct {
   };
 }
 
+/** Fetch a single server-paginated page of products with optional filters. */
+export async function fetchProductsPage(opts: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  categoryId?: string;
+  vertical?: string;
+  sortBy?: string;
+} = {}): Promise<{
+  products: RegisterProduct[];
+  page: number;
+  total: number;
+  totalPages: number;
+}> {
+  const { api } = await import("@/lib/api");
+  const qs = new URLSearchParams();
+  qs.set("page", String(opts.page ?? 1));
+  qs.set("limit", String(opts.limit ?? 20));
+  if (opts.search?.trim()) qs.set("search", opts.search.trim());
+  if (opts.categoryId && opts.categoryId !== "All") qs.set("categoryId", opts.categoryId);
+  if (opts.vertical) qs.set("vertical", opts.vertical);
+  if (opts.sortBy) qs.set("sortBy", opts.sortBy);
+
+  const res: any = await api.get(`/products?${qs.toString()}`);
+  const batch: ApiProductRow[] = Array.isArray(res?.data?.data)
+    ? res.data.data
+    : Array.isArray(res?.data)
+      ? res.data
+      : Array.isArray(res)
+        ? res
+        : [];
+  const pag = res?.data?.pagination ?? res?.pagination ?? {};
+  return {
+    products: batch.map(toRegisterProduct),
+    page: Number(pag.page ?? opts.page ?? 1),
+    total: Number(pag.total ?? batch.length),
+    totalPages: Math.max(1, Number(pag.totalPages ?? 1)),
+  };
+}
+
 /** Fetch every active product from the paginated list endpoint. */
 export async function fetchAllProducts(): Promise<RegisterProduct[]> {
   const { api } = await import("@/lib/api");

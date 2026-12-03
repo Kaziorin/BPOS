@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { PharmacyWaveRibbons } from "./PharmacyWaveRibbons";
+import { resolvePharmacyProductImage } from "./pharmacy-image-helper";
 import { NotificationDropdown, ProfileDropdown, type NotificationItem } from "./PharmacyPOSModals";
 import {
   CustomButton,
@@ -272,184 +273,217 @@ export function PharmacyPOSRightPanel({
       </div>
 
       {/* ═══ CART HEADER ═══ */}
-      <div className={cn("flex flex-none items-center justify-between border-b px-3 py-2.5 transition", darkMode ? "border-slate-800 bg-slate-900" : "border-slate-100 bg-white")}>
+      <div className={cn("flex flex-none items-center justify-between border-b px-3 py-2.5 transition", darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-slate-50/60")}>
         <div className="flex items-center gap-2">
-          <ShoppingBag size={17} className="text-[#00796b]" />
-          <h2 className={cn("text-[13.5px] font-black", darkMode ? "text-slate-100" : "text-gray-600")}>
-            Cart <span className="text-slate-400 font-bold">({itemCount} Items)</span>
+          <ShoppingBag size={16} className="text-[#00796b]" />
+          <h2 className={cn("text-sm font-bold", darkMode ? "text-slate-100" : "text-slate-800")}>
+            Current Order
           </h2>
+          <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums", darkMode ? "bg-slate-800 text-teal-400" : "bg-teal-50 text-[#00796b] border border-teal-200/80")}>
+            {itemCount} {itemCount === 1 ? "item" : "items"}
+          </span>
           {cart.length > 0 && (
-            <CustomButton
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={onClearCart}
-              className="h-6 px-1.5 text-rose-500 border-rose-200 hover:bg-rose-50 text-[10.5px] gap-1"
+              className={cn(
+                "inline-flex items-center gap-1 h-7 px-2 rounded-md border text-[11px] font-semibold transition cursor-pointer",
+                darkMode
+                  ? "border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                  : "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100",
+              )}
               title="Clear cart"
             >
               <Trash2 size={11} />
-              Clear
-            </CustomButton>
+              <span>Clear</span>
+            </button>
           )}
         </div>
 
         {/* Customer Select Dropdown */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <div className="w-[125px]">
             <CustomSelect
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
               darkMode={darkMode}
               themeColor="teal"
-              className="text-[11px] font-bold py-1 h-8 rounded-sm"
+              className="!text-[11px] !font-semibold py-1 !h-7.5 !rounded-md !border-slate-200 !bg-white"
               options={[
                 { label: "Walk-in", value: "" },
                 ...customers.map((c) => ({ label: c.name, value: c.id })),
               ]}
             />
           </div>
-          <CustomButton
-            size="xs"
-            variant="outline"
-            themeColor="teal"
+          <button
+            type="button"
             onClick={onAddCustomer}
-            className="h-8 w-8 !p-0 rounded-sm shrink-0 flex items-center justify-center"
+            className={cn(
+              "h-7.5 w-7.5 rounded-md border shrink-0 flex items-center justify-center transition cursor-pointer",
+              darkMode
+                ? "border-slate-700 bg-slate-800 text-teal-400 hover:bg-slate-700"
+                : "border-slate-200 bg-white text-[#00796b] hover:bg-teal-50 hover:border-[#00796b]/50",
+            )}
             title="Add new customer"
           >
-            <Plus size={15} strokeWidth={2.4} />
-          </CustomButton>
+            <Plus size={14} strokeWidth={2.4} />
+          </button>
         </div>
       </div>
 
+      {/* ═══ CART COLUMN HEADERS ═══ */}
+      <div
+        className={cn(
+          "grid grid-cols-12 px-3 py-1.5 border-b text-[10.5px] font-semibold shrink-0",
+          darkMode ? "bg-slate-900/80 border-slate-800 text-slate-400" : "bg-slate-50/70 border-slate-200 text-slate-500",
+        )}
+      >
+        <div className="col-span-5">Item</div>
+        <div className="col-span-2 text-right">Price</div>
+        <div className="col-span-3 text-center">Qty</div>
+        <div className="col-span-2 text-right">Total</div>
+      </div>
+
       {/* ═══ CART BODY ═══ */}
-      <div className={cn("min-h-0 flex-1 overflow-y-auto px-3 py-2 space-y-1.5 transition", darkMode ? "bg-slate-950" : "bg-white")}>
+      <div className={cn("min-h-0 flex-1 overflow-y-auto px-3 py-1 divide-y transition", darkMode ? "bg-slate-950 divide-slate-800" : "bg-white divide-slate-100")}>
         {cart.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-slate-400">
-            <ShoppingBag size={28} className="text-slate-300 mb-1.5" />
-            <p className="text-xs font-semibold">Cart is empty</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Search and click a product to add</p>
+          <div className="flex flex-col items-center justify-center h-full py-8 text-slate-400">
+            <div className={cn("w-11 h-11 rounded-lg flex items-center justify-center mb-2 border", darkMode ? "bg-slate-900 border-slate-800 text-slate-500" : "bg-teal-50/70 border-teal-200/80 text-[#00796b]")}>
+              <ShoppingBag size={20} />
+            </div>
+            <p className={cn("text-xs font-semibold", darkMode ? "text-slate-300" : "text-slate-700")}>No medicines in order</p>
+            <p className="text-[10.5px] text-slate-400 mt-0.5">Select medicines from the grid to add</p>
           </div>
         ) : (
-          cart.map((item, idx) => (
-            <div
-              key={`${item.productId}-${idx}`}
-              className={cn("flex items-center gap-2 rounded-sm border p-2 shadow-2xs transition", darkMode ? "border-slate-800 bg-slate-900 text-slate-100 hover:border-slate-700" : "border-slate-200 bg-white hover:border-brand-border")}
-            >
-              {/* Thumb */}
-              <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border overflow-hidden", darkMode ? "bg-slate-800 border-slate-700" : "bg-slate-100 border-slate-100")}>
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt={item.name} className="h-full w-full object-cover" />
-                ) : (
-                  <Pill size={16} className="text-slate-400" />
-                )}
-              </div>
-
-              {/* Info */}
-              <div className="min-w-0 flex-1">
-                <h4 className={cn("truncate text-[12px] font-extrabold leading-tight", darkMode ? "text-slate-100" : "text-gray-600")}>{item.name}</h4>
-                <p className="text-[10px] font-semibold text-slate-400 leading-none mt-0.5">
-                  {item.genericName ? <span className="text-[#00796b] dark:text-brand-primary font-bold">{item.genericName} · </span> : null}
-                  ৳{item.unitPrice.toFixed(2)} · Stock: {item.stockQty ?? "—"}
-                </p>
-                {item.drugInteraction && (
-                  <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-500 mt-0.5 leading-none">
-                    <CheckCircle2 size={10} />
-                    <span>{item.drugInteraction}</span>
+          cart.map((item, idx) => {
+            const src = resolvePharmacyProductImage(item.name, item.imageUrl);
+            return (
+              <div key={`${item.productId}-${idx}`} className="grid grid-cols-12 items-center py-2 gap-1 group">
+                <div className="col-span-5 flex items-center gap-2 min-w-0 pr-1">
+                  <div className={cn("w-11 h-8 rounded-md flex items-center justify-center shrink-0 border overflow-hidden", darkMode ? "bg-slate-900 border-slate-700" : "bg-teal-50/50 border-slate-200")}>
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={src} alt={item.name} className="w-full h-full object-cover object-center" />
+                    ) : (
+                      <Pill size={15} className="text-[#00796b]" />
+                    )}
                   </div>
-                )}
-              </div>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("text-xs font-bold truncate leading-tight", darkMode ? "text-slate-100" : "text-slate-800")} title={item.name}>
+                      {item.name}
+                    </p>
+                    <div className="flex items-center gap-1.5 truncate mt-0.5">
+                      <span className={cn("text-[11px] font-semibold truncate", darkMode ? "text-teal-300" : "text-[#0f766e]")}>
+                        {item.genericName || item.sku || "Rx"}
+                      </span>
+                      {onFindGenerics && (
+                        <button
+                          type="button"
+                          onClick={() => onFindGenerics(item.productId)}
+                          className="text-emerald-600 hover:bg-emerald-50 dark:hover:bg-teal-950/60 rounded p-0.5 transition cursor-pointer shrink-0"
+                          title="View generic alternatives"
+                        >
+                          <Leaf size={10} />
+                        </button>
+                      )}
+                      {item.drugInteraction && (
+                        <span title={item.drugInteraction} className="inline-flex shrink-0">
+                          <CheckCircle2 size={10} className="text-emerald-500" />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-              {/* Qty controls */}
-              <div className={cn("flex items-center gap-0.5 border rounded-sm p-0.5", darkMode ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200")}>
-                <CustomButton
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onQty(idx, item.qty - 1)}
-                  className={cn("h-5 w-5 !p-0 rounded-sm flex items-center justify-center transition shadow-2xs", darkMode ? "bg-slate-700 text-slate-200 hover:bg-slate-600" : "bg-white text-slate-600 hover:bg-slate-100")}
-                  title="Decrease quantity"
-                >
-                  <Minus size={10} strokeWidth={2.5} />
-                </CustomButton>
-                <span className={cn("w-5 text-center text-[10.5px] font-extrabold", darkMode ? "text-slate-100" : "text-gray-600")}>{item.qty}</span>
-                <CustomButton
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onQty(idx, item.qty + 1)}
-                  className={cn("h-5 w-5 !p-0 rounded-sm flex items-center justify-center transition shadow-2xs", darkMode ? "bg-slate-700 text-slate-200 hover:bg-slate-600" : "bg-white text-slate-600 hover:bg-slate-100")}
-                  title="Increase quantity"
-                >
-                  <Plus size={10} strokeWidth={2.5} />
-                </CustomButton>
-              </div>
+                <div className={cn("col-span-2 text-right text-xs font-semibold tabular-nums", darkMode ? "text-slate-300" : "text-slate-600")}>
+                  ৳{item.unitPrice.toFixed(0)}
+                </div>
 
-              {/* Item total price */}
-              <div className={cn("text-right font-black text-[12px] tabular-nums whitespace-nowrap shrink-0", darkMode ? "text-slate-100" : "text-gray-600")}>
-                ৳ {item.lineTotal.toFixed(2)}
-              </div>
-
-              {/* Action buttons: Generics & Delete */}
-              <div className="flex items-center gap-0.5 shrink-0">
-                {onFindGenerics && (
-                  <CustomButton
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => onFindGenerics(item.productId)}
-                    className="h-6 w-6 !p-0 text-emerald-600 dark:text-brand-primary hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-teal-950/60 rounded-sm flex items-center justify-center"
-                    title="View generic alternatives for this medicine"
+                <div className="col-span-3 flex items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onQty(idx, item.qty - 1)}
+                    className={cn(
+                      "w-6 h-6 rounded-md border flex items-center justify-center transition-colors active:scale-95 cursor-pointer",
+                      darkMode ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700" : "border-slate-200 bg-white text-slate-700 hover:bg-teal-50 hover:text-[#00796b] hover:border-[#00796b]/50",
+                    )}
+                    title="Decrease quantity"
                   >
-                    <Leaf size={13} />
-                  </CustomButton>
-                )}
-                <CustomButton
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onRemove(idx)}
-                  className="h-6 w-6 !p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-sm flex items-center justify-center"
-                  title="Remove item"
-                >
-                  <Trash2 size={13} />
-                </CustomButton>
+                    <Minus size={11} className="stroke-[2.5]" />
+                  </button>
+                  <span className={cn("w-5 text-center text-xs font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-900")}>{item.qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => onQty(idx, item.qty + 1)}
+                    className={cn(
+                      "w-6 h-6 rounded-md border flex items-center justify-center transition-colors active:scale-95 cursor-pointer",
+                      darkMode ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700" : "border-slate-200 bg-white text-slate-700 hover:bg-teal-50 hover:text-[#00796b] hover:border-[#00796b]/50",
+                    )}
+                    title="Increase quantity"
+                  >
+                    <Plus size={11} className="stroke-[2.5]" />
+                  </button>
+                </div>
+
+                <div className="col-span-2 text-right flex items-center justify-end gap-1.5">
+                  <span className={cn("text-xs font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-900")}>
+                    ৳{item.lineTotal.toFixed(0)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(idx)}
+                    className="text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded p-0.5 transition cursor-pointer"
+                    title="Remove item"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
       {/* ═══ FIXED BOTTOM CHECKOUT & TOTALS ═══ */}
-      <div className={cn("flex-none border-t px-3 py-2 space-y-2 transition", darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white")}>
+      <div className={cn("flex-none border-t px-3 py-2.5 space-y-2.5 transition", darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white")}>
         {/* Pharmacy Safety Check Accordion */}
         <div className={cn(
-          "rounded-sm border overflow-hidden transition",
-          darkMode ? "border-teal-900/60 bg-teal-950/40" : "border-brand-border bg-[#e8f7f5]"
+          "rounded-lg border overflow-hidden transition",
+          darkMode ? "border-emerald-900/60 bg-emerald-950/30" : "border-emerald-200/80 bg-emerald-50/50"
         )}>
-          <CustomButton
-            variant="ghost"
-            fullWidth
+          <button
+            type="button"
             onClick={() => setSafetyOpen((v) => !v)}
             className={cn(
-              "flex items-center justify-between !px-2.5 !py-1.5 text-left h-auto",
-              darkMode ? "hover:bg-teal-900/30 text-brand-primary/60" : "hover:bg-brand-50/50 text-[#00796b]"
+              "w-full flex items-center justify-between px-3 py-1.5 text-left transition cursor-pointer",
+              darkMode ? "hover:bg-emerald-900/30 text-emerald-300" : "hover:bg-emerald-50 text-emerald-800"
             )}
           >
-            <span className={cn("inline-flex items-center gap-1.5 text-[11.5px] font-extrabold", darkMode ? "text-brand-primary/60" : "text-[#00796b]")}>
-              <ShieldCheck size={14} /> Pharmacy Safety Check
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold">
+              <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+              <span>Pharmacy Safety Check</span>
             </span>
-            <ChevronDown size={13} className={cn(darkMode ? "text-brand-primary/60" : "text-[#00796b]", "transition", safetyOpen && "rotate-180")} />
-          </CustomButton>
+            <div className="flex items-center gap-1.5">
+              <span className={cn("px-1.5 py-0.5 rounded text-[9.5px] font-bold", darkMode ? "bg-emerald-900/60 text-emerald-300" : "bg-emerald-100 text-emerald-700")}>
+                Verified
+              </span>
+              <ChevronDown size={13} className={cn("text-emerald-600 dark:text-emerald-400 transition-transform", safetyOpen && "rotate-180")} />
+            </div>
+          </button>
           {safetyOpen && (
             <div className={cn(
-              "space-y-1 border-t px-2.5 py-1.5",
-              darkMode ? "border-teal-900/50 bg-slate-900/60" : "border-brand-border/50 bg-white/40"
+              "flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-1.5",
+              darkMode ? "border-emerald-900/50 bg-slate-900/60" : "border-emerald-200/60 bg-white/70"
             )}>
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-500">
-                <CheckCircle2 size={12} /> Prescription verified
+              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={11} /> Rx verified
               </div>
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-500">
-                <CheckCircle2 size={12} /> No drug interaction detected
+              <div className="flex items-center gap-1 text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={11} /> No interaction
               </div>
               {cart.some((i) => i.expiryDate) && (
-                <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-amber-500">
-                  <AlertTriangle size={12} /> Check expiry dates on items
+                <div className="flex items-center gap-1 text-[10.5px] font-semibold text-amber-600 dark:text-amber-400">
+                  <AlertTriangle size={11} /> Check expiry
                 </div>
               )}
             </div>
@@ -460,92 +494,108 @@ export function PharmacyPOSRightPanel({
         <div className="grid grid-cols-2 gap-2">
           {/* Apply Discount */}
           <div>
-            <label className={cn("block mb-0.5 text-[9.5px] font-bold", darkMode ? "text-slate-400" : "text-slate-500")}>Apply Discount (%)</label>
+            <label className={cn("block mb-1 text-[10px] font-semibold", darkMode ? "text-slate-400" : "text-slate-600")}>Discount (%)</label>
             <div className="flex items-center gap-1.5">
-              <div className="flex-1">
-                <CustomInput
+              <div className="relative flex-1">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-slate-400 pointer-events-none">%</span>
+                <input
                   type="number"
                   min="0"
                   max="100"
                   value={discountInput}
                   onChange={(e) => setDiscountInput(e.target.value)}
                   placeholder="0"
-                  leftIcon={<span className="text-[10px] font-bold text-slate-400">%</span>}
-                  darkMode={darkMode}
-                  themeColor="teal"
                   className={cn(
-                    "text-[11px] font-bold h-8",
-                    discountApplied && (darkMode ? "border-emerald-700 text-emerald-400 bg-emerald-950/40" : "border-emerald-500 text-emerald-600 bg-emerald-50/50")
+                    "w-full h-8 pl-6 pr-2 rounded-md border text-xs font-semibold outline-none transition",
+                    darkMode
+                      ? "border-slate-700 bg-slate-800 text-slate-100 focus:border-teal-500"
+                      : "border-slate-200 bg-slate-50/70 text-slate-800 focus:bg-white focus:border-[#00796b]",
+                    discountApplied && (darkMode ? "border-emerald-700 text-emerald-400 bg-emerald-950/40" : "border-emerald-500 text-emerald-700 bg-emerald-50/60"),
                   )}
                 />
               </div>
-              <CustomButton
-                themeColor="teal"
-                size="sm"
+              <button
+                type="button"
                 onClick={applyDiscount}
-                className="h-8 px-2.5 text-[10.5px] font-bold shrink-0"
+                className="h-8 px-3 rounded-md bg-[#00796b] hover:bg-[#00695c] text-white text-[11px] font-bold shrink-0 cursor-pointer transition shadow-2xs"
               >
                 Apply
-              </CustomButton>
+              </button>
             </div>
           </div>
 
           {/* Sales Note */}
           <div>
-            <label className={cn("block mb-0.5 text-[9.5px] font-bold", darkMode ? "text-slate-400" : "text-slate-500")}>Sales Note</label>
-            <CustomInput
+            <label className={cn("block mb-1 text-[10px] font-semibold", darkMode ? "text-slate-400" : "text-slate-600")}>Sales Note</label>
+            <input
               id="pharma-note"
+              type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add note..."
-              darkMode={darkMode}
-              themeColor="teal"
-              className="text-[10.5px] font-semibold h-8"
+              className={cn(
+                "w-full h-8 px-2.5 rounded-md border text-xs font-medium outline-none transition",
+                darkMode
+                  ? "border-slate-700 bg-slate-800 text-slate-100 placeholder:text-slate-500 focus:border-teal-500"
+                  : "border-slate-200 bg-slate-50/70 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#00796b]",
+              )}
             />
           </div>
         </div>
 
-        {/* Calculation Totals */}
-        <div className={cn("space-y-1 rounded-sm border p-2 text-[11.5px] transition", darkMode ? "border-slate-700 bg-slate-800/80" : "border-slate-200 bg-slate-50/70")}>
-          <div className={cn("flex justify-between font-semibold", darkMode ? "text-slate-300" : "text-slate-600")}>
-            <span>Sub Total</span>
-            <span className={cn("font-extrabold tabular-nums whitespace-nowrap", darkMode ? "text-slate-100" : "text-gray-600")}>৳ {subtotal.toFixed(2)}</span>
+        {/* Calculation Totals (2-Column Retail/Wholesale Style in Teal) */}
+        <div className="grid grid-cols-2 gap-2.5 items-stretch">
+          <div className="space-y-1 flex flex-col justify-center text-[11px]">
+            <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
+              <span>Subtotal</span>
+              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>৳{subtotal.toFixed(2)}</span>
+            </div>
+            <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
+              <span>Discount</span>
+              <span className="font-bold tabular-nums text-emerald-600">-৳{totalDiscount.toFixed(2)}</span>
+            </div>
+            <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
+              <span>VAT (15%)</span>
+              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>৳{vatAmount.toFixed(2)}</span>
+            </div>
           </div>
-          <div className={cn("flex justify-between font-semibold", darkMode ? "text-slate-300" : "text-slate-600")}>
-            <span>Discount</span>
-            <span className="font-extrabold tabular-nums text-emerald-500 whitespace-nowrap">− ৳ {totalDiscount.toFixed(2)}</span>
-          </div>
-          <div className={cn("flex justify-between font-semibold", darkMode ? "text-slate-300" : "text-slate-600")}>
-            <span>VAT (15%)</span>
-            <span className={cn("font-extrabold tabular-nums whitespace-nowrap", darkMode ? "text-slate-100" : "text-gray-600")}>৳ {vatAmount.toFixed(2)}</span>
-          </div>
-          <div className={cn("pt-1.5 border-t border-dashed flex items-baseline justify-between", darkMode ? "border-slate-700" : "border-slate-200")}>
-            <span className={cn("text-[13px] font-black", darkMode ? "text-slate-100" : "text-gray-600")}>Total</span>
-            <span className="text-[20px] font-black tabular-nums text-[#00796b] whitespace-nowrap">
-              ৳ {total.toFixed(2)}
+
+          <div
+            className={cn(
+              "rounded-lg border px-3 py-2 flex flex-col justify-center",
+              darkMode ? "border-teal-800/70 bg-teal-950/40" : "border-teal-200/80 bg-teal-50/60",
+            )}
+          >
+            <span className={cn("text-[10.5px] font-semibold", darkMode ? "text-teal-300" : "text-teal-800/80")}>
+              Total payable
+            </span>
+            <span className="text-[21px] font-black leading-tight tracking-tight tabular-nums text-[#00796b] dark:text-teal-400 mt-0.5">
+              ৳{total.toFixed(2)}
             </span>
           </div>
         </div>
 
         {/* Payment Methods */}
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-5 gap-1.5">
           {PAY_METHODS.map(({ id, label, Icon }) => {
             const active = payMethod === id;
             return (
-              <CustomButton
+              <button
                 key={id}
-                size="xs"
-                variant={active ? "primary" : "outline"}
-                themeColor={active ? "teal" : undefined}
+                type="button"
                 onClick={() => setPayMethod(id)}
                 className={cn(
-                  "!flex-col h-11 !p-1 gap-0.5 rounded-sm text-center w-full min-w-0",
-                  !active && (darkMode ? "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
+                  "flex flex-col items-center justify-center gap-1 h-11 rounded-lg border text-center transition-all cursor-pointer w-full min-w-0",
+                  active
+                    ? "bg-gradient-to-r from-[#00695c] to-[#00897b] text-white border-[#00796b] shadow-sm"
+                    : darkMode
+                      ? "border-slate-700 bg-slate-800 text-slate-300 hover:border-teal-500/60 hover:bg-slate-700"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-[#00796b]/50 hover:bg-teal-50/50 hover:text-[#00796b]",
                 )}
               >
-                <Icon size={12} className="shrink-0" />
-                <span className="text-[9.5px] font-bold leading-none truncate w-full">{label}</span>
-              </CustomButton>
+                <Icon size={14} className="shrink-0" />
+                <span className="text-[10px] font-semibold leading-none truncate w-full px-1">{label}</span>
+              </button>
             );
           })}
         </div>
@@ -557,51 +607,47 @@ export function PharmacyPOSRightPanel({
         )}
 
         {/* Bottom Hold & Pay Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pt-0.5">
           {/* Hold Bill */}
-          <CustomButton
-            variant="outline"
+          <button
+            type="button"
             onClick={holdBill}
             disabled={cart.length === 0}
             className={cn(
-              "flex flex-col items-center justify-center h-12 px-3 gap-0.5 shrink-0 rounded-sm shadow-2xs",
-              darkMode ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700" : "border-slate-200 bg-slate-50 text-gray-600 hover:bg-slate-100"
+              "inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg border text-xs font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0",
+              darkMode
+                ? "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
             )}
           >
             <PauseCircle size={15} />
-            <span className="text-[9.5px] font-extrabold leading-none mt-0.5">Hold Bill</span>
-            <span className="text-[7.5px] font-semibold text-slate-400 leading-none">(F6)</span>
-          </CustomButton>
+            <span>Hold Bill</span>
+          </button>
 
-          {/* Pay Button (Silky Teal Wave Gradient) */}
+          {/* Pay Now Button (Silky Teal Wave Gradient) */}
           <button
             type="button"
             disabled={cart.length === 0 || submitting}
             onClick={onOpenCheckout}
             className={cn(
-              "flex-1 h-12 flex items-center justify-between px-4 py-3 rounded-sm shadow-md transition-all active:scale-[0.99] cursor-pointer select-none text-white",
+              "flex-1 h-11 flex items-center justify-between px-4 rounded-lg shadow-md transition-all active:scale-[0.99] cursor-pointer select-none text-white",
               cart.length === 0 || submitting
                 ? "opacity-50 pointer-events-none bg-slate-300 dark:bg-slate-800"
                 : "bg-gradient-to-r from-[#00695c] via-[#00796b] to-[#14b8a6] hover:brightness-110 hover:shadow-lg hover:shadow-teal-950/20"
             )}
           >
-            {/* Left: Cash Register Icon & Pay Text */}
             <div className="flex items-center gap-2">
-              <CashRegisterIcon className="w-5 h-5 text-white shrink-0" />
-              <span className="text-[16px] font-bold text-white tracking-wide drop-shadow-xs">
-                {submitting ? "Processing..." : "Pay"}
+              <CashRegisterIcon className="w-4 h-4 text-white shrink-0" />
+              <span className="text-sm font-bold text-white tracking-wide">
+                {submitting ? "Processing..." : "Pay Now"}
               </span>
             </div>
 
-            {/* Center: Total Amount */}
-            <div className="text-[17px] font-black text-white tabular-nums tracking-tight drop-shadow-xs">
-              ৳ {total.toFixed(2)}
-            </div>
-
-            {/* Right: Shortcut & Arrow */}
-            <div className="flex items-center gap-1 text-white">
-              <span className="text-[11.5px] font-semibold text-white/80">(F1)</span>
-              <ArrowRight size={17} strokeWidth={2.5} className="shrink-0" />
+            <div className="flex items-center gap-1.5 text-white">
+              <span className="text-sm font-extrabold tabular-nums">
+                ৳{total.toFixed(2)}
+              </span>
+              <ArrowRight size={15} strokeWidth={2.5} className="shrink-0" />
             </div>
           </button>
         </div>

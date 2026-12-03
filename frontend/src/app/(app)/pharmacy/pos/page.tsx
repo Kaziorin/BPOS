@@ -11,6 +11,7 @@ import { syncManager } from "@/lib/offline/sync";
 import { publishCart } from "@/lib/customer-display";
 import {
   fetchAllProducts,
+  fetchProductsPage,
   fetchBatches,
   applyBatchStock,
   fetchRegisterContext,
@@ -156,6 +157,9 @@ export default function PharmacyPOSPage() {
   const [gridFilter, setGridFilter] = useState<GridFilter>("All Medicines");
   const [sortBy, setSortBy] = useState<SortBy>("name-asc");
   const [advFilter, setAdvFilter] = useState<AdvFilter>({ minPrice: 0, maxPrice: Infinity, brand: "", inStockOnly: false });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // ─── Held bills ─────────────────────────────────────────────────────────
@@ -355,11 +359,37 @@ export default function PharmacyPOSPage() {
       ]);
       setCtx(c);
       setBatches(bts);
-      setProducts(applyBatchStock(prods, bts));
+      const stocked = applyBatchStock(prods, bts);
+      const NON_PHARMA_PREFIXES = [
+        "RET-", "WH-", "WHS-", "WHL-", "WS-", "BULK-", "FR-", "RST-", "RES-",
+        "BAK-", "MFG-", "SAL-", "SLN-", "REP-", "RPR-", "LAB-", "BUR-", "TEST-",
+      ];
+      const NON_PHARMA_EXACT = new Set(["JEANS", "HNS", "LAY", "COKE", "WTR", "MILK", "FRT"]);
+      const pharmaOnly = stocked.filter((p) => {
+        const sku = String(p.sku || "").trim().toUpperCase();
+        if (NON_PHARMA_EXACT.has(sku)) return false;
+        if (NON_PHARMA_PREFIXES.some((pfx) => sku.startsWith(pfx))) return false;
+        const text = `${sku} ${p.name || ""} ${p.categoryName || ""} ${p.genericName || ""}`.toLowerCase();
+        return (
+          sku.startsWith("PHM-") ||
+          sku.startsWith("PH-") ||
+          sku.startsWith("MED-") ||
+          sku.startsWith("RX-") ||
+          Boolean(p.genericName) ||
+          /pharma|medicine|antibiotic|tablet|capsule|syrup|drop|ointment|cream|inhaler|vitamin|first aid|paracetamol|amox|omeprazole|insulin|bandage|antiseptic|dettol|saline|pain|fever/.test(text)
+        );
+      });
+      const finalProducts = pharmaOnly.length > 0 ? pharmaOnly : stocked;
+      setProducts(finalProducts);
+      const pharmaCatNames = new Set(finalProducts.map((p) => String(p.categoryName || "").toLowerCase()).filter(Boolean));
       const rawCats = Array.isArray(catRes?.data) ? catRes.data : Array.isArray(catRes) ? catRes : [];
       setCategoriesList(
         rawCats
           .filter((ct: any) => ct && ct.id && ct.name)
+          .filter((ct: any) =>
+            pharmaCatNames.size === 0 ||
+            pharmaCatNames.has(String(ct.name).toLowerCase())
+          )
           .map((ct: any) => ({ id: String(ct.id), name: String(ct.name) }))
       );
     } catch {
@@ -395,6 +425,39 @@ export default function PharmacyPOSPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Reset to page 1 when server-side filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, category, sortBy, gridFilter]);
+
+  // Server-side pagination fetch (20 products per page)
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetchProductsPage({
+          page: currentPage,
+          limit: 20,
+          search,
+          categoryId: category !== "All" ? category : "",
+          vertical: "pharmacy",
+          sortBy,
+        });
+        if (cancelled) return;
+        const stocked = applyBatchStock(res.products, batches);
+        setProducts(stocked);
+        setTotalProducts(res.total);
+        setTotalPages(res.totalPages);
+      } catch {
+        // fallback handled by initial loadData
+      }
+    }, search ? 220 : 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [currentPage, search, category, sortBy, batches]);
 
   const byProduct = useMemo(() => groupBatchesByProduct(batches), [batches]);
 
@@ -1000,6 +1063,10 @@ export default function PharmacyPOSPage() {
             sortBy={sortBy}
             setSortBy={setSortBy}
             products={visibleProducts}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalProducts={totalProducts || visibleProducts.length}
+            onPageChange={setCurrentPage}
             onTapProduct={tapProduct}
             onQuickAction={handleQuickAction}
             onCustomerClick={() => setAddCustomerOpen(true)}

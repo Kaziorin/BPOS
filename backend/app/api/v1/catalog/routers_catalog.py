@@ -49,11 +49,12 @@ async def upload_image_media(file: UploadFile = File(...)):
 @router.get("/api/v1/products")
 async def list_products(
     search: str = "", productType: str = "", status: str = "", businessType: str = "", warehouseId: str = "",
+    categoryId: str = "", vertical: str = "", sortBy: str = "",
     page: int = Query(1), limit: int = Query(20),
     tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db),
 ):
     # Prompt 39: product catalog list is cached (30s TTL, per tenant + filters).
-    cache_key = f"products:{tenantId}:list:{search}|{productType}|{status}|{businessType}|{warehouseId}|{page}|{limit}"
+    cache_key = f"products:{tenantId}:list:{search}|{productType}|{status}|{businessType}|{warehouseId}|{categoryId}|{vertical}|{sortBy}|{page}|{limit}"
     hit = cache_mod.get(cache_key)
     if hit is not None:
         return ApiJSONResponse(hit)
@@ -70,8 +71,37 @@ async def list_products(
         params["bt_s"] = f"%{businessType.lower()}%"
     if status:
         where += " AND p.status = :st"; params["st"] = status
+    if categoryId:
+        where += " AND p.categoryId = :cid"; params["cid"] = categoryId
+    if vertical == "pharmacy":
+        where += (
+            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
+            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
+            " AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
+            " AND ("
+            "UPPER(p.sku) LIKE 'PHM-%' OR UPPER(p.sku) LIKE 'PH-%' OR UPPER(p.sku) LIKE 'MED-%' OR UPPER(p.sku) LIKE 'RX-%'"
+            " OR LOWER(COALESCE(p.attributes, '')) LIKE '%genericname%'"
+            " OR LOWER(p.name) LIKE '%tablet%' OR LOWER(p.name) LIKE '%capsule%' OR LOWER(p.name) LIKE '%syrup%'"
+            " OR LOWER(p.name) LIKE '%paracetamol%' OR LOWER(p.name) LIKE '%amox%' OR LOWER(p.name) LIKE '%omeprazole%'"
+            " OR LOWER(p.name) LIKE '%vitamin%' OR LOWER(p.name) LIKE '%insulin%' OR LOWER(p.name) LIKE '%inhaler%'"
+            " OR LOWER(p.name) LIKE '%ointment%' OR LOWER(p.name) LIKE '%dettol%' OR LOWER(p.name) LIKE '%bandage%'"
+            " OR LOWER(p.name) LIKE '%antibiotic%' OR LOWER(p.name) LIKE '%drop%' OR LOWER(p.name) LIKE '%saline%'"
+            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
+            "LOWER(c2.name) LIKE '%pharma%' OR LOWER(c2.name) LIKE '%medicine%' OR LOWER(c2.name) LIKE '%antibiotic%' OR LOWER(c2.name) LIKE '%first aid%' OR LOWER(c2.name) LIKE '%vitamin%'))"
+            ")"
+        )
     if warehouseId:
         where += " AND EXISTS (SELECT 1 FROM stock st WHERE st.productId = p.id AND st.tenantId = p.tenantId AND st.warehouseId = :wh)"
+
+    order_clause = "p.createdAt DESC"
+    if sortBy == "name-asc":
+        order_clause = "p.name ASC"
+    elif sortBy == "name-desc":
+        order_clause = "p.name DESC"
+    elif sortBy == "price-asc":
+        order_clause = "p.sellingPrice ASC"
+    elif sortBy == "price-desc":
+        order_clause = "p.sellingPrice DESC"
 
     off, lim = paginate_params(page, limit)
     rows = rows_to_dicts(
@@ -89,7 +119,7 @@ async def list_products(
                     f"LEFT JOIN categories subc ON subc.id = p.subCategoryId "
                     f"LEFT JOIN brands b ON b.id = p.brandId LEFT JOIN units u ON u.id = p.unitId "
                     f"LEFT JOIN suppliers sup ON sup.id = p.supplierId "
-                    f"WHERE {where} ORDER BY p.createdAt DESC LIMIT :lim OFFSET :off"
+                    f"WHERE {where} ORDER BY {order_clause} LIMIT :lim OFFSET :off"
                 ),
                 {**params, "lim": lim, "off": off},
             )

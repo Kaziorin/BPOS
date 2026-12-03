@@ -1494,7 +1494,7 @@ export function NotificationDropdown({
     <div
       ref={ref}
       className={cn(
-        "absolute right-0 top-full z-50 mt-1.5 w-84 rounded-sm border shadow-2xl overflow-hidden",
+        "fixed right-4 top-14 z-[80] w-84 max-w-[calc(100vw-2rem)] rounded-xl border shadow-2xl overflow-hidden",
         darkMode ? "border-slate-800 bg-slate-900 text-slate-100" : "border-slate-200 bg-white text-gray-600"
       )}
     >
