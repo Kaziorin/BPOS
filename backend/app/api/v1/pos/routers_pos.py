@@ -251,9 +251,16 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
     tips = float(body.get("tips", 0) or 0)
     roundOff = float(body.get("roundOff", 0) or 0)
     total = round(max(subtotal - discountTotal + exclusive_tax_total + service + delivery + tips + roundOff, 0), 2)
-    paid = round(sum(float(p.get("amount", 0)) for p in payments), 2)
-    credit_amt = sum(float(p.get("amount", 0)) for p in payments if p.get("method") == "CREDIT")
-    due = max(round(total - paid, 2), 0)
+    credit_amt = round(sum(float(p.get("amount", 0) or 0) for p in payments if p.get("method") == "CREDIT"), 2)
+    non_credit_amt = round(sum(float(p.get("amount", 0) or 0) for p in payments if p.get("method") != "CREDIT"), 2)
+    explicit_tendered = body.get("tenderedAmount") if body.get("tenderedAmount") is not None else (
+        body.get("tendered") if body.get("tendered") is not None else body.get("cashTendered")
+    )
+    tendered_amt = round(max(non_credit_amt, float(explicit_tendered or 0)), 2) if explicit_tendered is not None else non_credit_amt
+    change_return = round(max(tendered_amt - total, 0.0), 2) if credit_amt == 0 else 0.0
+    payment_overage = round(max(non_credit_amt - total, 0.0), 2) if credit_amt == 0 else 0.0
+    paid = round(min(non_credit_amt, total), 2)
+    due = max(round(total - paid, 2), 0.0)
 
     # credit limit check for CREDIT payments (§10.13)
     customerId = body.get("customerId")
@@ -309,11 +316,12 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
     async with txn(db):
         await db.execute(text(
             "INSERT INTO sales (id, tenantId, branchId, terminalId, userId, customerId, invoiceNo, subtotal, "
-            "discountTotal, taxTotal, serviceCharge, roundOff, total, paidTotal, dueTotal, paymentStatus, status, shiftId, note, source, createdBy) "
-            "VALUES (:id, :t, :b, :term, :u, :cust, :inv, :sub, :disc, :tax, :svc, :ro, :total, :paid, :due, :ps, 'CONFIRMED', :shift, :note, :source, :u)"),
+            "discountTotal, taxTotal, serviceCharge, roundOff, total, paidTotal, dueTotal, tenderedAmount, changeAmount, paymentStatus, status, shiftId, note, source, createdBy) "
+            "VALUES (:id, :t, :b, :term, :u, :cust, :inv, :sub, :disc, :tax, :svc, :ro, :total, :paid, :due, :tend, :chg, :ps, 'CONFIRMED', :shift, :note, :source, :u)"),
             {"id": saleId, "t": tenant, "b": branchId, "term": body.get("terminalId"), "u": user_id,
              "cust": customerId, "inv": invoiceNo, "sub": subtotal, "disc": discountTotal, "tax": taxTotal,
              "svc": service or None, "ro": roundOff or None, "total": total, "paid": paid, "due": due,
+             "tend": tendered_amt, "chg": change_return,
              "ps": "PAID" if due <= 0 else ("PARTIAL" if paid > 0 else "UNPAID"),
              "shift": shiftId, "note": body.get("note"), "source": body.get("source", "POS"), })
         for it in items:
@@ -423,27 +431,36 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
              "sub": subtotal, "d": discountTotal, "tax": taxTotal, "total": total, "paid": paid,
              "st": "PAID" if due <= 0 else ("PARTIALLY_PAID" if paid > 0 else "ISSUED"), "u": user.id})
         payment_ids = []
-        change_return = max(paid - total, 0.0) if credit_amt == 0 else 0.0
-        remaining_change = change_return
+        cash_total = round(sum(float(p.get("amount", 0) or 0) for p in payments if p.get("method", "CASH") == "CASH"), 2)
+        remaining_other_change = max(round(payment_overage - cash_total, 2), 0.0)
+        remaining_cash_change = round(payment_overage - remaining_other_change, 2)
+        single_cash_explicit = (len(payments) == 1 and payments[0].get("method", "CASH") == "CASH" and payment_overage == 0 and change_return > 0)
         for p in payments:
             pid = _uuid_str()
+            m = p.get("method", "CASH")
+            raw_amt = round(float(p.get("amount", 0) or 0), 2)
+            line_change = 0.0
+            if m == "CASH" and remaining_cash_change > 0:
+                line_change = round(min(raw_amt, remaining_cash_change), 2)
+                remaining_cash_change = round(remaining_cash_change - line_change, 2)
+            elif m not in ("CASH", "CREDIT") and remaining_other_change > 0:
+                line_change = round(min(raw_amt, remaining_other_change), 2)
+                remaining_other_change = round(remaining_other_change - line_change, 2)
+            net_amt = round(raw_amt - line_change, 2)
+            p_tendered = tendered_amt if single_cash_explicit else raw_amt
+            p_change = change_return if single_cash_explicit else line_change
             await db.execute(text(
-                "INSERT INTO payments (id, tenantId, branchId, saleId, invoiceId, customerId, method, amount, reference, idempotencyKey, status, createdBy, updatedAt) "
-                "VALUES (:id, :t, :b, :s, :inv, :cust, :m, :amt, :ref, :ik, 'COMPLETED', :u, NOW())"),
+                "INSERT INTO payments (id, tenantId, branchId, saleId, invoiceId, customerId, method, amount, tenderedAmount, changeAmount, reference, idempotencyKey, status, createdBy, updatedAt) "
+                "VALUES (:id, :t, :b, :s, :inv, :cust, :m, :amt, :tend, :chg, :ref, :ik, 'COMPLETED', :u, NOW())"),
                 {"id": pid, "t": tenant, "b": branchId, "s": saleId, "inv": invoiceId, "cust": customerId,
-                 "m": p.get("method", "CASH"), "amt": p["amount"], "ref": p.get("reference"),
-                 "ik": p.get("idempotencyKey"), "u": user.id})
+                 "m": m, "amt": net_amt, "tend": p_tendered, "chg": p_change,
+                 "ref": p.get("reference"), "ik": p.get("idempotencyKey"), "u": user.id})
             payment_ids.append(pid)
-            if p.get("method") == "CASH":
-                net_cash = float(p["amount"])
-                if remaining_change > 0:
-                    deduct = min(net_cash, remaining_change)
-                    net_cash -= deduct
-                    remaining_change -= deduct
+            if m == "CASH":
                 await db.execute(text(
                     "INSERT INTO shift_txns (id, tenantId, shiftId, type, amount, refType, refId, note, userId) "
                     "VALUES (:id, :t, :sh, 'CASH_SALE', :amt, 'SALE', :rid, :note, :u)"),
-                    {"id": _uuid_str(), "t": tenant, "sh": shiftId, "amt": net_cash, "rid": saleId,
+                    {"id": _uuid_str(), "t": tenant, "sh": shiftId, "amt": net_amt, "rid": saleId,
                      "note": f"Cash sale {invoiceNo}", "u": user.id})
         # customer dues update for credit / unpaid balance
         due_to_add = max(credit_amt, due)
@@ -472,9 +489,11 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
         # Debit AR for any unpaid balance, Credit Sales Revenue, Credit VAT Payable.
         revenue = total - taxTotal
         sale_lines: list[tuple[str, float, float, str]] = []
-        journal_change = change_return
+        journal_change = payment_overage
         for p in payments:
             m = p.get("method", "CASH")
+            if m == "CREDIT":
+                continue
             amt = float(p.get("amount", 0) or 0)
             if m == "CASH" and journal_change > 0:
                 deduct = min(amt, journal_change)
@@ -564,8 +583,9 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
     return ok({"saleId": saleId, "invoiceNo": invoiceNo, "invoiceId": invoiceId,
                "total": total, "subtotal": subtotal, "taxTotal": taxTotal,
                "serviceCharge": service, "discountTotal": discountTotal,
-               "paidTotal": paid, "dueTotal": due, "changeReturn": change_return,
-               "change": change_return, "returnAmount": change_return,
+               "paidTotal": paid, "dueTotal": due,
+               "tendered": tendered_amt, "tenderedAmount": tendered_amt,
+               "changeReturn": change_return, "change": change_return, "returnAmount": change_return,
                "paymentIds": payment_ids,
                "cashierName": getattr(user, "name", None) or "Staff",
                "cashier": {"id": getattr(user, "id", None), "name": getattr(user, "name", None) or "Staff"},
@@ -711,17 +731,29 @@ async def pos_sales(
             items_by_sale[sid].append(it)
 
         for r in rows:
-            r["grandTotal"] = float(r.get("total", 0) or 0)
-            r["totalAmount"] = float(r.get("total", 0) or 0)
-            r["total"] = float(r.get("total", 0) or 0)
+            total_val = round(float(r.get("total", 0) or 0), 2)
+            raw_paid = round(float(r.get("paidTotal", 0) or 0), 2)
+            raw_due = round(float(r.get("dueTotal", 0) or 0), 2)
+            raw_tendered = r.pop("saleTenderedAmount", None)
+            raw_change = r.pop("saleChangeAmount", None)
+            r["grandTotal"] = total_val
+            r["totalAmount"] = total_val
+            r["total"] = total_val
             pm = r.get("paymentMethod") or "CASH"
-            if pm != "CREDIT":
-                r["paidTotal"] = max(float(r.get("paidTotal", 0) or 0), r["total"])
-                r["dueTotal"] = 0.0
+            if pm != "CREDIT" and raw_due <= 0.0:
+                net_paid = min(raw_paid, total_val) if raw_paid > 0 else total_val
+                due_val = 0.0
             else:
-                r["paidTotal"] = float(r.get("paidTotal", 0) or 0)
-                r["dueTotal"] = float(r.get("dueTotal", 0) or 0)
-            r["changeReturn"] = max(r["paidTotal"] - r["total"], 0.0)
+                net_paid = min(raw_paid, total_val)
+                due_val = max(raw_due, round(total_val - net_paid, 2))
+            tendered_val = round(float(raw_tendered), 2) if raw_tendered is not None else round(max(raw_paid, net_paid), 2)
+            change_val = round(float(raw_change), 2) if raw_change is not None else round(max(tendered_val - total_val, 0.0), 2)
+            r["paidTotal"] = net_paid
+            r["dueTotal"] = due_val
+            r["tenderedAmount"] = tendered_val
+            r["tendered"] = tendered_val
+            r["changeReturn"] = change_val
+            r["changeAmount"] = change_val
             cust_name = r.get("customerName")
             r["customer"] = {
                 "id": r.get("customerId"),
@@ -1015,7 +1047,7 @@ async def pos_stats_today(
     row = (await db.execute(text("""
         SELECT COALESCE(SUM(total), 0.0) AS totalSales,
                COUNT(*) AS transactionCount,
-               COALESCE(SUM(paidTotal), 0.0) AS paidTotal,
+               COALESCE(SUM(LEAST(paidTotal, total)), 0.0) AS paidTotal,
                COALESCE(SUM(dueTotal), 0.0) AS dueTotal
         FROM sales
         WHERE tenantId = :t AND DATE(createdAt) = CURDATE() AND status != 'CANCELLED'

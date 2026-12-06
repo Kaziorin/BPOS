@@ -668,7 +668,7 @@ async def list_sales_orders(
                        c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail,
                        b.name AS branchName, s.paymentStatus, s.userId AS cashierId, u.name AS cashierName,
                        (SELECT method FROM payments WHERE saleId = s.id LIMIT 1) AS paymentMethod,
-                       (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE saleId = s.id) AS tenderedAmount
+                       COALESCE(s.tenderedAmount, (SELECT COALESCE(SUM(COALESCE(tenderedAmount, amount)), 0) FROM payments WHERE saleId = s.id)) AS tenderedAmount
                 FROM sales s
                 LEFT JOIN customers c ON c.id = s.customerId
                 LEFT JOIN branches b ON b.id = s.branchId
@@ -702,7 +702,7 @@ async def list_sales_orders(
                    b.name AS branchName,
                    s.userId AS cashierId, u.name AS cashierName,
                    (SELECT method FROM payments WHERE saleId = s.id LIMIT 1) AS paymentMethod,
-                   (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE saleId = s.id) AS tenderedAmount
+                   COALESCE(s.tenderedAmount, (SELECT COALESCE(SUM(COALESCE(tenderedAmount, amount)), 0) FROM payments WHERE saleId = s.id)) AS tenderedAmount
             FROM sales s
             LEFT JOIN customers c ON c.id = s.customerId
             LEFT JOIN branches b ON b.id = s.branchId
@@ -740,7 +740,7 @@ async def list_sales_orders(
                        c.name AS customerName, c.phone AS customerPhone, c.email AS customerEmail,
                        b.name AS branchName, s.paymentStatus, s.userId AS cashierId, u.name AS cashierName,
                        (SELECT method FROM payments WHERE saleId = s.id LIMIT 1) AS paymentMethod,
-                       (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE saleId = s.id) AS tenderedAmount
+                       COALESCE(s.tenderedAmount, (SELECT COALESCE(SUM(COALESCE(tenderedAmount, amount)), 0) FROM payments WHERE saleId = s.id)) AS tenderedAmount
                 FROM sales s
                 LEFT JOIN customers c ON c.id = s.customerId
                 LEFT JOIN branches b ON b.id = s.branchId
@@ -761,13 +761,13 @@ async def list_sales_orders(
         pm = (r.get("paymentMethod") or "CASH").upper()
 
         payments = rows_to_dicts((await db.execute(text("""
-            SELECT id, method, amount FROM payments WHERE saleId = :id
+            SELECT id, method, amount, COALESCE(tenderedAmount, amount) AS tenderedAmount FROM payments WHERE saleId = :id
         """), {"id": r["id"]})).fetchall())
         r["payments"] = payments
 
         tendered = float(r.get("tenderedAmount") or 0)
         if tendered <= 0 and payments:
-            tendered = sum(float(p.get("amount", 0) or 0) for p in payments)
+            tendered = sum(float(p.get("tenderedAmount") if p.get("tenderedAmount") is not None else (p.get("amount", 0) or 0)) for p in payments)
         if tendered <= 0:
             tendered = raw_paid if raw_paid > 0 else r["total"]
 
@@ -1029,7 +1029,9 @@ async def list_invoices(
         cust_email = r.pop("customerEmail", None)
         cust_id = r.get("customerId")
         r["customer"] = {"id": cust_id, "name": cust_name, "phone": cust_phone, "email": cust_email} if cust_name or cust_id else None
-        r["dueTotal"] = max(0.0, float(r.get("total", 0)) - float(r.get("paidTotal", 0)))
+        inv_total = float(r.get("total", 0) or 0)
+        r["paidTotal"] = min(inv_total, float(r.get("paidTotal", 0) or 0)) if inv_total > 0 else float(r.get("paidTotal", 0) or 0)
+        r["dueTotal"] = max(0.0, inv_total - r["paidTotal"])
         r["_count"] = {"items": int(r.pop("itemCount", 0) or 0)}
 
     count_query = f"SELECT COUNT(*) FROM invoices i LEFT JOIN customers c ON c.id = i.customerId WHERE {where}"
@@ -1427,19 +1429,29 @@ async def list_payments(
         inv_tot = r.pop("invoiceTotal", None)
         inv_paid = r.pop("invoicePaidTotal", None)
         inv_st = r.pop("invoiceStatus", None)
+        inv_tot_val = float(inv_tot or 0)
         if inv_id or inv_no:
-            r["invoice"] = {"id": inv_id, "invoiceNo": inv_no, "total": float(inv_tot or 0), "paidTotal": float(inv_paid or 0), "status": inv_st}
+            inv_paid_val = min(inv_tot_val, float(inv_paid or 0)) if inv_tot_val > 0 else float(inv_paid or 0)
+            r["invoice"] = {"id": inv_id, "invoiceNo": inv_no, "total": inv_tot_val, "paidTotal": inv_paid_val, "status": inv_st}
+            sale_cap = inv_tot_val
         else:
             sale_inv = r.pop("saleInvoiceNo", None)
             sale_tot = r.pop("saleTotal", None)
+            sale_cap = float(sale_tot or 0)
             if sale_inv:
-                r["invoice"] = {"id": r.get("saleId"), "invoiceNo": sale_inv, "total": float(sale_tot or 0), "paidTotal": float(sale_tot or 0), "status": "PAID"}
+                r["invoice"] = {"id": r.get("saleId"), "invoiceNo": sale_inv, "total": sale_cap, "paidTotal": sale_cap, "status": "PAID"}
             else:
                 r["invoice"] = None
 
-        r["amount"] = float(r.get("amount") or 0)
-        r["tenderedAmount"] = float(r.get("tenderedAmount") or r.get("amount") or 0)
-        r["changeAmount"] = float(r.get("changeAmount") or 0)
+        raw_p_amt = float(r.get("amount") or 0)
+        if r.get("saleId") and sale_cap > 0 and raw_p_amt > sale_cap and r.get("tenderedAmount") is None and r.get("changeAmount") is None:
+            r["tenderedAmount"] = raw_p_amt
+            r["changeAmount"] = round(raw_p_amt - sale_cap, 2)
+            r["amount"] = round(sale_cap, 2)
+        else:
+            r["amount"] = raw_p_amt
+            r["tenderedAmount"] = float(r.get("tenderedAmount") if r.get("tenderedAmount") is not None else raw_p_amt)
+            r["changeAmount"] = float(r.get("changeAmount") or 0)
 
         # Distinguish Due Collection vs Direct POS Sale
         is_due_col = bool(

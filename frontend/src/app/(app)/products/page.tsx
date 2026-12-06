@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { Plus, Search, Package, Eye, Edit3, Trash2, RotateCcw, Filter, Image as ImageIcon, Warehouse } from "lucide-react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { getTenantVerticalScope } from "@/lib/pos-terminals";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomTable, CustomTableColumn } from "@/components/custom/CustomTable";
@@ -48,6 +50,8 @@ const BUSINESS_FILTER_OPTIONS = [
 
 export default function ProductsPage() {
   const { t } = useI18n();
+  const { user, subscription } = useAuth();
+  const verticalScope = useMemo(() => getTenantVerticalScope(user, subscription), [user, subscription]);
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -511,6 +515,26 @@ export default function ProductsPage() {
   ];
 
   const hasActiveFilters = Boolean(search || filterBusiness || filterType || filterStatus || filterWarehouse);
+  const visibleBusinessOptions = useMemo(() => {
+    if (verticalScope.ctx.isSuperAdmin) return BUSINESS_FILTER_OPTIONS;
+    const allowed = BUSINESS_FILTER_OPTIONS.filter(
+      (opt) => opt.value && verticalScope.allowedVerticals.has(opt.value)
+    );
+    if (allowed.length <= 1) return [];
+    return [BUSINESS_FILTER_OPTIONS[0], ...allowed];
+  }, [verticalScope]);
+
+  useEffect(() => {
+    if (visibleBusinessOptions.length === 0 && filterBusiness) {
+      setFilterBusiness("");
+    }
+  }, [visibleBusinessOptions.length, filterBusiness]);
+
+  const addProductHref = filterBusiness
+    ? `/products/create?vertical=${filterBusiness.toUpperCase()}`
+    : !verticalScope.ctx.isSuperAdmin && verticalScope.ctx.businessType
+    ? `/products/create?vertical=${verticalScope.ctx.businessType.toUpperCase()}`
+    : "/products/create";
 
   return (
     <div className="w-full max-w-full space-y-4 p-4 bg-slate-50/50 min-h-screen">
@@ -520,7 +544,7 @@ export default function ProductsPage() {
         icon={<Package size={20} />}
         items={[{ label: t("products.catalogBreadcrumb"), href: "/products" }, { label: t("products.productsBreadcrumb") }]}
         actions={
-          <Link href={filterBusiness ? `/products/create?vertical=${filterBusiness.toUpperCase()}` : "/products/create"}>
+          <Link href={addProductHref}>
             <CustomButton
               variant="primary"
               size="sm"
@@ -559,22 +583,24 @@ export default function ProductsPage() {
               />
             </div>
 
-            {/* Business / POS Vertical Filter */}
-            <select
-              value={filterBusiness}
-              onChange={(e) => {
-                setFilterBusiness(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Filter by Business"
-              className="rounded-sm border border-brand-border bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition cursor-pointer shadow-2xs"
-            >
-              {BUSINESS_FILTER_OPTIONS.map((opt) => (
-                <option key={opt.value || "all"} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            {/* Business / POS Vertical Filter (shown only for multi-vertical plans or superadmin) */}
+            {visibleBusinessOptions.length > 0 && (
+              <select
+                value={filterBusiness}
+                onChange={(e) => {
+                  setFilterBusiness(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Filter by Business"
+                className="rounded-sm border border-brand-border bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition cursor-pointer shadow-2xs"
+              >
+                {visibleBusinessOptions.map((opt) => (
+                  <option key={opt.value || "all"} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {/* Product Type Filter */}
             <select

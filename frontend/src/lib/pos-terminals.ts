@@ -395,3 +395,34 @@ export function checkRouteEntitlement(
 
   return { allowed: true };
 }
+
+export interface TenantVerticalScope {
+  ctx: TenantEntitlementContext;
+  terminals: AccessiblePosTerminal[];
+  allowedVerticals: Set<string>;
+  isMultiVertical: boolean;
+  primaryTerminal: AccessiblePosTerminal;
+}
+
+/** Resolve the POS verticals enabled for the signed-in tenant's plan and add-ons. */
+export function getTenantVerticalScope(user: any, subscription: any): TenantVerticalScope {
+  const ctx = getTenantEntitlementContext(user, subscription);
+  const terminals = getAccessiblePosTerminals(user, subscription);
+  const allowedVerticals = new Set<string>(terminals.map((t) => t.id.toLowerCase()));
+  if (!ctx.isSuperAdmin && ctx.businessType) {
+    const bt = ctx.businessType.toLowerCase();
+    if (bt === "manufacturing") {
+      allowedVerticals.add("bakery");
+      if (ctx.enabledModules.has("manufacturing")) allowedVerticals.add("manufacturing");
+    } else {
+      allowedVerticals.add(bt);
+    }
+  }
+  return {
+    ctx,
+    terminals,
+    allowedVerticals,
+    isMultiVertical: ctx.isSuperAdmin || terminals.length > 1,
+    primaryTerminal: terminals[0] || ALL_POS_TERMINALS[0],
+  };
+}

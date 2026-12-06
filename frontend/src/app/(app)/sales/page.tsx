@@ -35,6 +35,8 @@ import {
   ArrowUpRight
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { getTenantVerticalScope } from "@/lib/pos-terminals";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomTable, type CustomTableColumn } from "@/components/custom/CustomTable";
@@ -98,9 +100,34 @@ const VERTICAL_TABS = [
 ];
 
 export default function SalesPage() {
+  const { user, subscription } = useAuth();
+  const verticalScope = useMemo(() => getTenantVerticalScope(user, subscription), [user, subscription]);
   const [sales, setSales] = useState<SaleSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedVertical, setSelectedVertical] = useState<string>("ALL");
+
+  const visibleVerticalTabs = useMemo(() => {
+    if (verticalScope.ctx.isSuperAdmin) return VERTICAL_TABS;
+    const channelTabs = VERTICAL_TABS.filter(
+      (tab) =>
+        tab.key !== "ALL" &&
+        tab.key !== "WITH_DUE" &&
+        (verticalScope.allowedVerticals.has(tab.key) ||
+          (tab.key === "wholesale" && verticalScope.ctx.enabledModules.has("b2b")))
+    );
+    if (channelTabs.length <= 1) {
+      return VERTICAL_TABS.filter((tab) => tab.key === "ALL" || tab.key === "WITH_DUE");
+    }
+    return VERTICAL_TABS.filter(
+      (tab) => tab.key === "ALL" || tab.key === "WITH_DUE" || channelTabs.some((c) => c.key === tab.key)
+    );
+  }, [verticalScope]);
+
+  useEffect(() => {
+    if (!visibleVerticalTabs.some((tab) => tab.key === selectedVertical)) {
+      setSelectedVertical("ALL");
+    }
+  }, [visibleVerticalTabs, selectedVertical]);
   const [searchQuery, setSearchQuery] = useState("");
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("date");
@@ -356,7 +383,7 @@ export default function SalesPage() {
               Export CSV
             </CustomButton>
 
-            <Link href="/retail-pos">
+            <Link href={verticalScope.primaryTerminal.href}>
               <CustomButton
                 variant="primary"
                 size="sm"
@@ -388,7 +415,9 @@ export default function SalesPage() {
             </span>
           </div>
           <p className="mt-1 text-[11px] text-gray-400">
-            Across all POS terminals & B2B channels
+            {verticalScope.isMultiVertical
+              ? "Across all POS terminals & B2B channels"
+              : `Across your ${verticalScope.primaryTerminal.name}`}
           </p>
         </div>
 
@@ -464,7 +493,7 @@ export default function SalesPage() {
 
       {/* ── Channel Segment Navigation Tabs ── */}
       <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 pb-2 scrollbar-none">
-        {VERTICAL_TABS.map((tab) => {
+        {visibleVerticalTabs.map((tab) => {
           const isActive = selectedVertical === tab.key;
           const Icon = tab.icon;
           return (

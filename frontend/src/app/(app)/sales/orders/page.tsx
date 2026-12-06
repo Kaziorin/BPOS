@@ -39,6 +39,8 @@ import {
   ShieldAlert
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { getTenantVerticalScope } from "@/lib/pos-terminals";
 import { SaleReceiptViewModal, type ReceiptViewData } from "@/components/pos/SaleReceiptViewModal";
 import {
   CustomBreadcrumb,
@@ -119,9 +121,40 @@ const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string; b
 };
 
 export default function SalesOrdersPage() {
+  const { user, subscription } = useAuth();
+  const verticalScope = useMemo(() => getTenantVerticalScope(user, subscription), [user, subscription]);
   const [orders, setOrders] = useState<SalesOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<string>("ALL");
+
+  const visibleOrderTabs = useMemo(() => {
+    if (verticalScope.ctx.isSuperAdmin) return ORDER_TABS;
+    const hasB2B =
+      verticalScope.allowedVerticals.has("wholesale") ||
+      verticalScope.ctx.enabledModules.has("b2b");
+    const hasRestaurant = verticalScope.allowedVerticals.has("restaurant");
+    const hasPos = Array.from(verticalScope.allowedVerticals).some(
+      (v) => v !== "wholesale" && v !== "restaurant"
+    );
+    const sourceTabs = ORDER_TABS.filter((tab) => {
+      if (tab.id === "B2B") return hasB2B;
+      if (tab.id === "RESTAURANT") return hasRestaurant;
+      if (tab.id === "POS") return hasPos;
+      return false;
+    });
+    if (sourceTabs.length <= 1) {
+      return ORDER_TABS.filter((tab) => tab.id === "ALL");
+    }
+    return ORDER_TABS.filter(
+      (tab) => tab.id === "ALL" || sourceTabs.some((s) => s.id === tab.id)
+    );
+  }, [verticalScope]);
+
+  useEffect(() => {
+    if (!visibleOrderTabs.some((tab) => tab.id === activeTab)) {
+      setActiveTab("ALL");
+    }
+  }, [visibleOrderTabs, activeTab]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [sortBy, setSortBy] = useState("date");
@@ -410,7 +443,13 @@ export default function SalesOrdersPage() {
       
       <CustomBreadcrumb
         title="Sales Orders"
-        subtitle="View and manage all restaurant dine-in, takeaway and delivery orders."
+        subtitle={
+          verticalScope.isMultiVertical
+            ? "View, track and manage omnichannel sales orders and invoices."
+            : verticalScope.allowedVerticals.has("restaurant")
+            ? "View and manage all restaurant dine-in, takeaway and delivery orders."
+            : `View and manage all ${verticalScope.primaryTerminal.name} sales orders and invoices.`
+        }
         icon={<PackageCheck size={20} />}
         breadcrumbs={[
           { label: "Home", href: "/" },
@@ -423,7 +462,7 @@ export default function SalesOrdersPage() {
               <CustomButton variant="outline" leftIcon={<FileText size={14} />}>Quotations</CustomButton>
             </Link>
             <CustomButton variant="outline" leftIcon={<Download size={14} />} onClick={exportCSV}>Export CSV</CustomButton>
-            <Link href="/retail-pos">
+            <Link href={verticalScope.primaryTerminal.href}>
               <CustomButton leftIcon={<Store size={14} />}>New POS Order</CustomButton>
             </Link>
           </div>
@@ -473,7 +512,7 @@ export default function SalesOrdersPage() {
 
       {/* ── Source Segment Navigation Tabs ── */}
       <CustomTabs
-        tabs={ORDER_TABS}
+        tabs={visibleOrderTabs}
         activeTab={activeTab}
         onChange={(tabId) => {
           setActiveTab(tabId);
@@ -600,7 +639,7 @@ export default function SalesOrdersPage() {
             emptyMessage={
               search || statusFilter
                 ? "No sales orders matched your filter criteria."
-                : "Restaurant and POS orders will appear here after placing an order."
+                : "Sales orders will appear here after placing an order."
             }
           />
         ) : (
