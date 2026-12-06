@@ -99,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(norm);
             if (norm) {
               localStorage.setItem("modernpos_user", JSON.stringify(norm));
+              window.dispatchEvent(new Event("bpos:theme-changed"));
             }
             try {
               const rawTenant = localStorage.getItem(TENANT_STORAGE_KEY);
@@ -164,6 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (normUser) {
       localStorage.setItem("modernpos_user", JSON.stringify(normUser));
       setUser(normUser);
+      window.dispatchEvent(new Event("bpos:theme-changed"));
     }
 
     if (res.subscription) {
@@ -244,6 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("modernpos_token", res.token);
     if (normUser) {
       localStorage.setItem("modernpos_user", JSON.stringify(normUser));
+      window.dispatchEvent(new Event("bpos:theme-changed"));
     }
 
     if (res.subscription) {
