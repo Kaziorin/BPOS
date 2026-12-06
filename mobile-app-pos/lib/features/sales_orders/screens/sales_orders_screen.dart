@@ -4595,76 +4595,96 @@ class _OrdersPaginationBar extends StatelessWidget {
       ],
     );
 
-    final controlsRow = Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        _PageNavButton(
-          icon: Icons.chevron_left_rounded,
-          enabled: currentPage > 1,
-          isDark: isDark,
-          borderColor: borderColor,
-          textPrimary: textPrimary,
-          textSecondary: textSecondary,
-          onTap: () => onPageChanged(currentPage - 1),
-        ),
-        ...pageTokens.map((token) {
-          if (token == null) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                '...',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: textSecondary,
-                ),
-              ),
-            );
-          }
-          final isSelected = token == currentPage;
-          return InkWell(
-            onTap: isSelected ? null : () => onPageChanged(token),
-            borderRadius: BorderRadius.circular(8),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? accentColor
-                    : (isDark
-                        ? const Color(0xFF1F1E26)
-                        : const Color(0xFFF8FAFC)),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isSelected ? accentColor : borderColor,
-                ),
-              ),
-              child: Text(
-                NumberUtils.toLocalized(token, locale),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: isSelected ? Colors.white : textPrimary,
-                ),
-              ),
+    final inactivePillBg = accentColor.withValues(alpha: isDark ? 0.16 : 0.09);
+
+    final controlsRow = Center(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _PageNavButton(
+              icon: Icons.chevron_left_rounded,
+              label: locale == 'bn' ? 'পিছনে' : 'Back',
+              iconFirst: true,
+              enabled: currentPage > 1,
+              textSecondary: textSecondary,
+              accentColor: accentColor,
+              onTap: () => onPageChanged(currentPage - 1),
             ),
-          );
-        }),
-        _PageNavButton(
-          icon: Icons.chevron_right_rounded,
-          enabled: currentPage < totalPages,
-          isDark: isDark,
-          borderColor: borderColor,
-          textPrimary: textPrimary,
-          textSecondary: textSecondary,
-          onTap: () => onPageChanged(currentPage + 1),
+            const SizedBox(width: 6),
+            ...pageTokens.map((token) {
+              if (token == null) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    '...',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: textSecondary,
+                    ),
+                  ),
+                );
+              }
+              final isSelected = token == currentPage;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: InkWell(
+                  onTap: isSelected ? null : () => onPageChanged(token),
+                  borderRadius: BorderRadius.circular(8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    height: 34,
+                    constraints: const BoxConstraints(minWidth: 34),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: isSelected ? accentColor : inactivePillBg,
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: accentColor.withValues(alpha: 0.28),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          NumberUtils.toLocalized(token, locale),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: isSelected
+                                ? Colors.white
+                                : (isDark ? Colors.white70 : accentColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(width: 6),
+            _PageNavButton(
+              icon: Icons.chevron_right_rounded,
+              label: locale == 'bn' ? 'পরবর্তী' : 'Next',
+              iconFirst: false,
+              enabled: currentPage < totalPages,
+              textSecondary: textSecondary,
+              accentColor: accentColor,
+              onTap: () => onPageChanged(currentPage + 1),
+            ),
+          ],
         ),
-      ],
+      ),
     );
 
     return Container(
@@ -4676,13 +4696,20 @@ class _OrdersPaginationBar extends StatelessWidget {
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.16 : 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: isMobile
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 summaryRow,
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 controlsRow,
               ],
             )
@@ -4700,43 +4727,51 @@ class _OrdersPaginationBar extends StatelessWidget {
 
 class _PageNavButton extends StatelessWidget {
   final IconData icon;
+  final String label;
+  final bool iconFirst;
   final bool enabled;
-  final bool isDark;
-  final Color borderColor;
-  final Color textPrimary;
   final Color textSecondary;
+  final Color accentColor;
   final VoidCallback onTap;
 
   const _PageNavButton({
     required this.icon,
+    required this.label,
+    required this.iconFirst,
     required this.enabled,
-    required this.isDark,
-    required this.borderColor,
-    required this.textPrimary,
     required this.textSecondary,
+    required this.accentColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = enabled ? accentColor : textSecondary.withValues(alpha: 0.45);
     return InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1F1E26) : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: borderColor),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: enabled
-              ? textPrimary
-              : textSecondary.withValues(alpha: 0.4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (iconFirst) ...[
+              Icon(icon, size: 17, color: color),
+              const SizedBox(width: 2),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            if (!iconFirst) ...[
+              const SizedBox(width: 2),
+              Icon(icon, size: 17, color: color),
+            ],
+          ],
         ),
       ),
     );
