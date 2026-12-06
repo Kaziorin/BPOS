@@ -436,13 +436,13 @@ export default function HomePage() {
                   href="/showcase"
                   className="group card-3d bg-slate-50 hover:bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl flex flex-col transition"
                 >
-                  <div className="aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
+                  <div className="aspect-[4/3] bg-gradient-to-b from-white to-slate-50 border-b border-slate-100 p-4 flex items-center justify-center overflow-hidden">
                     <ShowcaseImage
                       src={p.imageUrl}
                       alt={p.name}
                       accent={site.accent}
                       label={p.categoryName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      className="max-w-full max-h-full object-contain rounded-xl group-hover:scale-105 transition duration-500"
                     />
                   </div>
                   <div className="p-5 space-y-1.5">

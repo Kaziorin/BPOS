@@ -172,13 +172,13 @@ export default function ShowcasePage() {
                 onClick={() => setActiveItem(p)}
                 className="group text-left card-3d bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl flex flex-col transition"
               >
-                <div className="relative aspect-[4/3] w-full bg-slate-100 flex items-center justify-center overflow-hidden">
+                <div className="relative aspect-[4/3] w-full bg-gradient-to-b from-white to-slate-50 border-b border-slate-100 p-4 flex items-center justify-center overflow-hidden">
                   <ShowcaseImage
                     src={p.imageUrl}
                     alt={p.name}
                     accent={site.accent}
                     label={p.categoryName}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    className="max-w-full max-h-full object-contain rounded-xl group-hover:scale-105 transition duration-500"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
                     <span className="opacity-0 group-hover:opacity-100 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-extrabold shadow-lg transition">
@@ -215,13 +215,13 @@ export default function ShowcasePage() {
             className="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[16/10] bg-slate-100 flex items-center justify-center overflow-hidden">
+            <div className="relative aspect-[16/10] bg-gradient-to-b from-white to-slate-50 border-b border-slate-100 p-5 flex items-center justify-center overflow-hidden">
               <ShowcaseImage
                 src={activeItem.imageUrl}
                 alt={activeItem.name}
                 accent={site.accent}
                 label={activeItem.categoryName}
-                className="w-full h-full object-cover"
+                className="max-w-full max-h-full object-contain rounded-xl"
               />
               <button
                 type="button"

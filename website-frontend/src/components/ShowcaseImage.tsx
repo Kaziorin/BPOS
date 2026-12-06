@@ -16,7 +16,7 @@ export default function ShowcaseImage({
   src,
   alt,
   accent = "#2563eb",
-  className = "w-full h-full object-cover",
+  className = "w-full h-full object-contain",
   label,
 }: ShowcaseImageProps) {
   const resolved = resolveProductImageUrl(src);
