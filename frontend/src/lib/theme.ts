@@ -340,28 +340,27 @@ export function isUserAdmin(user: any): boolean {
   if (
     email === "admin@gmail.com" ||
     email === "admin@salepay.io" ||
-    email.startsWith("admin@")
+    email.startsWith("superadmin@")
   ) {
     return true;
   }
 
   if (
     name.includes("super administrator") ||
-    name.includes("super admin") ||
-    name === "admin"
+    name.includes("super admin")
   ) {
     return true;
   }
 
   if (
     role.includes("super") ||
-    role === "admin" ||
+    role === "superadmin" ||
     role === "super administrator"
   ) {
     return true;
   }
 
-  if (user.isSuperAdmin === true || user.isAdmin === true) {
+  if (user.isSuperAdmin === true) {
     return true;
   }
 
@@ -369,28 +368,34 @@ export function isUserAdmin(user: any): boolean {
 }
 
 /**
- * Detects if the current URL pathname is inside a specific business vertical terminal or module.
+ * Detects if the current URL pathname is inside a specific POS terminal / display route.
+ * Non-POS Admin pages return null so Super Admin keeps the single Admin theme
+ * and Tenants keep their own business theme.
  */
 export function getRouteBusinessType(pathname: string | null): GlobalThemeId | null {
   if (!pathname) return null;
   const path = pathname.toLowerCase();
 
+  if (path.startsWith("/retail-pos")) return "retail";
   if (
-    path === "/retail-pos" ||
-    path === "/retail" ||
-    path.startsWith("/retail/") ||
-    path === "/retail-pos/customer-display"
+    path.startsWith("/restaurant/pos") ||
+    path.startsWith("/restaurant/kitchen") ||
+    path.startsWith("/restaurant/slots-matrix") ||
+    path.startsWith("/restaurant/customer-display")
   ) {
-    return "retail";
+    return "restaurant";
   }
-  if (path.startsWith("/restaurant")) return "restaurant";
-  if (path.startsWith("/grocery")) return "grocery";
-  if (path.startsWith("/pharmacy")) return "pharmacy";
-  if (path.startsWith("/wholesale")) return "wholesale";
-  if (path.startsWith("/bakery") || path.startsWith("/manufacturing")) return "manufacturing";
-  if (path.startsWith("/salon")) return "salon";
-  if (path.startsWith("/repair")) return "repair";
-  if (path.startsWith("/franchise")) return "franchise";
+  if (path.startsWith("/grocery/pos")) return "grocery";
+  if (path.startsWith("/pharmacy/pos") || path.startsWith("/pharmacy/patient-display")) {
+    return "pharmacy";
+  }
+  if (path.startsWith("/wholesale/pos")) return "wholesale";
+  if (path.startsWith("/bakery/pos") || path.startsWith("/manufacturing/pos")) {
+    return "manufacturing";
+  }
+  if (path.startsWith("/salon/pos")) return "salon";
+  if (path.startsWith("/repair/pos")) return "repair";
+  if (path.startsWith("/franchise/pos")) return "franchise";
 
   return null;
 }

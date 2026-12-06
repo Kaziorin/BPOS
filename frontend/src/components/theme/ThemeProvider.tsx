@@ -71,15 +71,38 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
       setBusinessType(bType);
 
-      // A. If navigating inside a specific business vertical route, apply that business theme
+      const admin = isUserAdmin(currentUser);
+      const pathLower = (pathname || "").toLowerCase();
+      const tenantThemeKey = tenantId ? `${STORAGE_KEY}_${tenantId}` : STORAGE_KEY;
+      const saved = typeof window !== "undefined"
+        ? ((localStorage.getItem(tenantThemeKey) || localStorage.getItem(STORAGE_KEY)) as GlobalThemeId)
+        : null;
+
+      // A. Customer Display routes adapt to the Tenant's business color,
+      // while Super Admin keeps the default Admin theme ('ocean-teal' or saved admin theme)
+      if (pathLower === "/retail-pos/customer-display" || pathLower === "/customer-display") {
+        if (!admin && bType) {
+          applyTheme(resolveThemeForTenant(bType, saved));
+          return;
+        }
+        if (admin) {
+          const adminSaved = typeof window !== "undefined"
+            ? (localStorage.getItem(ADMIN_STORAGE_KEY) as GlobalThemeId)
+            : null;
+          applyTheme(adminSaved && GLOBAL_THEMES[adminSaved] ? adminSaved : "ocean-teal");
+          return;
+        }
+      }
+
+      // B. If navigating inside a specific POS terminal route, apply that POS vertical theme
       const routeTheme = getRouteBusinessType(pathname);
       if (routeTheme) {
         applyTheme(routeTheme);
         return;
       }
 
-      // B. If user is Admin / Super Administrator, default to 'ocean-teal' (Blue Ocean Default)
-      const admin = isUserAdmin(currentUser);
+      // C. On all non-POS (Admin) routes:
+      // Super Admin always keeps the single Admin theme ('ocean-teal' or saved admin preference)
       if (admin) {
         const adminSaved = typeof window !== "undefined"
           ? (localStorage.getItem(ADMIN_STORAGE_KEY) as GlobalThemeId)
@@ -92,12 +115,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // C. If tenant user (dedicated business vertical account), apply business theme
-      const tenantThemeKey = tenantId ? `${STORAGE_KEY}_${tenantId}` : STORAGE_KEY;
-      const saved = typeof window !== "undefined"
-        ? ((localStorage.getItem(tenantThemeKey) || localStorage.getItem(STORAGE_KEY)) as GlobalThemeId)
-        : null;
-
+      // D. Tenant user on Admin routes: apply their own business theme
       const resolved = resolveThemeForTenant(bType, saved);
       applyTheme(resolved);
     } catch {
