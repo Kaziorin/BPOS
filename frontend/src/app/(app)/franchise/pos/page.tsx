@@ -72,7 +72,17 @@ export interface FranchiseCatalogItem {
   mrp: number;
   stockQty: number;
   unit: string;
+  imageUrl?: string;
 }
+
+const resolvePartImage = (raw?: string): string => {
+  if (!raw) return "";
+  if (raw.startsWith("/image_storage/") || raw.startsWith("/uploads/")) {
+    const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
+    return `${base}${raw}`;
+  }
+  return raw;
+};
 
 export interface FranchiseCartLine {
   id: string;
@@ -83,6 +93,7 @@ export interface FranchiseCartLine {
   unitPrice: number; // Wholesale supply rate
   mrp: number;
   lineTotal: number;
+  imageUrl?: string;
 }
 
 export interface CustomerItem {
@@ -140,7 +151,7 @@ export default function FranchisePOSPage() {
   const [catalogPage, setCatalogPage] = useState(1);
   const [totalCatalogCount, setTotalCatalogCount] = useState(0);
   const [totalCatalogPages, setTotalCatalogPages] = useState(1);
-  const CATALOG_PAGE_SIZE = 24;
+  const CATALOG_PAGE_SIZE = 18;
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [cart, setCart] = useState<FranchiseCartLine[]>([]);
@@ -363,10 +374,10 @@ export default function FranchisePOSPage() {
           const mappedCatalog: FranchiseCatalogItem[] = pData.map((p: any) => {
             const catName =
               typeof p.category === "object" && p.category !== null
-                ? p.category?.name || "General Supplies"
+                ? p.category?.name || p.categoryName || "General Supplies"
                 : typeof p.category === "string" && p.category
                 ? p.category
-                : "General Supplies";
+                : p.categoryName || "General Supplies";
             if (catName) catSet.add(catName);
             
             // Calculate HQ Supply Rate (Cost + 15% margin or 70% of Retail MRP)
@@ -391,8 +402,9 @@ export default function FranchisePOSPage() {
               category: String(catName),
               franchisePrice,
               mrp: Number(p.sellingPrice || 100),
-              stockQty: Number(p.stockQty ?? p.currentStock ?? 50),
+              stockQty: Number(p.totalStock ?? p.stockQty ?? p.currentStock ?? 50),
               unit: String(unitStr),
+              imageUrl: resolvePartImage(p.imageUrl || p.image),
             };
           });
 
@@ -462,8 +474,12 @@ export default function FranchisePOSPage() {
       const existingIdx = prev.findIndex((i) => i.productId === item.id);
       if (existingIdx >= 0) {
         const copy = [...prev];
-        copy[existingIdx].qty += 1;
-        copy[existingIdx].lineTotal = copy[existingIdx].qty * copy[existingIdx].unitPrice;
+        copy[existingIdx] = {
+          ...copy[existingIdx],
+          qty: copy[existingIdx].qty + 1,
+          lineTotal: (copy[existingIdx].qty + 1) * copy[existingIdx].unitPrice,
+          imageUrl: copy[existingIdx].imageUrl || item.imageUrl,
+        };
         return copy;
       }
       return [
@@ -476,6 +492,7 @@ export default function FranchisePOSPage() {
           unitPrice: item.franchisePrice,
           mrp: item.mrp,
           lineTotal: item.franchisePrice,
+          imageUrl: item.imageUrl,
         },
         ...prev,
       ];
@@ -544,10 +561,10 @@ export default function FranchisePOSPage() {
         const mappedCatalog: FranchiseCatalogItem[] = pData.map((p: any) => {
           const catName =
             typeof p.category === "object" && p.category !== null
-              ? p.category?.name || "General Supplies"
+              ? p.category?.name || p.categoryName || "General Supplies"
               : typeof p.category === "string" && p.category
               ? p.category
-              : "General Supplies";
+              : p.categoryName || "General Supplies";
           const franchisePrice = Number(
             p.costPrice && p.costPrice > 0
               ? (p.costPrice * 1.15).toFixed(2)
@@ -569,6 +586,7 @@ export default function FranchisePOSPage() {
             mrp: Number(p.sellingPrice || franchisePrice * 1.35),
             stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 50),
             unit: unitStr,
+            imageUrl: resolvePartImage(p.imageUrl || p.image),
           };
         });
         setCatalog(mappedCatalog);
@@ -835,7 +853,7 @@ export default function FranchisePOSPage() {
   });
 
   return (
-    <div data-theme="franchise" className="theme-franchise h-screen w-screen bg-slate-50 p-3 sm:p-4 text-gray-600 flex flex-col gap-2.5 select-none relative overflow-hidden font-sans">
+    <div data-theme="franchise" className="theme-franchise h-screen w-screen bg-slate-50 text-slate-700 flex flex-col select-none relative overflow-hidden font-sans">
       
 
 
@@ -844,7 +862,7 @@ export default function FranchisePOSPage() {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-sm shadow-xl border text-xs font-bold transition-all transform animate-in slide-in-from-right duration-300 ${
+            className={`pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-lg shadow-xl border text-xs font-bold transition-all transform animate-in slide-in-from-right duration-300 ${
               t.type === "success"
                 ? "bg-white/95 text-slate-900 border-slate-300 shadow-slate-500/10"
                 : t.type === "error"
@@ -861,22 +879,23 @@ export default function FranchisePOSPage() {
       </div>
 
       {/* ── TOP HEADER CONTROL BAR ──────────────────────────────── */}
-      <header className="flex-none flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-sm p-3 sm:px-4 shadow-sm">
+      <header className="flex-none flex flex-wrap items-center justify-between gap-3 bg-white border-b border-slate-200 px-4 py-2 z-20">
         <div className="flex items-center gap-3">
           <Link
             href="/franchise"
-            className="rounded-sm bg-slate-50 border border-slate-200/60 p-2 text-slate-700 hover:bg-slate-600 hover:text-white transition shadow-xs"
+            className="flex items-center gap-1 rounded-md bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 text-slate-600 hover:text-slate-900 transition-colors text-xs font-semibold"
             title="Back to Franchise Portal"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={15} /> Back
           </Link>
+          <div className="w-px h-5 bg-slate-200" />
           <PosBrandLogo
             label="Franchise POS"
             variant="blue"
             subTextClassName="text-slate-700"
           />
-          <span className="hidden sm:inline-flex rounded-full bg-slate-100 text-slate-700 border border-slate-300/60 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide">
-            Central Headquarters HQ
+          <span className="hidden sm:inline-flex rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+            Central HQ
           </span>
         </div>
 
@@ -886,19 +905,19 @@ export default function FranchisePOSPage() {
           <button
             onClick={toggleFullscreen}
             title="Toggle Fullscreen (F)"
-            className="flex items-center justify-center p-2 rounded-sm bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-600 hover:bg-slate-50 transition shadow-xs"
+            className="flex items-center justify-center p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            <Maximize size={16} />
+            <Maximize size={15} />
           </button>
           {/* Held Orders Badge Button */}
           <button
             onClick={() => setShowHoldsModal(true)}
-            className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition shadow-xs"
+            className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors cursor-pointer"
           >
             <PauseCircle size={14} className="text-amber-600" />
             <span>Held Orders</span>
             {holds.length > 0 && (
-              <span className="ml-1 rounded-full bg-amber-600 text-white text-[10px] font-black px-1.5 py-0.2">
+              <span className="ml-0.5 rounded-full bg-amber-600 text-white text-[10px] font-black px-1.5 py-0.2">
                 {holds.length}
               </span>
             )}
@@ -910,9 +929,9 @@ export default function FranchisePOSPage() {
               setCustomerModalTab("view");
               setShowCustomerModal(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-100 transition shadow-xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            <User size={14} className="text-slate-600" />
+            <User size={14} className="text-slate-500" />
             <span className="truncate max-w-[130px]">
               {selectedCustomer ? selectedCustomer.name : "Select Customer"}
             </span>
@@ -921,11 +940,11 @@ export default function FranchisePOSPage() {
           {/* Active Outlet Trigger */}
           <button
             onClick={() => setShowOutletModal(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-sm bg-slate-600 text-white text-xs font-bold shadow-2xs hover:bg-slate-700 transition"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-800 text-white text-xs font-bold shadow-xs hover:bg-slate-900 transition-colors cursor-pointer"
           >
             <Building2 size={14} />
             <span>{selectedOutlet.code}</span>
-            <span className="hidden md:inline font-semibold opacity-90 border-l border-slate-400/40 pl-2">
+            <span className="hidden md:inline font-semibold opacity-90 border-l border-slate-500/40 pl-2">
               {selectedOutlet.name}
             </span>
             <ChevronRight size={14} className="opacity-80" />
@@ -933,45 +952,46 @@ export default function FranchisePOSPage() {
         </div>
       </header>
 
+      <div className="flex-1 min-h-0 flex flex-col gap-2.5 p-3 overflow-hidden">
       {/* ── SELECTED OUTLET METRICS BANNER ─────────────────────── */}
-      <div className="flex-none grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white border border-slate-200 rounded-sm p-2.5 shadow-sm">
-        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-sm bg-slate-50 border border-slate-100">
-          <div className="rounded-sm bg-slate-600/10 p-1.5 text-slate-700">
-            <Building2 size={16} />
+      <div className="flex-none grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="w-8 h-8 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <Building2 size={15} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] uppercase font-bold text-slate-400">Destination Outlet</p>
-            <p className="text-xs font-black text-gray-600 truncate">{selectedOutlet.name}</p>
+            <p className="text-xs font-extrabold text-slate-800 truncate">{selectedOutlet.name}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-sm bg-slate-50 border border-slate-100">
-          <div className="rounded-sm bg-slate-600/10 p-1.5 text-slate-700">
-            <User size={16} />
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="w-8 h-8 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <User size={15} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] uppercase font-bold text-slate-400">Franchisee Owner</p>
-            <p className="text-xs font-black text-gray-600 truncate">{selectedOutlet.ownerName}</p>
+            <p className="text-xs font-extrabold text-slate-800 truncate">{selectedOutlet.ownerName}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-sm bg-slate-50 border border-slate-100">
-          <div className="rounded-sm bg-slate-600/10 p-1.5 text-slate-700">
-            <Percent size={16} />
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="w-8 h-8 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <Percent size={15} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] uppercase font-bold text-slate-400">HQ Royalty Split</p>
-            <p className="text-xs font-black text-slate-900">{selectedOutlet.royaltyPct}% Ledger</p>
+            <p className="text-xs font-extrabold text-slate-900">{selectedOutlet.royaltyPct}% Ledger</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-sm bg-slate-50 border border-slate-100">
-          <div className="rounded-sm bg-fuchsia-600/10 p-1.5 text-fuchsia-700">
-            <TrendingUp size={16} />
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="w-8 h-8 rounded-md bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center shrink-0">
+            <TrendingUp size={15} />
           </div>
           <div className="min-w-0">
             <p className="text-[10px] uppercase font-bold text-slate-400">Marketing Fund</p>
-            <p className="text-xs font-black text-fuchsia-900">{selectedOutlet.marketingFeePct}% Levy</p>
+            <p className="text-xs font-extrabold text-fuchsia-900">{selectedOutlet.marketingFeePct}% Levy</p>
           </div>
         </div>
       </div>
@@ -980,43 +1000,43 @@ export default function FranchisePOSPage() {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
         
         {/* LEFT 7 COLS: HQ BRAND SUPPLY CATALOG */}
-        <div className="lg:col-span-7 flex flex-col rounded-sm border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col rounded-lg border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
           
           {/* Search Bar & Category Filter Header */}
-          <div className="flex-none p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/50">
+          <div className="flex-none p-3 border-b border-slate-100 space-y-2 bg-white">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
                   placeholder="Search HQ brand supplies by item name, SKU, barcode... (Ctrl+K)"
-                  className="w-full rounded-sm border border-slate-200/80 bg-white py-2 pl-9 pr-10 text-xs font-semibold text-gray-600 placeholder-slate-400 shadow-inner focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-500/20 transition"
+                  className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-9 text-xs font-medium text-slate-700 placeholder-slate-400 focus:border-slate-400 focus:bg-white focus:outline-none transition"
                 />
                 {searchFilter && (
                   <button
                     onClick={() => setSearchFilter("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     <XCircle size={14} />
                   </button>
                 )}
               </div>
-              <span className="hidden sm:inline text-[10px] font-mono font-bold text-slate-800 bg-slate-100/80 border border-slate-200 px-2 py-1.5 rounded-sm">
+              <span className="hidden sm:inline text-[10px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-1.5 rounded-md">
                 Ctrl+K
               </span>
             </div>
 
             {/* Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
               <button
                 onClick={() => setSelectedCategory("ALL")}
-                className={`px-3 py-1 rounded-sm text-xs font-bold whitespace-nowrap transition ${
+                className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                   selectedCategory === "ALL"
-                    ? "bg-slate-600 text-white shadow-md shadow-slate-600/20"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+                    ? "bg-indigo-600 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
                 }`}
               >
                 All Categories ({catalog.length})
@@ -1027,10 +1047,10 @@ export default function FranchisePOSPage() {
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-3 py-1 rounded-sm text-xs font-bold whitespace-nowrap transition ${
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                       selectedCategory === cat
-                        ? "bg-slate-600 text-white shadow-md shadow-slate-600/20"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
                     }`}
                   >
                     {cat} ({count})
@@ -1049,96 +1069,138 @@ export default function FranchisePOSPage() {
                 <p className="text-xs text-slate-400">Try adjusting your search query or category filter.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                {filteredCatalog.map((item) => (
-                  <div
-                    key={item.id}
-                    className="group flex flex-col justify-between rounded-lg border border-slate-200/90 bg-white p-3.5 shadow-2xs hover:border-slate-500/60 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 min-h-[154px]"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-9 h-9 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0 group-hover:bg-slate-700 group-hover:text-white transition-colors">
-                            <Package size={16} />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="block text-[10px] font-mono font-bold text-slate-500 truncate">
-                              {item.sku}
-                            </span>
-                            <span className="inline-block text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[120px]">
-                              {item.category}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 shrink-0">
-                          <BadgeCheck size={11} /> {item.stockQty}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
+                {filteredCatalog.map((item) => {
+                  const inCart = cart.find((c) => c.productId === item.id || c.sku === item.sku);
+                  return (
+                    <div
+                      key={item.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => addToCart(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          addToCart(item);
+                        }
+                      }}
+                      className={`group relative flex flex-col bg-white border rounded-lg overflow-hidden transition-all duration-150 shadow-xs text-left cursor-pointer ${
+                        inCart
+                          ? "border-indigo-500 ring-2 ring-indigo-500/25 shadow-sm"
+                          : "border-slate-200/90 hover:border-indigo-400 hover:shadow-md"
+                      }`}
+                    >
+                      {/* Compact Image Stage (16:10 like Retail POS) */}
+                      <div className="w-full aspect-[16/10] bg-indigo-50/60 flex items-center justify-center relative overflow-hidden shrink-0 border-b border-slate-100">
+                        <span className="absolute top-1.5 left-1.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded z-10 shadow-2xs tabular-nums bg-emerald-600/90 text-white">
+                          {item.stockQty}
                         </span>
+                        {inCart && (
+                          <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold tabular-nums z-10 ring-2 ring-white shadow-xs">
+                            {inCart.qty}
+                          </span>
+                        )}
+                        {item.imageUrl ? (
+                          <>
+                            <img
+                              src={item.imageUrl}
+                              alt={item.name}
+                              onError={(e) => {
+                                const img = e.currentTarget;
+                                img.style.display = "none";
+                                const fb = img.nextElementSibling as HTMLElement | null;
+                                if (fb) fb.style.display = "flex";
+                              }}
+                              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
+                            />
+                            <div style={{ display: "none" }} className="w-full h-full flex-col items-center justify-center bg-indigo-50/70">
+                              <Package size={20} className="text-indigo-500" />
+                            </div>
+                          </>
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-indigo-50/70">
+                            <Package size={20} className="text-indigo-500" />
+                          </div>
+                        )}
                       </div>
 
-                      <p className="font-bold text-slate-800 text-xs sm:text-[13px] leading-snug line-clamp-2 group-hover:text-slate-950">
-                        {item.name}
-                      </p>
-                    </div>
+                      {/* Compact Info */}
+                      <div className="px-2.5 py-2 flex-1 flex flex-col justify-between bg-white">
+                        <p className="text-[11.5px] font-bold text-slate-800 truncate leading-tight group-hover:text-indigo-700 transition-colors" title={item.name}>
+                          {item.name}
+                        </p>
+                        <div className="flex items-center justify-between gap-1 mt-0.5">
+                          <span className="text-[9.5px] text-slate-400 font-mono truncate">
+                            {item.sku}
+                          </span>
+                          <span className="text-[9.5px] text-slate-500 font-semibold truncate">
+                            MRP {fmt(item.mrp)}
+                          </span>
+                        </div>
+                      </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-end justify-between gap-2">
-                      <div>
-                        <span className="block text-[10px] text-slate-400">
-                          MRP: <strong className="text-slate-600">{fmt(item.mrp)}</strong>
-                        </span>
-                        <span className="block text-sm font-black text-slate-800 tabular-nums">
+                      {/* Compact Price Footer */}
+                      <div className="px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-1 bg-indigo-50/70 border-t border-indigo-100">
+                        <span className="text-xs font-extrabold text-indigo-700 tabular-nums truncate">
                           {fmt(item.franchisePrice)}
                         </span>
-                        <span className="block text-[9px] uppercase font-bold text-slate-400">
-                          HQ Supply Rate
+                        <span className="w-6 h-6 rounded bg-indigo-600 text-white group-hover:bg-indigo-700 flex items-center justify-center shrink-0 shadow-xs transition-colors">
+                          <Plus size={13} strokeWidth={2.5} />
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => addToCart(item)}
-                        className="rounded-md bg-slate-700 hover:bg-slate-800 active:scale-95 text-white px-3 py-1.5 text-xs font-bold shadow-xs transition flex items-center gap-1 cursor-pointer shrink-0"
-                      >
-                        <Plus size={14} /> Add
-                      </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {totalCatalogPages > 1 && (
+          {filteredCatalog.length > 0 && (
             <div className="flex-none flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-3.5 py-2">
               <span className="text-xs font-semibold text-slate-500">
                 Showing {filteredCatalog.length} of {totalCatalogCount || filteredCatalog.length} products (Page {catalogPage} of {totalCatalogPages})
               </span>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   disabled={catalogPage <= 1}
                   onClick={() => setCatalogPage((p) => Math.max(1, p - 1))}
-                  className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="h-7 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Prev
                 </button>
-                {Array.from({ length: totalCatalogPages }, (_, i) => i + 1).map((pNum) => (
-                  <button
-                    key={pNum}
-                    type="button"
-                    onClick={() => setCatalogPage(pNum)}
-                    className={`w-7 h-7 rounded-sm text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      catalogPage === pNum
-                        ? "bg-slate-700 text-white shadow-sm"
-                        : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    {pNum}
-                  </button>
-                ))}
+                {Array.from({ length: totalCatalogPages }, (_, i) => i + 1)
+                  .filter((pNum) => pNum === 1 || pNum === totalCatalogPages || Math.abs(pNum - catalogPage) <= 1)
+                  .reduce<(number | "dots")[]>((acc, pNum, idx, arr) => {
+                    if (idx > 0 && pNum - (arr[idx - 1] as number) > 1) acc.push("dots");
+                    acc.push(pNum);
+                    return acc;
+                  }, [])
+                  .map((entry, idx) =>
+                    entry === "dots" ? (
+                      <span key={`dots-${idx}`} className="px-1 text-xs text-slate-400 font-bold">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={entry}
+                        type="button"
+                        onClick={() => setCatalogPage(entry)}
+                        className={`w-7 h-7 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                          catalogPage === entry
+                            ? "bg-indigo-600 text-white shadow-sm"
+                            : "bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300"
+                        }`}
+                      >
+                        {entry}
+                      </button>
+                    )
+                  )}
                 <button
                   type="button"
                   disabled={catalogPage >= totalCatalogPages}
                   onClick={() => setCatalogPage((p) => Math.min(totalCatalogPages, p + 1))}
-                  className="h-7 px-2.5 rounded-sm border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="h-7 px-2.5 rounded-md border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Next
                 </button>
@@ -1148,7 +1210,7 @@ export default function FranchisePOSPage() {
         </div>
 
         {/* RIGHT 5 COLS: REQUISITION CART & ROYALTY BREAKDOWN */}
-        <div className="lg:col-span-5 flex flex-col rounded-sm border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="lg:col-span-5 xl:col-span-4 flex flex-col rounded-lg border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
           
           {/* Cart Header */}
           <div className="flex-none p-3.5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -1190,39 +1252,66 @@ export default function FranchisePOSPage() {
                 </p>
               </div>
             ) : (
-              cart.map((item) => (
+              cart.map((item) => {
+                const thumbUrl =
+                  item.imageUrl ||
+                  catalog.find((c) => c.id === item.productId || c.sku === item.sku)?.imageUrl;
+                return (
                 <div
                   key={item.id}
-                  className="p-2.5 rounded-sm bg-white border border-slate-100 shadow-xs space-y-1.5"
+                  className="p-2.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs space-y-2 hover:border-indigo-200 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-md bg-indigo-50/70 border border-indigo-100 flex items-center justify-center shrink-0 overflow-hidden">
+                      {thumbUrl ? (
+                        <>
+                          <img
+                            src={thumbUrl}
+                            alt={item.name}
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              img.style.display = "none";
+                              const fb = img.nextElementSibling as HTMLElement | null;
+                              if (fb) fb.style.display = "inline-flex";
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                          <span style={{ display: "none" }} className="text-indigo-500">
+                            <Package size={15} />
+                          </span>
+                        </>
+                      ) : (
+                        <Package size={15} className="text-indigo-500" />
+                      )}
+                    </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-gray-600 text-xs truncate">{item.name}</p>
-                      <span className="text-[10px] font-mono text-slate-400">SKU: {item.sku}</span>
+                      <p className="font-bold text-slate-800 text-xs truncate">{item.name}</p>
+                      <span className="text-[10px] font-mono text-slate-400">{item.sku}</span>
                     </div>
                     <button
                       onClick={() => removeLine(item.id)}
-                      className="text-slate-400 hover:text-rose-600 p-1 rounded-sm hover:bg-rose-50 transition"
+                      className="text-slate-400 hover:text-rose-600 p-1 rounded-md hover:bg-rose-50 transition cursor-pointer"
+                      title="Remove item"
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-50">
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
                     {/* Quantity Selector */}
-                    <div className="flex items-center gap-1 bg-slate-100 rounded-sm p-0.5 border border-slate-200">
+                    <div className="flex items-center gap-1 bg-slate-100 rounded-md p-0.5 border border-slate-200/80">
                       <button
                         onClick={() => updateQty(item.id, -1)}
-                        className="w-6 h-6 rounded-sm bg-white text-gray-600 font-bold hover:bg-slate-200 transition flex items-center justify-center text-xs shadow-xs"
+                        className="w-6 h-6 rounded bg-white text-slate-700 font-bold hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center justify-center text-xs shadow-2xs cursor-pointer"
                       >
                         −
                       </button>
-                      <span className="w-8 text-center font-mono font-black text-xs text-slate-700">
+                      <span className="w-7 text-center font-mono font-bold text-xs text-slate-800 tabular-nums">
                         {item.qty}
                       </span>
                       <button
                         onClick={() => updateQty(item.id, 1)}
-                        className="w-6 h-6 rounded-sm bg-white text-gray-600 font-bold hover:bg-slate-200 transition flex items-center justify-center text-xs shadow-xs"
+                        className="w-6 h-6 rounded bg-white text-slate-700 font-bold hover:bg-indigo-50 hover:text-indigo-700 transition flex items-center justify-center text-xs shadow-2xs cursor-pointer"
                       >
                         +
                       </button>
@@ -1230,73 +1319,74 @@ export default function FranchisePOSPage() {
 
                     {/* Editable Unit Price & Line Total */}
                     <div className="flex items-center gap-2 text-right">
-                      <div className="text-[10px] text-slate-400">
-                        <span>@ </span>
+                      <div className="flex items-center gap-1 text-[10px] text-slate-400">
+                        <span>@</span>
                         <input
                           type="number"
                           value={item.unitPrice}
                           onChange={(e) => updateUnitPrice(item.id, parseFloat(e.target.value) || 0)}
-                          className="w-14 rounded-sm border border-slate-200 px-1 py-0.5 text-[10px] font-mono text-gray-600 focus:border-slate-500 focus:outline-none"
+                          className="w-16 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-slate-700 focus:border-indigo-400 focus:bg-white focus:outline-none text-right"
                         />
                       </div>
-                      <span className="w-20 font-black text-slate-700 tabular-nums text-xs sm:text-sm">
+                      <span className="min-w-[72px] font-extrabold text-indigo-700 tabular-nums text-xs sm:text-sm">
                         {fmt(item.lineTotal)}
                       </span>
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 
           {/* Royalty Calculation & Requisition Submit Footer */}
-          <div className="flex-none p-3.5 bg-slate-50 border-t border-slate-200 text-gray-600 space-y-3 shadow-sm">
-            <div className="space-y-1.5 text-xs text-slate-600">
+          <div className="flex-none p-3.5 bg-white border-t border-slate-200 text-slate-600 space-y-2.5">
+            <div className="space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <span>Supply Items Subtotal:</span>
-                <span className="font-bold text-gray-600 tabular-nums">{fmt(subTotal)}</span>
+                <span className="text-slate-500">Supply Items Subtotal</span>
+                <span className="font-bold text-slate-700 tabular-nums">{fmt(subTotal)}</span>
               </div>
-              <div className="flex justify-between text-slate-500 text-[11px]">
-                <span>Retail Value (MRP Reference):</span>
-                <span className="tabular-nums">{fmt(totalMRP)}</span>
+              <div className="flex justify-between text-[11px]">
+                <span className="text-slate-400">Retail Value (MRP Reference)</span>
+                <span className="text-slate-500 tabular-nums">{fmt(totalMRP)}</span>
               </div>
-              <div className="flex justify-between text-slate-700 text-[11px]">
-                <span>Retailer Expected Gross Margin:</span>
-                <span className="font-bold tabular-nums">+{fmt(retailProfitMargin)}</span>
+              <div className="flex justify-between text-[11px]">
+                <span className="text-emerald-600 font-semibold">Expected Gross Margin</span>
+                <span className="font-bold text-emerald-700 tabular-nums">+{fmt(retailProfitMargin)}</span>
               </div>
               
-              <div className="border-t border-slate-200/60 pt-1.5 space-y-1">
-                <div className="flex justify-between text-slate-800 font-semibold">
-                  <span>HQ Royalty Split Ledger ({selectedOutlet.royaltyPct}%):</span>
-                  <span className="font-bold tabular-nums">{fmt(royaltyDeduction)}</span>
+              <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100 text-[11px]">
+                <div className="rounded-md bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-slate-500 font-semibold">Royalty ({selectedOutlet.royaltyPct}%)</span>
+                  <span className="font-bold text-slate-800 tabular-nums">{fmt(royaltyDeduction)}</span>
                 </div>
-                <div className="flex justify-between text-slate-800 font-semibold">
-                  <span>Marketing Fund Levy ({selectedOutlet.marketingFeePct}%):</span>
-                  <span className="font-bold tabular-nums">{fmt(marketingLevy)}</span>
+                <div className="rounded-md bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-slate-500 font-semibold">Mktg ({selectedOutlet.marketingFeePct}%)</span>
+                  <span className="font-bold text-slate-800 tabular-nums">{fmt(marketingLevy)}</span>
                 </div>
               </div>
 
-              <div className="flex justify-between items-baseline pt-2 border-t border-slate-200/80">
+              <div className="rounded-lg bg-indigo-50/80 border border-indigo-200/80 px-3 py-2 flex justify-between items-center mt-1">
                 <div>
-                  <span className="text-xs uppercase font-black tracking-wider text-slate-900">
+                  <span className="text-xs font-bold text-indigo-900">
                     Total Supply Invoice
                   </span>
-                  <span className="block text-[9px] text-slate-500 font-medium">
-                    Settled via Central HQ Clearing Ledger
+                  <span className="block text-[9.5px] text-indigo-600/80 font-medium">
+                    Central HQ Clearing Ledger
                   </span>
                 </div>
-                <span className="text-2xl font-black text-slate-700 tabular-nums">
+                <span className="text-lg font-black text-indigo-700 tabular-nums">
                   {fmt(totalSupplyInvoice)}
                 </span>
               </div>
             </div>
 
             {/* Quick Action Buttons Grid */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-0.5">
               <button
                 onClick={handleHoldSale}
                 disabled={cart.length === 0}
-                className="rounded-sm bg-amber-50 border border-amber-300 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-40 transition flex items-center justify-center gap-1.5 shadow-2xs"
+                className="rounded-lg bg-amber-50 border border-amber-300 py-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-40 transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
               >
                 <PauseCircle size={15} className="text-amber-700" /> Hold (F7)
               </button>
@@ -1304,13 +1394,14 @@ export default function FranchisePOSPage() {
               <button
                 onClick={handleCreateRequisition}
                 disabled={cart.length === 0 || submitting}
-                className="rounded-sm bg-slate-600 py-2.5 text-xs font-bold text-white shadow-2xs hover:bg-slate-700 disabled:opacity-40 transition flex items-center justify-center gap-1.5"
+                className="rounded-lg bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-40 transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 size={16} /> Complete (F9)
               </button>
             </div>
           </div>
         </div>
+      </div>
       </div>
 
       {/* ── 1. OUTLET SELECTOR MODAL ─────────────────────────────── */}
