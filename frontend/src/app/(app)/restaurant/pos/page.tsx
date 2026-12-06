@@ -1858,8 +1858,8 @@ export default function RestaurantPOSPage() {
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-100 text-gray-600 font-sans select-none overflow-hidden">
       {/* ══════════════ 1. TOP ORANGE HEADER BAR ══════════════ */}
-      <header className="flex-none flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white shadow-sm z-20">
-        <div className="flex items-center gap-3">
+      <header className="flex-none flex items-center justify-between gap-4 px-4 py-2.5 bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white shadow-sm z-20">
+        <div className="flex items-center gap-3 shrink-0">
           <Link
             href="/restaurant"
             className="flex items-center justify-center p-2 rounded-sm bg-white/10 hover:bg-white/20 text-white transition"
@@ -1874,41 +1874,11 @@ export default function RestaurantPOSPage() {
           />
         </div>
 
-        <div className="flex items-center gap-1 bg-white/20 p-1 rounded-sm shadow-inner">
-          <button
-            onClick={() => setOrderType("DINE_IN")}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "DINE_IN"
-              ? "bg-white text-orange-600 shadow-xs"
-              : "text-white hover:bg-white/10"
-              }`}
-          >
-            <Utensils size={13} /> Dine In
-          </button>
-          <button
-            onClick={() => setOrderType("TAKEAWAY")}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "TAKEAWAY"
-              ? "bg-white text-orange-600 shadow-xs"
-              : "text-white hover:bg-white/10"
-              }`}
-          >
-            <ShoppingBag size={13} /> Take Away
-          </button>
-          <button
-            onClick={() => setOrderType("DELIVERY")}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "DELIVERY"
-              ? "bg-white text-orange-600 shadow-xs"
-              : "text-white hover:bg-white/10"
-              }`}
-          >
-            <Flame size={13} /> Delivery
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="relative w-44 sm:w-60">
+        <div className="flex-1 flex items-center gap-3 min-w-0 max-w-4xl">
+          <div className="relative flex-1 min-w-[240px]">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-orange-200"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-orange-100 pointer-events-none"
             />
             <input
               type="text"
@@ -1930,8 +1900,8 @@ export default function RestaurantPOSPage() {
                   }
                 }
               }}
-              placeholder="Search food & drinks or scan..."
-              className="w-full rounded-sm bg-white/15 border border-white/20 py-1.5 pl-8 pr-8 text-xs font-medium text-white placeholder-orange-100/70 focus:bg-white focus:text-gray-600 focus:placeholder-gray-400 focus:outline-none transition"
+              placeholder="Search food & drinks or scan barcode/SKU..."
+              className="w-full rounded-sm bg-white/15 border border-white/25 py-2 pl-9 pr-8 text-xs font-medium text-white placeholder-orange-100/80 focus:bg-white focus:text-gray-600 focus:placeholder-gray-400 focus:outline-none transition"
             />
             {searching && (
               <RefreshCw
@@ -1940,6 +1910,39 @@ export default function RestaurantPOSPage() {
               />
             )}
           </div>
+
+          <div className="flex items-center gap-1 bg-white/20 p-1 rounded-sm shadow-inner shrink-0">
+            <button
+              onClick={() => setOrderType("DINE_IN")}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "DINE_IN"
+                ? "bg-white text-orange-600 shadow-xs"
+                : "text-white hover:bg-white/10"
+                }`}
+            >
+              <Utensils size={13} /> Dine In
+            </button>
+            <button
+              onClick={() => setOrderType("TAKEAWAY")}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "TAKEAWAY"
+                ? "bg-white text-orange-600 shadow-xs"
+                : "text-white hover:bg-white/10"
+                }`}
+            >
+              <ShoppingBag size={13} /> Take Away
+            </button>
+            <button
+              onClick={() => setOrderType("DELIVERY")}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold transition-all cursor-pointer ${orderType === "DELIVERY"
+                ? "bg-white text-orange-600 shadow-xs"
+                : "text-white hover:bg-white/10"
+                }`}
+            >
+              <Flame size={13} /> Delivery
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick={loadData}
             title="Refresh Data"
