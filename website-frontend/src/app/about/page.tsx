@@ -67,9 +67,11 @@ export default function AboutPage() {
       {/* Hero Banner with 3D VFX */}
       <section
         className="relative w-full overflow-hidden text-white py-16 sm:py-20"
-        style={{ background: `linear-gradient(135deg, #0b1120 0%, #0f172a 45%, ${site.accent} 100%)` }}
+        style={{
+          background: `radial-gradient(circle at 80% 20%, ${site.accent}55 0%, transparent 45%), linear-gradient(135deg, #060913 0%, #0f172a 50%, ${site.accent} 100%)`,
+        }}
       >
-        <HeroVfxCanvas />
+        <HeroVfxCanvas variant={site.heroBgStyle} accent={site.accent} />
         <div className="relative z-10 max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-bold uppercase tracking-widest text-white/90">

@@ -365,14 +365,19 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
 
       {/* Premium Dynamic Footer */}
       <footer
-        className="relative w-full text-slate-300 border-t border-white/10 overflow-hidden"
-        style={{ backgroundColor: site.footerBgColor || "#060913" }}
+        className="relative w-full text-slate-200 border-t border-white/10 overflow-hidden"
+        style={{
+          background:
+            site.footerBgColor && site.footerBgColor !== "#060913"
+              ? site.footerBgColor
+              : `radial-gradient(circle at 85% 15%, ${site.accent}22 0%, transparent 45%), radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 45%), linear-gradient(180deg, #0f172a 0%, #090e1d 100%)`,
+        }}
       >
         <div
-          className="h-1 w-full opacity-80"
+          className="h-[2px] w-full opacity-90"
           style={{ background: `linear-gradient(90deg, transparent 0%, ${site.accent} 50%, transparent 100%)` }}
         />
-        <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <div className="relative max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
@@ -382,7 +387,7 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                 onError={(e) => {
                   e.currentTarget.src = "/logos/salepay-logo-blue.png";
                 }}
-                className="h-9 w-auto max-w-[130px] object-contain rounded-lg bg-white px-2 py-1"
+                className="h-9 w-auto max-w-[130px] object-contain"
               />
               <div>
                 <div className="text-white font-black text-lg leading-tight">{site.storeName}</div>
@@ -394,22 +399,23 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                 </div>
               </div>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm line-clamp-3">
+            <p className="text-xs text-slate-300/85 leading-relaxed max-w-sm line-clamp-3">
               {site.footerDesc}
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-semibold text-slate-200 backdrop-blur-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
               <span>{site.footerBadge}</span>
             </div>
           </div>
 
           {/* Quick Navigation */}
           <div className="lg:col-span-2 space-y-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-widest text-white">Explore</div>
-            <ul className="space-y-2.5 text-xs font-semibold text-slate-400">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-white/95">Explore</div>
+            <ul className="space-y-2.5 text-xs font-semibold text-slate-300/85">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="inline-flex items-center gap-1 hover:text-white transition">
+                  <Link href={item.href} className="inline-flex items-center gap-1.5 hover:text-white transition">
+                    <span className="w-1 h-1 rounded-full opacity-70" style={{ backgroundColor: site.accent }} />
                     <span>{item.label}</span>
                   </Link>
                 </li>
@@ -419,10 +425,10 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
 
           {/* Offerings / Highlights */}
           <div className="lg:col-span-3 space-y-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-widest text-white">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-white/95">
               {categories.length > 0 ? "Featured Categories" : "Brand Highlights"}
             </div>
-            <ul className="space-y-2.5 text-xs text-slate-400">
+            <ul className="space-y-2.5 text-xs text-slate-300/85">
               {categories.length > 0
                 ? categories.slice(0, 5).map((c) => (
                   <li key={c.id}>
@@ -443,29 +449,40 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
 
           {/* Contact & Hours */}
           <div className="lg:col-span-3 space-y-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-widest text-white">Visit &amp; Contact</div>
-            <div className="space-y-2.5 text-xs text-slate-400">
+            <div className="text-xs font-extrabold uppercase tracking-widest text-white/95">Visit &amp; Contact</div>
+            <div className="space-y-2.5 text-xs text-slate-300/85">
               <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-500" />
-                <span>{site.address}</span>
+                <span className="p-1.5 rounded-lg bg-white/[0.06] border border-white/10 shrink-0" style={{ color: site.accent }}>
+                  <MapPin className="w-3.5 h-3.5" />
+                </span>
+                <span className="pt-0.5">{site.address}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 shrink-0 text-slate-500" />
+                <span className="p-1.5 rounded-lg bg-white/[0.06] border border-white/10 shrink-0" style={{ color: site.accent }}>
+                  <Phone className="w-3.5 h-3.5" />
+                </span>
                 <span>{site.phone}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 shrink-0 text-slate-500" />
+                <span className="p-1.5 rounded-lg bg-white/[0.06] border border-white/10 shrink-0" style={{ color: site.accent }}>
+                  <Mail className="w-3.5 h-3.5" />
+                </span>
                 <span>{site.email}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 shrink-0 text-slate-500" />
+                <span className="p-1.5 rounded-lg bg-white/[0.06] border border-white/10 shrink-0" style={{ color: site.accent }}>
+                  <Clock className="w-3.5 h-3.5" />
+                </span>
                 <span>{site.hours}</span>
               </div>
             </div>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold text-white shadow hover:opacity-95 transition mt-1"
-              style={{ backgroundColor: site.accent }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white shadow-lg hover:brightness-110 transition mt-1"
+              style={{
+                backgroundColor: site.accent,
+                boxShadow: `0 10px 24px -8px ${site.accent}80`,
+              }}
             >
               <span>{site.footerCtaText}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -474,14 +491,14 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
         </div>
 
         {/* Bottom Legal & Fixed Software Credit Bar */}
-        <div className="border-t border-white/10 bg-black/30">
-          <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="border-t border-white/10 bg-slate-950/55 backdrop-blur-xs">
+          <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300/80">
             <div>{site.footerCopyright}</div>
             <div className="flex items-center gap-4">
               <span>Software By Blue Oceans Technologies Ltd</span>
               <button
                 onClick={() => setAdminOpen(true)}
-                className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-semibold transition"
+                className="px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-slate-200 hover:text-white font-semibold transition"
               >
                 Admin
               </button>
@@ -496,7 +513,9 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
           <div className="flex items-center justify-between border-b pb-3">
             <div>
               <h3 className="font-extrabold text-lg text-slate-900">Website Dynamic CMS</h3>
-              <p className="text-xs text-emerald-600 font-semibold">Live Preview Active — changes show immediately</p>
+              <p className={`text-xs font-semibold ${isAdmin ? "text-emerald-600" : "text-slate-500"}`}>
+                {isAdmin ? "Live Preview Active — changes show immediately" : "Admin authentication required"}
+              </p>
             </div>
             <button
               onClick={() => {
@@ -510,9 +529,9 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
             </button>
           </div>
 
-          {!isAdmin && (
+          {!isAdmin ? (
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-              <div className="text-xs font-bold text-slate-700">Admin Sign In Required to Publish</div>
+              <div className="text-xs font-bold text-slate-700">Admin Sign In Required to Manage CMS</div>
               <input
                 type="email"
                 value={admEmail}
@@ -541,9 +560,9 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                 Sign In
               </button>
             </div>
-          )}
-
-          <div className="flex flex-wrap gap-1.5 border-b pb-2 text-xs font-bold">
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-1.5 border-b pb-2 text-xs font-bold">
             {([
               ["content", "Content"],
               ["header_footer", "Header & Footer"],
@@ -933,6 +952,8 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
             >
               Save & Publish Live
             </button>
+          )}
+            </>
           )}
         </div>
       )}
