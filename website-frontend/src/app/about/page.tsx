@@ -108,7 +108,7 @@ export default function AboutPage() {
                   onError={(e) => {
                     e.currentTarget.src = "/logos/salepay-logo-blue.png";
                   }}
-                  className="h-10 w-auto max-w-[120px] object-contain rounded-lg bg-white px-2 py-1"
+                  className="h-10 w-auto max-w-[120px] object-contain"
                 />
                 <div>
                   <div className="font-extrabold text-base text-white">{site.storeName}</div>
