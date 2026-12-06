@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import { MessageCircle, X, Send, Sparkles } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
+import { useCart } from "@/context/CartContext";
 
 export default function WhatsAppFloatingWidget() {
   const { theme } = useTheme();
   const { storeName } = useStoreConfig();
+  const { isDrawerOpen } = useCart();
   const [isOpen, setIsOpen] = useState(false);
   const [customMsg, setCustomMsg] = useState("");
 
@@ -15,7 +17,7 @@ export default function WhatsAppFloatingWidget() {
   const rawPhone = theme.whatsappOrderPhone || theme.footerWhatsapp || "+8801700000000";
   const cleanPhone = rawPhone.replace(/[^0-9]/g, "");
 
-  if (!isEnabled) return null;
+  if (!isEnabled || isDrawerOpen) return null;
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +29,7 @@ export default function WhatsAppFloatingWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end">
       {/* WhatsApp Popup Box */}
       {isOpen && (
         <div className="mb-3 w-80 sm:w-96 rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">

@@ -240,6 +240,7 @@ async def trial_balance(
                "balanced": abs(tot_d - tot_c) < 0.01})
 
 
+@router.get("/api/v1/accounting/pnl")
 @router.get("/api/v1/accounting/profit-loss")
 async def profit_loss(
     user=Depends(require_permission("accounting.pnl.view")),
