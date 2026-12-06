@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, Layers, Search, Sparkles, X } from "lucide-react";
 import { ShowcaseProduct, useWebsite } from "@/context/WebsiteContext";
 import HeroVfxCanvas from "@/components/HeroVfxCanvas";
+import ShowcaseImage from "@/components/ShowcaseImage";
 
 type SortMode = "featured" | "price_asc" | "price_desc" | "name_asc";
 
@@ -14,6 +15,11 @@ export default function ShowcasePage() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortMode>("featured");
   const [activeItem, setActiveItem] = useState<ShowcaseProduct | null>(null);
+
+  useEffect(() => {
+    setSelectedCategory("ALL");
+    setActiveItem(null);
+  }, [site.key]);
 
   const pills = useMemo(
     () => ["ALL", ...categories.map((c) => c.name).filter(Boolean)],
@@ -167,15 +173,13 @@ export default function ShowcasePage() {
                 className="group text-left card-3d bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl flex flex-col transition"
               >
                 <div className="relative aspect-[4/3] w-full bg-slate-100 flex items-center justify-center overflow-hidden">
-                  {p.imageUrl ? (
-                    <img
-                      src={p.imageUrl}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                  ) : (
-                    <span className="text-4xl font-black text-slate-300">SP</span>
-                  )}
+                  <ShowcaseImage
+                    src={p.imageUrl}
+                    alt={p.name}
+                    accent={site.accent}
+                    label={p.categoryName}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
                     <span className="opacity-0 group-hover:opacity-100 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-slate-900 text-[11px] font-extrabold shadow-lg transition">
                       <Eye className="w-3.5 h-3.5" />
@@ -211,12 +215,14 @@ export default function ShowcasePage() {
             className="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[16/10] bg-slate-100 flex items-center justify-center">
-              {activeItem.imageUrl ? (
-                <img src={activeItem.imageUrl} alt={activeItem.name} className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-5xl font-black text-slate-300">SP</span>
-              )}
+            <div className="relative aspect-[16/10] bg-slate-100 flex items-center justify-center overflow-hidden">
+              <ShowcaseImage
+                src={activeItem.imageUrl}
+                alt={activeItem.name}
+                accent={site.accent}
+                label={activeItem.categoryName}
+                className="w-full h-full object-cover"
+              />
               <button
                 type="button"
                 onClick={() => setActiveItem(null)}

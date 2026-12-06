@@ -1,11 +1,36 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { INDUSTRY_PRESETS, IndustryPreset } from "@/lib/presets";
 import { INDUSTRY_HERO_THEMES, type IndustryHeroKey } from "@/lib/hero-themes";
 
 const API_ROOT = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 const API = `${API_ROOT}/v1/storefront`;
+const MEDIA_BASE = API_ROOT.replace(/\/api\/?$/, "");
+
+export function resolveProductImageUrl(raw?: string | null): string {
+  const url = (raw || "").trim();
+  if (!url) return "";
+  // Ignore invalid local Android/filesystem paths synced by mistake
+  if (
+    url.startsWith("/data/user/") ||
+    url.startsWith("/storage/emulated/") ||
+    url.startsWith("/local/") ||
+    url.startsWith("file://")
+  ) {
+    return "";
+  }
+  if (
+    url.startsWith("/image_storage/") ||
+    url.startsWith("/uploads/") ||
+    url.startsWith("/pos-items/") ||
+    url.startsWith("/pos/") ||
+    url.startsWith("/api/")
+  ) {
+    return `${MEDIA_BASE}${url}`;
+  }
+  return url;
+}
 
 export type HeroBgStyle = "auto" | IndustryHeroKey | "slider";
 
@@ -159,6 +184,18 @@ function checkIsSuperAdmin(token: string): boolean {
   return role === "super admin" || role === "superadmin" || role === "system admin" || email === "admin@gmail.com";
 }
 
+function resolveIndustryKey(
+  cfg: WebsiteConfig,
+  meta: Record<string, string>,
+  superFlag: boolean
+): string {
+  const locked = !superFlag && Boolean(meta.businessType);
+  const raw = (
+    locked ? meta.businessType : cfg.industry || meta.businessType || "RETAIL"
+  ).toUpperCase();
+  return Object.keys(INDUSTRY_PRESETS).find((k) => raw.includes(k)) || "RETAIL";
+}
+
 export function WebsiteProvider({ children }: { children: React.ReactNode }) {
   const [savedConfig, setSavedConfig] = useState<WebsiteConfig>({});
   const [previewDraft, setPreviewDraft] = useState<WebsiteConfig | null>(null);
@@ -172,6 +209,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
   const [configVersion, setConfigVersion] = useState(0);
   const [adminOpen, setAdminOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const lastCatalogKeyRef = useRef("");
 
   const dismissToast = (id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -185,28 +223,63 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     }, 3800);
   };
 
-  const loadTenantData = async (tid: string, token: string, urlIndustry?: string | null) => {
+  const fetchCatalogForIndustry = async (
+    tid: string,
+    token: string,
+    industryKey: string,
+    signal?: AbortSignal
+  ) => {
+    const headers: Record<string, string> = {};
+    if (tid) headers["x-tenant-id"] = tid;
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const btParam = encodeURIComponent(industryKey);
+    const [catRes, prodRes] = await Promise.all([
+      fetch(`${API}/categories?businessType=${btParam}`, { headers, signal })
+        .then((r) => r.json())
+        .catch(() => ({})),
+      fetch(`${API}/products?businessType=${btParam}&limit=100`, { headers, signal })
+        .then((r) => r.json())
+        .catch(() => ({})),
+    ]);
+    if (signal?.aborted) return;
+    setCategories(Array.isArray(catRes?.data) ? catRes.data : []);
+    const prods = Array.isArray(prodRes?.data?.items)
+      ? prodRes.data.items
+      : Array.isArray(prodRes?.data)
+        ? prodRes.data
+        : [];
+    setProducts(prods);
+  };
+
+  const loadTenantData = async (
+    tid: string,
+    token: string,
+    urlIndustry?: string | null,
+    superFlagOverride?: boolean
+  ) => {
     const headers: Record<string, string> = {};
     if (tid) headers["x-tenant-id"] = tid;
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
     try {
-      const [webRes, catRes, prodRes] = await Promise.all([
-        fetch(`${API}/website`, { headers }).then((r) => r.json()).catch(() => ({})),
-        fetch(`${API}/categories`, { headers }).then((r) => r.json()).catch(() => ({})),
-        fetch(`${API}/products?limit=40`, { headers }).then((r) => r.json()).catch(() => ({})),
-      ]);
-      setTenantMeta(webRes?.data?.tenant || {});
+      const webRes = await fetch(`${API}/website`, { headers })
+        .then((r) => r.json())
+        .catch(() => ({}));
+      const meta: Record<string, string> = webRes?.data?.tenant || {};
       const cfg: WebsiteConfig = webRes?.data?.config || {};
       if (urlIndustry) cfg.industry = urlIndustry;
+      const superFlag =
+        superFlagOverride !== undefined
+          ? superFlagOverride
+          : token
+            ? checkIsSuperAdmin(token)
+            : false;
+      const industryKey = resolveIndustryKey(cfg, meta, superFlag);
+      lastCatalogKeyRef.current = `${tid || ""}:${industryKey}`;
+
+      setTenantMeta(meta);
       setSavedConfig(cfg);
-      setCategories(Array.isArray(catRes?.data) ? catRes.data : []);
-      const prods = Array.isArray(prodRes?.data?.items)
-        ? prodRes.data.items
-        : Array.isArray(prodRes?.data)
-          ? prodRes.data
-          : [];
-      setProducts(prods);
+      await fetchCatalogForIndustry(tid, token, industryKey);
       setConfigVersion((v) => v + 1);
     } finally {
       setLoading(false);
@@ -220,15 +293,16 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     const urlTenant = params.get("tenant") || params.get("tenantId");
     const jwtPayload = token ? parseJwtPayload(token) : {};
     const tid = urlTenant || jwtPayload.tenantId || readTenantId();
+    const superFlag = token ? checkIsSuperAdmin(token) : false;
 
     setIsAdmin(Boolean(token));
-    setIsSuperAdmin(token ? checkIsSuperAdmin(token) : false);
+    setIsSuperAdmin(superFlag);
     if (tid) {
       setTenantId(tid);
       localStorage.setItem("salepay_website_tenant_id", tid);
     }
 
-    loadTenantData(tid, token, urlIndustry);
+    loadTenantData(tid, token, urlIndustry, superFlag);
   }, []);
 
   const site = useMemo<ResolvedSiteState>(() => {
@@ -298,6 +372,20 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     };
   }, [savedConfig, previewDraft, tenantMeta, isSuperAdmin]);
 
+  // Refetch showcase categories and products whenever the active industry vertical changes
+  useEffect(() => {
+    if (loading) return;
+    const token = readToken();
+    const tid = tenantId || readTenantId() || parseJwtPayload(token).tenantId || "";
+    const catalogKey = `${tid}:${site.key}`;
+    if (lastCatalogKeyRef.current === catalogKey) return;
+    lastCatalogKeyRef.current = catalogKey;
+
+    const controller = new AbortController();
+    fetchCatalogForIndustry(tid, token, site.key, controller.signal);
+    return () => controller.abort();
+  }, [site.key, tenantId, loading]);
+
   const setIndustryPreview = (industry: string) => {
     if (!isSuperAdmin) return;
     setSavedConfig((prev) => ({
@@ -311,6 +399,22 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
       ctaText: undefined,
       highlights: undefined,
     }));
+    setPreviewDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            industry,
+            heroBgStyle: "auto",
+            accentColor: undefined,
+            heroPill: undefined,
+            heroTitle: undefined,
+            heroDesc: undefined,
+            ctaText: undefined,
+            highlights: undefined,
+          }
+        : null
+    );
+    setConfigVersion((v) => v + 1);
   };
 
   const adminLogin = async (

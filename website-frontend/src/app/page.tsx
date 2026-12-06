@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useWebsite } from "@/context/WebsiteContext";
 import HeroVfxCanvas from "@/components/HeroVfxCanvas";
+import ShowcaseImage from "@/components/ShowcaseImage";
 
 const HIGHLIGHT_ICONS = [Gem, ShieldCheck, Award];
 
@@ -436,15 +437,13 @@ export default function HomePage() {
                   className="group card-3d bg-slate-50 hover:bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl flex flex-col transition"
                 >
                   <div className="aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
-                    {p.imageUrl ? (
-                      <img
-                        src={p.imageUrl}
-                        alt={p.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                    ) : (
-                      <span className="text-3xl font-black text-slate-300">SP</span>
-                    )}
+                    <ShowcaseImage
+                      src={p.imageUrl}
+                      alt={p.name}
+                      accent={site.accent}
+                      label={p.categoryName}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
                   </div>
                   <div className="p-5 space-y-1.5">
                     <div

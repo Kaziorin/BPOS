@@ -86,6 +86,13 @@ def create_app() -> FastAPI:
     os.makedirs(image_storage_dir, exist_ok=True)
     app.mount("/image_storage", StaticFiles(directory=image_storage_dir), name="image_storage")
 
+    # Serve shared POS product assets directly from frontend/public without duplicating files
+    frontend_public_dir = os.path.abspath(os.path.join(BACKEND_DIR, "..", "frontend", "public"))
+    for asset_folder in ("pos-items", "pos"):
+        asset_path = os.path.join(frontend_public_dir, asset_folder)
+        if os.path.isdir(asset_path):
+            app.mount(f"/{asset_folder}", StaticFiles(directory=asset_path), name=asset_folder)
+
     @app.get("/health", tags=["Health"])
     async def health_check():
         return {"status": "ok", "version": settings.VERSION, "uptime": time.time()}
