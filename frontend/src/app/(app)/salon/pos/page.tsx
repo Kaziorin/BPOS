@@ -304,7 +304,7 @@ export default function SalonPOSPage() {
     }).catch(() => {});
 
     // Load Products
-    fetchAllProducts().then(prods => {
+    fetchAllProducts({ vertical: "salon", status: "ACTIVE" }).then(prods => {
       // Filter out non-sellable products if needed, or just map them
       setProductsList(prods.map(p => ({
         id: p.id,

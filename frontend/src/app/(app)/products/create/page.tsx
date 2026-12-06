@@ -21,6 +21,7 @@ import {
   X,
   ShoppingBag,
   Utensils,
+  Flame,
   Pill,
   ShoppingCart,
   Truck,
@@ -90,12 +91,27 @@ function normalizeVertical(bt?: string): string {
   if (upper.includes("RESTAURANT") || upper.includes("FOOD") || upper.includes("CAFE")) return "RESTAURANT";
   if (upper.includes("PHARMACY") || upper.includes("MEDICINE") || upper.includes("HEALTHCARE")) return "PHARMACY";
   if (upper.includes("WHOLESALE") || upper.includes("DISTRIBUTION")) return "WHOLESALE";
-  if (upper.includes("MANUFACTURING") || upper.includes("BAKERY")) return "MANUFACTURING";
+  if (upper.includes("BAKERY")) return "BAKERY";
+  if (upper.includes("MANUFACTURING")) return "MANUFACTURING";
   if (upper.includes("SALON") || upper.includes("SPA")) return "SALON";
   if (upper.includes("REPAIR") || upper.includes("SERVICE")) return "REPAIR";
   if (upper.includes("FRANCHISE")) return "FRANCHISE";
   if (upper.includes("RETAIL") || upper.includes("APPAREL")) return "RETAIL";
   return "RETAIL";
+}
+
+function parseBusinessTypeTags(raw?: string | null): string[] {
+  if (!raw || !raw.trim()) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
+      }
+    } catch {}
+  }
+  return trimmed.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
 }
 
 const BUSINESS_VERTICALS = [
@@ -104,6 +120,7 @@ const BUSINESS_VERTICALS = [
   { id: "PHARMACY", label: "Pharmacy & Medicine", icon: Pill },
   { id: "GROCERY", label: "Grocery & Scale", icon: ShoppingCart },
   { id: "WHOLESALE", label: "Wholesale B2B", icon: Truck },
+  { id: "BAKERY", label: "Bakery & Pastry", icon: Flame },
   { id: "MANUFACTURING", label: "Manufacturing", icon: Factory },
   { id: "SALON", label: "Salon & Spa", icon: Sparkles },
   { id: "REPAIR", label: "Repair & Service", icon: Wrench },
@@ -116,6 +133,7 @@ const VERTICAL_THEME_MAP: Record<string, string> = {
   PHARMACY: "pharmacy-cyan",
   RETAIL: "retail-blue",
   WHOLESALE: "wholesale-action",
+  BAKERY: "manufacturing-amber",
   SALON: "salon-rose",
   MANUFACTURING: "manufacturing-amber",
   REPAIR: "repair-violet",
@@ -127,6 +145,7 @@ export default function CreateProductPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams?.get("id");
+  const verticalParam = searchParams?.get("vertical");
   const isEditMode = Boolean(editId);
   const { user } = useAuth();
   const isSuperAdmin = Boolean(
@@ -144,8 +163,11 @@ export default function CreateProductPage() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
 
-  // Vertical Business Type state - auto-detected purely from tenant / user
+  // Vertical Business Type state - auto-detected from URL ?vertical=, tenant, or user
   const [selectedVertical, setSelectedVertical] = useState<string>(() => {
+    if (verticalParam && verticalParam.trim()) {
+      return normalizeVertical(verticalParam);
+    }
     if (typeof window !== "undefined") {
       try {
         const tenantStr = localStorage.getItem("blueoceans_tenant");
@@ -165,6 +187,12 @@ export default function CreateProductPage() {
   const [verticalFormState, setVerticalFormState] = useState<VerticalFormState>(initialVerticalFormState);
 
   useEffect(() => {
+    if (isEditMode || (verticalParam && verticalParam.trim())) {
+      if (verticalParam && verticalParam.trim()) {
+        setSelectedVertical(normalizeVertical(verticalParam));
+      }
+      return;
+    }
     async function resolveTenantBusinessType() {
       try {
         const res: any = await api.get("/v1/tenant");
@@ -207,7 +235,7 @@ export default function CreateProductPage() {
     }
 
     resolveTenantBusinessType();
-  }, [user]);
+  }, [user, isEditMode, verticalParam]);
 
   const handleUpdateVertical = (module: keyof VerticalFormState, field: string, val: any) => {
     setVerticalFormState((prev) => ({
@@ -304,8 +332,7 @@ export default function CreateProductPage() {
   ];
 
   const filteredFetchedProductTypes = fetchedProductTypes.filter((pt: any) => {
-    if (!pt.businessTypes || pt.businessTypes.trim() === "") return true;
-    const bts = pt.businessTypes.split(",").map((s: string) => s.trim().toUpperCase());
+    const bts = parseBusinessTypeTags(pt.businessTypes);
     return bts.length === 0 || bts.includes(selectedVertical.toUpperCase());
   });
 
@@ -414,6 +441,8 @@ export default function CreateProductPage() {
             const attrObj = typeof p.attributes === "string" ? JSON.parse(p.attributes) : p.attributes;
             if (attrObj && typeof attrObj === "object") {
               setVerticalFormState(attrObj);
+              const explicitVert = attrObj._vertical || attrObj.vertical || attrObj.businessType || p.vertical;
+              if (explicitVert) setSelectedVertical(normalizeVertical(String(explicitVert)));
               if (attrObj.barcodeSymbology) setBarcodeSymbology(attrObj.barcodeSymbology);
 
               setForm((prev) => ({
@@ -632,6 +661,7 @@ export default function CreateProductPage() {
         supplierId: form.supplierId || undefined,
         manufacturer: form.manufacturer || undefined,
         productType: productType || "Standard",
+        vertical: selectedVertical.toLowerCase(),
         costPrice: form.costPrice ? parseFloat(form.costPrice) : 0,
         sellingPrice: form.sellingPrice ? parseFloat(form.sellingPrice) : 0,
         wholesalePrice: form.wholesalePrice ? parseFloat(form.wholesalePrice) : undefined,
@@ -642,6 +672,7 @@ export default function CreateProductPage() {
         imageUrl: finalImageUrl,
         attributes: {
           ...verticalFormState,
+          _vertical: selectedVertical.toLowerCase(),
           barcodeSymbology,
           taxMethod: form.taxMethod,
           saleUnitId: form.saleUnitId,
@@ -759,8 +790,7 @@ export default function CreateProductPage() {
 
   const parentCatList = categories.filter((c: any) => {
     if (c.parentId) return false;
-    if (!c.businessTypes) return true; // All Verticals
-    const bts = c.businessTypes.split(",").map((s: string) => s.trim().toUpperCase());
+    const bts = parseBusinessTypeTags(c.businessTypes);
     return bts.length === 0 || bts.includes(selectedVertical.toUpperCase());
   });
   const categoryOptions: SearchableSelectOption[] = parentCatList.map((c) => ({

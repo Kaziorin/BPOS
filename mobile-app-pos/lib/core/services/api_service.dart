@@ -493,7 +493,34 @@ class ApiService {
     return res.orders;
   }
 
-  // ── PRODUCTS (System POS catalog per tenant) ──────────────────────────────
+  // ── PRODUCTS (System POS catalog per tenant & vertical) ───────────────────
+  static String mapVerticalParam(String businessType) {
+    final v = businessType.toLowerCase().trim();
+    if (v == 'wholesaler' || v == 'b2b' || v == 'wholesale') {
+      return 'wholesale';
+    }
+    return v;
+  }
+
+  static Uri buildProductsUri({
+    required String baseUrl,
+    required String businessType,
+    int page = 1,
+    int limit = 500,
+    bool activeOnly = true,
+    String search = '',
+  }) {
+    final vertical = mapVerticalParam(businessType);
+    final cleanBase = baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final params = <String, String>{
+      if (search.trim().isNotEmpty) 'search': search.trim() else 'page': '$page',
+      'limit': '$limit',
+      if (activeOnly && search.trim().isEmpty) 'status': 'ACTIVE',
+      if (vertical.isNotEmpty) 'vertical': vertical,
+    };
+    return Uri.parse('$cleanBase/v1/products').replace(queryParameters: params);
+  }
+
   Future<({bool ok, List<Map<String, dynamic>> items})> fetchProductsResult({
     required String businessType,
     int limit = 500,
@@ -511,8 +538,12 @@ class ApiService {
       int page = 1;
       bool anySuccess = false;
       while (page <= 10) {
-        final uri = Uri.parse(
-          '$_baseUrl/v1/products?page=$page&limit=$perPage${activeOnly ? '&status=ACTIVE' : ''}',
+        final uri = buildProductsUri(
+          baseUrl: _baseUrl,
+          businessType: businessType,
+          page: page,
+          limit: perPage,
+          activeOnly: activeOnly,
         );
         final resp = await http
             .get(uri, headers: reqHeaders)
@@ -570,8 +601,13 @@ class ApiService {
     final reqHeaders = await _authHeaders(businessType);
 
     try {
-      final encoded = Uri.encodeQueryComponent(cleanCode);
-      final uri = Uri.parse('$_baseUrl/v1/products?search=$encoded&limit=15');
+      final uri = buildProductsUri(
+        baseUrl: _baseUrl,
+        businessType: businessType,
+        limit: 15,
+        activeOnly: false,
+        search: cleanCode,
+      );
       final resp = await http
           .get(uri, headers: reqHeaders)
           .timeout(const Duration(seconds: 6));
@@ -579,7 +615,7 @@ class ApiService {
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        final list = _extractList(data);
+        final list = _extractList(data).where(isSellableProduct).toList();
         final norm = cleanCode.toLowerCase();
         for (final map in list) {
           final barcode = (map['barcode'] ?? map['ean'] ?? map['upc'] ?? '')
@@ -854,8 +890,7 @@ class ApiService {
     if (!isAuthenticated) return [];
     try {
       final headers = await _authHeaders(businessType);
-      final cleanRaw = businessType.toUpperCase().trim();
-      final mappedBiz = cleanRaw == 'WHOLESALER' ? 'WHOLESALE' : cleanRaw;
+      final mappedBiz = mapVerticalParam(businessType).toUpperCase();
 
       List<Map<String, dynamic>> filterActive(List<Map<String, dynamic>> list) {
         return list
@@ -870,12 +905,11 @@ class ApiService {
         final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 8));
         _checkBlockedResponse(resp);
         if (resp.statusCode == 200) {
-          final active = filterActive(_extractList(jsonDecode(resp.body)));
-          if (active.isNotEmpty) return active;
+          return filterActive(_extractList(jsonDecode(resp.body)));
         }
+        return [];
       }
 
-      // Fallback without businessType filter in case categories don't have businessTypes tagged
       final allUri = Uri.parse('$_baseUrl/v1/products/categories?status=ACTIVE');
       final allResp = await http.get(allUri, headers: headers).timeout(const Duration(seconds: 8));
       _checkBlockedResponse(allResp);

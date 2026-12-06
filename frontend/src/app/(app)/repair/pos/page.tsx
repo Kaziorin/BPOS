@@ -487,7 +487,7 @@ export default function RepairPOSPage() {
       }
 
       try {
-        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1`);
+        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1&vertical=repair&status=ACTIVE`);
         const p = res?.data?.data?.[0] || res?.data?.[0];
         if (p) {
           addPart(mapSparePart(p));

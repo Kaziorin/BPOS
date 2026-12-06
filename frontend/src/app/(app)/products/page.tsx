@@ -16,6 +16,7 @@ interface Product {
   sku: string;
   barcode: string | null;
   productType: string;
+  vertical?: string;
   costPrice: string;
   sellingPrice: string;
   wholesalePrice: string | null;
@@ -31,6 +32,20 @@ interface Product {
   images?: { url: string }[];
 }
 
+const BUSINESS_FILTER_OPTIONS = [
+  { value: "", label: "All Businesses" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "retail", label: "Retail" },
+  { value: "grocery", label: "Grocery" },
+  { value: "pharmacy", label: "Pharmacy" },
+  { value: "wholesale", label: "Wholesale" },
+  { value: "bakery", label: "Bakery" },
+  { value: "repair", label: "Repair" },
+  { value: "salon", label: "Salon" },
+  { value: "manufacturing", label: "Manufacturing" },
+  { value: "franchise", label: "Franchise" },
+];
+
 export default function ProductsPage() {
   const { t } = useI18n();
   const [products, setProducts] = useState<Product[]>([]);
@@ -40,6 +55,7 @@ export default function ProductsPage() {
   
   // Filters & Search
   const [search, setSearch] = useState("");
+  const [filterBusiness, setFilterBusiness] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterWarehouse, setFilterWarehouse] = useState("");
@@ -62,7 +78,7 @@ export default function ProductsPage() {
       .catch((err) => console.error("Failed to load warehouses for filter:", err));
   }, []);
 
-  const loadProducts = useCallback(async (p: number, l: number, type: string, status: string, wh: string, q: string) => {
+  const loadProducts = useCallback(async (p: number, l: number, business: string, type: string, status: string, wh: string, q: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -71,6 +87,7 @@ export default function ProductsPage() {
         limit: String(l),
       });
       if (q) params.set("search", q);
+      if (business) params.set("vertical", business);
       if (type) params.set("productType", type);
       if (status) params.set("status", status);
       if (wh) params.set("warehouseId", wh);
@@ -103,11 +120,12 @@ export default function ProductsPage() {
   }, []);
 
   useEffect(() => {
-    loadProducts(page, limit, filterType, filterStatus, filterWarehouse, search);
-  }, [page, limit, filterType, filterStatus, filterWarehouse, search, loadProducts]);
+    loadProducts(page, limit, filterBusiness, filterType, filterStatus, filterWarehouse, search);
+  }, [page, limit, filterBusiness, filterType, filterStatus, filterWarehouse, search, loadProducts]);
 
   function handleResetFilters() {
     setSearch("");
+    setFilterBusiness("");
     setFilterType("");
     setFilterStatus("");
     setFilterWarehouse("");
@@ -120,7 +138,7 @@ export default function ProductsPage() {
     try {
       await api.del(`/v1/products/${deleteId}`);
       setDeleteId(null);
-      loadProducts(page, limit, filterType, filterStatus, filterWarehouse, search);
+      loadProducts(page, limit, filterBusiness, filterType, filterStatus, filterWarehouse, search);
     } catch (err: any) {
       alert(err.message || "Delete failed");
     } finally {
@@ -231,6 +249,17 @@ export default function ProductsPage() {
       render: (product) => (
         <span className="inline-flex items-center rounded-sm bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-primary border border-brand-border">
           {product.productType}
+        </span>
+      ),
+    },
+    {
+      key: "vertical",
+      header: "Business",
+      align: "center",
+      sortable: true,
+      render: (product) => (
+        <span className="inline-flex items-center rounded-sm bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 border border-slate-200 uppercase">
+          {product.vertical || "GENERAL"}
         </span>
       ),
     },
@@ -481,7 +510,7 @@ export default function ProductsPage() {
     },
   ];
 
-  const hasActiveFilters = Boolean(search || filterType || filterStatus);
+  const hasActiveFilters = Boolean(search || filterBusiness || filterType || filterStatus || filterWarehouse);
 
   return (
     <div className="w-full max-w-full space-y-4 p-4 bg-slate-50/50 min-h-screen">
@@ -491,7 +520,7 @@ export default function ProductsPage() {
         icon={<Package size={20} />}
         items={[{ label: t("products.catalogBreadcrumb"), href: "/products" }, { label: t("products.productsBreadcrumb") }]}
         actions={
-          <Link href="/products/create">
+          <Link href={filterBusiness ? `/products/create?vertical=${filterBusiness.toUpperCase()}` : "/products/create"}>
             <CustomButton
               variant="primary"
               size="sm"
@@ -529,6 +558,23 @@ export default function ProductsPage() {
                 className="w-full rounded-sm border border-brand-border bg-slate-50/50 pl-9 pr-3 py-1.5 text-xs font-medium text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition shadow-2xs"
               />
             </div>
+
+            {/* Business / POS Vertical Filter */}
+            <select
+              value={filterBusiness}
+              onChange={(e) => {
+                setFilterBusiness(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by Business"
+              className="rounded-sm border border-brand-border bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition cursor-pointer shadow-2xs"
+            >
+              {BUSINESS_FILTER_OPTIONS.map((opt) => (
+                <option key={opt.value || "all"} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
 
             {/* Product Type Filter */}
             <select
@@ -582,7 +628,7 @@ export default function ProductsPage() {
             </select>
 
             {/* Reset Filters */}
-            {(Boolean(search || filterType || filterStatus || filterWarehouse)) && (
+            {hasActiveFilters && (
               <button
                 type="button"
                 onClick={handleResetFilters}

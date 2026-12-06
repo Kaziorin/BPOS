@@ -239,7 +239,7 @@ export default function GroceryPOSPage() {
   }, [searchFilter, selectedCat, sortBy]);
 
   useEffect(() => {
-    api.get<any>("/products/categories").then((res) => {
+    api.get<any>("/products/categories", { params: { businessType: "GROCERY", status: "ACTIVE" } }).then((res) => {
       const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
       setApiCategories(list.filter((c: any) => c && c.id && c.name).map((c: any) => ({ id: String(c.id), name: String(c.name) })));
     }).catch(() => {});
@@ -258,6 +258,8 @@ export default function GroceryPOSPage() {
       const params: Record<string, any> = {
         page: currentPage,
         limit: 20,
+        vertical: "grocery",
+        status: "ACTIVE",
         sortBy,
       };
       if (whId) params.warehouseId = whId;
@@ -648,7 +650,9 @@ export default function GroceryPOSPage() {
         try {
           const whId = tenantInfo?.warehouse?.id;
           const res: any = await api.get("/products", {
-            params: whId ? { search: code, limit: 1, warehouseId: whId } : { search: code, limit: 1 },
+            params: whId
+              ? { search: code, limit: 1, warehouseId: whId, vertical: "grocery", status: "ACTIVE" }
+              : { search: code, limit: 1, vertical: "grocery", status: "ACTIVE" },
           });
           const raw = res?.data?.data || res?.data || res;
           const fetched = Array.isArray(raw) ? raw[0] : null;

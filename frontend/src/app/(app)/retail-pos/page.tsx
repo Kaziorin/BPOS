@@ -574,7 +574,9 @@ export default function PosPage() {
       }
 
       try {
-        const catRes: any = await api.get("/api/v1/products/categories").catch(() => api.get("/api/v1/categories"));
+        const catRes: any = await api
+          .get("/api/v1/products/categories", { params: { businessType: "RETAIL", status: "ACTIVE" } })
+          .catch(() => api.get("/api/v1/categories", { params: { businessType: "RETAIL", status: "ACTIVE" } }));
         const catRows = Array.isArray(catRes?.data?.data)
           ? catRes.data.data
           : Array.isArray(catRes?.data)
@@ -610,8 +612,8 @@ export default function PosPage() {
 
       try {
         const [prods, batches] = await Promise.all([
-          fetchAllProducts().catch(async () => {
-            const res: any = await api.get("/api/v1/products?limit=500");
+          fetchAllProducts({ vertical: "retail", status: "ACTIVE" }).catch(async () => {
+            const res: any = await api.get("/api/v1/products?limit=500&vertical=retail&status=ACTIVE");
             const raw = Array.isArray(res?.data?.data)
               ? res.data.data
               : Array.isArray(res?.data)
@@ -1125,7 +1127,7 @@ export default function PosPage() {
         toast.success(`Scanned: ${match.name}`);
       } else {
         try {
-          const res: any = await api.get("/products", { params: { search: code, limit: 1 } });
+          const res: any = await api.get("/products", { params: { search: code, limit: 1, vertical: "retail", status: "ACTIVE" } });
           const raw = res?.data || res;
           const found = Array.isArray(raw) ? raw[0] : null;
           if (found) {

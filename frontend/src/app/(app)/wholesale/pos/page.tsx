@@ -225,7 +225,7 @@ function WholesalePOSInner() {
   const loadProductsAndStats = useCallback(async () => {
     try {
       const [prods, batches] = await Promise.allSettled([
-        fetchAllProducts(),
+        fetchAllProducts({ vertical: "wholesale", status: "ACTIVE" }),
         fetchBatches(),
       ]);
       let list: RegisterProduct[] = [];
@@ -255,27 +255,7 @@ function WholesalePOSInner() {
           if (cat && NON_WS_CATS.has(cat)) return false;
           return true;
         });
-        const strictWholesale = nonRetail.filter((p) => {
-          const sku = String(p.sku || "").trim().toUpperCase();
-          const name = String(p.name || "").toLowerCase();
-          const cat = String(p.categoryName || "").toLowerCase();
-          return (
-            sku.startsWith("WH-") ||
-            sku.startsWith("WHS-") ||
-            sku.startsWith("WHL-") ||
-            sku.startsWith("WS-") ||
-            sku.startsWith("BULK-") ||
-            cat.includes("wholesale") ||
-            cat.includes("bulk") ||
-            name.includes("carton") ||
-            name.includes("bulk") ||
-            name.includes("pallet") ||
-            name.includes("case of") ||
-            name.includes("sack") ||
-            name.includes("wholesale")
-          );
-        });
-        list = strictWholesale.length >= 8 ? strictWholesale : (nonRetail.length > 0 ? nonRetail : list);
+        list = nonRetail.length > 0 ? nonRetail : list;
       }
       setProducts(list);
 
@@ -441,7 +421,7 @@ function WholesalePOSInner() {
       }
 
       try {
-        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1`);
+        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1&vertical=wholesale&status=ACTIVE`);
         const item = res?.data?.data?.[0] || res?.data?.[0];
         if (item) {
           const mapped: RegisterProduct = {

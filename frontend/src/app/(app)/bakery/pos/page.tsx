@@ -630,7 +630,7 @@ export default function BakeryTerminalPage() {
         addToCart(match);
       } else {
         try {
-          const res: any = await api.get("/products", { params: { search: code, limit: 1 } });
+          const res: any = await api.get("/products", { params: { search: code, limit: 1, vertical: "bakery", status: "ACTIVE" } });
           const raw = res?.data || res;
           const found = Array.isArray(raw) ? raw[0] : null;
           if (found) {

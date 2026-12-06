@@ -658,11 +658,12 @@ class _SectionCard extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: cardBg,
+        Material(
+          color: cardBg,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: borderColor),
+            side: BorderSide(color: borderColor),
           ),
           child: Column(children: children),
         ),

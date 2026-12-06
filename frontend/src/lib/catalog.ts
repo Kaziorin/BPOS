@@ -164,14 +164,19 @@ export async function fetchProductsPage(opts: {
 }
 
 /** Fetch every active product from the paginated list endpoint. */
-export async function fetchAllProducts(): Promise<RegisterProduct[]> {
+export async function fetchAllProducts(
+  opts?: string | { vertical?: string; status?: string },
+): Promise<RegisterProduct[]> {
   const { api } = await import("@/lib/api");
+  const vertical = typeof opts === "string" ? opts : opts?.vertical;
+  const status = typeof opts === "string" ? "ACTIVE" : opts?.status;
   const rows: ApiProductRow[] = [];
   let page = 1;
   for (;;) {
-    const res: any = await api.get(
-      `/products?limit=500&page=${page}`,
-    );
+    const qs = new URLSearchParams({ limit: "500", page: String(page) });
+    if (vertical) qs.set("vertical", vertical);
+    if (status) qs.set("status", status);
+    const res: any = await api.get(`/products?${qs.toString()}`);
     const batch = Array.isArray(res?.data?.data) ? res.data.data : Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
     rows.push(...batch);
     const totalPages = res?.data?.pagination?.totalPages ?? res?.pagination?.totalPages ?? 1;

@@ -660,7 +660,9 @@ export default function RestaurantPOSPage() {
       } catch (_) { }
 
       // 2. Fetch created categories for current tenant & business
-      const catRes: any = await api.get("/v1/products/categories").catch(() => null);
+      const catRes: any = await api.get("/v1/products/categories", {
+        params: { businessType: "RESTAURANT", status: "ACTIVE" },
+      }).catch(() => null);
       const dbCategoriesList: any[] = (catRes?.data as any)?.data ?? catRes?.data ?? catRes ?? [];
       if (Array.isArray(dbCategoriesList)) {
         setDbCategories(dbCategoriesList);
@@ -1379,7 +1381,7 @@ export default function RestaurantPOSPage() {
         addToCart(match);
       } else {
         try {
-          const res: any = await api.get("/products", { params: { search: code, limit: 1 } });
+          const res: any = await api.get("/products", { params: { search: code, limit: 1, vertical: "restaurant", status: "ACTIVE" } });
           const pData = res?.data || res;
           const raw = Array.isArray(pData) ? pData[0] : null;
           if (raw) {

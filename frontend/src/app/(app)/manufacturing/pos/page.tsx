@@ -302,6 +302,8 @@ export default function ManufacturingPOSPage() {
       const qs = new URLSearchParams({
         page: String(pageArg),
         limit: String(CATALOG_PAGE_SIZE),
+        vertical: "manufacturing",
+        status: "ACTIVE",
       });
       if (searchArg.trim()) {
         qs.set("search", searchArg.trim());
@@ -656,7 +658,7 @@ export default function ManufacturingPOSPage() {
       }
 
       try {
-        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1`);
+        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1&vertical=manufacturing&status=ACTIVE`);
         const item = res?.data?.data?.[0] || res?.data?.[0] || (Array.isArray(res) ? res[0] : null);
         if (item) {
           const stockVal = Number(item.totalStock ?? item.stockQty ?? 100);

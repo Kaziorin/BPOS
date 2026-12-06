@@ -46,6 +46,215 @@ async def upload_image_media(file: UploadFile = File(...)):
 
 # ─────────────────────────── PRODUCTS ───────────────────────────
 
+_CATALOG_VERTICAL_SKUS: dict[str, tuple[str, ...]] = {
+    "retail": ("RET-", "RETAIL-"),
+    "restaurant": ("RST-", "REST-", "FD-", "FOOD-", "CAFE-", "BUR-"),
+    "grocery": ("GRC-", "GRO-", "GROCERY-"),
+    "pharmacy": ("PHM-", "PH-", "MED-", "RX-"),
+    "wholesale": ("WHS-", "WH-", "WHL-", "WS-", "BULK-"),
+    "bakery": ("BAK-",),
+    "repair": ("RPR-", "REP-", "LAB-"),
+    "salon": ("SLN-", "SAL-", "SRV-"),
+    "manufacturing": ("MFG-",),
+    "franchise": ("FR-", "FRN-"),
+}
+
+_CATALOG_VERTICAL_TYPES: dict[str, tuple[str, ...]] = {
+    "retail": ("retail",),
+    "restaurant": ("restaurant", "food", "menu_item", "dish", "beverage"),
+    "grocery": ("grocery", "produce", "dairy", "pantry"),
+    "pharmacy": ("pharmacy", "medicine", "rx", "otc"),
+    "wholesale": ("wholesale", "wholesaler", "b2b", "bulk"),
+    "bakery": ("bakery", "pastry", "bread", "cake"),
+    "repair": ("repair", "spare_part", "spare_parts", "part", "parts"),
+    "salon": ("salon", "beauty", "cosmetic"),
+    "manufacturing": ("manufacturing", "finished_good"),
+    "franchise": ("franchise",),
+}
+
+_CATALOG_VERTICAL_CAT_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "pharmacy": ("pharma", "medicine", "antibiotic", "first aid", "vitamin", "cardiac", "allergy", "diabetes", "gastric", "respiratory", "cough", "pain"),
+    "restaurant": ("biryani", "burger", "pizza", "pasta", "grill", "bbq", "curry", "curries", "salad", "sandwich", "soup", "starter", "side", "dessert", "beverage", "drink", "restaurant", "food", "coffee", "tea"),
+    "bakery": ("bakery", "bread", "cake", "pastry", "cookie", "biscuit", "savory", "donut", "muffin", "croissant"),
+    "repair": ("repair", "spare", "display", "batter", "laptop part", "charging", "ic & board", "housing", "cooling", "storage & ram"),
+}
+
+
+def _normalize_catalog_vertical(raw: str) -> str:
+    v = (raw or "").strip().lower()
+    if v in ("wholesaler", "b2b"):
+        return "wholesale"
+    if v in ("salon_service", "salon_services"):
+        return "salon"
+    if v in ("apparel", "fashion"):
+        return "retail"
+    if v in ("supermarket",):
+        return "grocery"
+    if v in ("food", "cafe", "dining"):
+        return "restaurant"
+    return v
+
+
+def _merge_vertical_into_attributes(raw_attr, raw_vertical: str | None) -> str | None:
+    import json as _json
+
+    v = _normalize_catalog_vertical(raw_vertical or "")
+    if isinstance(raw_attr, dict):
+        attr_obj = dict(raw_attr)
+    elif isinstance(raw_attr, str) and raw_attr.strip():
+        try:
+            parsed = _json.loads(raw_attr)
+            attr_obj = parsed if isinstance(parsed, dict) else {}
+        except Exception:
+            attr_obj = {}
+    else:
+        attr_obj = {}
+
+    if v in _CATALOG_VERTICAL_SKUS:
+        attr_obj["_vertical"] = v
+    elif "_vertical" in attr_obj and attr_obj["_vertical"]:
+        nv = _normalize_catalog_vertical(str(attr_obj["_vertical"]))
+        if nv in _CATALOG_VERTICAL_SKUS:
+            attr_obj["_vertical"] = nv
+
+    return _json.dumps(attr_obj) if attr_obj else None
+
+
+def _infer_product_vertical(
+    sku: str,
+    product_type: str,
+    attributes: dict | None,
+    category_bt: str | None,
+    tenant_bt: str,
+) -> str:
+    if isinstance(attributes, dict):
+        explicit = _normalize_catalog_vertical(str(attributes.get("_vertical") or attributes.get("vertical") or ""))
+        if explicit in _CATALOG_VERTICAL_SKUS:
+            return explicit.upper()
+
+    sku_upper = (sku or "").strip().upper()
+    for vert, prefs in _CATALOG_VERTICAL_SKUS.items():
+        if any(sku_upper.startswith(p) for p in prefs):
+            return vert.upper()
+
+    pt_lower = (product_type or "").strip().lower()
+    for vert, pts in _CATALOG_VERTICAL_TYPES.items():
+        if pt_lower in pts:
+            return vert.upper()
+
+    if category_bt:
+        cbt_lower = category_bt.lower()
+        for vert in _CATALOG_VERTICAL_SKUS:
+            if f'"{vert}"' in cbt_lower or (not cbt_lower.strip().startswith("[") and vert in cbt_lower):
+                return vert.upper()
+
+    t_norm = _normalize_catalog_vertical(tenant_bt)
+    return t_norm.upper() if t_norm in _CATALOG_VERTICAL_SKUS else "GENERAL"
+
+
+def _build_catalog_vertical_where(vertical: str, tenant_bt: str, params: dict) -> str:
+    v = _normalize_catalog_vertical(vertical)
+    if v not in _CATALOG_VERTICAL_SKUS:
+        return " AND 1=0"
+
+    own_prefixes = _CATALOG_VERTICAL_SKUS[v]
+    other_prefixes = [
+        pref
+        for k, prefs in _CATALOG_VERTICAL_SKUS.items()
+        if k != v
+        for pref in prefs
+    ]
+
+    params["_cv_av_has"] = '%"_vertical"%'
+    params["_cv_av_1"] = f'%"_vertical": "{v}"%'
+    params["_cv_av_2"] = f'%"_vertical":"{v}"%'
+
+    clauses = [
+        "UPPER(COALESCE(p.sku, '')) NOT LIKE 'TEST-%'",
+        "(LOWER(COALESCE(p.attributes, '')) NOT LIKE :_cv_av_has OR LOWER(COALESCE(p.attributes, '')) LIKE :_cv_av_1 OR LOWER(COALESCE(p.attributes, '')) LIKE :_cv_av_2)",
+    ]
+    if v != "manufacturing":
+        clauses.extend([
+            "LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'",
+            "LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'",
+            "LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'",
+        ])
+    if v != "bakery":
+        clauses.extend([
+            "UPPER(COALESCE(p.sku, '')) NOT LIKE 'BAK-RAW-%'",
+            "UPPER(COALESCE(p.sku, '')) NOT LIKE 'BAK-DRY-%'",
+        ])
+    if v in ("retail", "wholesale"):
+        clauses.append("UPPER(COALESCE(p.productType, 'STANDARD')) NOT IN ('SERVICE', 'RECIPE')")
+        if v == "retail":
+            clauses.append("UPPER(COALESCE(p.sku, '')) NOT IN ('F1', 'P1', 'P2', 'DEMO-1')")
+
+    for idx, pref in enumerate(other_prefixes):
+        pkey = f"_cv_xpref_{idx}"
+        params[pkey] = f"{pref}%"
+        clauses.append(f"UPPER(COALESCE(p.sku, '')) NOT LIKE :{pkey}")
+
+    pos_parts: list[str] = [
+        "LOWER(COALESCE(p.attributes, '')) LIKE :_cv_av_1",
+        "LOWER(COALESCE(p.attributes, '')) LIKE :_cv_av_2",
+    ]
+    for idx, pref in enumerate(own_prefixes):
+        pkey = f"_cv_opref_{idx}"
+        params[pkey] = f"{pref}%"
+        pos_parts.append(f"UPPER(COALESCE(p.sku, '')) LIKE :{pkey}")
+
+    ptypes = _CATALOG_VERTICAL_TYPES.get(v, (v,))
+    pt_holders = []
+    for idx, pt_val in enumerate(ptypes):
+        pkey = f"_cv_pt_{idx}"
+        params[pkey] = pt_val
+        pt_holders.append(f":{pkey}")
+    pos_parts.append(f"LOWER(COALESCE(p.productType, '')) IN ({', '.join(pt_holders)})")
+
+    if v == "pharmacy":
+        params.update({
+            "_cv_phm_gn": '%"genericname":%',
+            "_cv_phm_e1": '%"genericname": ""%',
+            "_cv_phm_e2": '%"genericname":""%',
+            "_cv_phm_e3": '%"genericname": null%',
+            "_cv_phm_e4": '%"genericname":null%',
+        })
+        pos_parts.append(
+            "(LOWER(COALESCE(p.attributes, '')) LIKE :_cv_phm_gn "
+            "AND LOWER(COALESCE(p.attributes, '')) NOT LIKE :_cv_phm_e1 "
+            "AND LOWER(COALESCE(p.attributes, '')) NOT LIKE :_cv_phm_e2 "
+            "AND LOWER(COALESCE(p.attributes, '')) NOT LIKE :_cv_phm_e3 "
+            "AND LOWER(COALESCE(p.attributes, '')) NOT LIKE :_cv_phm_e4)"
+        )
+
+    cat_checks = [
+        "LOWER(COALESCE(c2.businessTypes, '')) LIKE :_cv_cat_json",
+        "(COALESCE(c2.businessTypes, '') NOT LIKE '[%' AND LOWER(COALESCE(c2.businessTypes, '')) LIKE :_cv_cat_plain)",
+    ]
+    params["_cv_cat_json"] = f'%"{v}"%'
+    params["_cv_cat_plain"] = f"%{v}%"
+    kw_list = _CATALOG_VERTICAL_CAT_KEYWORDS.get(v, ())
+    if kw_list and _normalize_catalog_vertical(tenant_bt) in ("", v):
+        kw_clauses = []
+        for idx, kw in enumerate(kw_list):
+            pkey = f"_cv_ckw_{idx}"
+            params[pkey] = f"%{kw}%"
+            kw_clauses.append(f"LOWER(c2.name) LIKE :{pkey}")
+        cat_checks.append(
+            f"(COALESCE(c2.businessTypes, '') IN ('', '[]') AND ({' OR '.join(kw_clauses)}))"
+        )
+    pos_parts.append(f"EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ({' OR '.join(cat_checks)}))")
+
+    # Single-vertical tenants creating custom products without SKU prefixes or categories
+    if _normalize_catalog_vertical(tenant_bt) == v:
+        pos_parts.append(
+            "(p.categoryId IS NULL OR EXISTS (SELECT 1 FROM categories c3 WHERE c3.id = p.categoryId AND COALESCE(c3.businessTypes, '') IN ('', '[]')))"
+        )
+
+    clauses.append(f"({' OR '.join(pos_parts)})")
+    return " AND " + " AND ".join(clauses)
+
+
 @router.get("/api/v1/products")
 async def list_products(
     search: str = "", productType: str = "", status: str = "", businessType: str = "", warehouseId: str = "",
@@ -73,98 +282,14 @@ async def list_products(
         where += " AND p.status = :st"; params["st"] = status
     if categoryId:
         where += " AND p.categoryId = :cid"; params["cid"] = categoryId
-    if vertical == "pharmacy":
-        where += (
-            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
-            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
-            " AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
-            " AND ("
-            "UPPER(p.sku) LIKE 'PHM-%' OR UPPER(p.sku) LIKE 'PH-%' OR UPPER(p.sku) LIKE 'MED-%' OR UPPER(p.sku) LIKE 'RX-%'"
-            " OR LOWER(COALESCE(p.attributes, '')) LIKE '%genericname%'"
-            " OR LOWER(p.name) LIKE '%tablet%' OR LOWER(p.name) LIKE '%capsule%' OR LOWER(p.name) LIKE '%syrup%'"
-            " OR LOWER(p.name) LIKE '%paracetamol%' OR LOWER(p.name) LIKE '%amox%' OR LOWER(p.name) LIKE '%omeprazole%'"
-            " OR LOWER(p.name) LIKE '%vitamin%' OR LOWER(p.name) LIKE '%insulin%' OR LOWER(p.name) LIKE '%inhaler%'"
-            " OR LOWER(p.name) LIKE '%ointment%' OR LOWER(p.name) LIKE '%dettol%' OR LOWER(p.name) LIKE '%bandage%'"
-            " OR LOWER(p.name) LIKE '%antibiotic%' OR LOWER(p.name) LIKE '%drop%' OR LOWER(p.name) LIKE '%saline%'"
-            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
-            "LOWER(c2.name) LIKE '%pharma%' OR LOWER(c2.name) LIKE '%medicine%' OR LOWER(c2.name) LIKE '%antibiotic%' OR LOWER(c2.name) LIKE '%first aid%' OR LOWER(c2.name) LIKE '%vitamin%'))"
-            ")"
+    tenant_bt = (
+        await db.execute(
+            text("SELECT businessType FROM tenants WHERE id = :t LIMIT 1"),
+            {"t": tenantId},
         )
-    elif vertical == "grocery":
-        where += (
-            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
-            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%'"
-            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
-            " AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
-        )
-    elif vertical == "restaurant":
-        where += (
-            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
-            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
-            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
-            " AND UPPER(p.sku) NOT LIKE 'RPR-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'GRC-%'"
-            " AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%' AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%'"
-            " AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%' AND UPPER(p.sku) NOT LIKE 'TEST-%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
-            " AND ("
-            "UPPER(p.sku) LIKE 'RST-%' OR UPPER(p.sku) LIKE 'REST-%' OR UPPER(p.sku) LIKE 'FD-%' OR UPPER(p.sku) LIKE 'FOOD-%' OR UPPER(p.sku) LIKE 'CAFE-%'"
-            " OR LOWER(COALESCE(p.productType, '')) IN ('restaurant', 'food', 'menu_item', 'dish', 'beverage')"
-            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
-            "LOWER(c2.name) LIKE '%biryani%' OR LOWER(c2.name) LIKE '%burger%' OR LOWER(c2.name) LIKE '%pizza%'"
-            " OR LOWER(c2.name) LIKE '%pasta%' OR LOWER(c2.name) LIKE '%grill%' OR LOWER(c2.name) LIKE '%bbq%'"
-            " OR LOWER(c2.name) LIKE '%curry%' OR LOWER(c2.name) LIKE '%curries%' OR LOWER(c2.name) LIKE '%salad%'"
-            " OR LOWER(c2.name) LIKE '%sandwich%' OR LOWER(c2.name) LIKE '%soup%' OR LOWER(c2.name) LIKE '%starter%'"
-            " OR LOWER(c2.name) LIKE '%side%' OR LOWER(c2.name) LIKE '%dessert%' OR LOWER(c2.name) LIKE '%beverage%'"
-            " OR LOWER(c2.name) LIKE '%drink%' OR LOWER(c2.name) LIKE '%restaurant%' OR LOWER(c2.name) LIKE '%food%'"
-            " OR LOWER(c2.name) LIKE '%cake%' OR LOWER(c2.name) LIKE '%pastry%' OR LOWER(c2.name) LIKE '%bakery%'"
-            " OR LOWER(c2.name) LIKE '%cookie%' OR LOWER(c2.name) LIKE '%snack%' OR LOWER(c2.name) LIKE '%bread%'"
-            " OR LOWER(c2.name) LIKE '%savory%' OR LOWER(c2.name) LIKE '%rice%' OR LOWER(c2.name) LIKE '%noodle%'"
-            " OR LOWER(c2.name) LIKE '%coffee%' OR LOWER(c2.name) LIKE '%tea%'))"
-            ")"
-        )
-    elif vertical == "bakery":
-        where += (
-            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
-            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
-            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
-            " AND UPPER(p.sku) NOT LIKE 'RPR-%' AND UPPER(p.sku) NOT LIKE 'REP-%' AND UPPER(p.sku) NOT LIKE 'GRC-%'"
-            " AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%' AND UPPER(p.sku) NOT LIKE 'RST-%'"
-            " AND UPPER(p.sku) NOT LIKE 'REST-%' AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%' AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%'"
-            " AND UPPER(p.sku) NOT LIKE 'TEST-%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
-            " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
-            " AND ("
-            "UPPER(p.sku) LIKE 'BAK-%'"
-            " OR LOWER(COALESCE(p.productType, '')) IN ('bakery', 'pastry', 'bread', 'cake')"
-            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
-            "LOWER(c2.name) LIKE '%bakery%' OR LOWER(c2.name) LIKE '%bread%' OR LOWER(c2.name) LIKE '%cake%'"
-            " OR LOWER(c2.name) LIKE '%pastry%' OR LOWER(c2.name) LIKE '%cookie%' OR LOWER(c2.name) LIKE '%biscuit%'"
-            " OR LOWER(c2.name) LIKE '%savory%' OR LOWER(c2.name) LIKE '%donut%' OR LOWER(c2.name) LIKE '%muffin%'"
-            " OR LOWER(c2.name) LIKE '%croissant%'))"
-            ")"
-        )
-    elif vertical == "repair":
-        where += (
-            " AND UPPER(p.sku) NOT LIKE 'RET-%' AND UPPER(p.sku) NOT LIKE 'WH-%' AND UPPER(p.sku) NOT LIKE 'WHS-%'"
-            " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'PH-%' AND UPPER(p.sku) NOT LIKE 'MED-%' AND UPPER(p.sku) NOT LIKE 'RX-%'"
-            " AND UPPER(p.sku) NOT LIKE 'RST-%' AND UPPER(p.sku) NOT LIKE 'REST-%' AND UPPER(p.sku) NOT LIKE 'BAK-%'"
-            " AND UPPER(p.sku) NOT LIKE 'SLN-%' AND UPPER(p.sku) NOT LIKE 'SAL-%' AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%'"
-            " AND UPPER(p.sku) NOT LIKE 'GRC-%' AND UPPER(p.sku) NOT LIKE 'MFG-%' AND UPPER(p.sku) NOT LIKE 'FR-%'"
-            " AND UPPER(p.sku) NOT LIKE 'FD-%' AND UPPER(p.sku) NOT LIKE 'FOOD-%' AND UPPER(p.sku) NOT LIKE 'CAFE-%'"
-            " AND UPPER(p.sku) NOT LIKE 'TEST-%'"
-            " AND ("
-            "UPPER(p.sku) LIKE 'RPR-%' OR UPPER(p.sku) LIKE 'REP-%'"
-            " OR LOWER(COALESCE(p.productType, '')) IN ('repair', 'spare_part', 'spare_parts', 'part', 'parts')"
-            " OR EXISTS (SELECT 1 FROM categories c2 WHERE c2.id = p.categoryId AND ("
-            "LOWER(c2.name) LIKE '%repair%' OR LOWER(c2.name) LIKE '%spare%' OR LOWER(c2.name) LIKE '%display%'"
-            " OR LOWER(c2.name) LIKE '%batter%' OR LOWER(c2.name) LIKE '%laptop part%' OR LOWER(c2.name) LIKE '%charging%'"
-            " OR LOWER(c2.name) LIKE '%ic & board%' OR LOWER(c2.name) LIKE '%housing%' OR LOWER(c2.name) LIKE '%cooling%'"
-            " OR LOWER(c2.name) LIKE '%storage & ram%'))"
-            ")"
-        )
+    ).scalar() or ""
+    if vertical and vertical.strip():
+        where += _build_catalog_vertical_where(vertical, str(tenant_bt), params)
     if warehouseId:
         where += " AND EXISTS (SELECT 1 FROM stock st WHERE st.productId = p.id AND st.tenantId = p.tenantId AND st.warehouseId = :wh)"
 
@@ -185,7 +310,7 @@ async def list_products(
                 text(
                     f"SELECT p.id, p.name, p.sku, p.barcode, p.productType, p.costPrice, p.sellingPrice, "
                     f"p.wholesalePrice, p.status, p.createdAt, p.imageUrl, p.manufacturer, p.taxRate, p.warrantyDays, p.description, p.reorderPoint, p.attributes, p.createdBy, "
-                    f"c.name AS categoryName, c.id AS categoryId, "
+                    f"c.name AS categoryName, c.id AS categoryId, c.businessTypes AS categoryBusinessTypes, "
                     f"subc.id AS subCategoryId, subc.name AS subCategoryName, "
                     f"b.id AS brandId, b.name AS brandName, u.id AS unitId, u.name AS unitName, "
                     f"sup.id AS supplierId, sup.name AS supplierName, "
@@ -203,6 +328,7 @@ async def list_products(
     for r in rows:
         cat_id = r.pop("categoryId", None)
         cat_name = r.pop("categoryName", None)
+        cat_bt = r.pop("categoryBusinessTypes", None)
         r["category"] = {"id": cat_id, "name": cat_name} if cat_id or cat_name else None
 
         subcat_id = r.pop("subCategoryId", None)
@@ -232,6 +358,13 @@ async def list_products(
             r["attributes"] = {}
 
         r["productType"] = r.pop("productType")
+        r["vertical"] = _infer_product_vertical(
+            sku=r.get("sku") or "",
+            product_type=r.get("productType") or "",
+            attributes=r["attributes"],
+            category_bt=cat_bt,
+            tenant_bt=str(tenant_bt),
+        )
         r["costPrice"] = r.pop("costPrice"); r["sellingPrice"] = r.pop("sellingPrice")
         r["wholesalePrice"] = r.pop("wholesalePrice")
         r["totalStock"] = float(r.get("totalStock") or 0)
@@ -336,7 +469,10 @@ async def create_product(
                 "tax": tax, "war": war, "d": body.get("description") or None,
                 "rp": rp,
                 "img": body.get("imageUrl") or None,
-                "attr": json.dumps(body.get("attributes")) if isinstance(body.get("attributes"), (dict, list)) else (body.get("attributes") or None),
+                "attr": _merge_vertical_into_attributes(
+                    body.get("attributes"),
+                    body.get("vertical") or body.get("businessType"),
+                ),
                 "cb": user.id,
             },
         )
@@ -840,10 +976,24 @@ async def update_product(
             except (ValueError, TypeError):
                 body["warrantyDays"] = None
 
-    # 3. Sanitize attributes JSON
-    if "attributes" in body and isinstance(body["attributes"], (dict, list)):
-        import json
-        body["attributes"] = json.dumps(body["attributes"])
+    # 3. Sanitize attributes JSON (and preserve/update explicit vertical tag)
+    req_vertical = body.get("vertical") or body.get("businessType")
+    if "attributes" in body or req_vertical:
+        base_attr = body.get("attributes")
+        if base_attr is None:
+            existing_attr_row = (
+                await db.execute(
+                    text("SELECT attributes FROM products WHERE id=:id AND tenantId=:t LIMIT 1"),
+                    {"id": productId, "t": tenantId},
+                )
+            ).first()
+            base_attr = existing_attr_row[0] if existing_attr_row else None
+        merged_attr = _merge_vertical_into_attributes(base_attr, req_vertical)
+        if merged_attr is not None:
+            body["attributes"] = merged_attr
+        elif "attributes" in body and isinstance(body["attributes"], (dict, list)):
+            import json
+            body["attributes"] = json.dumps(body["attributes"])
 
     # 4. Prompt 27 price approval: big price moves need manager sign-off (§10.26)
     price_keys = ["sellingPrice", "wholesalePrice", "costPrice"]

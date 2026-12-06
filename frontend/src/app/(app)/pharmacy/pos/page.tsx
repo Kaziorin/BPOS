@@ -638,7 +638,7 @@ export default function PharmacyPOSPage() {
         tapProduct(match);
       } else {
         try {
-          const res: any = await api.get("/products", { params: { search: code, limit: 1 } });
+          const res: any = await api.get("/products", { params: { search: code, limit: 1, vertical: "pharmacy", status: "ACTIVE" } });
           const raw = res?.data || res;
           const fetched = Array.isArray(raw) ? raw[0] : null;
           if (fetched) {

@@ -359,7 +359,9 @@ export default function FranchisePOSPage() {
 
       // 2. Fetch Catalog Products & Categories (Server-Side Paginated)
       try {
-        const resP: any = await api.get("/products", { params: { page: 1, limit: CATALOG_PAGE_SIZE } });
+        const resP: any = await api.get("/products", {
+          params: { page: 1, limit: CATALOG_PAGE_SIZE, vertical: "franchise", status: "ACTIVE" },
+        });
         const pData = resP?.data?.data ?? resP?.data ?? [];
         const pag = resP?.data?.pagination ?? resP?.pagination ?? resP?.meta;
         if (pag) {
@@ -516,7 +518,7 @@ export default function FranchisePOSPage() {
       }
 
       try {
-        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1`);
+        const res: any = await api.get(`/api/v1/products?search=${encodeURIComponent(code.trim())}&limit=1&vertical=franchise&status=ACTIVE`);
         const p = res?.data?.data?.[0] || res?.data?.[0];
         if (p) {
           const franchisePrice = Number(
@@ -548,7 +550,12 @@ export default function FranchisePOSPage() {
 
   const fetchCatalogPage = useCallback(async (pageArg: number, searchArg: string) => {
     try {
-      const params: Record<string, any> = { page: pageArg, limit: CATALOG_PAGE_SIZE };
+      const params: Record<string, any> = {
+        page: pageArg,
+        limit: CATALOG_PAGE_SIZE,
+        vertical: "franchise",
+        status: "ACTIVE",
+      };
       if (searchArg.trim()) params.search = searchArg.trim();
       const resP: any = await api.get("/products", { params });
       const pData = resP?.data?.data ?? resP?.data ?? [];

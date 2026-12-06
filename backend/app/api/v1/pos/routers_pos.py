@@ -1,6 +1,7 @@
 """Business routers — POS checkout, inventory engine ops, pricing, credit, installments."""
 from __future__ import annotations
 
+from datetime import date as _date, datetime as _dt, timezone as _tz
 import uuid as _uuid
 from decimal import Decimal
 from typing import Optional
@@ -156,6 +157,9 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
         if p_id:
             p_exist = (await db.execute(text("SELECT id FROM products WHERE id=:p AND tenantId=:t"), {"p": p_id, "t": tenant})).first()
             if not p_exist:
+                global_exist = (await db.execute(text("SELECT id FROM products WHERE id=:p"), {"p": p_id})).first()
+                insert_pid = _uuid_str() if global_exist else p_id
+                it["productId"] = insert_pid
                 u_val = getattr(user, "id", None)
                 if not u_val:
                     u_row = (await db.execute(text("SELECT id FROM users LIMIT 1"))).first()
@@ -163,7 +167,7 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
                 await db.execute(text(
                     "INSERT INTO products (id, tenantId, name, sku, productType, status, sellingPrice, createdBy, updatedAt) "
                     "VALUES (:id, :t, :n, :sku, 'SERVICE', 'ACTIVE', :sp, :u, NOW())"),
-                    {"id": p_id, "t": tenant, "n": it.get("name", "Demo Item"), "sku": p_id, "sp": float(it.get("unitPrice", 0)), "u": u_val})
+                    {"id": insert_pid, "t": tenant, "n": it.get("name", "Demo Item"), "sku": insert_pid, "sp": float(it.get("unitPrice", 0)), "u": u_val})
                 await db.commit()
 
     # stock check — disallow negative/zero stock by default when tenant config is absent
@@ -344,14 +348,26 @@ async def pos_confirm(body: dict, user: AuthUser = Depends(require_auth),
                 {"t": tenant, "w": warehouseId, "p": it["productId"]})).fetchall()
             if b_rows:
                 # Batch Expiry Validation: Reject sales of expired stock
-                now_date = _dt.utcnow().date()
+                now_date = _dt.now(_tz.utc).date()
+                def _exp_date(val):
+                    if val is None:
+                        return None
+                    if isinstance(val, _dt):
+                        return val.date()
+                    if isinstance(val, _date):
+                        return val
+                    try:
+                        return _date.fromisoformat(str(val)[:10])
+                    except ValueError:
+                        return None
                 if it.get("batchNo"):
                     matched_exp = [r for r in b_rows if r[1] == it.get("batchNo")]
-                    if matched_exp and matched_exp[0][3] and matched_exp[0][3] < now_date:
-                        return err(f"Batch '{it.get('batchNo')}' expired on {matched_exp[0][3]}. Expired items cannot be sold.", 400)
+                    exp_d = _exp_date(matched_exp[0][3]) if matched_exp else None
+                    if exp_d and exp_d < now_date:
+                        return err(f"Batch '{it.get('batchNo')}' expired on {exp_d}. Expired items cannot be sold.", 400)
                 else:
-                    valid_batches = [r for r in b_rows if not (r[3] and r[3] < now_date)]
-                    if not valid_batches and any(r[3] and r[3] < now_date for r in b_rows):
+                    valid_batches = [r for r in b_rows if not (_exp_date(r[3]) and _exp_date(r[3]) < now_date)]
+                    if not valid_batches and any(_exp_date(r[3]) and _exp_date(r[3]) < now_date for r in b_rows):
                         return err(f"Available batch for item '{it.get('name') or it.get('productId')}' has expired. Cannot sell expired inventory.", 400)
                     b_rows = valid_batches or b_rows
 
