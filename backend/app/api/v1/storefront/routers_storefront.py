@@ -32,6 +32,112 @@ def _uid() -> str:
     return str(uuid.uuid4())
 
 
+_VERTICAL_SKU_PREFIXES: dict[str, tuple[str, ...]] = {
+    "RETAIL": ("RET-",),
+    "RESTAURANT": ("RST-", "REST-", "FD-", "FOOD-", "CAFE-"),
+    "GROCERY": ("GRC-",),
+    "PHARMACY": ("PHM-", "PH-", "MED-", "RX-"),
+    "WHOLESALE": ("WHS-", "WH-"),
+    "BAKERY": ("BAK-",),
+    "SALON": ("SLN-", "SAL-", "SRV-"),
+    "REPAIR": ("RPR-", "REP-"),
+    "MANUFACTURING": ("MFG-",),
+    "FRANCHISE": ("FR-", "FRN-"),
+}
+
+_VERTICAL_CATEGORY_TAGS: dict[str, tuple[str, ...]] = {
+    "RETAIL": ("retail",),
+    "RESTAURANT": ("restaurant",),
+    "GROCERY": ("grocery",),
+    "PHARMACY": ("pharmacy",),
+    "WHOLESALE": ("wholesale",),
+    "BAKERY": ("bakery",),
+    "SALON": ("salon", "salon_service"),
+    "REPAIR": ("repair",),
+    "MANUFACTURING": ("manufacturing",),
+    "FRANCHISE": ("franchise",),
+}
+
+
+def _normalize_vertical_key(raw: str) -> str:
+    upper = (raw or "").strip().upper()
+    if not upper:
+        return ""
+    for key in _VERTICAL_SKU_PREFIXES:
+        if key in upper:
+            return key
+    return upper
+
+
+def _build_vertical_filter(
+    eff_bt: str,
+    tenant_bt: str,
+    params: dict,
+    prod_alias: str = "p",
+    cat_alias: str = "c",
+) -> tuple[str, str]:
+    """
+    Returns (product_where_sql, category_where_sql) for a normalized business vertical.
+    Strictly excludes products belonging to other POS verticals by SKU prefix so
+    shared category names (e.g. Beverages, Accessories, Tools) only show items
+    matching the active POS industry.
+    """
+    bt = _normalize_vertical_key(eff_bt)
+    if bt not in _VERTICAL_SKU_PREFIXES:
+        return "", ""
+
+    own_prefixes = _VERTICAL_SKU_PREFIXES[bt]
+    other_prefixes: list[str] = []
+    for k, prefs in _VERTICAL_SKU_PREFIXES.items():
+        if k != bt:
+            other_prefixes.extend(prefs)
+
+    cat_tags = _VERTICAL_CATEGORY_TAGS.get(bt, (bt.lower(),))
+    cat_likes = []
+    for idx, tag in enumerate(cat_tags):
+        pkey = f"_v_ctag_{idx}"
+        params[pkey] = f'%"{tag}"%'
+        cat_likes.append(f"LOWER(COALESCE({cat_alias}.businessTypes, '')) LIKE :{pkey}")
+    # Also match comma-separated legacy values e.g. 'RESTAURANT,BAKERY'
+    pkey_plain = "_v_cplain"
+    params[pkey_plain] = f"%{bt.lower()}%"
+    cat_likes.append(
+        f"(COALESCE({cat_alias}.businessTypes, '') NOT LIKE '[%' AND LOWER(COALESCE({cat_alias}.businessTypes, '')) LIKE :{pkey_plain})"
+    )
+    cat_tag_sql = "(" + " OR ".join(cat_likes) + ")"
+
+    own_sku_parts = []
+    for idx, pref in enumerate(own_prefixes):
+        pkey = f"_v_opref_{idx}"
+        params[pkey] = f"{pref}%"
+        own_sku_parts.append(f"UPPER(COALESCE({prod_alias}.sku, '')) LIKE :{pkey}")
+    own_sku_sql = "(" + " OR ".join(own_sku_parts) + ")"
+
+    other_sku_parts = []
+    for idx, pref in enumerate(other_prefixes):
+        pkey = f"_v_xpref_{idx}"
+        params[pkey] = f"{pref}%"
+        other_sku_parts.append(f"UPPER(COALESCE({prod_alias}.sku, '')) NOT LIKE :{pkey}")
+    not_other_sku_sql = " AND ".join(other_sku_parts)
+
+    params["_v_pt"] = bt.lower()
+    untagged_fallback = ""
+    if _normalize_vertical_key(tenant_bt) == bt:
+        untagged_fallback = (
+            f" OR ({cat_alias}.id IS NULL OR COALESCE({cat_alias}.businessTypes, '') IN ('', '[]'))"
+        )
+
+    product_where = (
+        f"({not_other_sku_sql}) AND ("
+        f"{own_sku_sql}"
+        f" OR LOWER(COALESCE({prod_alias}.productType, '')) = :_v_pt"
+        f" OR {cat_tag_sql}"
+        f"{untagged_fallback}"
+        f")"
+    )
+    return product_where, cat_tag_sql
+
+
 ECOMMERCE_MODULE_CODES = {"ecommerce", "website_builder", "ecommerce_sync", "website_module"}
 
 
@@ -181,22 +287,44 @@ async def get_store_config(
 
 @router.get("/categories")
 async def list_storefront_categories(
+    businessType: str = "",
     tenantId: str = Depends(resolve_tenant),
     db: AsyncSession = Depends(get_db),
 ):
-    """Returns categories tree with product count."""
+    """Returns categories tree with product count, optionally scoped by business vertical."""
+    params: dict = {"t": tenantId}
+    prod_join_extra = ""
+    cat_where = "c.tenantId = :t"
+    having_clause = ""
+
+    eff_bt = _normalize_vertical_key(businessType)
+    if eff_bt in _VERTICAL_SKU_PREFIXES:
+        t_row = (await db.execute(text("SELECT businessType FROM tenants WHERE id=:t"), {"t": tenantId})).first()
+        tenant_bt = (t_row[0] if t_row and t_row[0] else "").strip().upper()
+        prod_v_where, cat_v_where = _build_vertical_filter(eff_bt, tenant_bt, params, "p", "c")
+        prod_join_extra = (
+            f" AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%raw%'"
+            f" AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%ingredient%'"
+            f" AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
+            f" AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%' AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%'"
+            f" AND ({prod_v_where})"
+        )
+        cat_where += f" AND ({cat_v_where})"
+        having_clause = "HAVING COUNT(p.id) > 0"
+
     rows = rows_to_dicts(
         (await db.execute(
             text(
-                "SELECT c.id, c.name, c.description, c.parentId, c.status, "
-                "COUNT(p.id) AS productCount "
-                "FROM categories c "
-                "LEFT JOIN products p ON p.categoryId = c.id AND p.status='ACTIVE' "
-                "WHERE c.tenantId = :t "
-                "GROUP BY c.id, c.name, c.description, c.parentId, c.status "
-                "ORDER BY c.name ASC"
+                f"SELECT c.id, c.name, c.description, c.parentId, c.status, "
+                f"COUNT(p.id) AS productCount "
+                f"FROM categories c "
+                f"LEFT JOIN products p ON p.categoryId = c.id AND p.status='ACTIVE'{prod_join_extra} "
+                f"WHERE {cat_where} "
+                f"GROUP BY c.id, c.name, c.description, c.parentId, c.status "
+                f"{having_clause} "
+                f"ORDER BY c.name ASC"
             ),
-            {"t": tenantId}
+            params,
         )).fetchall()
     )
 
@@ -313,6 +441,7 @@ async def list_storefront_products(
     """Public customer-facing product search and listing."""
     t_row = (await db.execute(text("SELECT businessType FROM tenants WHERE id=:t"), {"t": tenantId})).first()
     tenant_bt = (t_row[0] if t_row and t_row[0] else "").strip().upper()
+    req_bt = _normalize_vertical_key(businessType)
 
     where = (
         "p.tenantId = :t AND p.status = 'ACTIVE'"
@@ -321,7 +450,16 @@ async def list_storefront_products(
         " AND LOWER(COALESCE(p.productType, '')) NOT LIKE '%material%'"
         " AND UPPER(p.sku) NOT LIKE 'BAK-RAW-%' AND UPPER(p.sku) NOT LIKE 'BAK-DRY-%'"
     )
-    if tenant_bt == "RETAIL":
+    params: dict = {"t": tenantId}
+
+    if req_bt in _VERTICAL_SKU_PREFIXES:
+        prod_v_where, _ = _build_vertical_filter(req_bt, tenant_bt, params, "p", "c")
+        where += f" AND ({prod_v_where})"
+    elif req_bt:
+        where += " AND (p.productType = :bt OR LOWER(p.name) LIKE :bt_s)"
+        params["bt"] = businessType
+        params["bt_s"] = f"%{businessType.lower()}%"
+    elif tenant_bt == "RETAIL":
         where += (
             " AND UPPER(p.sku) NOT LIKE 'PHM-%' AND UPPER(p.sku) NOT LIKE 'SLN-%'"
             " AND UPPER(p.sku) NOT LIKE 'SRV-SAL-%' AND UPPER(p.sku) NOT LIKE 'RPR-%'"
@@ -332,7 +470,6 @@ async def list_storefront_products(
         where += " AND (UPPER(p.sku) LIKE 'PHM-%' OR UPPER(p.sku) LIKE 'MED-%' OR UPPER(p.sku) LIKE 'RX-%' OR UPPER(p.sku) NOT LIKE '%-%')"
     elif tenant_bt == "RESTAURANT":
         where += " AND (UPPER(p.sku) LIKE 'RST-%' OR UPPER(p.sku) LIKE 'REST-%' OR UPPER(p.sku) LIKE 'FD-%' OR UPPER(p.sku) NOT LIKE '%-%')"
-    params: dict = {"t": tenantId}
 
     if search:
         where += " AND (p.name LIKE :s OR p.sku LIKE :s OR p.description LIKE :s OR p.attributes LIKE :s)"
@@ -349,11 +486,6 @@ async def list_storefront_products(
     if brandId:
         where += " AND p.brandId = :brand"
         params["brand"] = brandId
-
-    if businessType:
-        where += " AND (p.productType = :bt OR LOWER(p.name) LIKE :bt_s)"
-        params["bt"] = businessType
-        params["bt_s"] = f"%{businessType.lower()}%"
 
     if minPrice > 0:
         where += " AND p.sellingPrice >= :minp"
@@ -385,7 +517,11 @@ async def list_storefront_products(
         order_by = "p.name ASC"
 
     # Total count
-    count_sql = f"SELECT COUNT(*) FROM products p WHERE {where}"
+    count_sql = (
+        f"SELECT COUNT(*) FROM products p "
+        f"LEFT JOIN categories c ON c.id = p.categoryId "
+        f"WHERE {where}"
+    )
     total_items = (await db.execute(text(count_sql), params)).scalar() or 0
 
     off, lim = paginate_params(page, limit)
