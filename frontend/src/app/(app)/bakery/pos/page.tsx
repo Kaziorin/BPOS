@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { assetUrl } from "@/lib/assets";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
@@ -1265,11 +1266,7 @@ export default function BakeryTerminalPage() {
                 const isAdding = addedId === p.id;
                 const outOfStock = p.stock <= 0;
                 const inCart = cart.find((i) => i.id === p.id);
-                const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-                const rawImg = p.imageUrl || "";
-                const resolvedImg = rawImg.startsWith("/image_storage/") || rawImg.startsWith("/uploads/")
-                  ? `${apiBase}${rawImg}`
-                  : rawImg;
+                const resolvedImg = assetUrl(p.imageUrl || "");
 
                 if (viewMode === "list") {
                   return (

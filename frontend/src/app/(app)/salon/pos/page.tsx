@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import {
   Search,
   Plus,
@@ -312,7 +313,7 @@ export default function SalonPOSPage() {
         category: "products",
         price: Number(p.sellingPrice),
         duration: p.unit || "unit",
-        image: p.imageUrl || "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=200&auto=format&fit=crop",
+        image: assetUrl(p.imageUrl || "") || "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=200&auto=format&fit=crop",
         type: "product" as const,
         sku: p.sku || "",
         barcode: p.barcode || ""
@@ -824,9 +825,7 @@ export default function SalonPOSPage() {
                         viewMode === "grid" ? "aspect-[4/3] w-full mb-6" : "h-32 w-44"
                       )}>
                         {(() => {
-                          const raw = String(s.image || "");
-                          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-                          const src = raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+                          const src = assetUrl(String(s.image || ""));
                           return (
                             <>
                               <img
@@ -901,7 +900,7 @@ export default function SalonPOSPage() {
                     >
                       <div className="aspect-[5/4] w-full rounded-sm bg-[#F8F9FF] flex items-center justify-center p-6 mb-4 overflow-hidden shadow-inner">
                         <img
-                          src={p.image}
+                          src={assetUrl(p.image)}
                           alt={p.name}
                           className="max-h-full max-w-full object-contain group-hover:scale-125 transition-transform duration-1000 mix-blend-multiply"
                         />
@@ -1015,7 +1014,7 @@ export default function SalonPOSPage() {
               ) : cart.map((item, idx) => (
                 <div key={item.id} className="group relative flex items-center gap-4 p-3 rounded-sm bg-white border border-rose-50 shadow-sm hover:shadow-md transition-all duration-500 border-l-4 border-l-rose-600/0 hover:border-l-rose-600 animate-fade-in-up">
                   <div className="w-14 h-14 rounded-sm overflow-hidden bg-slate-50 flex-none shadow-xs">
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <img src={assetUrl(item.image)} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -1095,7 +1094,7 @@ export default function SalonPOSPage() {
                         {isSelected && <CheckCircle2 size={12} strokeWidth={3.5} className="text-white" />}
                       </div>
                       <div className="w-10 h-10 rounded-sm overflow-hidden bg-slate-100 flex-none shadow-xs">
-                        <img src={ao.image} alt={ao.name} className="w-full h-full object-cover group-hover/ao:scale-125 transition-transform duration-700" />
+                        <img src={assetUrl(ao.image)} alt={ao.name} className="w-full h-full object-cover group-hover/ao:scale-125 transition-transform duration-700" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[11px] font-black text-gray-600 truncate uppercase tracking-tight">{ao.name}</p>

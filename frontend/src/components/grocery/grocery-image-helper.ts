@@ -1,3 +1,5 @@
+import { assetUrl } from "@/lib/assets";
+
 const GROCERY_HIGH_RES_IMAGES: [string[], string][] = [
   [["banana"], "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&h=400&fit=crop&auto=format&q=80"],
   [["apple"], "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&h=400&fit=crop&auto=format&q=80"],
@@ -30,8 +32,7 @@ export function resolveGroceryProductImage(name: string, rawUrl?: string | null)
   const raw = (rawUrl || "").trim();
   const isLowQualityLocal = !raw || raw.startsWith("/pos-items/");
   if (!isLowQualityLocal) {
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-    return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+    return assetUrl(raw);
   }
 
   const lower = (name || "").toLowerCase();

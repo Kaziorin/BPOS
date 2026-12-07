@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import {
   Building2,
   Store,
@@ -75,14 +76,7 @@ export interface FranchiseCatalogItem {
   imageUrl?: string;
 }
 
-const resolvePartImage = (raw?: string): string => {
-  if (!raw) return "";
-  if (raw.startsWith("/image_storage/") || raw.startsWith("/uploads/")) {
-    const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-    return `${base}${raw}`;
-  }
-  return raw;
-};
+const resolvePartImage = (raw?: string): string => assetUrl(raw);
 
 export interface FranchiseCartLine {
   id: string;
@@ -1110,7 +1104,7 @@ export default function FranchisePOSPage() {
                         {item.imageUrl ? (
                           <>
                             <img
-                              src={item.imageUrl}
+                              src={assetUrl(item.imageUrl)}
                               alt={item.name}
                               onError={(e) => {
                                 const img = e.currentTarget;
@@ -1273,7 +1267,7 @@ export default function FranchisePOSPage() {
                       {thumbUrl ? (
                         <>
                           <img
-                            src={thumbUrl}
+                            src={assetUrl(thumbUrl)}
                             alt={item.name}
                             onError={(e) => {
                               const img = e.currentTarget;

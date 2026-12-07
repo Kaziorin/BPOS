@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Plus, Search, Package, Eye, Edit3, Trash2, RotateCcw, Filter, Image as ImageIcon, Warehouse } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { assetUrl } from "@/lib/assets";
 import { getTenantVerticalScope } from "@/lib/pos-terminals";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
@@ -157,7 +158,7 @@ export default function ProductsPage() {
       align: "left",
       sortable: true,
       render: (product) => {
-        const imgUrl = (product as any).imageUrl || product.images?.[0]?.url;
+        const imgUrl = assetUrl((product as any).imageUrl || product.images?.[0]?.url);
         return (
           <div className="flex items-center gap-3">
             {imgUrl ? (

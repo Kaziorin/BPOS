@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { assetUrl } from "@/lib/assets";
 import {
   Search, ShoppingCart, PauseCircle, PlayCircle,
   XCircle, RotateCcw, User, ChevronDown, Settings2, WifiOff, CloudOff,
@@ -2023,11 +2024,7 @@ export default function PosPage() {
                           </span>
                         )}
                         {(() => {
-                          const rawImg = (p as any).imageUrl || (p as any).image || "";
-                          const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-                          const resolvedImg = rawImg.startsWith("/image_storage/") || rawImg.startsWith("/uploads/")
-                            ? `${apiBase}${rawImg}`
-                            : rawImg;
+                          const resolvedImg = assetUrl((p as any).imageUrl || (p as any).image || "");
                           return resolvedImg ? (
                             <>
                               <img
@@ -2102,7 +2099,7 @@ export default function PosPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-sm bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 relative">
                           {(p as any).imageUrl ? (
-                            <img src={(p as any).imageUrl} alt={p.name} className="w-full h-full object-contain p-1" />
+                            <img src={assetUrl((p as any).imageUrl)} alt={p.name} className="w-full h-full object-contain p-1" />
                           ) : (
                             <Package size={18} className="text-slate-300" />
                           )}
@@ -2274,7 +2271,7 @@ export default function PosPage() {
                     {/* Cart Item Thumbnail Image */}
                     <div className="w-12 h-9 rounded-md bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/80 overflow-hidden">
                       {(item as any).image || (item as any).imageUrl ? (
-                        <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-cover object-center" />
+                        <img src={assetUrl((item as any).image || (item as any).imageUrl)} alt={item.name} className="w-full h-full object-cover object-center" />
                       ) : (
                         <Package size={16} />
                       )}
@@ -2544,7 +2541,7 @@ export default function PosPage() {
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                       <div className="w-8 h-8 rounded-sm bg-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
                         {(item as any).image || (item as any).imageUrl ? (
-                          <img src={(item as any).image || (item as any).imageUrl} alt={item.name} className="w-full h-full object-cover" />
+                          <img src={assetUrl((item as any).image || (item as any).imageUrl)} alt={item.name} className="w-full h-full object-cover" />
                         ) : (
                           <Package size={14} className="text-slate-400" />
                         )}
@@ -3457,7 +3454,7 @@ export default function PosPage() {
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             <div className="w-12 h-12 rounded-sm bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0">
                               {(p as any).imageUrl || (p as any).image ? (
-                                <img src={(p as any).imageUrl || (p as any).image} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                                <img src={assetUrl((p as any).imageUrl || (p as any).image)} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                               ) : (
                                 <Package size={20} className="text-slate-300" />
                               )}

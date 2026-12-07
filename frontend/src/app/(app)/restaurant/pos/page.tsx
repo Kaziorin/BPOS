@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LanguageToggle } from "@/lib/i18n";
+import { assetUrl } from "@/lib/assets";
 import {
   Utensils,
   UtensilsCrossed,
@@ -224,11 +225,7 @@ function mapApiProductToMenuItem(p: any): MenuItem {
     name: p.name || "Untitled Item",
     category: catName,
     sellingPrice: Number(p.sellingPrice || p.price || 0),
-    image: (() => {
-      const raw = String(p.imageUrl || p.image || "");
-      const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-      return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
-    })(),
+    image: assetUrl(p.imageUrl || p.image || ""),
     stockQty,
     isPopular: Boolean(p.isPopular),
     isVeg: Boolean(p.isVeg),
@@ -2440,7 +2437,7 @@ export default function RestaurantPOSPage() {
                       {item.image ? (
                         <>
                           <img
-                            src={item.image}
+                            src={assetUrl(item.image)}
                             alt={item.name}
                             onError={(e) => {
                               const img = e.currentTarget;
@@ -2751,7 +2748,7 @@ export default function RestaurantPOSPage() {
                       <div className="relative shrink-0">
                         {item.image ? (
                           <img
-                            src={item.image}
+                            src={assetUrl(item.image)}
                             alt={item.name}
                             loading="lazy"
                             className="h-12 w-12 rounded-sm border border-orange-200 object-cover"
@@ -3156,7 +3153,7 @@ export default function RestaurantPOSPage() {
                           >
                             {imgSrc ? (
                               <img
-                                src={imgSrc}
+                                src={assetUrl(imgSrc)}
                                 alt={it.name || "Item"}
                                 className="h-10 w-10 rounded-md object-cover border border-slate-200 shrink-0"
                               />
@@ -3327,7 +3324,7 @@ export default function RestaurantPOSPage() {
                           >
                             {imgSrc ? (
                               <img
-                                src={imgSrc}
+                                src={assetUrl(imgSrc)}
                                 alt={it.name || "Item"}
                                 className="h-10 w-10 rounded-md object-cover border border-slate-200 shrink-0"
                               />
@@ -4937,7 +4934,7 @@ export default function RestaurantPOSPage() {
             <div className="flex items-center gap-4 bg-gradient-to-r from-orange-50 via-amber-50/60 to-orange-50 p-3.5 rounded-sm border border-orange-100 shadow-sm">
               {selectedProductForAddons.image ? (
                 <img
-                  src={selectedProductForAddons.image}
+                  src={assetUrl(selectedProductForAddons.image)}
                   alt={selectedProductForAddons.name}
                   className="h-20 w-20 rounded-sm object-cover border border-orange-200 shadow-2xs shrink-0"
                 />

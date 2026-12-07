@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { assetUrl } from "@/lib/assets";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
@@ -349,12 +350,12 @@ export default function ManufacturingPOSPage() {
             taxRate: rawTax !== undefined && rawTax !== null && !isNaN(Number(rawTax)) ? Number(rawTax) : undefined,
             badge: attr.badge || "",
             badgeColor: attr.badgeColor || "bg-amber-100 text-amber-800 border-amber-200",
-            emoji: attr.emoji || "🧁",
+            emoji: attr.emoji || "🏭",
             bgGradient: attr.bgGradient || "from-amber-100/80 via-orange-50/60 to-yellow-100/40",
             sku: p.sku || "",
             barcode: p.barcode || "",
-            imageUrl: rawImg || undefined,
-            image: rawImg || undefined,
+            imageUrl: rawImg ? assetUrl(rawImg) : undefined,
+            image: rawImg ? assetUrl(rawImg) : undefined,
           };
         });
         setProducts(mapped);
@@ -366,21 +367,46 @@ export default function ManufacturingPOSPage() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const res: any = await api.get("/api/v1/products/categories");
+      const res: any = await api.get("/api/v1/products/categories", {
+        params: { businessType: "MANUFACTURING", status: "ACTIVE" },
+      });
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
       if (Array.isArray(list)) {
+        const pickMfgEmoji = (icon?: string | null, name?: string) => {
+          const ic = (icon || "").trim();
+          if (ic && ic !== "📦" && !ic.startsWith("/") && !ic.startsWith("http")) return ic;
+          const lower = (name || "").toLowerCase();
+          if (lower.includes("hardware") || lower.includes("tool")) return "🔧";
+          if (lower.includes("build") || lower.includes("construct") || lower.includes("cement")) return "🧱";
+          if (lower.includes("metal") || lower.includes("steel")) return "⚙️";
+          if (lower.includes("textile") || lower.includes("fabric")) return "🧵";
+          if (lower.includes("pack")) return "📦";
+          if (lower.includes("food")) return "🥫";
+          if (lower.includes("plumb") || lower.includes("pipe")) return "🚿";
+          if (lower.includes("logis") || lower.includes("transport")) return "🚚";
+          if (lower.includes("polymer") || lower.includes("chem")) return "🧪";
+          if (lower.includes("electr")) return "⚡";
+          if (lower.includes("dairy") || lower.includes("milk")) return "🥛";
+          if (lower.includes("paint") || lower.includes("coat")) return "🎨";
+          if (lower.includes("bev") || lower.includes("bottl")) return "🥤";
+          return ic || "🏭";
+        };
         const mapped: Category[] = list
           .filter((c: any) => {
             const cid = String(c.id || "").trim().toLowerCase();
             const cname = String(c.name || "").trim().toLowerCase();
             return cid !== "all" && cname !== "all" && cname !== "all products";
           })
-          .map((c: any) => ({
-            id: String(c.id),
-            label: c.name || "Category",
-            emoji: c.icon || "🧁",
-          }));
-        setCategories([{ id: "all", label: "All Products", emoji: "🧁" }, ...mapped]);
+          .map((c: any) => {
+            const rawIcon = String(c.icon || c.imageUrl || "").trim();
+            const isImg = rawIcon.startsWith("/") || rawIcon.startsWith("http");
+            return {
+              id: String(c.id),
+              label: c.name || "Category",
+              emoji: isImg ? assetUrl(rawIcon) : pickMfgEmoji(rawIcon, c.name),
+            };
+          });
+        setCategories([{ id: "all", label: "All Products", emoji: "🏭" }, ...mapped]);
       }
     } catch (err) {
       console.error("Failed to fetch categories:", err);
@@ -685,8 +711,8 @@ export default function ManufacturingPOSPage() {
             bgGradient: "from-amber-100/80 via-orange-50/60 to-yellow-100/40",
             sku: item.sku || "",
             barcode: item.barcode || "",
-            imageUrl: rawImg || undefined,
-            image: rawImg || undefined,
+            imageUrl: rawImg ? assetUrl(rawImg) : undefined,
+            image: rawImg ? assetUrl(rawImg) : undefined,
           };
           addToCart(mapped);
           return;
@@ -1082,6 +1108,8 @@ export default function ManufacturingPOSPage() {
                       >
                         {c.id === "all" ? (
                           <LayoutGrid size={20} className={active ? "text-white" : "text-amber-700"} />
+                        ) : c.emoji.startsWith("/") || c.emoji.startsWith("http") ? (
+                          <img src={c.emoji} alt={c.label} className="w-5 h-5 object-contain rounded-xs" />
                         ) : (
                           <span className="text-xl leading-none">{c.emoji}</span>
                         )}
@@ -1241,7 +1269,7 @@ export default function ManufacturingPOSPage() {
                         {p.imageUrl || p.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={p.imageUrl || p.image}
+                            src={assetUrl(p.imageUrl || p.image)}
                             alt={p.name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             onError={(e) => {
@@ -1265,7 +1293,7 @@ export default function ManufacturingPOSPage() {
                         {p.imageUrl || p.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={p.imageUrl || p.image}
+                            src={assetUrl(p.imageUrl || p.image)}
                             alt={p.name}
                             className="w-full h-full object-cover"
                             onError={(e) => {
@@ -1602,7 +1630,7 @@ export default function ManufacturingPOSPage() {
                       {item.imageUrl || item.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={item.imageUrl || item.image}
+                          src={assetUrl(item.imageUrl || item.image)}
                           alt={item.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {

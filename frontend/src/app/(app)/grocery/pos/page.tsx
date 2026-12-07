@@ -1494,7 +1494,7 @@ export default function GroceryPOSPage() {
                       <div className="flex items-center gap-2 min-w-0">
                         {(item as any).image ? (
                           <div className="w-6 h-6 rounded-sm flex-shrink-0 overflow-hidden border border-gray-100 shadow-2xs bg-white">
-                            <img src={(item as any).image} alt={item.name} className="w-full h-full object-cover" />
+                            <img src={resolveGroceryProductImage(item.name, (item as any).image)} alt={item.name} className="w-full h-full object-cover" />
                           </div>
                         ) : (
                           <div className="w-6 h-6 rounded-sm flex items-center justify-center flex-shrink-0 text-sm leading-none" style={{ background: bg }}>{emoji}</div>

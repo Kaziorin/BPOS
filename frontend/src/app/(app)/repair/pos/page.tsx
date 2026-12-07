@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import { LanguageToggle } from "@/lib/i18n";
+import { assetUrl } from "@/lib/assets";
 import {
   Wrench,
   Search,
@@ -82,11 +83,7 @@ const mapSparePart = (p: any): SparePart => ({
   sellingPrice: Number(p.sellingPrice || 0),
   stockQty: Number(p.totalStock ?? p._count?.stockRows ?? 0),
   categoryName: p.category?.name || p.categoryName || "",
-  imageUrl: (() => {
-    const raw = String(p.imageUrl || p.images?.[0]?.url || "");
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-    return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
-  })(),
+  imageUrl: assetUrl(String(p.imageUrl || p.images?.[0]?.url || "")),
   unit: p.unit?.name || "pcs",
 });
 
@@ -1082,7 +1079,7 @@ export default function RepairPOSPage() {
                               {part.imageUrl ? (
                                 <>
                                   <img
-                                    src={part.imageUrl}
+                                    src={assetUrl(part.imageUrl)}
                                     alt={part.name}
                                     onError={(e) => {
                                       const img = e.currentTarget;
@@ -1178,7 +1175,7 @@ export default function RepairPOSPage() {
                               {part.imageUrl ? (
                                 <>
                                   <img
-                                    src={part.imageUrl}
+                                    src={assetUrl(part.imageUrl)}
                                     alt={part.name}
                                     onError={(e) => {
                                       const img = e.currentTarget;

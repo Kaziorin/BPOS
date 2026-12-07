@@ -40,7 +40,7 @@ async def upload_image_media(file: UploadFile = File(...)):
     with open(file_path, "wb") as f:
         f.write(contents)
 
-    url = f"http://localhost:4000/image_storage/{safe_filename}"
+    url = f"/image_storage/{safe_filename}"
     return ok({"url": url, "filename": safe_filename, "originalName": file.filename, "size": len(contents)}, 201)
 
 
