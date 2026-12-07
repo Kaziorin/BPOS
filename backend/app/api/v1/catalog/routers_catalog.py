@@ -1,7 +1,7 @@
 """Catalog routers — products, categories, brands, customers, suppliers (Prompts 6-7 parity)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, UploadFile, File
+from fastapi import APIRouter, Depends, Query, UploadFile, File, Request
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 import os
@@ -21,22 +21,53 @@ router = APIRouter()
 
 # ─────────────────────────── MEDIA UPLOADER ───────────────────────────
 
+MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
+
 @router.post("/api/v1/media/upload")
 @router.post("/api/v1/upload/image")
-async def upload_image_media(file: UploadFile = File(...)):
+async def upload_image_media(
+    request: Request,
+    file: UploadFile = File(...),
+    user: AuthUser = Depends(require_auth),
+    tenantId: str = Depends(resolve_tenant),
+):
     if not file or not file.filename:
         return err("No file uploaded", 400)
+
+    # Validate file extension
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return err("Invalid image format. Allowed: JPG, PNG, WEBP, GIF, SVG", 400)
+
+    # Validate content type
+    if file.content_type and not file.content_type.startswith("image/"):
+        return err("File must be an image", 400)
+
+    # Read file bytes
+    contents = await file.read()
+
+    # Validate file size
+    if len(contents) > MAX_IMAGE_BYTES:
+        return err("File too large (max 5 MB)", 400)
 
     # Save physically to backend/image_storage folder
     backend_dir = Path(__file__).resolve().parent.parent.parent.parent.parent
     storage_dir = os.path.join(backend_dir, "image_storage")
     os.makedirs(storage_dir, exist_ok=True)
 
-    ext = os.path.splitext(file.filename)[1] or ".jpg"
-    safe_filename = f"{uuid.uuid4().hex[:12]}{ext.lower()}"
+    safe_filename = f"{uuid.uuid4().hex[:12]}{ext}"
     file_path = os.path.join(storage_dir, safe_filename)
 
-    contents = await file.read()
+    # Disk space headroom check (Unix-like only; skipped on Windows)
+    try:
+        st = os.statvfs(os.path.dirname(file_path))
+        free_bytes = st.f_bavail * st.f_frsize
+        if free_bytes < len(contents) + (50 * 1024 * 1024):
+            return err("Server storage low", 507)
+    except (AttributeError, OSError):
+        pass
+
     with open(file_path, "wb") as f:
         f.write(contents)
 
