@@ -927,9 +927,22 @@ export function useDynamicNav() {
     if (!storeSlug && user?.tenantId) {
       storeSlug = String(user.tenantId);
     }
+    const storefrontBaseUrl = (() => {
+      const envUrl = (process.env.NEXT_PUBLIC_STOREFRONT_URL || "").trim().replace(/\/+$/, "");
+      if (envUrl) return envUrl;
+      if (
+        typeof window !== "undefined" &&
+        window.location.hostname !== "localhost" &&
+        window.location.hostname !== "127.0.0.1"
+      ) {
+        return `${window.location.origin}/enterprice-pos/store`;
+      }
+      return "http://localhost:3001";
+    })();
+
     const withStoreQuery = (url: string) => {
       if (!url.startsWith("http://localhost:3001")) return url;
-      let result = url;
+      let result = `${storefrontBaseUrl}${url.slice("http://localhost:3001".length)}`;
       if (storeSlug) {
         const sep = result.includes("?") ? "&" : "?";
         result = `${result}${sep}store=${encodeURIComponent(storeSlug)}`;
