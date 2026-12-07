@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Banknote,
@@ -293,7 +294,7 @@ export function InteractivePosMonitorScreen({
         <div className="flex items-center gap-2 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logos/salepay-logo-blue.png"
+            src={assetUrl("/logos/salepay-logo-blue.png")}
             alt="SalePay"
             className="h-5 w-auto object-contain shrink-0"
           />
@@ -397,7 +398,7 @@ export function InteractivePosMonitorScreen({
                     <div className="relative h-14 sm:h-[62px] w-full rounded-md overflow-hidden bg-slate-100 border border-slate-100 mb-1.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={prod.image}
+                        src={assetUrl(prod.image)}
                         alt={prod.name}
                         className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
@@ -489,7 +490,7 @@ export function InteractivePosMonitorScreen({
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={line.product.image}
+                        src={assetUrl(line.product.image)}
                         alt=""
                         className="h-7 w-7 rounded object-cover border border-slate-200 shrink-0"
                       />
@@ -788,7 +789,7 @@ export function InteractivePosMonitorScreen({
                     <div className="text-center space-y-0.5 pb-1.5 border-b border-dashed border-slate-300">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/logos/salepay-logo-blue.png"
+                        src={assetUrl("/logos/salepay-logo-blue.png")}
                         alt="SalePay"
                         className="h-4 w-auto mx-auto object-contain"
                       />

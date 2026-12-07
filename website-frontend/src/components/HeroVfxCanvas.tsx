@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { useWebsite, type HeroBgStyle } from "@/context/WebsiteContext";
+import { useWebsite, websiteAssetUrl, type HeroBgStyle } from "@/context/WebsiteContext";
 import { resolveIndustryHeroTheme } from "@/lib/hero-themes";
 
 interface HeroVfxCanvasProps {
@@ -204,7 +204,7 @@ export default function HeroVfxCanvas({
       {/* Layer 1: High-Res Industry Editorial Photography with Subtle Ken Burns Motion */}
       <img
         key={theme.image}
-        src={theme.image}
+        src={websiteAssetUrl(theme.image)}
         alt={theme.label}
         className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
         style={{

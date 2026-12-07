@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import { CheckCircle2, Cpu, PlugZap } from "lucide-react";
 import {
   HARDWARE_MACHINES,
@@ -26,7 +27,7 @@ function HardwareVisual({ item }: { item: HardwareMachineSpec }) {
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src={item.image}
+      src={assetUrl(item.image)}
       alt={item.name}
       loading="lazy"
       className={`max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:scale-[1.05] ${

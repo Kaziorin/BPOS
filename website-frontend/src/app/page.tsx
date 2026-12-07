@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
-import { useWebsite } from "@/context/WebsiteContext";
+import { useWebsite, websiteAssetUrl, resolveProductImageUrl } from "@/context/WebsiteContext";
 import HeroVfxCanvas from "@/components/HeroVfxCanvas";
 import ShowcaseImage from "@/components/ShowcaseImage";
 
@@ -54,7 +54,7 @@ export default function HomePage() {
                   className={`absolute inset-0 transition-all duration-1000 ease-out pointer-events-none ${active ? "opacity-100 scale-105" : "opacity-0 scale-100"
                     }`}
                 >
-                  <img src={imgUrl} alt={`Banner ${idx + 1}`} className="w-full h-full object-cover" />
+                  <img src={resolveProductImageUrl(imgUrl) || websiteAssetUrl(imgUrl)} alt={`Banner ${idx + 1}`} className="w-full h-full object-cover" />
                 </div>
               );
             })}
@@ -194,10 +194,10 @@ export default function HomePage() {
                     {/* Top Row: Clean Logo + Verified Status Pill */}
                     <div className="relative z-10 flex items-center justify-between gap-3">
                       <img
-                        src={site.logoUrl || "/logos/salepay-logo-blue.png"}
+                        src={websiteAssetUrl(site.logoUrl || "/logos/salepay-logo-blue.png")}
                         alt={site.storeName}
                         onError={(e) => {
-                          e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                          e.currentTarget.src = websiteAssetUrl("/logos/salepay-logo-blue.png");
                         }}
                         className="h-9 sm:h-10 w-auto max-w-[150px] object-contain"
                       />

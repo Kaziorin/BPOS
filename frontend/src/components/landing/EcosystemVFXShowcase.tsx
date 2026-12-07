@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
@@ -176,7 +177,7 @@ function MobilePhoneFrame({
       <div className="relative aspect-[9/20] w-full bg-white overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={screen.imageSrc}
+          src={assetUrl(screen.imageSrc)}
           alt={`${screen.title} — ${screen.subtitle}`}
           className="h-full w-full object-cover object-top block select-none"
           loading="eager"

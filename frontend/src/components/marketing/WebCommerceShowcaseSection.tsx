@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -310,7 +311,7 @@ export function WebCommerceShowcaseSection({
                   <div className="relative overflow-hidden bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/web-commerce/dynamic-website.png?v=2"
+                      src={assetUrl("/web-commerce/dynamic-website.png?v=2")}
                       alt="SalePay Dynamic Business Website Live Interface"
                       loading="lazy"
                       className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.015]"
@@ -393,7 +394,7 @@ export function WebCommerceShowcaseSection({
                   <div className="relative overflow-hidden bg-white">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/web-commerce/ecommerce-storefront.png"
+                      src={assetUrl("/web-commerce/ecommerce-storefront.png")}
                       alt="SalePay Dynamic E-Commerce Storefront Live Interface"
                       loading="lazy"
                       className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.015]"
@@ -582,7 +583,7 @@ export function WebCommerceShowcaseSection({
               <div className="bg-slate-100 max-h-[82vh] overflow-auto">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={lightbox.image}
+                  src={assetUrl(lightbox.image)}
                   alt={lightbox.title}
                   className="w-full h-auto block"
                 />

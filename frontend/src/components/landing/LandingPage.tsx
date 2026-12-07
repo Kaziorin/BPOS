@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -263,7 +264,7 @@ function LandingContent() {
                     <div className="relative aspect-[16/10] w-full bg-slate-100 border-b border-slate-200 overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={ind.webImage}
+                        src={assetUrl(ind.webImage)}
                         alt={`${ind.name} live interface`}
                         className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                         loading="lazy"

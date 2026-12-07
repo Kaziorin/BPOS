@@ -15,7 +15,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
-import { useWebsite } from "@/context/WebsiteContext";
+import { useWebsite, websiteAssetUrl } from "@/context/WebsiteContext";
 import HeroVfxCanvas from "@/components/HeroVfxCanvas";
 
 const CORE_VALUES = [
@@ -105,10 +105,10 @@ export default function AboutPage() {
             <div className="card-3d rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-7 shadow-2xl space-y-5">
               <div className="flex items-center gap-3.5 border-b border-white/15 pb-4">
                 <img
-                  src={site.logoUrl || "/logos/salepay-logo-blue.png"}
+                  src={websiteAssetUrl(site.logoUrl || "/logos/salepay-logo-blue.png")}
                   alt={site.storeName}
                   onError={(e) => {
-                    e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                    e.currentTarget.src = websiteAssetUrl("/logos/salepay-logo-blue.png");
                   }}
                   className="h-10 w-auto max-w-[120px] object-contain"
                 />

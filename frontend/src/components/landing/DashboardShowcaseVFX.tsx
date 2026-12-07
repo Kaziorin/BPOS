@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -285,7 +286,7 @@ export function DashboardShowcaseVFX({
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={current.imageSrc}
+                          src={assetUrl(current.imageSrc)}
                           alt={current.terminalName}
                           className="h-full w-full object-contain object-center block select-none"
                           loading="eager"
@@ -333,7 +334,7 @@ export function DashboardShowcaseVFX({
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/logos/salepay-logo-white.png"
+                  src={assetUrl("/logos/salepay-logo-white.png")}
                   alt="SalePay Enterprise"
                   className="h-4 sm:h-5 w-auto object-contain opacity-95 select-none"
                 />
@@ -505,7 +506,7 @@ export function DashboardShowcaseVFX({
               <div className="bg-white overflow-auto max-h-[86vh]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={current.imageSrc}
+                  src={assetUrl(current.imageSrc)}
                   alt={current.terminalName}
                   className="w-full h-auto object-contain mx-auto block"
                 />

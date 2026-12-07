@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AlertCircle, ArrowUpRight, CheckCircle2, Clock, Info, Mail, MapPin, Phone, X } from "lucide-react";
-import { HeroBgStyle, useWebsite } from "@/context/WebsiteContext";
+import { HeroBgStyle, useWebsite, websiteAssetUrl, resolveProductImageUrl } from "@/context/WebsiteContext";
 import { INDUSTRY_PRESETS } from "@/lib/presets";
 import { INDUSTRY_HERO_LIST, resolveIndustryHeroTheme } from "@/lib/hero-themes";
 
@@ -295,10 +295,10 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
         <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">
             <img
-              src={site.logoUrl || "/logos/salepay-logo-blue.png"}
+              src={websiteAssetUrl(site.logoUrl || "/logos/salepay-logo-blue.png")}
               alt={site.storeName}
               onError={(e) => {
-                e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                e.currentTarget.src = websiteAssetUrl("/logos/salepay-logo-blue.png");
               }}
               className="h-9 w-auto max-w-[140px] object-contain"
             />
@@ -382,10 +382,10 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src={site.logoUrl || "/logos/salepay-logo-blue.png"}
+                src={websiteAssetUrl(site.logoUrl || "/logos/salepay-logo-blue.png")}
                 alt={site.storeName}
                 onError={(e) => {
-                  e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                  e.currentTarget.src = websiteAssetUrl("/logos/salepay-logo-blue.png");
                 }}
                 className="h-9 w-auto max-w-[130px] object-contain"
               />
@@ -660,10 +660,10 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                 <label className="font-bold text-slate-700">Brand Logo (URL or Upload)</label>
                 <div className="mt-1 flex items-center gap-2">
                   <img
-                    src={logoUrl || "/logos/salepay-logo-blue.png"}
+                    src={websiteAssetUrl(logoUrl || "/logos/salepay-logo-blue.png")}
                     alt="Logo Preview"
                     onError={(e) => {
-                      e.currentTarget.src = "/logos/salepay-logo-blue.png";
+                      e.currentTarget.src = websiteAssetUrl("/logos/salepay-logo-blue.png");
                     }}
                     className="h-9 w-14 object-contain rounded border border-slate-200 bg-slate-50 p-1 shrink-0"
                   />
@@ -753,7 +753,7 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                     return (
                       <div className="mt-2 relative h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-900">
                         <img
-                          src={previewTheme.image}
+                          src={websiteAssetUrl(previewTheme.image)}
                           alt={previewTheme.label}
                           className="w-full h-full object-cover"
                         />
@@ -835,7 +835,7 @@ export default function WebsiteShell({ children }: { children: React.ReactNode }
                     <div className="mt-2 flex flex-wrap gap-2">
                       {heroImages.map((img, idx) => (
                         <div key={idx} className="relative group w-16 h-11 rounded-lg overflow-hidden border border-slate-300 bg-white">
-                          <img src={img} alt={`Banner ${idx + 1}`} className="w-full h-full object-cover" />
+                          <img src={resolveProductImageUrl(img) || websiteAssetUrl(img)} alt={`Banner ${idx + 1}`} className="w-full h-full object-cover" />
                           <button
                             type="button"
                             onClick={() => setHeroImages((prev) => prev.filter((_, i) => i !== idx))}

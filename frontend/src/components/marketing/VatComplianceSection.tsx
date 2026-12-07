@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -440,7 +441,7 @@ export function VatComplianceSection({
                     <div className="text-center space-y-0.5 pb-2 border-b border-dashed border-slate-300">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src="/logos/salepay-logo-blue.png"
+                        src={assetUrl("/logos/salepay-logo-blue.png")}
                         alt="SalePay Enterprise"
                         className="h-6 w-auto mx-auto object-contain mb-1"
                       />

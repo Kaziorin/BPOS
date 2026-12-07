@@ -7,6 +7,27 @@ import { INDUSTRY_HERO_THEMES, type IndustryHeroKey } from "@/lib/hero-themes";
 const API_ROOT = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 const API = `${API_ROOT}/v1/storefront`;
 const MEDIA_BASE = API_ROOT.replace(/\/api\/?$/, "");
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export function websiteAssetUrl(raw?: string | null): string {
+  const url = (raw || "").trim();
+  if (!url) return "";
+  if (
+    url.startsWith("http://") ||
+    url.startsWith("https://") ||
+    url.startsWith("data:") ||
+    url.startsWith("blob:")
+  ) {
+    return url;
+  }
+  if (BASE_PATH && (url === BASE_PATH || url.startsWith(`${BASE_PATH}/`))) {
+    return url;
+  }
+  if (url.startsWith("/")) {
+    return `${BASE_PATH}${url}`;
+  }
+  return url;
+}
 
 export function resolveProductImageUrl(raw?: string | null): string {
   const url = (raw || "").trim();
@@ -21,12 +42,26 @@ export function resolveProductImageUrl(raw?: string | null): string {
     return "";
   }
   if (
+    url.startsWith("/logos/") ||
+    url.startsWith("/hero-themes/") ||
+    url.startsWith("/pos-items/") ||
+    url.startsWith("/pos/")
+  ) {
+    return websiteAssetUrl(url);
+  }
+  if (
     url.startsWith("/image_storage/") ||
     url.startsWith("/uploads/") ||
-    url.startsWith("/pos-items/") ||
-    url.startsWith("/pos/") ||
     url.startsWith("/api/")
   ) {
+    if (
+      !process.env.NEXT_PUBLIC_API_URL &&
+      typeof window !== "undefined" &&
+      window.location.hostname !== "localhost" &&
+      window.location.hostname !== "127.0.0.1"
+    ) {
+      return `${window.location.origin}/enterprice-pos${url}`;
+    }
     return `${MEDIA_BASE}${url}`;
   }
   return url;
