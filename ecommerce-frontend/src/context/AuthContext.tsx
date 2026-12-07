@@ -179,22 +179,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (res.data?.token && res.data?.user) {
-        if (!hasEcommerceEntitlement(res.data.user, res.data.subscription)) {
-          toast.error("You have not subscribed to E-Commerce, so you do not have access.");
-          return "NO_SUB";
-        }
         const userObj: AdminUser = {
           id: res.data.user.id,
           name: res.data.user.name || res.data.user.email,
           email: res.data.user.email,
           role: res.data.user.roleName || res.data.user.role || "ADMIN",
+          roleName: res.data.user.roleName,
+          isSuperAdmin: Boolean(res.data.user.isSuperAdmin),
           branchId: res.data.user.branchId,
           tenantId: res.data.user.tenantId,
         };
         setAdminUser(userObj);
         localStorage.setItem("modernpos_token", res.data.token);
         localStorage.setItem("modernpos_user", JSON.stringify(userObj));
-        toast.success(`Welcome Admin / Owner: ${userObj.name}! Setup mode unlocked.`);
+        if (hasEcommerceEntitlement(res.data.user, res.data.subscription)) {
+          toast.success(`Welcome Admin / Owner: ${userObj.name}! Setup mode unlocked.`);
+        }
         return "OK";
       }
       return "FAILED";
