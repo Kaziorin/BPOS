@@ -127,6 +127,7 @@ robocopy $WebsiteDir $WebsiteStaging /E /XD node_modules .next .git /XF .env.loc
 
 $WebsiteEnvContent = @"
 NEXT_PUBLIC_BASE_PATH="/enterprice-pos/website"
+NEXT_PUBLIC_API_URL="/enterprice-pos/api"
 NEXT_PUBLIC_APP_NAME="BlueOceans POS Enterprise Showcase"
 "@
 Set-Content -Path (Join-Path $WebsiteStaging ".env.production") -Value $WebsiteEnvContent -Encoding UTF8

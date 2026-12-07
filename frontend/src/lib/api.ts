@@ -17,10 +17,17 @@ export class ApiError extends Error {
 }
 
 function getApiUrl(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/?$/, "");
+  const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  if (!envUrl) return "";
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1" &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(envUrl)
+  ) {
+    return "";
   }
-  return "";
+  return envUrl.replace(/\/api\/?$/, "");
 }
 
 export const API_URL = getApiUrl();

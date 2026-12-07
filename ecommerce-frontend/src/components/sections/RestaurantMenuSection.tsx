@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Utensils, Flame, Sparkles, Plus, Clock, Star } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import toast from "react-hot-toast";
 
@@ -142,7 +143,7 @@ export default function RestaurantMenuSection({ section, isDarkMode = false }: R
               <div>
                 <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-zinc-800">
                   <img
-                    src={dish.image}
+                    src={storeAssetUrl(dish.image)}
                     alt={dish.name}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                   />

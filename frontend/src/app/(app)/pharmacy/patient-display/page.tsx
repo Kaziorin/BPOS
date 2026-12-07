@@ -25,6 +25,7 @@ import {
 } from "@/lib/customer-display";
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
+import { assetUrl } from "@/lib/assets";
 import { LanguageToggle } from "@/lib/i18n";
 
 // ── Currency Formatter ──
@@ -442,7 +443,7 @@ export default function PatientDisplayPage() {
                             {line.image ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={line.image}
+                                src={assetUrl(line.image)}
                                 alt={line.name}
                                 className="h-14 w-14 shrink-0 rounded-sm object-cover border border-slate-200"
                               />

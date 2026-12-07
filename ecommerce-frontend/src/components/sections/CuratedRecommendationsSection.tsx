@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Star, ShoppingCart, ChevronRight, Check } from "lucide-react";
 import { ProductItem } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { SectionItem } from "@/lib/builderTypes";
 import { useCart } from "@/context/CartContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -22,7 +23,7 @@ export default function CuratedRecommendationsSection({ section, products, isDar
   const [addedMap, setAddedMap] = useState<Record<string, boolean>>({});
 
   const getProductImage = (p: ProductItem, idx: number) => {
-    if (p.imageUrl && !p.imageUrl.includes("photo-1523275335684-37898b6baf30")) return p.imageUrl;
+    if (p.imageUrl && !p.imageUrl.includes("photo-1523275335684-37898b6baf30")) return storeAssetUrl(p.imageUrl);
     const n = (p.name || "").toLowerCase();
     if (n.includes("bread") || n.includes("wheat") || n.includes("loaf")) {
       return "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop&q=80";

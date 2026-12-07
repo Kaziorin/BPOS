@@ -11,6 +11,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { siteConfig } from "@/config/site";
 import { LanguageToggle, useI18n } from "@/lib/i18n";
+import { assetUrl } from "@/lib/assets";
 
 const loginSchema = Yup.object({
   email: Yup.string().email("Enter a valid email").required("Email is required"),
@@ -132,7 +133,7 @@ export default function LoginPage() {
           {/* Brand Logo & Header */}
           <div className="flex flex-col items-center text-center pb-1">
             <Image
-              src="/logos/salepay-logo-blue.png"
+              src={assetUrl("/logos/salepay-logo-blue.png")}
               alt="SalePay Enterprise"
               width={220}
               height={50}
@@ -243,7 +244,7 @@ export default function LoginPage() {
                 className="inline-flex items-center hover:opacity-85 transition"
               >
                 <Image
-                  src="/logos/blue-oceans-tech-logo.png"
+                  src={assetUrl("/logos/blue-oceans-tech-logo.png")}
                   alt={siteConfig.developerName}
                   width={104}
                   height={26}

@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ShoppingCart, Heart, Plus, Minus } from "lucide-react";
-import { ProductItem, MEDIA_BASE_URL } from "@/lib/api";
+import { ProductItem } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -36,7 +37,7 @@ function resolveFallbackImage(product: ProductItem): string {
 export function resolveProductImage(product: ProductItem, imgFailed: boolean): string {
   const raw = (product.imageUrl || "").trim();
   if (!imgFailed && raw && !raw.includes("photo-1523275335684-37898b6baf30")) {
-    return raw.startsWith("/") ? `${MEDIA_BASE_URL}${raw}` : raw;
+    return storeAssetUrl(raw);
   }
   return resolveFallbackImage(product);
 }

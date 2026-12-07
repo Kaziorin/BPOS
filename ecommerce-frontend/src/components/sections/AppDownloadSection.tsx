@@ -3,6 +3,7 @@
 import React from "react";
 import { Smartphone, Download, Check, Sparkles } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 
 interface AppDownloadSectionProps {
   section: SectionItem;
@@ -87,7 +88,7 @@ export default function AppDownloadSection({ section, isDarkMode = false }: AppD
           <div className="flex justify-center lg:justify-end">
             <div className="relative">
               <img
-                src={settings.mockupImage || "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=500&auto=format&fit=crop&q=80"}
+                src={storeAssetUrl(settings.mockupImage || "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=500&auto=format&fit=crop&q=80")}
                 alt="Mobile App Demo"
                 className="w-64 sm:w-72 rounded-3xl shadow-2xl border-4 border-white/20 transform rotate-1 hover:rotate-0 transition-transform duration-500"
               />

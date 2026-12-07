@@ -26,8 +26,7 @@ import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { LanguageToggle, useI18n } from "@/context/I18nContext";
 import { getTenantSlug } from "@/lib/api";
-
-const POS_APP_URL = process.env.NEXT_PUBLIC_POS_URL || "http://localhost:3000";
+import { getPosAppUrl, storeAssetUrl } from "@/lib/assets";
 
 interface AdminShellProps {
   title: string;
@@ -61,6 +60,11 @@ export default function AdminShell({
   const { t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
+  const [posAppUrl, setPosAppUrl] = useState<string>(() => getPosAppUrl());
+
+  useEffect(() => {
+    setPosAppUrl(getPosAppUrl());
+  }, []);
 
   useEffect(() => {
     setNavigatingTo(null);
@@ -90,7 +94,7 @@ export default function AdminShell({
 
   const activeStore = tenantName || storeName || "SalePay";
   const activeSlug = tenantSlug || getTenantSlug();
-  const logoSrc = theme.headerLogo || "/logos/salepay-logo-blue.png";
+  const logoSrc = storeAssetUrl(theme.headerLogo || "/logos/salepay-logo-blue.png");
 
   const navLinks: Array<{
     href: string;
@@ -107,7 +111,7 @@ export default function AdminShell({
       badge: counts?.orders,
     },
     {
-      href: `${POS_APP_URL}/products${activeSlug ? `?store=${encodeURIComponent(activeSlug)}` : ""}`,
+      href: `${posAppUrl}/products${activeSlug ? `?store=${encodeURIComponent(activeSlug)}` : ""}`,
       label: "Product List",
       icon: <Package className="w-4 h-4" />,
       external: true,
@@ -224,7 +228,7 @@ export default function AdminShell({
           </Link>
 
           <a
-            href={`${POS_APP_URL}/dashboard`}
+            href={`${posAppUrl}/dashboard`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between text-stone-300 hover:bg-stone-800/80 hover:text-white transition-colors"

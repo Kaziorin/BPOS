@@ -1,5 +1,7 @@
 "use client";
 
+import { getBackendOrigin } from "@/lib/assets";
+
 import React, { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { StorefrontAPI } from "@/lib/api";
@@ -85,9 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setCustomer(JSON.parse(savedCustomerUser));
         }
 
-        const backendUrl =
-          process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") ||
-          "http://127.0.0.1:4000";
+        const backendUrl = getBackendOrigin();
 
         // Check SSO token passed via URL hash from POS Admin (:3000)
         const hash = typeof window !== "undefined" ? window.location.hash : "";
@@ -170,9 +170,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     silentError = false
   ): Promise<"OK" | "NO_SUB" | "FAILED"> => {
     try {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/v1\/storefront\/?$/, "") ||
-        "http://127.0.0.1:4000";
+      const backendUrl = getBackendOrigin();
       const res = await axios.post(`${backendUrl}/api/auth/login`, {
         email,
         password: pass,

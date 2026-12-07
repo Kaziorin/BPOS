@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
+import { assetUrl } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
 import {
   BarChart3,
@@ -312,7 +313,7 @@ export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
 
   const handleExport = (reportType: string) => {
     const params = qs();
-    window.open(`/api/v1/reports/export?reportType=${reportType}&format=csv&${params}`, "_blank");
+    window.open(assetUrl(`/api/v1/reports/export?reportType=${reportType}&format=csv&${params}`), "_blank");
     showToast(`Initiating CSV export for ${reportType}…`, "info");
   };
 

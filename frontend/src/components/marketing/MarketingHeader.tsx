@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronDown, LogIn, Menu, Phone, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { HEADER_MENUS, SHOW_VAT_MUSHAK_PUBLIC } from "./marketing-data";
+import { assetUrl } from "@/lib/assets";
 
 export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
   const pathname = usePathname();
@@ -67,7 +68,7 @@ export function MarketingHeader({ onBookDemo }: { onBookDemo: () => void }) {
           className="flex items-center shrink-0"
         >
           <Image
-            src="/logos/salepay-logo-blue.png"
+            src={assetUrl("/logos/salepay-logo-blue.png")}
             alt="SalePay Enterprise"
             width={240}
             height={55}

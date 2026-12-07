@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { INDUSTRY_SPECS, SHOW_VAT_MUSHAK_PUBLIC } from "./marketing-data";
+import { assetUrl } from "@/lib/assets";
 
 export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
   const currentYear = new Date().getFullYear();
@@ -33,7 +34,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
           <div className="w-full lg:w-[340px] xl:w-[380px] shrink-0 space-y-5">
             <Link href="/" className="inline-block">
               <Image
-                src="/logos/salepay-logo-blue.png"
+                src={assetUrl("/logos/salepay-logo-blue.png")}
                 alt="SalePay Enterprise"
                 width={190}
                 height={44}
@@ -232,7 +233,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               Developed by
             </span>
             <Image
-              src="/logos/blue-oceans-tech-logo.png"
+              src={assetUrl("/logos/blue-oceans-tech-logo.png")}
               alt={siteConfig.developerName}
               width={180}
               height={45}

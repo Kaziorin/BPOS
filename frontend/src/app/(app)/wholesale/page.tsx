@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
 import CustomButton from "@/components/custom/CustomButton";
 import {
@@ -262,7 +263,7 @@ export default function WholesaleHubPage() {
               <div key={p.id} className="group flex items-center justify-between p-4 rounded-sm bg-white border border-slate-200 hover:border-blue-200 transition-all duration-300">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-sm bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0 font-bold text-sm overflow-hidden">
-                    {p.imageUrl ? <img src={p.imageUrl} className="h-full w-full object-cover" /> : p.name.charAt(0).toUpperCase()}
+                    {p.imageUrl ? <img src={assetUrl(p.imageUrl)} className="h-full w-full object-cover" /> : p.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
                     <p className="font-black text-gray-600 truncate text-xs tracking-tight">{p.name}</p>

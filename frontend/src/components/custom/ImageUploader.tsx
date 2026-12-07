@@ -3,6 +3,7 @@
 import { useState, useRef, ChangeEvent, DragEvent } from "react";
 import { UploadCloud, Image as ImageIcon, X, Link as LinkIcon, RefreshCw, CheckCircle2, FileImage, Loader2 } from "lucide-react";
 import { axiosClient } from "@/lib/api";
+import { assetUrl } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
 
 interface ImageUploaderProps {
@@ -155,7 +156,7 @@ export function ImageUploader({
               <div className="flex items-center gap-4">
                 <div className="relative h-20 w-20 shrink-0 rounded-sm border border-brand-light bg-slate-50 overflow-hidden flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={value} alt="Preview" className="h-full w-full object-contain p-1" />
+                  <img src={assetUrl(value)} alt="Preview" className="h-full w-full object-contain p-1" />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 truncate">
@@ -239,7 +240,7 @@ export function ImageUploader({
               <div className="h-16 w-16 shrink-0 rounded-sm border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={value}
+                  src={assetUrl(value)}
                   alt="URL Preview"
                   className="h-full w-full object-contain p-1"
                   onError={() => setError("Unable to load image from URL.")}

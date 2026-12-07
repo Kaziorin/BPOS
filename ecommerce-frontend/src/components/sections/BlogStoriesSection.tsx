@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, ChevronRight } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 
 interface Props {
   section: SectionItem;
@@ -88,7 +89,7 @@ export default function BlogStoriesSection({ section, isDarkMode }: Props) {
               <div>
                 <div className="relative h-36 rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 mb-3">
                   <img
-                    src={art.image}
+                    src={storeAssetUrl(art.image)}
                     alt={art.title}
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
                   />

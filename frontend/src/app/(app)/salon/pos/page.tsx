@@ -1241,7 +1241,7 @@ export default function SalonPOSPage() {
               { label: "Hold", icon: PauseCircle, onClick: holdOrder, color: "text-amber-500", bg: "bg-amber-50" },
               { label: "Recall", icon: History, onClick: () => setHeldOrdersOpen(true), color: "text-emerald-500", bg: "bg-emerald-50" },
               { label: "History", icon: History, onClick: () => setHistoryOpen(true), color: "text-blue-500", bg: "bg-blue-50" },
-              { label: "Report", icon: TrendingUp, onClick: () => window.open("/reports", "_blank"), color: "text-rose-500", bg: "bg-rose-50" },
+              { label: "Report", icon: TrendingUp, onClick: () => window.open(assetUrl("/reports"), "_blank"), color: "text-rose-500", bg: "bg-rose-50" },
               { label: "Settings", icon: Settings, onClick: () => setSettingsOpen(true), color: "text-slate-500", bg: "bg-slate-100" },
             ].map((tool) => (
               <button
@@ -1837,7 +1837,7 @@ export default function SalonPOSPage() {
           {/* Footer */}
           <div className="p-6 px-8 bg-white border-t border-rose-50 flex items-center justify-between rounded-b-[2.5rem]">
             <button
-              onClick={() => window.open("/settings", "_blank")}
+              onClick={() => window.open(assetUrl("/settings"), "_blank")}
               className="text-[10px] font-black text-rose-600 uppercase tracking-widest hover:underline"
             >
               Advanced System Settings →

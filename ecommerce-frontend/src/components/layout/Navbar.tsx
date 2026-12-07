@@ -27,6 +27,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { storeAssetUrl } from "@/lib/assets";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -137,7 +138,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
       {theme.headerBannerImage && (
         <div className="w-full h-12 sm:h-16 overflow-hidden relative">
           <img
-            src={theme.headerBannerImage}
+            src={storeAssetUrl(theme.headerBannerImage)}
             alt="Header Announcement Banner"
             className="w-full h-full object-cover"
           />
@@ -159,13 +160,13 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
             <Link href="/" className="flex items-center gap-3 shrink-0 group">
               {theme.headerLogo ? (
                 <img
-                  src={theme.headerLogo}
+                  src={storeAssetUrl(theme.headerLogo)}
                   alt={brandTitle}
                   className="h-9 sm:h-11 w-auto object-contain max-w-[180px]"
                 />
               ) : (
                 <img
-                  src={isDark ? "/logos/salepay-logo-white.png" : "/logos/salepay-logo-blue.png"}
+                  src={storeAssetUrl(isDark ? "/logos/salepay-logo-white.png" : "/logos/salepay-logo-blue.png")}
                   alt="SalePay"
                   className="h-9 sm:h-10 w-auto object-contain max-w-[150px]"
                 />

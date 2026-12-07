@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import { ArrowRight, CheckCircle2, Layers } from "lucide-react";
 import { MarketingShell, useMarketingModal } from "@/components/marketing/MarketingShell";
 import { INDUSTRY_SPECS } from "@/components/marketing/marketing-data";
@@ -91,7 +92,7 @@ function IndustriesDirectoryContent() {
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={ind.webImage}
+                        src={assetUrl(ind.webImage)}
                         alt={`${ind.name} live interface`}
                         className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
                       />

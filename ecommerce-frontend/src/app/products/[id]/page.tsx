@@ -26,6 +26,7 @@ import {
   FileText,
 } from "lucide-react";
 import { StorefrontAPI, ProductItem } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import DynamicProductCard, { resolveProductImage } from "@/components/products/DynamicProductCard";
 import toast from "react-hot-toast";
@@ -223,7 +224,7 @@ export default function ProductDetailsPage() {
 
   const resolvedPrimaryImage = resolveProductImage(product, imgFailed);
   const extraImages = Array.isArray((product as unknown as { images?: string[] }).images)
-    ? ((product as unknown as { images?: string[] }).images ?? []).filter(Boolean)
+    ? ((product as unknown as { images?: string[] }).images ?? []).filter(Boolean).map((u) => storeAssetUrl(u))
     : [];
   const galleryImages = Array.from(new Set([resolvedPrimaryImage, ...extraImages]));
   const displayImage = activeImage || resolvedPrimaryImage;

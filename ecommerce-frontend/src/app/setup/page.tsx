@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { storeAssetUrl } from "@/lib/assets";
 import {
   Sliders,
   Sparkles,
@@ -3358,7 +3359,7 @@ export default function SetupPage() {
                                 <div className="flex items-center justify-between gap-1.5">
                                   {resolvedLogo && (
                                     <div className="w-8 h-7 rounded bg-white p-1 flex items-center justify-center shrink-0">
-                                      <img src={resolvedLogo} alt={b.name} className="max-h-full max-w-full object-contain" />
+                                      <img src={storeAssetUrl(resolvedLogo)} alt={b.name} className="max-h-full max-w-full object-contain" />
                                     </div>
                                   )}
                                   <input
@@ -4065,7 +4066,7 @@ export default function SetupPage() {
                       <div className="mt-2 p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <img
-                            src={theme.headerLogo}
+                            src={storeAssetUrl(theme.headerLogo)}
                             alt="Logo Preview"
                             className="h-8 max-w-[120px] object-contain bg-white/10 p-1 rounded"
                           />

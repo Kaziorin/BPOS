@@ -4,6 +4,7 @@ import React from "react";
 import { User, Monitor, Cloud, Clock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CustomBadge, CustomButton } from "@/components/custom";
+import { assetUrl } from "@/lib/assets";
 
 export interface PharmacyPOSFooterProps {
   timeStr: string;
@@ -112,7 +113,7 @@ export function PharmacyPOSFooter({
         <CustomButton
           size="xs"
           variant="outline"
-          onClick={() => window.open("/pharmacy/patient-display", "_blank")}
+          onClick={() => window.open(assetUrl("/pharmacy/patient-display"), "_blank")}
           className={cn(
             "!h-8 !px-3 !rounded-lg text-[11px] font-bold gap-1.5 cursor-pointer",
             darkMode

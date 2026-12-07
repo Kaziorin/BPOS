@@ -18,6 +18,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { assetUrl } from "@/lib/assets";
 import { CustomBreadcrumb, CustomButton, CustomInput } from "@/components/custom";
 import { toast } from "react-toastify";
 
@@ -354,7 +355,7 @@ export default function RestaurantSlotsMatrixPage() {
                         <div className="flex items-center gap-3">
                           {prod.imageUrl ? (
                             <img
-                              src={prod.imageUrl}
+                              src={assetUrl(prod.imageUrl)}
                               alt={prod.name}
                               className="w-8 h-8 rounded-sm object-cover border border-slate-200 shrink-0"
                             />

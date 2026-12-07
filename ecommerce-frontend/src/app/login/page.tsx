@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
 
 function LoginContent() {
@@ -89,7 +90,7 @@ function LoginContent() {
   };
 
   const activeStore = storeName || "SalePay";
-  const colorfulLogo = theme.headerLogo || "/logos/salepay-logo-blue.png";
+  const colorfulLogo = storeAssetUrl(theme.headerLogo || "/logos/salepay-logo-blue.png");
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-4 sm:px-6 md:px-8 py-10 sm:py-14">

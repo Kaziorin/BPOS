@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
 import CustomButton from "@/components/custom/CustomButton";
 import {
@@ -305,7 +306,7 @@ export default function PharmacyHubPage() {
                     <div className="w-10 h-10 rounded-sm bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-600 group-hover:text-white transition-colors shrink-0 font-bold text-sm overflow-hidden border border-slate-200/50 shadow-inner">
                       {p.imageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-110" />
+                        <img src={assetUrl(p.imageUrl)} alt={p.name} className="h-full w-full object-cover transition-transform group-hover:scale-110" />
                       ) : (
                         p.name.charAt(0).toUpperCase()
                       )}

@@ -14,15 +14,17 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.description,
   icons: {
     icon: [
-      { url: "/favicon.ico?v=2", sizes: "any" },
-      { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" },
+      { url: `${BASE_PATH}/favicon.ico?v=2`, sizes: "any" },
+      { url: `${BASE_PATH}/icons/icon-192.png?v=2`, sizes: "192x192", type: "image/png" },
     ],
-    apple: "/icons/icon-192.png?v=2",
+    apple: `${BASE_PATH}/icons/icon-192.png?v=2`,
   },
 };
 

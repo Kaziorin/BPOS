@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useAuth, ApiError } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { LanguageToggle } from "@/lib/i18n";
+import { assetUrl } from "@/lib/assets";
 import {
   Building,
   User,
@@ -511,7 +512,7 @@ export default function RegisterPage() {
           <div className="flex flex-wrap items-center gap-3.5">
             <Link href="/" className="shrink-0">
               <Image
-                src="/logos/salepay-logo-blue.png"
+                src={assetUrl("/logos/salepay-logo-blue.png")}
                 alt="SalePay Enterprise"
                 width={200}
                 height={46}

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { Waves, Mail, Phone, MapPin } from "lucide-react";
+import { assetUrl } from "@/lib/assets";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -59,7 +60,7 @@ export function Footer() {
           {/* Left: SalePay Enterprise Blue Logo + Copyright + Developed By */}
           <div className="flex items-center gap-2.5 shrink-0 min-w-0">
             <Image
-              src="/logos/salepay-logo-blue.png"
+              src={assetUrl("/logos/salepay-logo-blue.png")}
               alt="SalePay Enterprise"
               width={132}
               height={30}
@@ -79,7 +80,7 @@ export function Footer() {
             >
               <span className="text-[10px] font-medium text-slate-500">Developed by</span>
               <Image
-                src="/logos/blue-oceans-tech-logo.png"
+                src={assetUrl("/logos/blue-oceans-tech-logo.png")}
                 alt={siteConfig.developerName}
                 width={96}
                 height={24}

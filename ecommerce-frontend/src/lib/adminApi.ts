@@ -1,5 +1,6 @@
 import axios from "axios";
-import { API_BASE_URL, getTenantSlug } from "@/lib/api";
+import { getTenantSlug } from "@/lib/api";
+import { getStorefrontApiBaseUrl } from "@/lib/assets";
 
 export interface AdminOverviewData {
   tenant: {
@@ -45,7 +46,7 @@ function adminHeaders() {
 }
 
 export async function fetchAdminOverview(): Promise<AdminOverviewData> {
-  const res = await axios.get(`${API_BASE_URL}/admin/overview`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/overview`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -53,7 +54,7 @@ export async function fetchAdminOverview(): Promise<AdminOverviewData> {
 
 export async function updateAdminOrderStatus(orderId: string, status: string) {
   const res = await axios.put(
-    `${API_BASE_URL}/admin/orders/${orderId}/status`,
+    `${getStorefrontApiBaseUrl()}/admin/orders/${orderId}/status`,
     { status },
     { headers: adminHeaders() }
   );
@@ -73,7 +74,7 @@ export async function fetchAdminOrders(params: {
   limit: number;
   totalPages: number;
 }> {
-  const res = await axios.get(`${API_BASE_URL}/admin/orders`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/orders`, {
     params,
     headers: adminHeaders(),
   });
@@ -81,7 +82,7 @@ export async function fetchAdminOrders(params: {
 }
 
 export async function deleteAdminOrder(orderId: string) {
-  const res = await axios.delete(`${API_BASE_URL}/admin/orders/${orderId}`, {
+  const res = await axios.delete(`${getStorefrontApiBaseUrl()}/admin/orders/${orderId}`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -103,7 +104,7 @@ export async function fetchAdminProducts(params: {
   limit: number;
   totalPages: number;
 }> {
-  const res = await axios.get(`${API_BASE_URL}/admin/products`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/products`, {
     params,
     headers: adminHeaders(),
   });
@@ -132,21 +133,21 @@ export interface AdminProductPayload {
 }
 
 export async function createAdminProduct(payload: AdminProductPayload) {
-  const res = await axios.post(`${API_BASE_URL}/admin/products`, payload, {
+  const res = await axios.post(`${getStorefrontApiBaseUrl()}/admin/products`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
 }
 
 export async function updateAdminProduct(productId: string, payload: AdminProductPayload) {
-  const res = await axios.put(`${API_BASE_URL}/admin/products/${productId}`, payload, {
+  const res = await axios.put(`${getStorefrontApiBaseUrl()}/admin/products/${productId}`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
 }
 
 export async function deleteAdminProduct(productId: string) {
-  const res = await axios.delete(`${API_BASE_URL}/admin/products/${productId}`, {
+  const res = await axios.delete(`${getStorefrontApiBaseUrl()}/admin/products/${productId}`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -165,7 +166,7 @@ export async function fetchAdminCustomers(params: {
   limit: number;
   totalPages: number;
 }> {
-  const res = await axios.get(`${API_BASE_URL}/admin/customers`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/customers`, {
     params,
     headers: adminHeaders(),
   });
@@ -183,14 +184,14 @@ export interface AdminCustomerPayload {
 }
 
 export async function createAdminCustomer(payload: AdminCustomerPayload) {
-  const res = await axios.post(`${API_BASE_URL}/admin/customers`, payload, {
+  const res = await axios.post(`${getStorefrontApiBaseUrl()}/admin/customers`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
 }
 
 export async function updateAdminCustomer(customerId: string, payload: AdminCustomerPayload) {
-  const res = await axios.put(`${API_BASE_URL}/admin/customers/${customerId}`, payload, {
+  const res = await axios.put(`${getStorefrontApiBaseUrl()}/admin/customers/${customerId}`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -198,7 +199,7 @@ export async function updateAdminCustomer(customerId: string, payload: AdminCust
 
 export async function updateAdminCustomerStatus(customerId: string, status: "ACTIVE" | "INACTIVE") {
   const res = await axios.patch(
-    `${API_BASE_URL}/admin/customers/${customerId}/status`,
+    `${getStorefrontApiBaseUrl()}/admin/customers/${customerId}/status`,
     { status },
     { headers: adminHeaders() }
   );
@@ -217,7 +218,7 @@ export async function fetchAdminInquiries(params: {
   limit: number;
   totalPages: number;
 }> {
-  const res = await axios.get(`${API_BASE_URL}/admin/inquiries`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/inquiries`, {
     params,
     headers: adminHeaders(),
   });
@@ -225,7 +226,7 @@ export async function fetchAdminInquiries(params: {
 }
 
 export async function deleteAdminInquiry(inquiryId: string) {
-  const res = await axios.delete(`${API_BASE_URL}/admin/inquiries/${inquiryId}`, {
+  const res = await axios.delete(`${getStorefrontApiBaseUrl()}/admin/inquiries/${inquiryId}`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -249,7 +250,7 @@ export interface AdminStoreSettingsData {
 }
 
 export async function fetchAdminStoreSettings(): Promise<AdminStoreSettingsData> {
-  const res = await axios.get(`${API_BASE_URL}/admin/store-settings`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/store-settings`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -263,7 +264,7 @@ export async function updateAdminStoreSettings(payload: {
   deliveryMethods?: DeliveryMethodSetting[];
   cancelWindowMinutes?: number;
 }) {
-  const res = await axios.put(`${API_BASE_URL}/admin/store-settings`, payload, {
+  const res = await axios.put(`${getStorefrontApiBaseUrl()}/admin/store-settings`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -294,7 +295,7 @@ export async function fetchAdminReviews(params?: {
   limit: number;
   totalPages: number;
 }> {
-  const res = await axios.get(`${API_BASE_URL}/admin/reviews`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/reviews`, {
     params,
     headers: adminHeaders(),
   });
@@ -308,7 +309,7 @@ export async function createAdminReview(payload: {
   comment: string;
   status?: "PENDING" | "APPROVED" | "REJECTED";
 }) {
-  const res = await axios.post(`${API_BASE_URL}/admin/reviews`, payload, {
+  const res = await axios.post(`${getStorefrontApiBaseUrl()}/admin/reviews`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -324,14 +325,14 @@ export async function updateAdminReview(
     comment: string;
   }>
 ) {
-  const res = await axios.patch(`${API_BASE_URL}/admin/reviews/${reviewId}`, payload, {
+  const res = await axios.patch(`${getStorefrontApiBaseUrl()}/admin/reviews/${reviewId}`, payload, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
 }
 
 export async function deleteAdminReview(reviewId: string) {
-  const res = await axios.delete(`${API_BASE_URL}/admin/reviews/${reviewId}`, {
+  const res = await axios.delete(`${getStorefrontApiBaseUrl()}/admin/reviews/${reviewId}`, {
     headers: adminHeaders(),
   });
   return res.data?.data || res.data;
@@ -357,7 +358,7 @@ export async function fetchAdminReports(params?: {
   fromDate?: string;
   toDate?: string;
 }): Promise<AdminReportsData> {
-  const res = await axios.get(`${API_BASE_URL}/admin/reports`, {
+  const res = await axios.get(`${getStorefrontApiBaseUrl()}/admin/reports`, {
     params,
     headers: adminHeaders(),
   });

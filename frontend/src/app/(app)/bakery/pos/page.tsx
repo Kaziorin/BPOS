@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { assetUrl } from "@/lib/assets";
+import { assetUrl, resolveCategoryEmoji } from "@/lib/assets";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
@@ -321,7 +321,7 @@ export default function BakeryTerminalPage() {
             catName: p.category?.name || attr.category || "Bakery",
             badge: attr.badge || "",
             badgeColor: attr.badgeColor || "bg-amber-100 text-amber-800 border-amber-200",
-            emoji: attr.emoji || "🧁",
+            emoji: resolveCategoryEmoji(attr.emoji, p.category?.name || p.name, "🧁"),
             bgGradient: attr.bgGradient || "from-amber-100/80 via-amber-50/60 to-yellow-100/40",
             sku: p.sku || "",
             barcode: p.barcode || "",
@@ -355,7 +355,7 @@ export default function BakeryTerminalPage() {
           .map((c: any) => ({
             id: String(c.id),
             label: c.name || "Category",
-            emoji: c.icon || "🧁",
+            emoji: resolveCategoryEmoji(c.icon, c.name, "🧁"),
           }));
         setCategories([{ id: "all", label: "All Products", emoji: "🧁" }, ...mapped]);
       }

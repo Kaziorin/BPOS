@@ -25,6 +25,7 @@ import {
   Warehouse,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { assetUrl } from "@/lib/assets";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { ConfirmModal } from "@/components/custom/ConfirmModal";
@@ -211,7 +212,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <button
                   onClick={() =>
                     window.open(
-                      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/v1/labels/barcode/${id}?qty=4`,
+                      assetUrl(`/api/v1/labels/barcode/${id}?qty=4`),
                       "_blank"
                     )
                   }
@@ -222,7 +223,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <button
                   onClick={() =>
                     window.open(
-                      `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/api/v1/labels/shelf/${id}?qty=4`,
+                      assetUrl(`/api/v1/labels/shelf/${id}?qty=4`),
                       "_blank"
                     )
                   }
@@ -248,7 +249,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <div className="flex items-center gap-4">
             {imgUrl ? (
               <img
-                src={imgUrl}
+                src={assetUrl(imgUrl)}
                 alt={product.name}
                 className="h-16 w-16 rounded-sm object-cover border border-slate-200 shrink-0 bg-slate-50 shadow-2xs"
               />

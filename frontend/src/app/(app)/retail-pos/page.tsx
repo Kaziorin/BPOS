@@ -1004,10 +1004,19 @@ export default function PosPage() {
       .catch(() => {});
 
     // 2. Real-time SSE listener
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+    let sseTenantId = (currentUser as any)?.tenantId || "";
+    if (!sseTenantId && typeof window !== "undefined") {
+      try {
+        const storedTenant = localStorage.getItem("blueoceans_tenant");
+        if (storedTenant) sseTenantId = JSON.parse(storedTenant)?.id || "";
+      } catch {}
+    }
+    sseTenantId = sseTenantId || "19f2452c-78dc-4309-9a41-6463c93ccaf7";
     let es: EventSource | null = null;
     try {
-      es = new EventSource(`${backendUrl}/api/v1/realtime/stream?channel=POS&tenantId=19f2452c-78dc-4309-9a41-6463c93ccaf7`);
+      es = new EventSource(
+        assetUrl(`/api/v1/realtime/stream?channel=POS&tenantId=${encodeURIComponent(sseTenantId)}`)
+      );
       es.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);

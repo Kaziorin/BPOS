@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Star, Quote, CheckCircle, MessageSquarePlus, X } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
 import { StorefrontAPI } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
 
 interface TestimonialsSectionProps {
@@ -267,7 +268,7 @@ export default function TestimonialsSection({ section, isDarkMode = false }: Tes
                       </div>
                     ) : (
                       <img
-                        src={rev.avatar}
+                        src={storeAssetUrl(rev.avatar)}
                         alt=""
                         onError={() => setAvatarErrors((prev) => ({ ...prev, [idx]: true }))}
                         className={`w-10 h-10 rounded-full object-cover shrink-0 ring-2 ${

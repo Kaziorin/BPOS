@@ -31,6 +31,7 @@ import {
   getTenantEntitlementContext,
 } from "@/lib/pos-terminals";
 import { LanguageToggle, useI18n } from "@/lib/i18n";
+import { assetUrl } from "@/lib/assets";
 
 export function Header() {
   const { user, subscription, logout } = useAuth();
@@ -240,7 +241,7 @@ export function Header() {
             </button>
             <Link href="/dashboard" className="flex items-center shrink-0">
               <Image
-                src="/logos/salepay-logo-white.png"
+                src={assetUrl("/logos/salepay-logo-white.png")}
                 alt="SalePay Enterprise"
                 width={200}
                 height={46}
@@ -381,7 +382,7 @@ export function Header() {
             {/* Brand Logo Block */}
             <Link href="/dashboard" className="flex items-center shrink-0 mr-4 group">
               <Image
-                src="/logos/salepay-logo-white.png"
+                src={assetUrl("/logos/salepay-logo-white.png")}
                 alt="SalePay Enterprise"
                 width={230}
                 height={52}

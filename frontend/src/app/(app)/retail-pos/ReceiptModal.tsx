@@ -3,6 +3,7 @@
 import { CheckCircle2, Printer, RotateCcw, Cpu, DollarSign } from "lucide-react";
 import type { SaleResult } from "./pos-types";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import { CustomButton } from "@/components/custom";
 import { getInvoiceSettings } from "@/lib/invoiceSettings";
 import { printDirectThermal, kickCashDrawerDirect } from "@/lib/escpos";
@@ -178,7 +179,7 @@ export function ReceiptModal({ result, cart, payments, cashierName, customerName
       >
         {/* Header */}
         <div className="text-center">
-          <img src="/logos/salepay-logo-blue.png" alt="SalePay Enterprise" className="h-7 w-auto mx-auto object-contain mb-1.5" />
+          <img src={assetUrl("/logos/salepay-logo-blue.png")} alt="SalePay Enterprise" className="h-7 w-auto mx-auto object-contain mb-1.5" />
           <h2 className="text-base font-extrabold tracking-wider text-gray-600 uppercase">{siteConfig.name || "SALEPAY"}</h2>
           <p className="text-[11px] text-gray-500 mt-1">Dhaka Flagship Outlet • Counter #POS-01</p>
           <p className="text-[10px] text-gray-500 mt-0.5">BIN / VAT Reg No: 002938194-0101 • Mushak-6.3</p>

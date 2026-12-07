@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ProductItem } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import { useTheme } from "@/context/ThemeContext";
 import toast from "react-hot-toast";
@@ -37,10 +38,11 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   const regularPrice = currentPrice * 1.25;
   const discountPercent = 20;
 
-  const activeImg =
+  const activeImg = storeAssetUrl(
     selectedImage ||
-    product.imageUrl ||
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80";
+      product.imageUrl ||
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80"
+  );
 
   const handleAddToCart = () => {
     addToCart({

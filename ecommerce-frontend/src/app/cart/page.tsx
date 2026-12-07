@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ArrowLeft, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { storeAssetUrl } from "@/lib/assets";
 
 export default function CartPage() {
   const { cart, cartCount, cartSubtotal, updateQty, removeFromCart, clearCart } = useCart();
@@ -59,7 +60,7 @@ export default function CartPage() {
               <div className="flex items-center gap-4 flex-1">
                 <div className="w-20 h-20 rounded-2xl bg-slate-100 shrink-0 overflow-hidden border border-slate-200">
                   {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+                    <img src={storeAssetUrl(item.imageUrl)} alt={item.name} className="w-full h-full object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center font-bold text-slate-400">
                       {item.name.charAt(0)}

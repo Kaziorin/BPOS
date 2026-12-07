@@ -16,7 +16,8 @@ import {
   ShoppingBag,
   Hash,
 } from "lucide-react";
-import { StorefrontAPI, MEDIA_BASE_URL } from "@/lib/api";
+import { StorefrontAPI } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { useTheme } from "@/context/ThemeContext";
 import FormInput from "@/components/ui/FormInput";
 import ActionButton from "@/components/ui/ActionButton";
@@ -314,7 +315,7 @@ function TrackOrderContent() {
                         const qtyVal = it.qtyOrdered ?? it.qty ?? it.quantity ?? 1;
                         const unitPrice = it.unitPrice ?? it.price ?? 0;
                         const rawImg = it.imageUrl || it.image || "";
-                        const imgSrc = rawImg.startsWith("/") ? `${MEDIA_BASE_URL}${rawImg}` : rawImg;
+                        const imgSrc = storeAssetUrl(rawImg);
                         return (
                           <div key={idx} className="py-3.5 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3">

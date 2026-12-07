@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import { api } from "@/lib/api";
+import { assetUrl } from "@/lib/assets";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { isOnline } from "@/lib/offline/db";
@@ -706,11 +707,11 @@ function WholesalePOSInner() {
         cashierName={user?.name || "Staff"}
         online={online}
         onQuickAction={(id) => {
-          if (id === "sales") window.open("/sales/orders", "_blank");
-          else if (id === "warehouse") window.open("/inventory", "_blank");
-          else if (id === "credit") window.open("/credit", "_blank");
-          else if (id === "delivery") window.open("/delivery", "_blank");
-          else if (id === "commission") window.open("/commission", "_blank");
+          if (id === "sales") window.open(assetUrl("/sales/orders"), "_blank");
+          else if (id === "warehouse") window.open(assetUrl("/inventory"), "_blank");
+          else if (id === "credit") window.open(assetUrl("/credit"), "_blank");
+          else if (id === "delivery") window.open(assetUrl("/delivery"), "_blank");
+          else if (id === "commission") window.open(assetUrl("/commission"), "_blank");
         }}
         darkMode={darkMode}
         isFullscreen={isFullscreen}
@@ -751,11 +752,11 @@ function WholesalePOSInner() {
                 warehouseName={ctx.warehouse?.name || "All Warehouses"}
                 onScan={() => searchRef.current?.focus()}
                 onQuickAction={(id) => {
-                  if (id === "sales") window.open("/sales/orders", "_blank");
-                  else if (id === "warehouse") window.open("/inventory", "_blank");
-                  else if (id === "credit") window.open("/credit", "_blank");
-                  else if (id === "delivery") window.open("/delivery", "_blank");
-                  else if (id === "commission") window.open("/commission", "_blank");
+                  if (id === "sales") window.open(assetUrl("/sales/orders"), "_blank");
+                  else if (id === "warehouse") window.open(assetUrl("/inventory"), "_blank");
+                  else if (id === "credit") window.open(assetUrl("/credit"), "_blank");
+                  else if (id === "delivery") window.open(assetUrl("/delivery"), "_blank");
+                  else if (id === "commission") window.open(assetUrl("/commission"), "_blank");
                 }}
                 darkMode={darkMode}
               />

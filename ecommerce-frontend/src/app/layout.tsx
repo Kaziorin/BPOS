@@ -18,11 +18,17 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
   title: "SalePay | Dynamic Omnichannel Business Website",
   description: "Industry-tailored dynamic website with real-time stock sync, online ordering & custom branding.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: `${BASE_PATH}/favicon.ico?v=2`, sizes: "any" },
+      { url: `${BASE_PATH}/icon.png?v=2`, type: "image/png" },
+    ],
+    apple: `${BASE_PATH}/icon.png?v=2`,
   },
 };
 

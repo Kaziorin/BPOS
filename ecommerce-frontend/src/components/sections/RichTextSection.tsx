@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 
 interface RichTextSectionProps {
   section: SectionItem;
@@ -32,7 +33,7 @@ export default function RichTextSection({ section, isDarkMode = false }: RichTex
         <div className="relative">
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xs border border-slate-200/80 dark:border-zinc-800">
             <img
-              src={settings.image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80"}
+              src={storeAssetUrl(settings.image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&auto=format&fit=crop&q=80")}
               alt={title}
               className="w-full h-72 sm:h-96 object-cover"
               loading="lazy"

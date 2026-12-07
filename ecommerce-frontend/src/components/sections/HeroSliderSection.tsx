@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Tag, Copy, Check, ChevronLeft, ChevronRight, Zap, Clock } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 
 interface HeroSliderProps {
   section: SectionItem;
@@ -206,7 +207,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
                   idx === safeIndex ? "opacity-55 sm:opacity-100" : "opacity-0"
                 }`}
                 style={{
-                  backgroundImage: `url('${s.image}')`,
+                  backgroundImage: `url('${storeAssetUrl(s.image)}')`,
                   maskImage: "linear-gradient(to right, transparent, black 20%)",
                   WebkitMaskImage: "linear-gradient(to right, transparent, black 20%)",
                 }}
@@ -413,7 +414,7 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
             >
               {/* Full-Bleed Crisp Image */}
               <img
-                src={sideDealImage}
+                src={storeAssetUrl(sideDealImage)}
                 alt={sideDealTitle}
                 className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"

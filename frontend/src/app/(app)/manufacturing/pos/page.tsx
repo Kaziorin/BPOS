@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { assetUrl } from "@/lib/assets";
+import { assetUrl, resolveCategoryEmoji } from "@/lib/assets";
 import {
   Search, ChevronDown, ChevronRight, MoreHorizontal,
   Plus, Minus, X, Pause, Printer, DollarSign, CreditCard,
@@ -350,7 +350,7 @@ export default function ManufacturingPOSPage() {
             taxRate: rawTax !== undefined && rawTax !== null && !isNaN(Number(rawTax)) ? Number(rawTax) : undefined,
             badge: attr.badge || "",
             badgeColor: attr.badgeColor || "bg-amber-100 text-amber-800 border-amber-200",
-            emoji: attr.emoji || "🏭",
+            emoji: resolveCategoryEmoji(attr.emoji, p.category?.name || p.name, "🏭"),
             bgGradient: attr.bgGradient || "from-amber-100/80 via-orange-50/60 to-yellow-100/40",
             sku: p.sku || "",
             barcode: p.barcode || "",
@@ -372,25 +372,6 @@ export default function ManufacturingPOSPage() {
       });
       const list = res?.data?.data || res?.data || (Array.isArray(res) ? res : []);
       if (Array.isArray(list)) {
-        const pickMfgEmoji = (icon?: string | null, name?: string) => {
-          const ic = (icon || "").trim();
-          if (ic && ic !== "📦" && !ic.startsWith("/") && !ic.startsWith("http")) return ic;
-          const lower = (name || "").toLowerCase();
-          if (lower.includes("hardware") || lower.includes("tool")) return "🔧";
-          if (lower.includes("build") || lower.includes("construct") || lower.includes("cement")) return "🧱";
-          if (lower.includes("metal") || lower.includes("steel")) return "⚙️";
-          if (lower.includes("textile") || lower.includes("fabric")) return "🧵";
-          if (lower.includes("pack")) return "📦";
-          if (lower.includes("food")) return "🥫";
-          if (lower.includes("plumb") || lower.includes("pipe")) return "🚿";
-          if (lower.includes("logis") || lower.includes("transport")) return "🚚";
-          if (lower.includes("polymer") || lower.includes("chem")) return "🧪";
-          if (lower.includes("electr")) return "⚡";
-          if (lower.includes("dairy") || lower.includes("milk")) return "🥛";
-          if (lower.includes("paint") || lower.includes("coat")) return "🎨";
-          if (lower.includes("bev") || lower.includes("bottl")) return "🥤";
-          return ic || "🏭";
-        };
         const mapped: Category[] = list
           .filter((c: any) => {
             const cid = String(c.id || "").trim().toLowerCase();
@@ -403,7 +384,7 @@ export default function ManufacturingPOSPage() {
             return {
               id: String(c.id),
               label: c.name || "Category",
-              emoji: isImg ? assetUrl(rawIcon) : pickMfgEmoji(rawIcon, c.name),
+              emoji: isImg ? assetUrl(rawIcon) : resolveCategoryEmoji(rawIcon, c.name, "🏭"),
             };
           });
         setCategories([{ id: "all", label: "All Products", emoji: "🏭" }, ...mapped]);
@@ -1160,7 +1141,11 @@ export default function ManufacturingPOSPage() {
                               }`}
                             >
                               <span className="flex items-center gap-2 min-w-0">
-                                <span className="text-base leading-none">{c.emoji}</span>
+                                {c.emoji.startsWith("/") || c.emoji.startsWith("http") ? (
+                                  <img src={c.emoji} alt={c.label} className="w-4 h-4 object-contain rounded-xs shrink-0" />
+                                ) : (
+                                  <span className="text-base leading-none">{c.emoji}</span>
+                                )}
                                 <span className="truncate">{c.label}</span>
                               </span>
                               <span className={`text-[10px] px-1.5 py-0.5 rounded-sm font-bold tabular-nums ${

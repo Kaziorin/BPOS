@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import { assetUrl } from "@/lib/assets";
 
 export interface PosBrandLogoProps {
   /** POS screen name shown right underneath the logo (e.g. "Restaurant POS") */
@@ -21,10 +22,11 @@ export function PosBrandLogo({
   size = "md",
   showLabel = true,
 }: PosBrandLogoProps) {
-  const src =
+  const src = assetUrl(
     variant === "white"
       ? "/logos/salepay-logo-white.png"
-      : "/logos/salepay-logo-blue.png";
+      : "/logos/salepay-logo-blue.png"
+  );
 
   const isLongLabel = label.length >= 15;
 

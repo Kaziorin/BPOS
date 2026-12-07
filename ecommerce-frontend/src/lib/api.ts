@@ -1,7 +1,8 @@
 import axios from "axios";
+import { getBackendOrigin, getStorefrontApiBaseUrl } from "@/lib/assets";
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1/storefront";
-export const MEDIA_BASE_URL = process.env.NEXT_PUBLIC_MEDIA_URL || "http://localhost:4000";
+export const API_BASE_URL = getStorefrontApiBaseUrl();
+export const MEDIA_BASE_URL = getBackendOrigin();
 
 /**
  * Resolves active tenant slug from URL parameters, Subdomain, Cookies, or default fallback
@@ -65,6 +66,7 @@ const api = axios.create({
 // Interceptor to automatically attach Tenant ID/Slug and Customer JWT Token
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
+    config.baseURL = getStorefrontApiBaseUrl();
     // 1. Attach Tenant Identifier
     const tenantSlug = getTenantSlug();
     if (tenantSlug) {

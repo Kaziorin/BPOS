@@ -1,3 +1,5 @@
+import { assetUrl } from "@/lib/assets";
+
 const PHARMA_HIGH_RES_IMAGES: [string[], string][] = [
   [["syrup", "suspension", "liquid", "tonic", "cough"], "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&h=400&fit=crop&auto=format&q=80"],
   [["capsule", "amox", "omeprazole", "esomeprazole", "azithro", "antibiotic"], "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&h=400&fit=crop&auto=format&q=80"],
@@ -20,8 +22,7 @@ export function resolvePharmacyProductImage(name: string, rawUrl?: string | null
   const raw = (rawUrl || "").trim();
   const isLowQualityLocal = !raw || raw.startsWith("/pos-items/");
   if (!isLowQualityLocal) {
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-    return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+    return assetUrl(raw);
   }
 
   const lower = (name || "").toLowerCase();

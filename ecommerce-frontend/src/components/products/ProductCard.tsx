@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Check, AlertCircle, Eye, ShoppingCart } from "lucide-react";
 import { ProductItem } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 
 interface ProductCardProps {
@@ -65,7 +66,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       <Link href={`/products/${product.id}`} className="block relative aspect-square bg-slate-50 overflow-hidden">
         {product.imageUrl ? (
           <img
-            src={product.imageUrl}
+            src={storeAssetUrl(product.imageUrl)}
             alt={product.name}
             className="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-300"
             loading="lazy"

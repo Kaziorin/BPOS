@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { MEDIA_BASE_URL } from "@/lib/api";
 import { SectionItem } from "@/lib/builderTypes";
+import { storeAssetUrl } from "@/lib/assets";
 
 interface Props {
   section: SectionItem;
@@ -66,7 +66,7 @@ function BrandLogoTile({ brand, isDarkMode }: { brand: BrandItem; isDarkMode?: b
   const [imgError, setImgError] = useState(false);
   const raw = resolveBrandLogoUrl(brand);
   const isImage = /^(https?:\/\/|\/|data:image\/)/i.test(raw);
-  const src = raw.startsWith("/") ? `${MEDIA_BASE_URL}${raw}` : raw;
+  const src = storeAssetUrl(raw);
 
   if (isImage && !imgError) {
     return (

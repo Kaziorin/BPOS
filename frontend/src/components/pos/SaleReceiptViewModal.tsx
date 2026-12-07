@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { CheckCircle2, Printer, X, Sliders, Settings } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import {
   getInvoiceSettings,
   saveInvoiceSettings,
@@ -561,7 +562,7 @@ export function SaleReceiptViewModal({ open, data, onClose }: Props) {
             {settings.showStoreHeader && (
               <div className="text-center space-y-0.5">
                 <img
-                  src="/logos/salepay-logo-blue.png"
+                  src={assetUrl("/logos/salepay-logo-blue.png")}
                   alt="SalePay Enterprise"
                   style={{ height: 28, width: "auto", margin: "0 auto 6px", display: "block", objectFit: "contain" }}
                 />

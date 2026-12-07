@@ -4,14 +4,49 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { INDUSTRY_PRESETS, IndustryPreset } from "@/lib/presets";
 import { INDUSTRY_HERO_THEMES, type IndustryHeroKey } from "@/lib/hero-themes";
 
-const API_ROOT = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-const API = `${API_ROOT}/v1/storefront`;
-const MEDIA_BASE = API_ROOT.replace(/\/api\/?$/, "");
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
+function isRemoteHost(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  );
+}
+
+function isLocalOriginUrl(u: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(u);
+}
+
+function getWebsiteApiRoot(): string {
+  const envApi = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  const remote = isRemoteHost();
+  if (envApi && !(remote && isLocalOriginUrl(envApi))) {
+    return envApi.replace(/\/+$/, "");
+  }
+  if (remote) {
+    if (BASE_PATH.startsWith("/enterprice-pos")) {
+      return `${window.location.origin}/enterprice-pos/api`;
+    }
+    return `${window.location.origin}${BASE_PATH}/api`;
+  }
+  return "http://localhost:4000/api";
+}
+
+function getWebsiteStorefrontApi(): string {
+  return `${getWebsiteApiRoot()}/v1/storefront`;
+}
+
+function getWebsiteMediaBase(): string {
+  return getWebsiteApiRoot().replace(/\/api\/?$/, "");
+}
+
 export function websiteAssetUrl(raw?: string | null): string {
-  const url = (raw || "").trim();
+  let url = (raw || "").trim();
   if (!url) return "";
+  if (isRemoteHost() && isLocalOriginUrl(url)) {
+    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, "");
+  }
   if (
     url.startsWith("http://") ||
     url.startsWith("https://") ||
@@ -30,8 +65,11 @@ export function websiteAssetUrl(raw?: string | null): string {
 }
 
 export function resolveProductImageUrl(raw?: string | null): string {
-  const url = (raw || "").trim();
+  let url = (raw || "").trim();
   if (!url) return "";
+  if (isRemoteHost() && isLocalOriginUrl(url)) {
+    url = url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, "");
+  }
   // Ignore invalid local Android/filesystem paths synced by mistake
   if (
     url.startsWith("/data/user/") ||
@@ -54,15 +92,7 @@ export function resolveProductImageUrl(raw?: string | null): string {
     url.startsWith("/uploads/") ||
     url.startsWith("/api/")
   ) {
-    if (
-      !process.env.NEXT_PUBLIC_API_URL &&
-      typeof window !== "undefined" &&
-      window.location.hostname !== "localhost" &&
-      window.location.hostname !== "127.0.0.1"
-    ) {
-      return `${window.location.origin}/enterprice-pos${url}`;
-    }
-    return `${MEDIA_BASE}${url}`;
+    return `${getWebsiteMediaBase()}${url}`;
   }
   return url;
 }
@@ -269,10 +299,10 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const btParam = encodeURIComponent(industryKey);
     const [catRes, prodRes] = await Promise.all([
-      fetch(`${API}/categories?businessType=${btParam}`, { headers, signal })
+      fetch(`${getWebsiteStorefrontApi()}/categories?businessType=${btParam}`, { headers, signal })
         .then((r) => r.json())
         .catch(() => ({})),
-      fetch(`${API}/products?businessType=${btParam}&limit=100`, { headers, signal })
+      fetch(`${getWebsiteStorefrontApi()}/products?businessType=${btParam}&limit=100`, { headers, signal })
         .then((r) => r.json())
         .catch(() => ({})),
     ]);
@@ -297,7 +327,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
     try {
-      const webRes = await fetch(`${API}/website`, { headers })
+      const webRes = await fetch(`${getWebsiteStorefrontApi()}/website`, { headers })
         .then((r) => r.json())
         .catch(() => ({}));
       const meta: Record<string, string> = webRes?.data?.tenant || {};
@@ -457,12 +487,15 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     password: string
   ): Promise<{ ok: boolean; error?: string }> => {
     try {
-      const res = await fetch(`${API_ROOT}/auth/login`, {
+      const res = await fetch(`${getWebsiteApiRoot()}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
+      if (!json) {
+        return { ok: false, error: `Login service unreachable (HTTP ${res.status}).` };
+      }
       const token = json.accessToken || json.token || json.data?.accessToken || json.data?.token;
       if (res.ok && token) {
         const superFlag = checkIsSuperAdmin(token);
@@ -501,7 +534,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
         setIsAdmin(true);
         setIsSuperAdmin(superFlag);
         setPreviewDraft(null);
-        await loadTenantData(tid, token);
+        await loadTenantData(tid, token).catch(() => {});
         return { ok: true };
       }
       return { ok: false, error: json.detail || json.error || "Invalid credentials." };
@@ -528,7 +561,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
       const headers: Record<string, string> = {};
       if (tid) headers["x-tenant-id"] = tid;
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const res = await fetch(`${API}/upload-image`, {
+      const res = await fetch(`${getWebsiteStorefrontApi()}/upload-image`, {
         method: "POST",
         headers,
         body: formData,
@@ -557,7 +590,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
         Authorization: `Bearer ${token}`,
       };
       if (tid) headers["x-tenant-id"] = tid;
-      const res = await fetch(`${API}/website`, {
+      const res = await fetch(`${getWebsiteStorefrontApi()}/website`, {
         method: "PUT",
         headers,
         body: JSON.stringify(finalPayload),
@@ -583,7 +616,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
       const tid = tenantId || readTenantId();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (tid) headers["x-tenant-id"] = tid;
-      const res = await fetch(`${API}/website/inquiry`, {
+      const res = await fetch(`${getWebsiteStorefrontApi()}/website/inquiry`, {
         method: "POST",
         headers,
         body: JSON.stringify(body),
@@ -605,7 +638,7 @@ export function WebsiteProvider({ children }: { children: React.ReactNode }) {
     try {
       const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
       if (tid) headers["x-tenant-id"] = tid;
-      const res = await fetch(`${API}/website/inquiries`, {
+      const res = await fetch(`${getWebsiteStorefrontApi()}/website/inquiries`, {
         headers,
       });
       const json = await res.json();

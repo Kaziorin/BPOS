@@ -2,7 +2,8 @@
 
 import React, { useRef, useState } from "react";
 import { UploadCloud, X, Image as ImageIcon, Loader2 } from "lucide-react";
-import { MEDIA_BASE_URL, StorefrontAPI } from "@/lib/api";
+import { StorefrontAPI } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
 
 interface FileUploaderProps {
@@ -22,11 +23,7 @@ export default function FileUploader({
   const [uploading, setUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  const previewUrl = value
-    ? value.startsWith("/")
-      ? `${MEDIA_BASE_URL}${value}`
-      : value
-    : "";
+  const previewUrl = value ? storeAssetUrl(value) : "";
 
   const handleFile = async (file?: File | null) => {
     if (!file) return;

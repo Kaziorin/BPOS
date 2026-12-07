@@ -14,6 +14,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { assetUrl } from "@/lib/assets";
 import type { WsStats } from "./wholesale-pos-types";
 
 const MODULE_CARDS = [
@@ -70,7 +71,7 @@ export function WholesalePOSFooter({
             <button
               key={m.id}
               type="button"
-              onClick={() => window.open(m.href, "_blank")}
+              onClick={() => window.open(assetUrl(m.href), "_blank")}
               className={cn(
                 "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition-all cursor-pointer hover:shadow-sm",
                 darkMode

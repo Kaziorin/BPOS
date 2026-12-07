@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { assetUrl } from "@/lib/assets";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -133,7 +134,7 @@ function IndustryDetailContent({ slug }: { slug?: string }) {
               <div className="aspect-[1919/908] w-full overflow-hidden rounded-xl border border-slate-700/70 bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={ind.webImage}
+                  src={assetUrl(ind.webImage)}
                   alt={`${ind.name} screenshot`}
                   className="h-full w-full object-cover object-top"
                 />
@@ -208,7 +209,7 @@ function IndustryDetailContent({ slug }: { slug?: string }) {
                   <div className="aspect-[9/20] w-full">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={ind.mobileImage}
+                      src={assetUrl(ind.mobileImage)}
                       alt={`${ind.shortName} Mobile POS screen`}
                       className="h-full w-full object-cover object-top"
                     />

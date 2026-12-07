@@ -20,7 +20,7 @@ import ActionButton from "@/components/ui/ActionButton";
 import { AdminReportsData, fetchAdminReports } from "@/lib/adminApi";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
-import { MEDIA_BASE_URL } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
 
 type ReportTab = "sales" | "orders" | "products" | "customers";
@@ -189,11 +189,7 @@ function ReportsContent() {
         ? `${fromDate || "Start"} to ${toDate || "Today"}`
         : "All Dates";
     const rawLogo = (theme.headerLogo || "").trim();
-    const logoUrl = rawLogo
-      ? rawLogo.startsWith("/")
-        ? `${MEDIA_BASE_URL}${rawLogo}`
-        : rawLogo
-      : "";
+    const logoUrl = rawLogo ? storeAssetUrl(rawLogo) : "";
 
     const esc = (v: unknown) =>
       String(v ?? "")

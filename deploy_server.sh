@@ -61,6 +61,7 @@ if [ ! -d "node_modules" ]; then
 else
     npm install --prefer-offline || npm install
 fi
+rm -rf .next
 npm run build
 
 echo "[5/8] Building E-Commerce Customer Storefront (Next.js :3001)..."
@@ -70,6 +71,7 @@ if [ ! -d "node_modules" ]; then
 else
     npm install --prefer-offline || npm install
 fi
+rm -rf .next
 npm run build
 
 echo "[6/8] Building Corporate Website Frontend (Next.js :3002)..."
@@ -79,6 +81,7 @@ if [ ! -d "node_modules" ]; then
 else
     npm install --prefer-offline || npm install
 fi
+rm -rf .next
 npm run build
 
 cd "$DEPLOY_DIR"

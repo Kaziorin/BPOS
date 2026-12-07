@@ -1,3 +1,5 @@
+import { assetUrl } from "@/lib/assets";
+
 const HIGH_RES_PRODUCT_IMAGES: [string[], string][] = [
   [["mouse", "mousepad"], "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&h=400&fit=crop&auto=format&q=80"],
   [["keyboard"], "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&h=400&fit=crop&auto=format&q=80"],
@@ -37,8 +39,7 @@ export function resolveWholesaleProductImage(name: string, rawUrl?: string | nul
   const raw = (rawUrl || "").trim();
   const isLowQualityLocal = !raw || raw.startsWith("/pos-items/");
   if (!isLowQualityLocal) {
-    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/api\/?$/, "");
-    return raw.startsWith("/image_storage/") || raw.startsWith("/uploads/") ? `${apiBase}${raw}` : raw;
+    return assetUrl(raw);
   }
 
   const lower = (name || "").toLowerCase();

@@ -16,7 +16,7 @@ import {
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useI18n } from "@/context/I18nContext";
-import { MEDIA_BASE_URL } from "@/lib/api";
+import { storeAssetUrl } from "@/lib/assets";
 
 const SHOP_LINKS = [
   { label: "All Products", href: "/products" },
@@ -43,7 +43,7 @@ function PaymentLogos() {
         className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 shadow-xs inline-flex items-center justify-center select-none"
       >
         <img
-          src="/logos/bkash.png"
+          src={storeAssetUrl("/logos/bkash.png")}
           alt="bKash"
           className="h-5 w-auto object-contain"
         />
@@ -56,7 +56,7 @@ function PaymentLogos() {
         className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 shadow-xs inline-flex items-center justify-center select-none"
       >
         <img
-          src="/logos/nagad.png"
+          src={storeAssetUrl("/logos/nagad.png")}
           alt="Nagad"
           className="h-5 w-auto object-contain"
         />
@@ -69,7 +69,7 @@ function PaymentLogos() {
         className="h-8 px-2.5 rounded-lg bg-white border border-stone-200 shadow-xs inline-flex items-center justify-center select-none"
       >
         <img
-          src="/logos/rocket.png"
+          src={storeAssetUrl("/logos/rocket.png")}
           alt="Rocket"
           className="h-5 w-auto object-contain"
         />
@@ -123,12 +123,7 @@ export default function Footer() {
   const copyright =
     theme.footerCopyright || `© ${new Date().getFullYear()} ${brandName}. All rights reserved.`;
 
-  const rawLogo = (theme.headerLogo || "").trim();
-  const resolvedLogo = rawLogo
-    ? rawLogo.startsWith("/")
-      ? `${MEDIA_BASE_URL}${rawLogo}`
-      : rawLogo
-    : "/logos/salepay-logo-blue.png";
+  const resolvedLogo = storeAssetUrl(theme.headerLogo || "/logos/salepay-logo-blue.png");
 
   const infoLinks =
     Array.isArray(theme.navMenus) && theme.navMenus.length > 0
