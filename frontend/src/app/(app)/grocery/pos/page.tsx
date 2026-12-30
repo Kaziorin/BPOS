@@ -910,31 +910,143 @@ export default function GroceryPOSPage() {
 
   return (
     <>
-      <div data-theme="grocery" className="theme-grocery relative flex flex-col h-screen w-screen bg-slate-50 select-none overflow-hidden" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
+      <div data-theme="grocery" className="theme-grocery relative flex flex-col h-screen w-screen bg-gradient-to-br from-[#dff8e9] via-[#f1fdf6] to-[#d2f4ea] select-none overflow-hidden" style={{ fontFamily: "var(--font-plus-jakarta), sans-serif" }}>
 
-        {/* ══ 1. TOP HEADER BAR (Matching Retail POS, Grocery Emerald Theme) ══ */}
-        <header className="flex items-center justify-between px-4 py-2 bg-white border-b border-slate-200 z-30 shrink-0 shadow-xs">
+        {/* ══ FULL-CANVAS LUMINOUS BOTANICAL WAVE GRADIENT BACKDROP ══ */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+          {/* Ambient Luminous Mesh Auras across Full Viewport */}
+          <div className="absolute -top-28 -left-24 w-[42vw] h-[42vw] max-w-[620px] max-h-[620px] rounded-full bg-lime-300/35 blur-3xl" />
+          <div className="absolute -top-20 right-[-8%] w-[38vw] h-[38vw] max-w-[560px] max-h-[560px] rounded-full bg-teal-300/30 blur-3xl" />
+          <div className="absolute top-[36%] left-[32%] w-[36vw] h-[36vw] max-w-[540px] max-h-[540px] rounded-full bg-emerald-300/25 blur-3xl" />
+
+          {/* Top-Right Sculpted Botanical Ribbon Wave */}
+          <svg className="absolute top-0 right-0 w-[60%] h-[300px] opacity-95" viewBox="0 0 860 300" fill="none" preserveAspectRatio="none">
+            <path d="M 110 0 L 860 0 L 860 250 C 700 245, 575 140, 420 165 C 285 186, 190 95, 110 0 Z" fill="url(#top-right-mint-wave-1)" />
+            <path d="M 240 0 L 860 0 L 860 185 C 720 170, 615 95, 485 112 C 375 126, 300 62, 240 0 Z" fill="url(#top-right-mint-wave-2)" />
+            <path d="M 110 0 C 190 95, 285 186, 420 165 C 575 140, 700 245, 860 250" stroke="rgba(255, 255, 255, 0.72)" strokeWidth="1.8" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="top-right-mint-wave-1" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="rgba(52, 211, 153, 0.42)" />
+                <stop offset="50%" stopColor="rgba(167, 243, 208, 0.34)" />
+                <stop offset="100%" stopColor="rgba(217, 249, 157, 0.08)" />
+              </linearGradient>
+              <linearGradient id="top-right-mint-wave-2" x1="100%" y1="0%" x2="10%" y2="100%">
+                <stop offset="0%" stopColor="rgba(20, 184, 166, 0.34)" />
+                <stop offset="60%" stopColor="rgba(110, 231, 183, 0.22)" />
+                <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          {/* Mid-Viewport Flowing Silk Contour Ribbons (Visible through Glass Gutters) */}
+          <svg className="absolute inset-x-0 top-[24%] w-full h-[380px] opacity-90" viewBox="0 0 1440 380" fill="none" preserveAspectRatio="none">
+            <path d="M 0 185 C 240 60, 520 265, 820 155 C 1090 55, 1280 185, 1440 120 L 1440 245 C 1250 295, 1060 175, 800 265 C 510 365, 240 175, 0 285 Z" fill="url(#mid-silk-ribbon)" />
+            <path d="M 0 185 C 240 60, 520 265, 820 155 C 1090 55, 1280 185, 1440 120" stroke="rgba(16, 185, 129, 0.24)" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M 0 235 C 260 125, 530 310, 815 205 C 1075 110, 1265 235, 1440 175" stroke="rgba(132, 204, 22, 0.22)" strokeWidth="1.3" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="mid-silk-ribbon" x1="0%" y1="0%" x2="100%" y2="30%">
+                <stop offset="0%" stopColor="rgba(190, 242, 100, 0.26)" />
+                <stop offset="45%" stopColor="rgba(110, 231, 183, 0.24)" />
+                <stop offset="100%" stopColor="rgba(94, 234, 212, 0.28)" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          {/* Bottom Layer 1: Sweeping High-Crest Mint-Emerald Silk Wave */}
+          <svg className="absolute bottom-0 left-0 w-full h-[46%] opacity-95" viewBox="0 0 1440 420" fill="none" preserveAspectRatio="none">
+            <path d="M 0 140 C 210 275, 445 30, 760 175 C 1030 295, 1235 85, 1440 155 L 1440 420 L 0 420 Z" fill="url(#mint-wave-top)" />
+            <path d="M 0 140 C 210 275, 445 30, 760 175 C 1030 295, 1235 85, 1440 155" stroke="rgba(255, 255, 255, 0.78)" strokeWidth="2.2" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="mint-wave-top" x1="0%" y1="0%" x2="100%" y2="35%">
+                <stop offset="0%" stopColor="rgba(190, 242, 100, 0.64)" />
+                <stop offset="35%" stopColor="rgba(110, 231, 183, 0.54)" />
+                <stop offset="70%" stopColor="rgba(94, 234, 212, 0.48)" />
+                <stop offset="100%" stopColor="rgba(52, 211, 153, 0.50)" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          {/* Bottom Layer 2: Vivid Lime-to-Emerald Botanical Wave */}
+          <svg className="absolute bottom-0 left-0 w-full h-[33%] opacity-100" viewBox="0 0 1440 310" fill="none" preserveAspectRatio="none">
+            <path d="M 0 65 C 215 215, 480 20, 800 155 C 1065 262, 1255 100, 1440 155 L 1440 310 L 0 310 Z" fill="url(#lime-wave-vivid)" />
+            <path d="M 0 65 C 215 215, 480 20, 800 155 C 1065 262, 1255 100, 1440 155" stroke="rgba(236, 253, 245, 0.72)" strokeWidth="1.9" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="lime-wave-vivid" x1="0%" y1="0%" x2="100%" y2="25%">
+                <stop offset="0%" stopColor="rgba(163, 230, 53, 0.86)" />
+                <stop offset="30%" stopColor="rgba(74, 222, 128, 0.74)" />
+                <stop offset="68%" stopColor="rgba(16, 185, 129, 0.64)" />
+                <stop offset="100%" stopColor="rgba(20, 184, 166, 0.60)" />
+              </linearGradient>
+            </defs>
+          </svg>
+
+          {/* Bottom Layer 3: Deep Luminous Emerald-Teal Foreground Ribbon */}
+          <svg className="absolute -bottom-1 left-0 w-full h-[21%] opacity-95" viewBox="0 0 1440 200" fill="none" preserveAspectRatio="none">
+            <path d="M 0 42 C 195 152, 435 16, 735 122 C 995 208, 1220 92, 1440 132 L 1440 200 L 0 200 Z" fill="url(#lime-wave-glow)" />
+            <path d="M 0 42 C 195 152, 435 16, 735 122 C 995 208, 1220 92, 1440 132" stroke="rgba(255, 255, 255, 0.56)" strokeWidth="1.6" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="lime-wave-glow" x1="0%" y1="0%" x2="100%" y2="15%">
+                <stop offset="0%" stopColor="rgba(132, 204, 22, 0.90)" />
+                <stop offset="34%" stopColor="rgba(34, 197, 94, 0.80)" />
+                <stop offset="70%" stopColor="rgba(5, 150, 105, 0.74)" />
+                <stop offset="100%" stopColor="rgba(13, 148, 136, 0.72)" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        {/* ══ 1. TOP HEADER BAR (Floating Frosted Glass Botanical Header) ══ */}
+        <header className="relative mx-3 mt-2.5 flex items-center justify-between px-3.5 py-2 rounded-2xl bg-white/82 backdrop-blur-2xl border border-white/95 ring-1 ring-emerald-500/15 z-30 shrink-0 shadow-[0_10px_30px_-12px_rgba(5,150,105,0.22)]">
+          {/* Refined Whisper-Smooth Botanical Silk Sheen (No Clashing Strokes) */}
+          <div className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden z-0">
+            <svg className="absolute inset-0 w-full h-full" viewBox="0 0 1440 64" fill="none" preserveAspectRatio="none">
+              <path d="M 260 64 C 460 12, 720 60, 1020 22 C 1200 0, 1340 20, 1440 6 L 1440 64 Z" fill="url(#header-silk-ribbon-a)" />
+              <path d="M 0 48 C 190 66, 390 28, 650 54 C 920 76, 1180 18, 1440 42 L 1440 64 L 0 64 Z" fill="url(#header-silk-ribbon-b)" />
+              <defs>
+                <linearGradient id="header-silk-ribbon-a" x1="15%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="rgba(236, 253, 245, 0)" />
+                  <stop offset="45%" stopColor="rgba(167, 243, 208, 0.24)" />
+                  <stop offset="78%" stopColor="rgba(110, 231, 183, 0.30)" />
+                  <stop offset="100%" stopColor="rgba(45, 212, 191, 0.26)" />
+                </linearGradient>
+                <linearGradient id="header-silk-ribbon-b" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="rgba(217, 249, 157, 0.24)" />
+                  <stop offset="35%" stopColor="rgba(167, 243, 208, 0.20)" />
+                  <stop offset="72%" stopColor="rgba(153, 246, 228, 0.22)" />
+                  <stop offset="100%" stopColor="rgba(52, 211, 153, 0.28)" />
+                </linearGradient>
+              </defs>
+            </svg>
+            {/* Subtle Bottom Specular Gradient Hairline */}
+            <div className="absolute bottom-0 inset-x-8 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400/55 to-transparent" />
+          </div>
+
           {/* Left Branding & Navigation */}
-          <div className="flex items-center gap-2.5 h-9 shrink-0">
+          <div className="relative z-10 flex items-center gap-2.5 h-9 shrink-0">
             <Link
               href="/grocery"
               title="Back to Grocery Hub"
-              className="w-9 h-9 rounded-sm border border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-gray-600 flex items-center justify-center shadow-xs transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl border border-emerald-200/80 bg-emerald-50/75 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white text-emerald-700 flex items-center justify-center shadow-2xs transition-all duration-150 active:scale-95 cursor-pointer shrink-0"
             >
-              <ArrowLeft size={17} />
+              <ArrowLeft size={16} strokeWidth={2.3} />
             </Link>
+            <div className="h-5 w-px bg-emerald-200/70" />
             <PosBrandLogo
               label="Grocery POS"
               variant="blue"
               size="sm"
               showLabel={false}
             />
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold tracking-wide bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 border border-emerald-200/80 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              Grocery POS
+            </span>
           </div>
 
           {/* Center Search Bar */}
-          <div className="flex-1 max-w-lg mx-4 h-9 flex items-center">
+          <div className="relative z-10 flex-1 max-w-lg mx-4 h-9 flex items-center">
             <div className="relative w-full h-9 flex items-center">
-              <Search size={15} className="absolute left-3.5 text-slate-400 pointer-events-none" />
+              <Search size={15} className="absolute left-3.5 text-emerald-600/75 pointer-events-none" />
               <input
                 ref={scanRef}
                 type="text"
@@ -942,24 +1054,28 @@ export default function GroceryPOSPage() {
                 onChange={e => { setScanInput(e.target.value); setSearchFilter(e.target.value); }}
                 onKeyDown={handleScanKey}
                 placeholder="Search product or scan barcode..."
-                className="w-full h-9 pl-9 pr-14 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 focus:bg-white transition-all"
+                className="w-full h-9 pl-9 pr-20 bg-white/90 backdrop-blur-sm border border-emerald-200/80 rounded-xl text-xs font-medium text-slate-700 placeholder-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 focus:bg-white transition-all"
               />
-              <div className="absolute right-2.5 flex items-center gap-1">
-                {scanInput && (
+              <div className="absolute right-2 flex items-center gap-1">
+                {scanInput ? (
                   <button
                     type="button"
                     onClick={() => { setScanInput(""); setSearchFilter(""); }}
-                    className="p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
                     title="Clear search"
                   >
                     <X size={13} />
                   </button>
+                ) : (
+                  <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold text-emerald-700/70 bg-emerald-50/90 border border-emerald-200/70 pointer-events-none">
+                    F4
+                  </span>
                 )}
                 <button
                   type="button"
                   onClick={() => scanRef.current?.focus()}
                   title="Barcode Scanner Mode"
-                  className="p-1 text-slate-400 hover:text-emerald-600 transition-transform active:scale-90 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all active:scale-90 cursor-pointer"
                 >
                   <ScanLine size={14} />
                 </button>
@@ -968,15 +1084,15 @@ export default function GroceryPOSPage() {
           </div>
 
           {/* Right Actions & Operator */}
-          <div className="flex items-center gap-2 h-9 shrink-0">
+          <div className="relative z-10 flex items-center gap-2 h-9 shrink-0">
             <LanguageToggle />
             <button
               type="button"
               onClick={toggleFullscreen}
               title={isFullscreen ? "Exit Fullscreen (F)" : "Fullscreen (F)"}
-              className="w-9 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-xl border border-emerald-200/75 bg-white/88 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 text-slate-600 flex items-center justify-center shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
             >
-              {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
+              {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
             </button>
 
             <div className="relative">
@@ -987,14 +1103,14 @@ export default function GroceryPOSPage() {
                 onClick={() => setQuickOpen(v => !v)}
                 leftIcon={<Zap size={14} />}
                 rightIcon={<ChevronDown size={13} />}
-                className="rounded-lg !px-3.5 cursor-pointer"
+                className="!rounded-xl !h-9 !px-3.5 !bg-gradient-to-r !from-emerald-600 !to-teal-600 hover:!brightness-105 !shadow-[0_4px_14px_-4px_rgba(5,150,105,0.52)] !border-0 cursor-pointer"
               >
                 Quick Actions
               </CustomButton>
               {quickOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setQuickOpen(false)} />
-                  <div className="absolute right-0 mt-1.5 w-48 rounded-lg border border-slate-200 bg-white shadow-xl p-1.5 z-40">
+                  <div className="absolute right-0 mt-2 w-48 rounded-xl border border-emerald-100 bg-white/95 backdrop-blur-xl shadow-xl p-1.5 z-40">
                     {[
                       { label: "Price Check", icon: Search, action: () => setPriceCheckOpen(true) },
                       { label: "Stock Check", icon: Package, action: () => setStockCheckOpen(true) },
@@ -1006,7 +1122,7 @@ export default function GroceryPOSPage() {
                         key={qa.label}
                         type="button"
                         onClick={() => { setQuickOpen(false); qa.action(); }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
                       >
                         <qa.icon size={14} className="text-emerald-600" />
                         <span>{qa.label}</span>
@@ -1018,15 +1134,15 @@ export default function GroceryPOSPage() {
             </div>
 
             {/* Date & Time */}
-            <div className="hidden lg:flex items-center gap-2.5 h-9 px-3 rounded-lg border border-slate-200 bg-white shadow-2xs shrink-0">
-              <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <Clock size={13} strokeWidth={2.3} />
+            <div className="hidden lg:flex items-center gap-2 h-9 px-2.5 rounded-xl border border-emerald-200/75 bg-white/88 shadow-2xs shrink-0">
+              <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/60 text-emerald-600 flex items-center justify-center shrink-0">
+                <Clock size={12.5} strokeWidth={2.3} />
               </div>
               <div className="flex flex-col leading-none gap-0.5">
-                <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
+                <span className="font-extrabold text-slate-900 text-[12px] tabular-nums tracking-tight">
                   {now.toLocaleTimeString(getActiveIntlLocale(), { hour: "numeric", minute: "2-digit", hour12: true })}
                 </span>
-                <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
+                <span className="text-[9.5px] font-semibold text-slate-500 tabular-nums">
                   {now.toLocaleDateString(getActiveIntlLocale(), { weekday: "short", month: "short", day: "numeric" })}
                 </span>
               </div>
@@ -1036,15 +1152,15 @@ export default function GroceryPOSPage() {
             <button
               type="button"
               onClick={() => setCustomerModalOpen(true)}
-              className="flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+              className="flex items-center gap-2 h-9 px-2.5 pr-3 rounded-xl border border-emerald-200/75 bg-white/88 hover:bg-emerald-50/70 hover:border-emerald-300 transition-all shadow-2xs cursor-pointer shrink-0"
               title="Select Customer"
             >
-              <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <User size={12} />
               </div>
               <div className="flex flex-col leading-none text-left">
-                <span className="text-[10px] text-slate-400 font-medium">{getCustomerTier(selectedCustomer.points).name}</span>
-                <span className="text-xs font-semibold text-slate-700 hidden sm:block truncate max-w-[115px]">
+                <span className="text-[9.5px] text-emerald-700/75 font-semibold">{getCustomerTier(selectedCustomer.points).name}</span>
+                <span className="text-xs font-bold text-slate-700 hidden sm:block truncate max-w-[115px]">
                   {selectedCustomer.name}
                 </span>
               </div>
@@ -1052,86 +1168,89 @@ export default function GroceryPOSPage() {
             </button>
 
             {/* Online Badge */}
-            <div className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border bg-emerald-50/80 text-emerald-700 border-emerald-200 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold border bg-emerald-50/90 text-emerald-700 border-emerald-200/90 shadow-2xs shrink-0">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
               <span>Online</span>
             </div>
           </div>
         </header>
 
-        {/* ══ 2. METRICS & INSIGHTS BAR (Matching Retail POS) ══ */}
-        <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50/70 border-b border-slate-200 shrink-0 w-full overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-sky-200 bg-sky-50/80 flex-1 min-w-[125px] shadow-2xs">
-            <div className="p-1.5 rounded-md bg-sky-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
+        {/* ══ 2. METRICS & INSIGHTS BAR (Floating Frosted Glass KPI Strip) ══ */}
+        <div className="relative z-10 flex items-center gap-2.5 px-3 pt-2 pb-1 bg-transparent shrink-0 w-full overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-sky-200/70 bg-gradient-to-br from-white/88 to-sky-50/80 backdrop-blur-md flex-1 min-w-[125px] shadow-[0_4px_16px_-6px_rgba(2,132,199,0.16)] hover:-translate-y-0.5 transition-all">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shrink-0 shadow-xs"><TrendingUp size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-sky-800/80 truncate">Today&apos;s Sales</p>
-              <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
+              <p className="text-[11px] font-semibold text-sky-800/85 truncate">Today&apos;s Sales</p>
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums truncate block">{fmt(todaySales)}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-indigo-200 bg-indigo-50/70 flex-1 min-w-[125px] shadow-2xs">
-            <div className="p-1.5 rounded-md bg-indigo-600 text-white shrink-0 shadow-xs"><ShoppingBag size={15} /></div>
+          <div className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-indigo-200/70 bg-gradient-to-br from-white/88 to-indigo-50/78 backdrop-blur-md flex-1 min-w-[125px] shadow-[0_4px_16px_-6px_rgba(79,70,229,0.14)] hover:-translate-y-0.5 transition-all">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shrink-0 shadow-xs"><ShoppingBag size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-indigo-800/80 truncate">Orders</p>
-              <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
+              <p className="text-[11px] font-semibold text-indigo-800/85 truncate">Orders</p>
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums truncate block">{todayTxCount}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-amber-200 bg-amber-50/75 flex-1 min-w-[125px] shadow-2xs">
-            <div className="p-1.5 rounded-md bg-amber-500 text-white shrink-0 shadow-xs"><Truck size={15} /></div>
+          <div className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-amber-200/70 bg-gradient-to-br from-white/88 to-amber-50/80 backdrop-blur-md flex-1 min-w-[125px] shadow-[0_4px_16px_-6px_rgba(217,119,6,0.14)] hover:-translate-y-0.5 transition-all">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 text-white shrink-0 shadow-xs"><Truck size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-amber-800/80 truncate">Delivery</p>
-              <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">0</span>
+              <p className="text-[11px] font-semibold text-amber-800/85 truncate">Delivery</p>
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums truncate block">0</span>
             </div>
           </div>
 
           <div
             onClick={() => setCustomerModalOpen(true)}
-            className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-emerald-200 bg-emerald-50/75 flex-1 min-w-[125px] hover:border-emerald-300 transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-emerald-200/80 bg-gradient-to-br from-white/88 to-emerald-50/80 backdrop-blur-md flex-1 min-w-[125px] hover:ring-emerald-400 hover:-translate-y-0.5 transition-all cursor-pointer shadow-[0_4px_16px_-6px_rgba(5,150,105,0.18)]"
           >
-            <div className="p-1.5 rounded-md bg-emerald-600 text-white shrink-0 shadow-xs"><Users size={15} /></div>
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shrink-0 shadow-xs"><Users size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-emerald-800/80 truncate">Customers</p>
-              <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{customerList.length}</span>
+              <p className="text-[11px] font-semibold text-emerald-800/85 truncate">Customers</p>
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums truncate block">{customerList.length}</span>
             </div>
           </div>
 
           <div
             onClick={() => setHeldCartsOpen(true)}
-            className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-cyan-200 bg-cyan-50/75 flex-1 min-w-[125px] hover:border-cyan-300 transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-cyan-200/75 bg-gradient-to-br from-white/88 to-cyan-50/80 backdrop-blur-md flex-1 min-w-[125px] hover:ring-cyan-400 hover:-translate-y-0.5 transition-all cursor-pointer shadow-[0_4px_16px_-6px_rgba(8,145,178,0.16)]"
           >
-            <div className="p-1.5 rounded-md bg-cyan-600 text-white shrink-0 shadow-xs"><PauseCircle size={15} /></div>
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-cyan-500 to-teal-600 text-white shrink-0 shadow-xs"><PauseCircle size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-cyan-800/80 truncate">Pending Orders</p>
-              <span className="text-sm font-bold text-slate-900 tabular-nums truncate block">{heldCarts.length}</span>
+              <p className="text-[11px] font-semibold text-cyan-800/85 truncate">Pending Orders</p>
+              <span className="text-sm font-extrabold text-slate-900 tabular-nums truncate block">{heldCarts.length}</span>
             </div>
           </div>
 
           <div
             onClick={() => setStockCheckOpen(true)}
-            className="flex items-center gap-2.5 h-12 px-3 rounded-md border border-rose-200 bg-rose-50/80 flex-1 min-w-[125px] hover:border-rose-300 transition-colors cursor-pointer shadow-2xs"
+            className="flex items-center gap-2.5 h-12 px-3 rounded-xl border border-white/85 ring-1 ring-rose-200/75 bg-gradient-to-br from-white/88 to-rose-50/82 backdrop-blur-md flex-1 min-w-[125px] hover:ring-rose-400 hover:-translate-y-0.5 transition-all cursor-pointer shadow-[0_4px_16px_-6px_rgba(225,29,72,0.15)]"
           >
-            <div className="p-1.5 rounded-md bg-rose-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white shrink-0 shadow-xs"><Bell size={15} /></div>
             <div className="leading-tight min-w-0">
-              <p className="text-[11px] font-medium text-rose-800/80 truncate">Low Stock Alerts</p>
+              <p className="text-[11px] font-semibold text-rose-800/85 truncate">Low Stock Alerts</p>
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-rose-700 tabular-nums truncate">
+                <span className="text-sm font-extrabold text-rose-700 tabular-nums truncate">
                   {products.filter((p) => Number(p.stock ?? 0) <= 5).length}
                 </span>
-                <span className="text-[10px] font-semibold text-rose-600 bg-rose-100 px-1.5 py-0.2 rounded">Low</span>
+                <span className="text-[10px] font-semibold text-rose-600 bg-rose-100/90 px-1.5 py-0.2 rounded-full">Low</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* ══ BODY ══ */}
-        <div className="relative z-10 flex-1 min-h-0 flex overflow-hidden p-2.5 gap-2.5">
+        <div className="relative z-10 flex-1 min-h-0 flex overflow-hidden px-3 py-2 gap-3">
 
           {/* ════ LEFT — Product Grid ════ */}
-          <div className="flex flex-col flex-1 min-w-0 bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden">
+          <div className="flex flex-col flex-1 min-w-0 bg-white/36 backdrop-blur-[10px] rounded-2xl border border-white/80 ring-1 ring-emerald-500/12 shadow-[0_12px_36px_-12px_rgba(5,150,105,0.18)] overflow-hidden">
 
             {/* Single-line Category, Warehouse, Low Stock, Sort & Quick Actions Toolbar */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-200 shrink-0 gap-2 bg-slate-50/70 overflow-x-auto no-scrollbar">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-white/70 shrink-0 gap-2 bg-white/62 backdrop-blur-md overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 shrink-0">
                 <CustomSelect
                   aria-label="Filter by category"
@@ -1222,7 +1341,7 @@ export default function GroceryPOSPage() {
             </div>
 
             {/* Product grid - 6 Columns (Product Cards Untouched) */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 bg-slate-50/30">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 bg-transparent">
               <div className="grid grid-cols-6 gap-3">
                 {filteredProducts.map(p => {
                   const isKg = p.uom?.toLowerCase().includes("kg") || p.uom?.toLowerCase().includes("gm");
@@ -1248,10 +1367,10 @@ export default function GroceryPOSPage() {
                         else addToCart(p);
                       }}
                       title={isOutOfStock ? `${p.name} — Out of Stock` : `${p.name} (${stockQty} ${p.uom || "pcs"} in stock)`}
-                      className={`flex flex-col rounded-sm border transition-all duration-200 overflow-hidden p-2.5 text-left group relative ${
+                      className={`flex flex-col rounded-xl border transition-all duration-200 overflow-hidden p-2.5 text-left group relative ${
                         isOutOfStock
-                          ? "border-rose-200/80 bg-slate-50/90 opacity-65 cursor-not-allowed"
-                          : "border-gray-200 bg-white shadow-2xs hover:shadow-md hover:border-emerald-500 hover:-translate-y-1 active:translate-y-0.5 active:scale-[0.98] cursor-pointer"
+                          ? "border-rose-200/80 bg-slate-50/85 opacity-65 cursor-not-allowed"
+                          : "border-white/95 ring-1 ring-emerald-900/[0.06] bg-white/92 backdrop-blur-xs shadow-[0_4px_14px_-6px_rgba(5,150,105,0.14)] hover:shadow-[0_14px_28px_-10px_rgba(5,150,105,0.28)] hover:border-emerald-400 hover:bg-white hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer"
                       } ${inCartQty > 0 && !isOutOfStock ? "ring-2 ring-emerald-500 border-emerald-500" : ""}`}
                     >
 
@@ -1350,8 +1469,8 @@ export default function GroceryPOSPage() {
 
             {/* Server-Side Pagination Bar */}
             {totalProducts > 0 && (
-              <div className="flex items-center justify-between px-3.5 py-2 border-t border-slate-200 bg-white shrink-0">
-                <span className="text-xs font-semibold text-slate-600 tabular-nums">
+              <div className="flex items-center justify-between px-3.5 py-2 border-t border-white/70 bg-white/46 backdrop-blur-md shrink-0">
+                <span className="text-xs font-semibold text-slate-700 tabular-nums">
                   Showing {filteredProducts.length} of {totalProducts} products (Page {currentPage} of {totalPages})
                 </span>
                 <div className="flex items-center gap-1">
@@ -1416,7 +1535,7 @@ export default function GroceryPOSPage() {
             )}
 
             {/* Clean Single-Row Bottom Action Bar */}
-            <div className="flex-none border-t border-slate-200 bg-slate-50/70 px-3 py-2">
+            <div className="flex-none border-t border-white/65 bg-white/40 backdrop-blur-md px-3 py-2">
               <div className="grid grid-cols-5 gap-2">
                 {[
                   { label: "Sales History", icon: <History size={14} />, onClick: () => setRecentSalesOpen(true), iconCls: "bg-sky-100 text-sky-600" },
@@ -1429,13 +1548,13 @@ export default function GroceryPOSPage() {
                     key={a.label}
                     type="button"
                     onClick={a.onClick}
-                    className={`flex h-9 items-center justify-center gap-2 rounded-lg border px-2.5 text-xs font-semibold shadow-2xs transition-all cursor-pointer ${
+                    className={`flex h-9 items-center justify-center gap-2 rounded-xl border px-2.5 text-xs font-semibold shadow-xs backdrop-blur-sm transition-all cursor-pointer hover:-translate-y-0.5 ${
                       a.isDanger
-                        ? "border-rose-200 bg-rose-50/60 text-rose-700 hover:bg-rose-100"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800"
+                        ? "border-rose-200/90 bg-rose-50/82 text-rose-700 hover:bg-rose-100/95"
+                        : "border-white/90 bg-white/85 text-slate-700 hover:border-emerald-300 hover:bg-white hover:text-emerald-800"
                     }`}
                   >
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${a.iconCls}`}>
+                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${a.iconCls}`}>
                       {a.icon}
                     </span>
                     <span className="truncate">{a.label}</span>
@@ -1446,13 +1565,13 @@ export default function GroceryPOSPage() {
           </div>
 
           {/* ════ RIGHT — Cart / Summary / Payment ════ */}
-          <div className="flex flex-col gap-2 p-2 bg-transparent border-l border-emerald-100/50 overflow-hidden shrink-0 w-[35%] relative z-10" style={{ width: "35%" }}>
+          <div className="flex flex-col gap-2.5 p-0 bg-transparent overflow-hidden shrink-0 w-[35%] relative z-10" style={{ width: "35%" }}>
 
             {/* ── 1. CART CARD — flex-1 so it fills remaining space ── */}
-            <div className="bg-white rounded-sm border border-gray-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col flex-1 min-h-0">
+            <div className="bg-white/76 backdrop-blur-xl rounded-2xl border border-white/85 ring-1 ring-emerald-500/12 shadow-[0_10px_32px_-10px_rgba(5,150,105,0.16)] flex flex-col flex-1 min-h-0 overflow-hidden">
 
               {/* Cart header */}
-              <div className="shrink-0 flex items-center justify-between px-4 pt-3 pb-2">
+              <div className="shrink-0 flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-emerald-50/80 via-white/65 to-teal-50/75 border-b border-emerald-100/80">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-gray-600">Cart</h2>
                   <span className="text-emerald-600 font-bold text-xs">({totalItems} Items)</span>
@@ -1531,15 +1650,15 @@ export default function GroceryPOSPage() {
               </div>
 
               {/* Cart footer */}
-              <div className="shrink-0 flex items-center justify-between px-3 py-2 border-t border-gray-100">
+              <div className="shrink-0 flex items-center justify-between px-3 py-2 bg-white/55 border-t border-emerald-100/70">
                 <div className="flex items-center gap-1.5">
-                  <button onClick={() => noteInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-sm border border-gray-200 bg-white text-xs font-bold text-gray-600 hover:bg-gray-50 transition cursor-pointer">
+                  <button onClick={() => noteInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-100 bg-white/90 text-xs font-bold text-gray-600 hover:bg-emerald-50/70 transition cursor-pointer">
                     <Plus size={12} className="text-emerald-600" /> Note
                   </button>
-                  <button onClick={() => discountInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-sm border border-gray-200 bg-white text-xs font-bold text-emerald-700 hover:bg-gray-50 transition cursor-pointer">
+                  <button onClick={() => discountInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-md border border-emerald-100 bg-white/90 text-xs font-bold text-emerald-700 hover:bg-emerald-50/70 transition cursor-pointer">
                     <Tag size={12} className="text-emerald-600" /> Discount
                   </button>
-                  <button onClick={() => couponInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-sm border border-gray-200 bg-white text-xs font-bold text-rose-600 hover:bg-gray-50 transition cursor-pointer">
+                  <button onClick={() => couponInputRef.current?.focus()} className="flex items-center gap-1 px-2 py-1 rounded-md border border-rose-100 bg-white/90 text-xs font-bold text-rose-600 hover:bg-rose-50/70 transition cursor-pointer">
                     <Gift size={12} className="text-rose-500" /> Coupon
                   </button>
                 </div>
@@ -1550,35 +1669,35 @@ export default function GroceryPOSPage() {
             </div>
 
             {/* ── 2. MIDDLE — Discount+Note | Financial Summary ── shrink-0 */}
-            <div className="shrink-0 grid grid-cols-2 gap-2">
+            <div className="shrink-0 grid grid-cols-2 gap-2.5">
 
               {/* Discount / Coupon / Note */}
-              <div className="bg-gradient-to-b from-[#f2faf4] to-[#e6f7ec] rounded-sm p-2.5 border-t border-x border-[#e2f5e7] border-b-[2.5px] border-b-[#c8eed3] flex flex-col gap-1.5 shadow-2xs">
+              <div className="bg-gradient-to-br from-white/78 via-emerald-50/72 to-lime-50/72 backdrop-blur-xl rounded-xl p-2.5 border border-white/85 ring-1 ring-emerald-500/12 flex flex-col gap-1.5 shadow-[0_6px_22px_-8px_rgba(5,150,105,0.16)]">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold text-gray-600 w-14 shrink-0">Discount</span>
-                  <div className="flex-1 bg-white rounded-sm border border-gray-200 px-2 py-1 flex items-center shadow-2xs">
+                  <div className="flex-1 bg-white/90 rounded-md border border-emerald-200/70 px-2 py-1 flex items-center shadow-2xs">
                     <input ref={discountInputRef} type="number" value={discountPct} onChange={e => setDiscountPct(e.target.value)}
                       className="w-full bg-transparent text-xs font-bold text-gray-600 text-right focus:outline-none pr-1" />
                     <span className="text-xs font-semibold text-slate-400">%</span>
                   </div>
                   <button onClick={() => { setCouponToast("Discount Percentage Updated!"); setTimeout(() => setCouponToast(""), 2500); }}
-                    className="rounded-sm text-xs font-bold text-white px-2.5 py-1 shadow-xs transition hover:brightness-110 active:scale-95 cursor-pointer bg-emerald-600 border-b border-emerald-800">Apply</button>
+                    className="rounded-md text-xs font-bold text-white px-2.5 py-1 shadow-xs transition hover:brightness-110 active:scale-95 cursor-pointer bg-emerald-600 border-b border-emerald-800">Apply</button>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold text-gray-600 w-14 shrink-0">Coupon</span>
-                  <div className="flex-1 bg-white rounded-sm border border-gray-200 px-2 py-1 flex items-center shadow-2xs">
+                  <div className="flex-1 bg-white/90 rounded-md border border-emerald-200/70 px-2 py-1 flex items-center shadow-2xs">
                     <input ref={couponInputRef} type="text" value={couponCode} onChange={e => setCouponCode(e.target.value)} placeholder="e.g. SAVE10"
                       className="w-full bg-transparent text-xs font-medium text-gray-600 placeholder:text-slate-400 focus:outline-none" />
                   </div>
                   <button onClick={() => applyCouponCode()}
-                    className="rounded-sm text-xs font-bold text-white px-2.5 py-1 shadow-xs transition hover:brightness-110 active:scale-95 cursor-pointer bg-emerald-600 border-b border-emerald-800">Apply</button>
+                    className="rounded-md text-xs font-bold text-white px-2.5 py-1 shadow-xs transition hover:brightness-110 active:scale-95 cursor-pointer bg-emerald-600 border-b border-emerald-800">Apply</button>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold text-gray-600 w-14 shrink-0">Note</span>
-                  <div className="flex-1 bg-white rounded-sm border border-gray-200 pl-2 pr-1 py-0.5 flex items-center shadow-2xs">
+                  <div className="flex-1 bg-white/90 rounded-md border border-emerald-200/70 pl-2 pr-1 py-0.5 flex items-center shadow-2xs">
                     <input ref={noteInputRef} type="text" value={salesNote} onChange={e => setSalesNote(e.target.value)} placeholder="Add note..."
                       className="w-full bg-transparent text-xs font-medium text-gray-600 placeholder:text-slate-400 focus:outline-none" />
-                    <div className="w-5 h-5 rounded-sm bg-gray-50 flex items-center justify-center text-emerald-600 shrink-0 ml-1">
+                    <div className="w-5 h-5 rounded-sm bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0 ml-1">
                       <AlignLeft size={11} />
                     </div>
                   </div>
@@ -1586,7 +1705,7 @@ export default function GroceryPOSPage() {
               </div>
 
               {/* Financial Summary */}
-              <div className="bg-gradient-to-b from-white via-emerald-50/30 to-emerald-100/40 rounded-sm px-3 py-2 border-t border-x border-emerald-200/90 border-b-[2.5px] border-b-emerald-300 shadow-2xs flex flex-col justify-between">
+              <div className="bg-gradient-to-br from-white/84 via-emerald-50/68 to-teal-50/76 backdrop-blur-xl rounded-xl px-3 py-2 border border-white/85 ring-1 ring-emerald-500/14 shadow-[0_6px_22px_-8px_rgba(5,150,105,0.16)] flex flex-col justify-between">
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between items-center text-slate-500 font-semibold">
                     <span>Subtotal</span><span className="text-gray-600 font-bold">{getCurrencySymbol()} {subTotal.toFixed(2)}</span>
@@ -1627,8 +1746,8 @@ export default function GroceryPOSPage() {
             </div>
 
             {/* ── 3. BOTTOM — Clean Numpad | Payment Tiles + Pay Now + Hold/Print ── */}
-            <div className="shrink-0 bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden" style={{ height: 215 }}>
-              <div className="grid grid-cols-12 divide-x divide-slate-100 h-full">
+            <div className="shrink-0 bg-white/74 backdrop-blur-xl rounded-2xl border border-white/85 ring-1 ring-emerald-500/15 shadow-[0_12px_32px_-10px_rgba(5,150,105,0.22)] overflow-hidden" style={{ height: 215 }}>
+              <div className="grid grid-cols-12 divide-x divide-emerald-100/80 h-full">
 
                 {/* LEFT: Compact Numpad & Quick Tools (5 columns) */}
                 <div className="col-span-5 flex flex-col gap-1.5 p-2.5 h-full">
@@ -1638,12 +1757,12 @@ export default function GroceryPOSPage() {
                         key={k}
                         type="button"
                         onClick={() => numPress(k)}
-                        className={`rounded-md font-bold text-sm flex items-center justify-center transition-all active:scale-95 cursor-pointer ${
+                        className={`rounded-lg font-bold text-sm flex items-center justify-center transition-all active:scale-95 cursor-pointer ${
                           k === "="
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs text-base"
+                            ? "bg-gradient-to-br from-emerald-600 to-teal-600 hover:brightness-105 text-white shadow-xs text-base"
                             : k === "⌫"
-                              ? "bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100"
-                              : "bg-slate-50 border border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300"
+                              ? "bg-rose-50/90 text-rose-600 border border-rose-200/80 hover:bg-rose-100"
+                              : "bg-white/85 border border-emerald-100/90 text-slate-700 hover:bg-white hover:border-emerald-300 shadow-2xs"
                         }`}
                       >
                         {k}
@@ -1661,7 +1780,7 @@ export default function GroceryPOSPage() {
                         key={label}
                         type="button"
                         onClick={onClick}
-                        className="h-7 rounded-md border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 text-slate-600 flex items-center justify-center gap-1 text-[10px] font-semibold transition cursor-pointer"
+                        className="h-7 rounded-lg border border-emerald-100/90 bg-white/85 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-700 text-slate-600 flex items-center justify-center gap-1 text-[10px] font-semibold transition cursor-pointer shadow-2xs"
                       >
                         <Icon size={11} />
                         <span>{label}</span>
@@ -1682,10 +1801,10 @@ export default function GroceryPOSPage() {
                           key={pm.id}
                           type="button"
                           onClick={() => setPayMethod(pm.id as any)}
-                          className={`flex flex-col items-center justify-center gap-1 h-12 rounded-lg border text-center transition-all cursor-pointer px-1 ${
+                          className={`flex flex-col items-center justify-center gap-1 h-12 rounded-xl border text-center transition-all cursor-pointer px-1 ${
                             on
-                              ? "bg-emerald-600 text-white border-emerald-700 shadow-xs"
-                              : "bg-white border-slate-200 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700"
+                              ? "bg-gradient-to-br from-emerald-600 to-teal-600 text-white border-emerald-700 shadow-sm"
+                              : "bg-white/88 border-emerald-100/90 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/70 hover:text-emerald-700 shadow-2xs"
                           }`}
                         >
                           <pm.Icon size={14} className="shrink-0" />
@@ -1700,10 +1819,10 @@ export default function GroceryPOSPage() {
                     type="button"
                     onClick={handleCheckout}
                     disabled={!cart.length || submitting}
-                    className="flex-1 w-full rounded-lg text-white flex items-center justify-between px-4 shadow-md hover:shadow-lg active:scale-[0.99] transition-all disabled:opacity-45 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 cursor-pointer min-w-0"
+                    className="flex-1 w-full rounded-xl text-white flex items-center justify-between px-4 shadow-[0_8px_20px_-6px_rgba(5,150,105,0.55)] ring-1 ring-inset ring-white/25 hover:shadow-[0_12px_26px_-6px_rgba(5,150,105,0.65)] active:scale-[0.99] transition-all disabled:opacity-45 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-600 hover:brightness-105 cursor-pointer min-w-0"
                   >
                     <div className="flex items-center gap-2">
-                      <CreditCard size={18} className="text-white/90 shrink-0" />
+                      <CreditCard size={18} className="text-white/95 shrink-0" />
                       <span className="text-sm font-bold tracking-wide">
                         {submitting ? "Processing..." : "Pay Now"}
                       </span>
@@ -1718,7 +1837,7 @@ export default function GroceryPOSPage() {
                     <button
                       type="button"
                       onClick={() => { if (cart.length) holdCart(); else setHeldCartsOpen(true); }}
-                      className="h-9 rounded-lg border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="h-9 rounded-xl border border-amber-200/90 bg-amber-50/85 hover:bg-amber-100/90 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
                     >
                       <PauseCircle size={14} className="text-amber-600 shrink-0" />
                       <span>Hold Bill</span>
@@ -1733,7 +1852,7 @@ export default function GroceryPOSPage() {
                       type="button"
                       onClick={() => window.print()}
                       disabled={!cart.length}
-                      className="h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-45 cursor-pointer"
+                      className="h-9 rounded-xl border border-emerald-100/90 bg-white/88 hover:bg-white hover:border-emerald-300 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition disabled:opacity-45 cursor-pointer shadow-2xs"
                     >
                       <Printer size={14} className="text-slate-500 shrink-0" />
                       <span>Print Bill</span>
