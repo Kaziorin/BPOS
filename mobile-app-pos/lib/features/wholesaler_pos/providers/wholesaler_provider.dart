@@ -469,8 +469,7 @@ class WholesalerProvider extends ChangeNotifier {
       return const SmartScanOutcome(
         isSuccess: false,
         rawCode: '',
-        messageEn: 'Empty code scanned',
-        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+        messageKey: 'scanner.empty_code',
       );
     }
 
@@ -482,8 +481,8 @@ class WholesalerProvider extends ChangeNotifier {
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Applied $pctText% wholesale discount',
-        messageBn: '$pctText% ডিসকাউন্ট প্রয়োগ হয়েছে',
+        messageKey: 'scanner.discount_applied',
+        messageParams: {'pct': pctText},
       );
     }
 
@@ -523,28 +522,24 @@ class WholesalerProvider extends ChangeNotifier {
         return SmartScanOutcome(
           isSuccess: false,
           rawCode: parsed.raw,
-          messageEn: matched.stock <= 0
-              ? '"${matched.name}" is out of stock'
-              : 'Max available stock (${matched.stock}) reached for "${matched.name}"',
-          messageBn: matched.stock <= 0
-              ? '"${matched.name}" স্টকে নেই'
-              : '"${matched.name}"-এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+          messageKey: matched.stock <= 0 ? 'stock.out_of_stock' : 'stock.max_reached',
+          messageParams: {'name': matched.name, 'stock': matched.stock},
         );
       }
       final priceStr = matched.price.toStringAsFixed(2);
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Added "${matched.name}" (৳$priceStr)',
-        messageBn: 'কার্টে যোগ হয়েছে: ${matched.name} (৳$priceStr)',
+        messageKey: 'scanner.added_to_cart',
+        messageParams: {'name': matched.name, 'price': priceStr},
       );
     }
 
     return SmartScanOutcome(
       isSuccess: false,
       rawCode: lookupCode,
-      messageEn: 'No wholesale item matched "$lookupCode"',
-      messageBn: '"$lookupCode" কোডের কোনো হোলসেল পণ্য পাওয়া যায়নি',
+      messageKey: 'scanner.wholesale_not_found',
+      messageParams: {'code': lookupCode},
     );
   }
 

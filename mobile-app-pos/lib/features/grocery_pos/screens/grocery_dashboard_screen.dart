@@ -268,33 +268,33 @@ class _GroceryKpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final kpis = [
       _KpiData(
-        title: locale == 'bn' ? 'আজকের মোট বিক্রি' : "Today's Revenue",
+        title: AppStrings.phrase("Today's Revenue", locale),
         value: NumberUtils.formatCurrency(34850, locale),
-        subtext: locale == 'bn' ? '+১৪.২% গতকালের চেয়ে' : '+14.2% vs yesterday',
+        subtext: AppStrings.phrase('+14.2% vs yesterday', locale),
         isPositive: true,
         icon: Icons.payments_rounded,
         accentColor: const Color(0xFF22C55E),
       ),
       _KpiData(
-        title: locale == 'bn' ? 'মোট লেনদেন' : 'Completed Invoices',
+        title: AppStrings.phrase('Completed Invoices', locale),
         value: NumberUtils.formatNumber(148, locale),
-        subtext: locale == 'bn' ? 'গড় বাস্কেট ৳২৩৫' : 'Avg basket ৳235',
+        subtext: AppStrings.phrase('Avg basket ৳235', locale),
         isPositive: true,
         icon: Icons.receipt_long_rounded,
         accentColor: const Color(0xFF0EA5E9),
       ),
       _KpiData(
-        title: locale == 'bn' ? 'পচনশীল পণ্য বিক্রি' : 'Produce Sold',
+        title: AppStrings.phrase('Produce Sold', locale),
         value: '${NumberUtils.formatNumber(412, locale)} kg',
-        subtext: locale == 'bn' ? 'ফল ও তাজা শাকসবজি' : 'Fresh fruits & veg',
+        subtext: AppStrings.phrase('Fresh fruits & veg', locale),
         isPositive: true,
         icon: Icons.eco_rounded,
         accentColor: const Color(0xFFEAB308),
       ),
       _KpiData(
-        title: locale == 'bn' ? 'জরুরি লো স্টক' : 'Critical Low Stock',
+        title: AppStrings.get('dashboard.critical_stock', locale),
         value: NumberUtils.formatNumber(5, locale),
-        subtext: locale == 'bn' ? 'অবিলম্বে রি-অর্ডার প্রয়োজন' : 'Immediate reorder',
+        subtext: AppStrings.phrase('Immediate reorder', locale),
         isPositive: false,
         icon: Icons.warning_amber_rounded,
         accentColor: const Color(0xFFEF4444),
@@ -431,10 +431,10 @@ class _CategoryShareCard extends StatelessWidget {
     final textSecondary = GroceryColors.textSecondary(isDark);
 
     final categories = [
-      {'name': locale == 'bn' ? 'ফল ও তাজা সবজি' : 'Fruits & Vegetables', 'share': 0.42, 'color': const Color(0xFF22C55E), 'amt': '৳ 14,637'},
-      {'name': locale == 'bn' ? 'চাল, ডাল ও চালানী মুদি' : 'Grocery & Staples', 'share': 0.31, 'color': const Color(0xFFEAB308), 'amt': '৳ 10,803'},
-      {'name': locale == 'bn' ? 'দুধ, ডিম ও দুগ্ধজাত' : 'Dairy & Eggs', 'share': 0.16, 'color': const Color(0xFF0EA5E9), 'amt': '৳ 5,576'},
-      {'name': locale == 'bn' ? 'স্ন্যাকস ও পানীয়' : 'Snacks & Beverages', 'share': 0.11, 'color': const Color(0xFFA855F7), 'amt': '৳ 3,834'},
+      {'name': AppStrings.phrase('Fruits & Vegetables', locale), 'share': 0.42, 'color': const Color(0xFF22C55E), 'amt': '৳ 14,637'},
+      {'name': AppStrings.phrase('Grocery & Staples', locale), 'share': 0.31, 'color': const Color(0xFFEAB308), 'amt': '৳ 10,803'},
+      {'name': AppStrings.phrase('Dairy & Eggs', locale), 'share': 0.16, 'color': const Color(0xFF0EA5E9), 'amt': '৳ 5,576'},
+      {'name': AppStrings.phrase('Snacks & Beverages', locale), 'share': 0.11, 'color': const Color(0xFFA855F7), 'amt': '৳ 3,834'},
     ];
 
     return Container(
@@ -452,7 +452,7 @@ class _CategoryShareCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'বিভাগভিত্তিক বিক্রয় অংশ' : 'Department Sales Breakdown',
+                AppStrings.phrase('Department Sales Breakdown', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -527,10 +527,10 @@ class _QuickLaunchCategories extends StatelessWidget {
     final textPrimary = GroceryColors.textPrimary(isDark);
 
     final cats = [
-      {'icon': Icons.apple_rounded, 'name': locale == 'bn' ? 'ফল ও সবজি' : 'Fruits & Veg', 'color': const Color(0xFF22C55E)},
-      {'icon': Icons.grain_rounded, 'name': locale == 'bn' ? 'চাল ও ডাল' : 'Staples', 'color': const Color(0xFFEAB308)},
-      {'icon': Icons.egg_rounded, 'name': locale == 'bn' ? 'দুধ ও ডিম' : 'Dairy & Eggs', 'color': const Color(0xFF0EA5E9)},
-      {'icon': Icons.fastfood_rounded, 'name': locale == 'bn' ? 'স্ন্যাকস' : 'Snacks', 'color': const Color(0xFFA855F7)},
+      {'icon': Icons.apple_rounded, 'name': AppStrings.phrase('Fruits & Veg', locale), 'color': const Color(0xFF22C55E)},
+      {'icon': Icons.grain_rounded, 'name': AppStrings.phrase('Staples', locale), 'color': const Color(0xFFEAB308)},
+      {'icon': Icons.egg_rounded, 'name': AppStrings.phrase('Dairy & Eggs', locale), 'color': const Color(0xFF0EA5E9)},
+      {'icon': Icons.fastfood_rounded, 'name': AppStrings.phrase('Snacks', locale), 'color': const Color(0xFFA855F7)},
     ];
 
     return Container(
@@ -545,7 +545,7 @@ class _QuickLaunchCategories extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            locale == 'bn' ? 'সরাসরি বিভাগে বিক্রয় শুরু' : 'Quick Open Category in POS',
+            AppStrings.phrase('Quick Open Category in POS', locale),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -617,10 +617,10 @@ class _LowStockAlertsCard extends StatelessWidget {
     final textSecondary = GroceryColors.textSecondary(isDark);
 
     final lowStockItems = [
-      {'name': locale == 'bn' ? 'লাল আপেল (১ কেজি)' : 'Red Apple (1kg)', 'stock': 12, 'reorder': 30, 'emoji': '🍎', 'urgency': 'Critical'},
-      {'name': locale == 'bn' ? 'শসা (১ কেজি)' : 'Cucumber (1kg)', 'stock': 15, 'reorder': 40, 'emoji': '🥒', 'urgency': 'Critical'},
-      {'name': locale == 'bn' ? 'ডিম (ডজন)' : 'Eggs (Dozen)', 'stock': 18, 'reorder': 50, 'emoji': '🥚', 'urgency': 'Low'},
-      {'name': locale == 'bn' ? 'সয়াবিন তেল (১ লিটার)' : 'Sunflower Oil (1L)', 'stock': 20, 'reorder': 60, 'emoji': '🫒', 'urgency': 'Low'},
+      {'name': AppStrings.phrase('Red Apple (1kg)', locale), 'stock': 12, 'reorder': 30, 'emoji': '🍎', 'urgency': 'Critical'},
+      {'name': AppStrings.phrase('Cucumber (1kg)', locale), 'stock': 15, 'reorder': 40, 'emoji': '🥒', 'urgency': 'Critical'},
+      {'name': AppStrings.phrase('Eggs (Dozen)', locale), 'stock': 18, 'reorder': 50, 'emoji': '🥚', 'urgency': 'Low'},
+      {'name': AppStrings.phrase('Sunflower Oil (1L)', locale), 'stock': 20, 'reorder': 60, 'emoji': '🫒', 'urgency': 'Low'},
     ];
 
     return Container(
@@ -642,7 +642,7 @@ class _LowStockAlertsCard extends StatelessWidget {
                   const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'পচনশীল ও লো-স্টক সতর্কতা' : 'Perishable & Low Stock Alerts',
+                    AppStrings.phrase('Perishable & Low Stock Alerts', locale),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -658,7 +658,7 @@ class _LowStockAlertsCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  locale == 'bn' ? 'জরুরি প্রয়োজন' : 'Needs Action',
+                  AppStrings.phrase('Needs Action', locale),
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)),
                 ),
               ),
@@ -693,7 +693,7 @@ class _LowStockAlertsCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${locale == 'bn' ? 'স্টক বাকি' : 'Stock remaining'}: ${NumberUtils.formatNumber(item['stock'] as int, locale)} | ${locale == 'bn' ? 'নূন্যতম' : 'Threshold'}: ${NumberUtils.formatNumber(item['reorder'] as int, locale)}',
+                          '${AppStrings.phrase('Stock remaining', locale)}: ${NumberUtils.formatNumber(item['stock'] as int, locale)} | ${AppStrings.phrase('Threshold', locale)}: ${NumberUtils.formatNumber(item['reorder'] as int, locale)}',
                           style: TextStyle(
                             fontSize: 11,
                             color: textSecondary,
@@ -709,7 +709,7 @@ class _LowStockAlertsCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      isCrit ? (locale == 'bn' ? 'জরুরি' : 'Critical') : (locale == 'bn' ? 'কম' : 'Low'),
+                      isCrit ? AppStrings.phrase('Critical', locale) : AppStrings.phrase('Low', locale),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -763,7 +763,7 @@ class _RecentGrocerySalesCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'সাম্প্রতিক কাউন্টার লেনদেন' : 'Recent Counter Sales',
+                AppStrings.phrase('Recent Counter Sales', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -801,7 +801,7 @@ class _RecentGrocerySalesCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${tx['time']} • ${NumberUtils.formatNumber(tx['items'] as int, locale)} ${locale == 'bn' ? 'আইটেম' : 'items'}',
+                          '${tx['time']} • ${NumberUtils.formatNumber(tx['items'] as int, locale)} ${AppStrings.phrase('items', locale)}',
                           style: TextStyle(
                             fontSize: 11,
                             color: textSecondary,

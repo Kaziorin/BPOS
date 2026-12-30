@@ -6,6 +6,7 @@ import { ShoppingCart, Heart, ChevronRight, Check, Package } from "lucide-react"
 import { ProductItem } from "@/lib/api";
 import { resolveProductImage } from "@/components/products/DynamicProductCard";
 import { SectionItem } from "@/lib/builderTypes";
+import { useI18n } from "@/context/I18nContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useStoreConfig } from "@/context/StoreConfigContext";
@@ -107,7 +108,8 @@ export default function ProductGridSection({
   };
   const gridColsClass = GRID_COLS_BY_COUNT[columns] || "grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
 
-  const heading = (title || "Best Selling Products").trim();
+  const { tPhrase } = useI18n();
+  const heading = tPhrase((title || "Best Selling Products").trim());
   const words = heading.split(/\s+/);
   const headingHead = words.length > 1 ? words.slice(0, -1).join(" ") : "";
   const headingTail = words.length > 1 ? words[words.length - 1] : heading;

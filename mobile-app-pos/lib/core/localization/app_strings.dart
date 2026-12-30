@@ -23,7 +23,11 @@ class AppStrings {
     );
   }
 
-  static String phrase(String raw, String locale) {
-    return AppI18n.instance.tPhrase(raw, locale: locale);
+  static String phrase(
+    String raw,
+    String locale, {
+    Map<String, Object?>? params,
+  }) {
+    return AppI18n.instance.tPhrase(raw, locale: locale, params: params);
   }
 }

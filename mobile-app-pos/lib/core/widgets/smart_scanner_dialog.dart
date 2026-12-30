@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
+import '../localization/app_i18n.dart';
 import '../localization/app_strings.dart';
 import '../providers/app_provider.dart';
 import '../theme/theme_extensions.dart';
@@ -149,18 +150,25 @@ class ParsedScanPayload {
 class SmartScanOutcome {
   final bool isSuccess;
   final String rawCode;
-  final String messageEn;
-  final String messageBn;
+  final String messageKey;
+  final Map<String, Object?>? messageParams;
+  final String? fallbackMessage;
 
   const SmartScanOutcome({
     required this.isSuccess,
     required this.rawCode,
-    required this.messageEn,
-    required this.messageBn,
+    required this.messageKey,
+    this.messageParams,
+    this.fallbackMessage,
   });
 
-  /// Returns the localized confirmation or error message.
-  String message(String locale) => locale == 'bn' ? messageBn : messageEn;
+  /// Returns the localized confirmation or error message for [locale].
+  String message(String locale) => AppI18n.instance.t(
+        messageKey,
+        locale: locale,
+        fallback: fallbackMessage,
+        params: messageParams,
+      );
 }
 
 /// Quick-test sample chip shown in the USB / Manual tab of [SmartScannerDialog].
@@ -182,12 +190,9 @@ class SmartScannerQuickChip {
 /// scanner dialog shared across POS terminals.
 class SmartScannerDialog extends StatefulWidget {
   final Color accentColor;
-  final String titleEn;
-  final String titleBn;
-  final String subtitleEn;
-  final String subtitleBn;
-  final String inputHintEn;
-  final String inputHintBn;
+  final String titleKey;
+  final String subtitleKey;
+  final String inputHintKey;
   final Future<SmartScanOutcome> Function(String code) onScan;
   final void Function(String code) onFallbackSearch;
   final int Function(BuildContext context)? cartCountBuilder;
@@ -196,12 +201,9 @@ class SmartScannerDialog extends StatefulWidget {
   const SmartScannerDialog({
     super.key,
     required this.accentColor,
-    required this.titleEn,
-    required this.titleBn,
-    required this.subtitleEn,
-    required this.subtitleBn,
-    required this.inputHintEn,
-    required this.inputHintBn,
+    required this.titleKey,
+    required this.subtitleKey,
+    required this.inputHintKey,
     required this.onScan,
     required this.onFallbackSearch,
     this.cartCountBuilder,
@@ -335,7 +337,6 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     final isDark = context.isDark;
     final accent = widget.accentColor;
     final screenW = MediaQuery.of(context).size.width;
@@ -375,7 +376,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isBn ? widget.titleBn : widget.titleEn,
+                          AppStrings.get(widget.titleKey, locale),
                           style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w900,
@@ -383,7 +384,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                           ),
                         ),
                         Text(
-                          isBn ? widget.subtitleBn : widget.subtitleEn,
+                          AppStrings.get(widget.subtitleKey, locale),
                           style: TextStyle(
                             fontSize: 11,
                             color: context.textSecondary,
@@ -454,7 +455,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                     Expanded(
                       child: _ScannerModeTab(
                         icon: Icons.camera_alt_rounded,
-                        label: isBn ? 'লাইভ ক্যামেরা' : 'Live Camera',
+                        label: AppStrings.get('scanner.live_camera', locale),
                         selected: _useCamera,
                         accentColor: accent,
                         onTap: () => _switchMode(true),
@@ -464,7 +465,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                     Expanded(
                       child: _ScannerModeTab(
                         icon: Icons.keyboard_alt_rounded,
-                        label: isBn ? 'USB / ম্যানুয়াল' : 'USB / Manual',
+                        label: AppStrings.get('scanner.usb_manual', locale),
                         selected: !_useCamera,
                         accentColor: accent,
                         onTap: () => _switchMode(false),
@@ -512,9 +513,11 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      isBn
-                                          ? 'ক্যামেরা চালু করা যায়নি (${error.errorCode.name})'
-                                          : 'Camera unavailable (${error.errorCode.name})',
+                                      AppStrings.get(
+                                        'scanner.camera_unavailable',
+                                        locale,
+                                        params: {'code': error.errorCode.name},
+                                      ),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: Colors.white,
@@ -524,9 +527,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      isBn
-                                          ? 'USB স্ক্যানার বা কোড টাইপ করতে নিচের বাটনে ট্যাপ করুন'
-                                          : 'Use USB scanner or manual barcode entry below',
+                                      AppStrings.get('scanner.camera_fallback_hint', locale),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: Colors.white60,
@@ -547,9 +548,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                                         size: 16,
                                       ),
                                       label: Text(
-                                        isBn
-                                            ? 'USB / ম্যানুয়াল মোড'
-                                            : 'Switch to USB / Manual',
+                                        AppStrings.get('scanner.switch_usb_manual', locale),
                                         style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -668,9 +667,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                                 color: accent,
                                 size: 20,
                               ),
-                              hintText: isBn
-                                  ? widget.inputHintBn
-                                  : widget.inputHintEn,
+                              hintText: AppStrings.get(widget.inputHintKey, locale),
                               hintStyle: const TextStyle(fontSize: 12),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -715,7 +712,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                                     ),
                                   )
                                 : Text(
-                                    isBn ? 'যোগ' : 'Scan',
+                                    AppStrings.get('scanner.scan_btn', locale),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -726,9 +723,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      isBn
-                          ? 'USB / Bluetooth বারকোড স্ক্যানার দিয়ে সরাসরি স্ক্যান করলেই অটো কার্টে যোগ হবে।'
-                          : 'USB / Bluetooth HID barcode scanners auto-submit directly into cart.',
+                      AppStrings.get('scanner.usb_hint', locale),
                       style: TextStyle(
                         fontSize: 11,
                         color: context.textSecondary,
@@ -820,7 +815,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                             minimumSize: Size.zero,
                           ),
                           child: Text(
-                            isBn ? 'খুঁজুন' : 'Search',
+                            AppStrings.get('scanner.search_btn', locale),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w800,
@@ -858,7 +853,7 @@ class _SmartScannerDialogState extends State<SmartScannerDialog>
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          isBn ? 'একাধিক স্ক্যান চালু' : 'Keep scanning',
+                          AppStrings.get('scanner.keep_scanning', locale),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

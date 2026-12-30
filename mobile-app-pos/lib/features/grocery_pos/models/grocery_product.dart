@@ -1,9 +1,13 @@
+import '../../../core/localization/app_i18n.dart';
+
 class GroceryProduct {
   final String id;
   final String name;
   final String nameBn;
+  final Map<String, String> localizedNames;
   final String unit;
   final String unitBn;
+  final Map<String, String> localizedUnits;
   final double price;
   final String category;
   final String imageUrl;
@@ -18,9 +22,11 @@ class GroceryProduct {
   const GroceryProduct({
     required this.id,
     required this.name,
-    required this.nameBn,
+    this.nameBn = '',
+    this.localizedNames = const {},
     required this.unit,
-    required this.unitBn,
+    this.unitBn = '',
+    this.localizedUnits = const {},
     required this.price,
     required this.category,
     required this.imageUrl,
@@ -33,8 +39,19 @@ class GroceryProduct {
     this.trackInventory = true,
   });
 
-  String localizedName(String locale) => locale == 'bn' ? nameBn : name;
-  String localizedUnit(String locale) => locale == 'bn' ? unitBn : unit;
+  String localizedName(String locale) => AppI18n.instance.resolveEntityName(
+        name,
+        locale,
+        nameBn: nameBn,
+        localizedNames: localizedNames,
+      );
+
+  String localizedUnit(String locale) => AppI18n.instance.resolveEntityName(
+        unit,
+        locale,
+        nameBn: unitBn,
+        localizedNames: localizedUnits,
+      );
 }
 
 enum ColorHint { green, red, yellow, orange, brown, blue, purple, teal }

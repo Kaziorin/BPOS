@@ -131,12 +131,9 @@ class _MobileAccessBlockedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = appProvider.currentUser;
-    final isBn = appProvider.locale == 'bn';
     final reason = (user?.mobileBlockReason ?? '').trim().isNotEmpty
         ? user!.mobileBlockReason!
-        : (isBn
-            ? 'আপনার বর্তমান সাবস্ক্রিপশন প্ল্যানে মোবাইল POS অ্যাপ অ্যাক্সেস চালু নেই। ওয়েব পোর্টালের Subscription & Add-ons থেকে Mobile POS অ্যাক্টিভ করুন।'
-            : 'Your current subscription does not include Mobile POS App access. Please activate the Mobile POS add-on from Subscription & Add-ons on the Web portal.');
+        : appProvider.t('access.locked_default_reason');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -177,7 +174,7 @@ class _MobileAccessBlockedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      isBn ? 'মোবাইল অ্যাপ অ্যাক্সেস বন্ধ আছে' : 'Mobile App Access Locked',
+                      appProvider.t('access.locked_title'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 20,
@@ -231,7 +228,7 @@ class _MobileAccessBlockedScreen extends StatelessWidget {
                               )
                             : const Icon(Icons.refresh_rounded, size: 18),
                         label: Text(
-                          isBn ? 'সাবস্ক্রিপশন পুনরায় যাচাই করুন' : 'Re-check Subscription',
+                          appProvider.t('access.recheck_subscription'),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -250,7 +247,7 @@ class _MobileAccessBlockedScreen extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: appProvider.logout,
                         icon: const Icon(Icons.logout_rounded, size: 18),
-                        label: Text(isBn ? 'অন্য অ্যাকাউন্টে লগইন করুন' : 'Sign Out'),
+                        label: Text(appProvider.t('access.switch_account_sign_out')),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFE11D48),
                           side: const BorderSide(color: Color(0xFFFECDD3)),

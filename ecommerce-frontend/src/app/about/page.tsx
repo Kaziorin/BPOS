@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ShieldCheck, Truck, Clock, RotateCcw, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useI18n } from "@/context/I18nContext";
 
 const HIGHLIGHTS = [
   {
@@ -57,6 +58,7 @@ const COMMITMENTS = [
 export default function AboutPage() {
   const { config, storeName } = useStoreConfig();
   const { theme } = useTheme();
+  const { t, tPhrase } = useI18n();
   const aboutCfg = theme.aboutPage || {};
   const displayName = storeName || "SalePay";
   const tagline =
@@ -129,7 +131,9 @@ export default function AboutPage() {
           <div className={`max-w-3xl space-y-4 ${alignClass}`}>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight !text-stone-900">
               {(() => {
-                const fullTitle = (aboutCfg.title || `About ${displayName}`).trim();
+                const fullTitle = aboutCfg.title
+                  ? tPhrase(aboutCfg.title).trim()
+                  : `${t("navbar.about")} ${displayName}`.trim();
                 const words = fullTitle.split(/\s+/);
                 if (words.length <= 1) return fullTitle;
                 return (

@@ -418,12 +418,12 @@ class RetailCartPanel extends StatelessWidget {
                                 onTap: () {
                                   final ok = retailProvider.updateQty(index, item.qty + 1);
                                   if (!ok) {
-                                    final isBn = context.read<AppProvider>().locale == 'bn';
+                                    final loc = context.read<AppProvider>().locale;
                                     showStockGuardMessage(
                                       context,
-                                      name: isBn ? item.product.nameBn : item.product.name,
+                                      name: item.product.localizedName(loc),
                                       stock: item.product.stock,
-                                      isBn: isBn,
+                                      locale: loc,
                                     );
                                   }
                                 },

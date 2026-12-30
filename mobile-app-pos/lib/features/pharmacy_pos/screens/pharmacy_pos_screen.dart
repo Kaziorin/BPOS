@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
@@ -235,7 +236,6 @@ class _PharmacyMobileSearchBarState extends State<_PharmacyMobileSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isBn = widget.locale == 'bn';
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
       child: Material(
@@ -297,9 +297,7 @@ class _PharmacyMobileSearchBarState extends State<_PharmacyMobileSearchBar> {
                     letterSpacing: 0.1,
                   ),
                   decoration: InputDecoration(
-                    hintText: isBn
-                        ? 'ঔষধের নাম, জেনেরিক বা বারকোড খুঁজুন...'
-                        : 'Search medicine, generic or barcode...',
+                    hintText: AppStrings.phrase('Search medicine, generic or barcode...', widget.locale),
                     hintStyle: TextStyle(
                       color: context.textHint,
                       fontSize: 13,

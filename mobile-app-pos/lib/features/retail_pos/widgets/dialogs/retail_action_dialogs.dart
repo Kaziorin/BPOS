@@ -1485,7 +1485,7 @@ void showRetailBarcodeScanDialog(
         color: retailPurple,
         code: p.barcode.isNotEmpty ? p.barcode : p.sku,
         label:
-            '${p.barcode.isNotEmpty ? p.barcode : p.sku} · ${locale == 'bn' && p.nameBn.isNotEmpty ? p.nameBn : p.name}',
+            '${p.barcode.isNotEmpty ? p.barcode : p.sku} · ${p.localizedName(locale)}',
       ),
     const SmartScannerQuickChip(
       icon: Icons.local_offer_rounded,
@@ -1501,12 +1501,9 @@ void showRetailBarcodeScanDialog(
       value: retailProvider,
       child: SmartScannerDialog(
         accentColor: retailPurple,
-        titleEn: 'Retail Barcode & QR Scanner',
-        titleBn: 'রিটেইল বারকোড ও QR স্ক্যানার',
-        subtitleEn: 'Scan product barcode, SKU, or promo QR',
-        subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট QR স্ক্যান করুন',
-        inputHintEn: 'Barcode / SKU / product name...',
-        inputHintBn: 'বারকোড / SKU / পণ্যের নাম লিখুন...',
+        titleKey: 'scanner.retail_title',
+        subtitleKey: 'scanner.retail_subtitle',
+        inputHintKey: 'scanner.retail_hint',
         quickChips: quickChips,
         cartCountBuilder: (ctx) => ctx.watch<RetailProvider>().totalItemCount,
         onScan: retailProvider.processScannedCode,

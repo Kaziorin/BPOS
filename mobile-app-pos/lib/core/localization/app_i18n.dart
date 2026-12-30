@@ -11,6 +11,7 @@ import '../providers/app_provider.dart';
 /// 2. Add one `SupportedLocale(...)` entry to `AppLocales.supported` below (set `rtl: true` for Arabic/Urdu).
 class SupportedLocale {
   final String code;
+  final String intlLocale;
   final String shortLabel;
   final String nativeName;
   final String flag;
@@ -18,6 +19,7 @@ class SupportedLocale {
 
   const SupportedLocale({
     required this.code,
+    required this.intlLocale,
     required this.shortLabel,
     required this.nativeName,
     required this.flag,
@@ -35,6 +37,7 @@ class AppLocales {
   static const List<SupportedLocale> supported = [
     SupportedLocale(
       code: 'en',
+      intlLocale: 'en_US',
       shortLabel: 'EN',
       nativeName: 'English',
       flag: '🇬🇧',
@@ -42,6 +45,7 @@ class AppLocales {
     ),
     SupportedLocale(
       code: 'bn',
+      intlLocale: 'bn_BD',
       shortLabel: 'বাংলা',
       nativeName: 'বাংলা',
       flag: '🇧🇩',
@@ -49,18 +53,20 @@ class AppLocales {
     ),
     // Future international languages — add assets/locales/<code>.json and uncomment:
     // SupportedLocale(
+    //   code: 'ja',
+    //   intlLocale: 'ja_JP',
+    //   shortLabel: '日本語',
+    //   nativeName: '日本語',
+    //   flag: '🇯🇵',
+    //   rtl: false,
+    // ),
+    // SupportedLocale(
     //   code: 'ar',
+    //   intlLocale: 'ar_SA',
     //   shortLabel: 'العربية',
     //   nativeName: 'العربية',
     //   flag: '🇸🇦',
     //   rtl: true,
-    // ),
-    // SupportedLocale(
-    //   code: 'hi',
-    //   shortLabel: 'हिन्दी',
-    //   nativeName: 'हिन्दी',
-    //   flag: '🇮🇳',
-    //   rtl: false,
     // ),
   ];
 
@@ -103,9 +109,18 @@ class AppI18n {
   final Map<String, Map<String, dynamic>> _dictionaries = {};
   final Map<String, Map<String, String>> _flatKeys = {};
   final Map<String, Map<String, String>> _phraseMaps = {};
+  String _activeLocale = AppLocales.defaultCode;
   bool _initialized = false;
 
   bool get isInitialized => _initialized;
+  String get activeLocale => _activeLocale;
+  String get activeIntlLocale => AppLocales.byCode(_activeLocale).intlLocale;
+
+  void setActiveLocale(String code) {
+    if (AppLocales.isSupported(code)) {
+      _activeLocale = code;
+    }
+  }
 
   Future<void> init({AssetBundle? bundle}) async {
     final loader = bundle ?? rootBundle;
@@ -203,12 +218,13 @@ class AppI18n {
   /// with automatic fallback to English (`en.json`), then [fallback], then [key].
   String t(
     String key, {
-    String locale = AppLocales.defaultCode,
+    String? locale,
     String? fallback,
     Map<String, Object?>? params,
   }) {
+    final code = locale ?? _activeLocale;
     final resolved =
-        _lookupInLocale(locale, key) ??
+        _lookupInLocale(code, key) ??
         _lookupInLocale(AppLocales.defaultCode, key) ??
         fallback ??
         key;
@@ -216,16 +232,47 @@ class AppI18n {
   }
 
   /// Translate an English UI phrase via the active locale JSON's `phrases` object.
-  String tPhrase(String raw, {String locale = AppLocales.defaultCode}) {
-    if (locale == AppLocales.defaultCode || raw.trim().isEmpty) return raw;
-    final hit = _phraseMaps[locale]?[_normalizePhrase(raw)];
-    return hit ?? raw;
+  /// Supports `{param}` interpolation as well.
+  String tPhrase(
+    String raw, {
+    String? locale,
+    Map<String, Object?>? params,
+  }) {
+    final code = locale ?? _activeLocale;
+    if (raw.trim().isEmpty) return raw;
+    if (code == AppLocales.defaultCode) {
+      return _interpolate(raw, params);
+    }
+    final hit = _phraseMaps[code]?[_normalizePhrase(raw)];
+    return _interpolate(hit ?? raw, params);
+  }
+
+  /// Resolves a model entity's localized label (product, category, unit, etc.):
+  /// 1. Explicit [localizedNames] entry for [locale] (supports any backend locale).
+  /// 2. Legacy [nameBn] field when active locale is `bn`.
+  /// 3. Phrase dictionary lookup for non-default locales (covers built-in items/categories).
+  /// 4. Falls back to [defaultName].
+  String resolveEntityName(
+    String defaultName,
+    String locale, {
+    String nameBn = '',
+    Map<String, String> localizedNames = const {},
+  }) {
+    final mapped = localizedNames[locale];
+    if (mapped != null && mapped.trim().isNotEmpty) return mapped;
+    if (locale == 'bn' && nameBn.trim().isNotEmpty) return nameBn;
+    if (locale != AppLocales.defaultCode) {
+      final hit = _phraseMaps[locale]?[_normalizePhrase(defaultName)];
+      if (hit != null && hit.trim().isNotEmpty) return hit;
+    }
+    return defaultName;
   }
 }
 
 /// Ergonomic `BuildContext` extension mirroring web's `useI18n()`.
 extension AppI18nContext on BuildContext {
   String get locale => watch<AppProvider>().locale;
+  String get intlLocale => watch<AppProvider>().intlLocale;
   bool get isRtl => watch<AppProvider>().isRtl;
 
   String t(
@@ -245,10 +292,14 @@ extension AppI18nContext on BuildContext {
     );
   }
 
-  String tPhrase(String raw, {bool listen = true}) {
+  String tPhrase(
+    String raw, {
+    Map<String, Object?>? params,
+    bool listen = true,
+  }) {
     final code = listen
         ? watch<AppProvider>().locale
         : read<AppProvider>().locale;
-    return AppI18n.instance.tPhrase(raw, locale: code);
+    return AppI18n.instance.tPhrase(raw, locale: code, params: params);
   }
 }

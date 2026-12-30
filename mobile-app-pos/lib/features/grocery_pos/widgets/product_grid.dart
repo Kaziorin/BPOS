@@ -242,7 +242,7 @@ class _ProductCardState extends State<_ProductCard>
                       context,
                       name: p.localizedName(widget.locale),
                       stock: p.stock,
-                      isBn: widget.locale == 'bn',
+                      locale: widget.locale,
                     );
                   }
                 },
@@ -294,7 +294,7 @@ class _ProductCardState extends State<_ProductCard>
                                   ),
                                   child: Text(
                                     p.stock <= 0
-                                        ? (widget.locale == 'bn' ? 'স্টক নেই' : 'Out of Stock')
+                                        ? AppStrings.phrase('Out of Stock', widget.locale)
                                         : NumberUtils.toLocalized(p.stock, widget.locale),
                                     style: const TextStyle(
                                       color: Colors.white,
@@ -334,7 +334,7 @@ class _ProductCardState extends State<_ProductCard>
                           ),
                           if (p.trackInventory && p.stock <= 0)
                             Text(
-                              widget.locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                              AppStrings.phrase('Out of Stock', widget.locale),
                               style: const TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,

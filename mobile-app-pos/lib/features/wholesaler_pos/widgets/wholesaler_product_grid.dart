@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
@@ -192,7 +193,9 @@ class _ProductCardState extends State<_ProductCard>
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('${p.name} বর্তমানে স্টকে নেই (Out of Stock)!'),
+                      content: Text(
+                        AppI18n.instance.t('stock.out_of_stock', params: {'name': p.name}),
+                      ),
                       backgroundColor: const Color(0xFFDC2626),
                       behavior: SnackBarBehavior.floating,
                       duration: const Duration(seconds: 2),
@@ -205,7 +208,12 @@ class _ProductCardState extends State<_ProductCard>
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('${p.name} এর সর্বোচ্চ স্টক (${p.stock}) কার্টে যোগ করা হয়েছে!'),
+                      content: Text(
+                        AppI18n.instance.t(
+                          'stock.max_reached',
+                          params: {'name': p.name, 'stock': p.stock},
+                        ),
+                      ),
                       backgroundColor: const Color(0xFFD97706),
                       behavior: SnackBarBehavior.floating,
                       duration: const Duration(seconds: 2),
@@ -466,7 +474,9 @@ class _ProductListTileState extends State<_ProductListTile>
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('${p.name} বর্তমানে স্টকে নেই (Out of Stock)!'),
+                  content: Text(
+                    AppI18n.instance.t('stock.out_of_stock', params: {'name': p.name}),
+                  ),
                   backgroundColor: const Color(0xFFDC2626),
                   behavior: SnackBarBehavior.floating,
                   duration: const Duration(seconds: 2),
@@ -479,7 +489,12 @@ class _ProductListTileState extends State<_ProductListTile>
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('${p.name} এর সর্বোচ্চ স্টক (${p.stock}) কার্টে যোগ করা হয়েছে!'),
+                  content: Text(
+                    AppI18n.instance.t(
+                      'stock.max_reached',
+                      params: {'name': p.name, 'stock': p.stock},
+                    ),
+                  ),
                   backgroundColor: const Color(0xFFD97706),
                   behavior: SnackBarBehavior.floating,
                   duration: const Duration(seconds: 2),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/language_toggle.dart';
@@ -25,16 +26,16 @@ class ProfileView extends StatelessWidget {
   String _businessLabel(String key, String locale) {
     switch (key.toLowerCase()) {
       case 'restaurant':
-        return locale == 'bn' ? 'রেস্তোরাঁ পিওএস' : 'Restaurant POS';
+        return AppStrings.get('modules.restaurant_pos', locale);
       case 'pharmacy':
-        return locale == 'bn' ? 'ফার্মেসি পিওএস' : 'Pharmacy POS';
+        return AppStrings.get('modules.pharmacy_pos', locale);
       case 'grocery':
-        return locale == 'bn' ? 'গ্রোসারি পিওএস' : 'Grocery POS';
+        return AppStrings.get('modules.grocery_pos', locale);
       case 'wholesaler':
-        return locale == 'bn' ? 'পাইকারি পিওএস' : 'Wholesaler POS';
+        return AppStrings.get('modules.wholesaler_pos', locale);
       case 'retail':
       default:
-        return locale == 'bn' ? 'রিটেইল ও সুপারস্টোর' : 'Retail & Superstore';
+        return AppStrings.get('modules.fashion_retail', locale);
     }
   }
 
@@ -460,7 +461,7 @@ class ProfileView extends StatelessWidget {
                           ),
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
-                            label: locale == 'bn' ? 'সাবস্ক্রিপশন প্ল্যান' : 'Subscription Plan',
+                            label: app.t('profile.subscription_plan'),
                             value: user != null
                                 ? '${user.planName} (${user.subscriptionStatus})'
                                 : 'Starter',

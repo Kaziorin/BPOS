@@ -317,33 +317,33 @@ class _RetailKpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final kpis = [
       _RetailKpiData(
-        title: locale == 'bn' ? 'আজকের মোট বিক্রি' : "Today's Counter Sales",
+        title: AppStrings.phrase("Today's Counter Sales", locale),
         value: NumberUtils.formatCurrency(52190, locale),
-        subtext: locale == 'bn' ? '+১৮.৫% গতকালের চেয়ে' : '+18.5% vs yesterday',
+        subtext: AppStrings.phrase('+18.5% vs yesterday', locale),
         isPositive: true,
         icon: Icons.payments_rounded,
         accentColor: const Color(0xFFC62828),
       ),
       _RetailKpiData(
-        title: locale == 'bn' ? 'মোট চেকআউট সংখ্যা' : 'Total Checkouts',
+        title: AppStrings.phrase('Total Checkouts', locale),
         value: NumberUtils.formatNumber(218, locale),
-        subtext: locale == 'bn' ? 'গড় সময় ১.২ মিনিট' : 'Avg checkout 1.2 min',
+        subtext: AppStrings.phrase('Avg checkout 1.2 min', locale),
         isPositive: true,
         icon: Icons.shopping_basket_rounded,
         accentColor: const Color(0xFF8B5CF6),
       ),
       _RetailKpiData(
-        title: locale == 'bn' ? 'ক্যাশ ড্রয়ার স্থিতি' : 'Cash in Drawer',
+        title: AppStrings.phrase('Cash in Drawer', locale),
         value: NumberUtils.formatCurrency(41200, locale),
-        subtext: locale == 'bn' ? 'ড্রয়ার ওপেন ১০:০০ AM' : 'Shift opened 10:00 AM',
+        subtext: AppStrings.phrase('Shift opened 10:00 AM', locale),
         isPositive: true,
         icon: Icons.point_of_sale_rounded,
         accentColor: const Color(0xFF10B981),
       ),
       _RetailKpiData(
-        title: locale == 'bn' ? 'হোল্ড করা কার্ট' : 'Held / Suspended Carts',
+        title: AppStrings.phrase('Held / Suspended Carts', locale),
         value: NumberUtils.formatNumber(2, locale),
-        subtext: locale == 'bn' ? 'কাস্টমার রিকল বাকি' : 'Awaiting customer recall',
+        subtext: AppStrings.phrase('Awaiting customer recall', locale),
         isPositive: false,
         icon: Icons.pause_circle_filled_rounded,
         accentColor: const Color(0xFFF59E0B),
@@ -518,7 +518,7 @@ class _PeakHourTrafficCard extends StatelessWidget {
                   const Icon(Icons.analytics_rounded, color: Color(0xFF8B5CF6), size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'পিক আওয়ার ও ভিড়ের সময় বণ্টন' : 'Rush Hour Traffic & Sales Density',
+                    AppStrings.phrase('Rush Hour Traffic & Sales Density', locale),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -534,7 +534,7 @@ class _PeakHourTrafficCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  locale == 'bn' ? 'সন্ধ্যা ৬টা-৮টা পিক' : 'Peak: 6 PM - 8 PM',
+                  AppStrings.phrase('Peak: 6 PM - 8 PM', locale),
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFC62828)),
                 ),
               ),
@@ -634,7 +634,7 @@ class _FastMovingSkusCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'দ্রুত বিক্রয়যোগ্য টপ এসকেইউ' : 'Top Fast-Moving SKUs',
+                AppStrings.phrase('Top Fast-Moving SKUs', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -707,7 +707,7 @@ class _FastMovingSkusCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${NumberUtils.formatNumber(item['sold'] as int, locale)} ${locale == 'bn' ? 'বিক্রি' : 'units sold'}',
+                        '${NumberUtils.formatNumber(item['sold'] as int, locale)} ${AppStrings.phrase('units sold', locale)}',
                         style: const TextStyle(fontSize: 10, color: Color(0xFF10B981), fontWeight: FontWeight.w700),
                       ),
                     ],
@@ -756,7 +756,7 @@ class _CashDrawerReconciliationCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'ক্যাশ ড্রয়ার হিসাব মেলানো' : 'Cash Drawer Shift Reconciliation',
+                AppStrings.phrase('Cash Drawer Shift Reconciliation', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -767,16 +767,16 @@ class _CashDrawerReconciliationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _drawerRow(locale == 'bn' ? 'ওপেনিং ক্যাশ ফ্লোট' : 'Opening Cash Float', '৳ 5,000', false),
-          _drawerRow(locale == 'bn' ? 'আজকের নগদ বিক্রি' : 'Today Cash Sales', '+ ৳ 38,400', true),
-          _drawerRow(locale == 'bn' ? 'কার্ড ও ডিজিটাল এমএফএস' : 'Card / MFS Sales', '৳ 13,790', false),
-          _drawerRow(locale == 'bn' ? 'পেটি ক্যাশ খরচ / ড্রপ' : 'Cash Drop / Expense', '- ৳ 2,200', false, isExpense: true),
+          _drawerRow(AppStrings.phrase('Opening Cash Float', locale), '৳ 5,000', false),
+          _drawerRow(AppStrings.phrase('Today Cash Sales', locale), '+ ৳ 38,400', true),
+          _drawerRow(AppStrings.phrase('Card / MFS Sales', locale), '৳ 13,790', false),
+          _drawerRow(AppStrings.phrase('Cash Drop / Expense', locale), '- ৳ 2,200', false, isExpense: true),
           Divider(color: borderColor, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'ড্রয়ারে প্রত্যাশিত নগদ' : 'Expected in Drawer',
+                AppStrings.phrase('Expected in Drawer', locale),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
@@ -858,7 +858,7 @@ class _ParkedCartsCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'স্থগিত / হোল্ড করা বিল' : 'Parked / Suspended Bills',
+                AppStrings.phrase('Parked / Suspended Bills', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -872,7 +872,7 @@ class _ParkedCartsCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  '${NumberUtils.formatNumber(2, locale)} ${locale == 'bn' ? 'টি বাকি' : 'Active'}',
+                  '${NumberUtils.formatNumber(2, locale)} ${AppStrings.phrase('Active', locale)}',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFF59E0B)),
                 ),
               ),
@@ -923,7 +923,7 @@ class _ParkedCartsCard extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: Text(
-                      locale == 'bn' ? 'রিকল' : 'Recall',
+                      AppStrings.get('pos.recall', locale),
                       style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
                     ),
                   ),

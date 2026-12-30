@@ -308,33 +308,33 @@ class _PharmacyKpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final kpis = [
       _PharmaKpiData(
-        title: locale == 'bn' ? 'আজকের ওষুধ বিক্রি' : "Today's Medicine Sales",
+        title: AppStrings.phrase("Today's Medicine Sales", locale),
         value: NumberUtils.formatCurrency(28420, locale),
-        subtext: locale == 'bn' ? '+৮.৬% গতকালের চেয়ে' : '+8.6% vs yesterday',
+        subtext: AppStrings.phrase('+8.6% vs yesterday', locale),
         isPositive: true,
         icon: Icons.medication_rounded,
         accentColor: const Color(0xFF00897B),
       ),
       _PharmaKpiData(
-        title: locale == 'bn' ? 'প্রেসক্রিপশন সরবরাহ' : 'Prescriptions (Rx)',
+        title: AppStrings.phrase('Prescriptions (Rx)', locale),
         value: NumberUtils.formatNumber(64, locale),
-        subtext: locale == 'bn' ? '১০০% ভেরিফাইড ড্রাগ' : '100% verified drugs',
+        subtext: AppStrings.phrase('100% verified drugs', locale),
         isPositive: true,
         icon: Icons.receipt_long_rounded,
         accentColor: const Color(0xFF0288D1),
       ),
       _PharmaKpiData(
-        title: locale == 'bn' ? 'মেয়াদোত্তীর্ণের পথে' : 'Expiring Soon (<60d)',
+        title: AppStrings.phrase('Expiring Soon (<60d)', locale),
         value: NumberUtils.formatNumber(8, locale),
-        subtext: locale == 'bn' ? 'রিটার্ন / ডিসকাউন্ট প্রয়োজন' : 'Needs return / action',
+        subtext: AppStrings.phrase('Needs return / action', locale),
         isPositive: false,
         icon: Icons.event_busy_rounded,
         accentColor: const Color(0xFFEF4444),
       ),
       _PharmaKpiData(
-        title: locale == 'bn' ? 'জেনেরিক রিপ্লেসমেন্ট' : 'Generic Alternates',
+        title: AppStrings.phrase('Generic Alternates', locale),
         value: '92%',
-        subtext: locale == 'bn' ? '৪৮টি সফল বিকল্প' : '48 successful saves',
+        subtext: AppStrings.phrase('48 successful saves', locale),
         isPositive: true,
         icon: Icons.swap_horiz_rounded,
         accentColor: const Color(0xFF8B5CF6),
@@ -506,7 +506,7 @@ class _ExpiringBatchesCard extends StatelessWidget {
                   const Icon(Icons.hourglass_bottom_rounded, color: Color(0xFFEF4444), size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'মেয়াদ শেষের পথে ব্যাচ তালিকা' : 'Expiring Batches Watchlist',
+                    AppStrings.phrase('Expiring Batches Watchlist', locale),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -522,7 +522,7 @@ class _ExpiringBatchesCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  locale == 'bn' ? '৩০-৬০ দিন বাকি' : '< 60 Days',
+                  AppStrings.phrase('< 60 Days', locale),
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)),
                 ),
               ),
@@ -584,7 +584,7 @@ class _ExpiringBatchesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '$days ${locale == 'bn' ? 'দিন বাকি' : 'days left'}',
+                        '$days ${AppStrings.phrase('days left', locale)}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -592,7 +592,7 @@ class _ExpiringBatchesCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${b['stock']} ${locale == 'bn' ? 'পিস বাকি' : 'units left'}',
+                        '${b['stock']} ${AppStrings.phrase('units left', locale)}',
                         style: TextStyle(fontSize: 10, color: textSecondary),
                       ),
                     ],
@@ -628,11 +628,11 @@ class _TherapeuticShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final classes = [
-      {'name': locale == 'bn' ? 'অ্যান্টিবায়োটিক' : 'Antibiotics', 'pct': 0.34, 'color': const Color(0xFF00897B), 'sales': '৳ 9,660'},
-      {'name': locale == 'bn' ? 'গ্যাস্ট্রিক ও এসিডিটি' : 'Gastrointestinal', 'pct': 0.28, 'color': const Color(0xFF0288D1), 'sales': '৳ 7,950'},
-      {'name': locale == 'bn' ? 'ব্যথানাশক ও জ্বর' : 'Pain Relief', 'pct': 0.18, 'color': const Color(0xFF8B5CF6), 'sales': '৳ 5,110'},
-      {'name': locale == 'bn' ? 'ডায়াবেটিস কেয়ার' : 'Diabetes Care', 'pct': 0.12, 'color': const Color(0xFFF59E0B), 'sales': '৳ 3,410'},
-      {'name': locale == 'bn' ? 'ভিটামিন ও সাপ্লিমেন্ট' : 'Vitamins & Supps', 'pct': 0.08, 'color': const Color(0xFF10B981), 'sales': '৳ 2,290'},
+      {'name': AppStrings.phrase('Antibiotics', locale), 'pct': 0.34, 'color': const Color(0xFF00897B), 'sales': '৳ 9,660'},
+      {'name': AppStrings.phrase('Gastrointestinal', locale), 'pct': 0.28, 'color': const Color(0xFF0288D1), 'sales': '৳ 7,950'},
+      {'name': AppStrings.phrase('Pain Relief', locale), 'pct': 0.18, 'color': const Color(0xFF8B5CF6), 'sales': '৳ 5,110'},
+      {'name': AppStrings.phrase('Diabetes Care', locale), 'pct': 0.12, 'color': const Color(0xFFF59E0B), 'sales': '৳ 3,410'},
+      {'name': AppStrings.phrase('Vitamins & Supps', locale), 'pct': 0.08, 'color': const Color(0xFF10B981), 'sales': '৳ 2,290'},
     ];
 
     return Container(
@@ -649,7 +649,7 @@ class _TherapeuticShareCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'থেরাপিউটিক ড্রাগ বিতরণ' : 'Therapeutic Class Breakdown',
+                AppStrings.phrase('Therapeutic Class Breakdown', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -751,7 +751,7 @@ class _CriticalRxStockCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'জরুরি অ্যান্টিবায়োটিক ও ড্রাগ স্টক' : 'Essential Medicine Stock Levels',
+                AppStrings.phrase('Essential Medicine Stock Levels', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -787,7 +787,7 @@ class _CriticalRxStockCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${locale == 'bn' ? 'বর্তমান স্টক' : 'Current'}: ${NumberUtils.formatNumber(med['stock'] as int, locale)} | ${locale == 'bn' ? 'নিরাপদ মাত্রা' : 'Buffer'}: ${NumberUtils.formatNumber(med['min'] as int, locale)}',
+                        '${AppStrings.phrase('Current', locale)}: ${NumberUtils.formatNumber(med['stock'] as int, locale)} | ${AppStrings.phrase('Buffer', locale)}: ${NumberUtils.formatNumber(med['min'] as int, locale)}',
                         style: TextStyle(fontSize: 11, color: textSecondary),
                       ),
                     ],
@@ -844,7 +844,7 @@ class _RxDispenseRatioCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            locale == 'bn' ? 'প্রেসক্রিপশন বনাম ওটিসি বিতরণ' : 'Rx Prescription vs OTC Split',
+            AppStrings.phrase('Rx Prescription vs OTC Split', locale),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
@@ -874,7 +874,7 @@ class _RxDispenseRatioCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        locale == 'bn' ? 'প্রেসক্রিপশন (Rx)' : 'Doctor Rx',
+                        AppStrings.phrase('Doctor Rx', locale),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textPrimary),
                       ),
                     ],
@@ -902,7 +902,7 @@ class _RxDispenseRatioCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        locale == 'bn' ? 'সরাসরি (OTC)' : 'Over the Counter',
+                        AppStrings.phrase('Over the Counter', locale),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textPrimary),
                       ),
                     ],

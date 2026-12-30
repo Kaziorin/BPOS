@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../localization/app_i18n.dart';
 import '../models/auth_user.dart';
 import '../models/sales_order_model.dart';
 
@@ -158,8 +159,10 @@ class ApiService {
           const Duration(seconds: 8),
           onTimeout: () => throw ApiHttpException(
             statusCode: 408,
-            message:
-                'সার্ভার সাড়া দিচ্ছে না ($targetBaseUrl)। ব্যাকএন্ড সার্ভিস চালু আছে কিনা যাচাই করুন।',
+            message: AppI18n.instance.t(
+              'errors.server_timeout',
+              params: {'url': targetBaseUrl},
+            ),
           ),
         );
   }
@@ -195,7 +198,7 @@ class ApiService {
         return user;
       }
 
-      String errMsg = 'ভুল ইমেইল বা পাসওয়ার্ড। আবার চেষ্টা করুন।';
+      String errMsg = AppI18n.instance.t('errors.invalid_credentials');
       String? errCode;
       try {
         final errData = jsonDecode(resp.body);
@@ -217,8 +220,10 @@ class ApiService {
       debugPrint('ClientException during login ($_baseUrl): $e');
       throw ApiHttpException(
         statusCode: 0,
-        message:
-            'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি ($_baseUrl)। দয়া করে ব্যাকএন্ড চালু রাখুন অথবা Server URL ঠিক করুন।',
+        message: AppI18n.instance.t(
+          'errors.server_unreachable',
+          params: {'url': _baseUrl},
+        ),
       );
     }
   }

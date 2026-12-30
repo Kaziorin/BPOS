@@ -1,3 +1,4 @@
+import '../../../core/localization/app_i18n.dart';
 import 'grocery_cart_item.dart';
 
 class HeldBill {
@@ -63,16 +64,23 @@ class GroceryCustomer {
   final String id;
   final String name;
   final String nameBn;
+  final Map<String, String> localizedNames;
   final String phone;
   final int loyaltyPoints;
 
   const GroceryCustomer({
     required this.id,
     required this.name,
-    required this.nameBn,
+    this.nameBn = '',
+    this.localizedNames = const {},
     required this.phone,
     this.loyaltyPoints = 0,
   });
 
-  String localizedName(String locale) => locale == 'bn' ? nameBn : name;
+  String localizedName(String locale) => AppI18n.instance.resolveEntityName(
+        name,
+        locale,
+        nameBn: nameBn,
+        localizedNames: localizedNames,
+      );
 }

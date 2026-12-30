@@ -195,9 +195,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                   children: [
                     // ── 0. LANGUAGE, THEME & HOME PREFERENCES ─────────────────
                     _buildSectionHeader(
-                      locale == 'bn'
-                          ? 'ভাষা ও প্রিফারেন্স'
-                          : 'LANGUAGE & PREFERENCES',
+                      AppStrings.phrase('LANGUAGE & PREFERENCES', locale),
                       Icons.tune_rounded,
                       textSecondary,
                     ),
@@ -270,7 +268,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                               color: Color(0xFF8B5CF6),
                             ),
                             label: Text(
-                              locale == 'bn' ? 'হোম' : 'Home',
+                              AppStrings.get('nav.home', locale),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

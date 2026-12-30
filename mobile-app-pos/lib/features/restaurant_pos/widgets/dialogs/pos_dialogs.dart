@@ -512,7 +512,6 @@ class HeldOrdersDialog extends StatelessWidget {
     final provider = Provider.of<POSProvider>(context);
     final locale = context.watch<AppProvider>().locale;
     final primaryOrange = const Color(0xFFFF6D00);
-    final isBn = locale == 'bn';
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -545,7 +544,7 @@ class HeldOrdersDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '${NumberUtils.toLocalized(provider.heldOrders.length, locale)} ${isBn ? 'হোল্ড' : 'Held'}',
+              '${NumberUtils.toLocalized(provider.heldOrders.length, locale)} ${AppStrings.phrase('Held', locale)}',
               style: TextStyle(
                 color: primaryOrange,
                 fontWeight: FontWeight.bold,
@@ -666,7 +665,7 @@ class HeldOrdersDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          '${NumberUtils.toLocalized(held.items.length, locale)} ${isBn ? 'আইটেম' : 'items'}: ${held.items.map((i) => "${NumberUtils.toLocalized(i.quantity, locale)}x ${i.menuItem.localizedName(locale)}").join(', ')}',
+                          '${NumberUtils.toLocalized(held.items.length, locale)} ${AppStrings.phrase('items', locale)}: ${held.items.map((i) => "${NumberUtils.toLocalized(i.quantity, locale)}x ${i.menuItem.localizedName(locale)}").join(', ')}',
                           style: TextStyle(
                             color: Colors.grey.shade700,
                             fontSize: 12,
@@ -901,9 +900,14 @@ class _SplitBillDialogState extends State<SplitBillDialog> {
         ElevatedButton(
           onPressed: () {
             Navigator.of(context).pop();
-            final msg = locale == 'bn'
-                ? 'বিলটি ${NumberUtils.toLocalized(_splitCount, locale)} জনের মধ্যে ভাগ করা হয়েছে (৳${NumberUtils.toLocalized(perPerson.toStringAsFixed(2), locale)} করে)'
-                : 'Bill split into $_splitCount receipts (৳${perPerson.toStringAsFixed(2)} each)';
+            final msg = AppStrings.get(
+              'dialogs.bill_split_msg',
+              locale,
+              params: {
+                'count': NumberUtils.toLocalized(_splitCount, locale),
+                'amount': NumberUtils.toLocalized(perPerson.toStringAsFixed(2), locale),
+              },
+            );
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(msg), backgroundColor: primaryOrange),
             );
@@ -991,9 +995,11 @@ class TransferOrderDialog extends StatelessWidget {
                       onSelected: (selected) {
                         provider.transferTable(t);
                         Navigator.of(context).pop();
-                        final msg = locale == 'bn'
-                            ? 'অর্ডারটি ${NumberUtils.toLocalized(t, locale)} এ স্থানান্তর করা হয়েছে'
-                            : 'Order transferred to $t';
+                        final msg = AppStrings.get(
+                          'dialogs.order_transferred_msg',
+                          locale,
+                          params: {'table': NumberUtils.toLocalized(t, locale)},
+                        );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(msg),
@@ -1049,7 +1055,6 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
   Widget build(BuildContext context) {
     final provider = Provider.of<POSProvider>(context);
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     final total = provider.totalPayable;
     final change = _cashTendered >= total ? _cashTendered - total : 0.0;
     const primaryOrange = Color(0xFFFF6D00);
@@ -1072,7 +1077,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              isBn ? 'চেকআউট ও পেমেন্ট' : 'Checkout & Payment',
+              AppStrings.phrase('Checkout & Payment', locale),
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 20,
@@ -1106,7 +1111,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isBn ? 'মোট পরিমাণ:' : 'Total Due:',
+                      AppStrings.phrase('Total Due:', locale),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -1128,7 +1133,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
 
               // ── Payment Method ──
               Text(
-                isBn ? 'পেমেন্ট পদ্ধতি:' : 'Payment Method:',
+                AppStrings.phrase('Payment Method:', locale),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
@@ -1143,7 +1148,6 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     AppStrings.get('payment_cash', locale),
                     'Cash',
                     Icons.money,
-                    isBn,
                   ),
                   const SizedBox(width: 10),
                   _methodTile(
@@ -1151,7 +1155,6 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     AppStrings.get('payment_card', locale),
                     'Card',
                     Icons.credit_card,
-                    isBn,
                   ),
                   const SizedBox(width: 10),
                   _methodTile(
@@ -1159,7 +1162,6 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     AppStrings.get('payment_qr', locale),
                     'QR Pay',
                     Icons.qr_code,
-                    isBn,
                   ),
                 ],
               ),
@@ -1171,7 +1173,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isBn ? 'প্রদত্ত নগদ:' : 'Cash Tendered:',
+                      AppStrings.phrase('Cash Tendered:', locale),
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
@@ -1181,7 +1183,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     TextButton(
                       onPressed: () => _updateCash(total),
                       child: Text(
-                        isBn ? 'পুরো টাকা' : 'Exact Amount',
+                        AppStrings.get('payment.exact_amount', locale),
                         style: const TextStyle(
                           color: primaryOrange,
                           fontWeight: FontWeight.bold,
@@ -1295,7 +1297,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isBn ? 'ফেরত দেওয়ার পরিমাণ:' : 'Change to Return:',
+                        AppStrings.phrase('Change to Return:', locale),
                         style: TextStyle(
                           color: context.textPrimary,
                           fontWeight: FontWeight.w600,
@@ -1372,7 +1374,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                           );
                         } catch (e) {
                           if (!context.mounted) return;
-                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                          showCheckoutErrorMessage(context, error: e, locale: locale);
                         }
                       },
                 style: ElevatedButton.styleFrom(
@@ -1388,7 +1390,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                   ),
                 ),
                 child: Text(
-                  isBn ? 'অর্ডার সম্পন্ন করুন' : 'Complete Order',
+                  AppStrings.phrase('Complete Order', locale),
                   style: const TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
@@ -1407,7 +1409,6 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
     String displayLabel,
     String key,
     IconData icon,
-    bool isBn,
   ) {
     final isSel = _selectedMethod == key;
     const primaryOrange = Color(0xFFFF6D00);
@@ -1466,29 +1467,22 @@ class NotificationListDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     final primaryOrange = const Color(0xFFFF6D00);
     final notifications = [
       {
-        'title': isBn ? 'রান্নাঘরের অর্ডার তৈরি' : 'Kitchen Order Ready',
-        'subtitle': isBn
-            ? 'টেবিল T-02 এর অর্ডার পরিবেশনের জন্য তৈরি'
-            : 'Table T-02 order is ready to serve',
-        'time': isBn ? '২ মিনিট আগে' : '2 mins ago',
+        'title': AppStrings.phrase('Kitchen Order Ready', locale),
+        'subtitle': AppStrings.phrase('Table T-02 order is ready to serve', locale),
+        'time': AppStrings.phrase('2 mins ago', locale),
       },
       {
-        'title': isBn ? 'বিল অনুরোধ' : 'Bill Requested',
-        'subtitle': isBn
-            ? 'টেবিল T-05 বিল প্রিন্টের অনুরোধ করেছে'
-            : 'Table T-05 requested bill print',
-        'time': isBn ? '৫ মিনিট আগে' : '5 mins ago',
+        'title': AppStrings.phrase('Bill Requested', locale),
+        'subtitle': AppStrings.phrase('Table T-05 requested bill print', locale),
+        'time': AppStrings.phrase('5 mins ago', locale),
       },
       {
-        'title': isBn ? 'নতুন ডেলিভারি অর্ডার' : 'New Delivery Order',
-        'subtitle': isBn
-            ? 'অর্ডার #ORD-9812 ডেলিভারির মাধ্যমে'
-            : 'Order #ORD-9812 via Delivery',
-        'time': isBn ? '১২ মিনিট আগে' : '12 mins ago',
+        'title': AppStrings.phrase('New Delivery Order', locale),
+        'subtitle': AppStrings.phrase('Order #ORD-9812 via Delivery', locale),
+        'time': AppStrings.phrase('12 mins ago', locale),
       },
     ];
     return AlertDialog(
@@ -1499,7 +1493,7 @@ class NotificationListDialog extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              isBn ? 'বিজ্ঞপ্তি' : 'Notifications',
+              AppStrings.phrase('Notifications', locale),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
           ),
@@ -1597,12 +1591,9 @@ class BarcodeScannerDialog extends StatelessWidget {
 
     return SmartScannerDialog(
       accentColor: const Color(0xFFFF6D00),
-      titleEn: 'QR & Barcode Scanner',
-      titleBn: 'QR ও বারকোড স্ক্যানার',
-      subtitleEn: 'Scan item barcode, table QR, or coupon',
-      subtitleBn: 'আইটেম, টেবিল QR বা কুপন স্ক্যান করুন',
-      inputHintEn: 'Barcode / SKU / Table (T-01) / Coupon...',
-      inputHintBn: 'বারকোড / SKU / টেবিল (T-01) / কুপন...',
+      titleKey: 'scanner.restaurant_title',
+      subtitleKey: 'scanner.restaurant_subtitle',
+      inputHintKey: 'scanner.restaurant_hint',
       quickChips: quickChips,
       cartCountBuilder: (ctx) => ctx.watch<POSProvider>().totalItemCount,
       onScan: (code) async {
@@ -1610,8 +1601,8 @@ class BarcodeScannerDialog extends StatelessWidget {
         return SmartScanOutcome(
           isSuccess: res.isSuccess,
           rawCode: res.rawCode,
-          messageEn: res.messageEn,
-          messageBn: res.messageBn,
+          messageKey: res.messageKey,
+          messageParams: res.messageParams,
         );
       },
       onFallbackSearch: (code) => posProvider.setSearchQuery(code),
@@ -1662,7 +1653,7 @@ class CouponDialog extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   decoration: InputDecoration(
-                    hintText: locale == 'bn' ? 'কুপন কোড' : 'Coupon Code',
+                    hintText: AppStrings.get('grocery.coupon_code', locale),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1676,7 +1667,7 @@ class CouponDialog extends StatelessWidget {
                     Navigator.of(context).pop();
                   }
                 },
-                child: Text(locale == 'bn' ? 'প্রয়োগ' : 'Apply'),
+                child: Text(AppStrings.get('common.apply', locale)),
               ),
             ],
           ),
@@ -1771,7 +1762,6 @@ class PromoDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
@@ -1784,9 +1774,7 @@ class PromoDialog extends StatelessWidget {
           Icon(Icons.auto_awesome, size: 48, color: Colors.orange.shade300),
           const SizedBox(height: 16),
           Text(
-            isBn
-                ? 'এই মুহূর্তে কোনো সক্রিয় প্রোমো নেই।'
-                : 'No active promos available right now.',
+            AppStrings.phrase('No active promos available right now.', locale),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1812,7 +1800,6 @@ class NoteDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<POSProvider>(context);
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     final controller = TextEditingController(
       text: isKitchenNote ? provider.kitchenNote : provider.orderNote,
     );
@@ -1829,7 +1816,7 @@ class NoteDialog extends StatelessWidget {
         controller: controller,
         maxLines: 4,
         decoration: InputDecoration(
-          hintText: isBn ? 'এখানে নোট লিখুন...' : 'Write note here...',
+          hintText: AppStrings.phrase('Write note here...', locale),
           filled: true,
           fillColor: context.inputBg,
           border: OutlineInputBorder(
@@ -1938,7 +1925,6 @@ class BillPrintDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<POSProvider>(context);
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
     const primaryOrange = Color(0xFFFF6D00);
 
     return Dialog(
@@ -2018,7 +2004,7 @@ class BillPrintDialog extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    isBn ? 'বনানী শাখা, ঢাকা' : 'Banani Branch, Dhaka',
+                    AppStrings.phrase('Banani Branch, Dhaka', locale),
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 10),
@@ -2030,20 +2016,17 @@ class BillPrintDialog extends StatelessWidget {
                   _receiptInfoRow(
                     AppStrings.get('table', locale),
                     NumberUtils.toLocalized(provider.tableNumber, locale),
-                    isBn,
                   ),
                   _receiptInfoRow(
                     AppStrings.get('waiter', locale),
                     AppStrings.get(provider.waiterKey, locale),
-                    isBn,
                   ),
                   _receiptInfoRow(
-                    isBn ? 'তারিখ' : 'Date',
+                    AppStrings.phrase('Date', locale),
                     NumberUtils.toLocalized(
                       DateTime.now().toString().substring(0, 16),
                       locale,
                     ),
-                    isBn,
                   ),
 
                   const Text(
@@ -2057,7 +2040,7 @@ class BillPrintDialog extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          isBn ? 'আইটেম' : 'Item',
+                          AppStrings.phrase('Item', locale),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
@@ -2065,7 +2048,7 @@ class BillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        isBn ? 'পরিমাণ' : 'Qty',
+                        AppStrings.phrase('Qty', locale),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -2073,7 +2056,7 @@ class BillPrintDialog extends StatelessWidget {
                       ),
                       const SizedBox(width: 20),
                       Text(
-                        isBn ? 'মূল্য' : 'Price',
+                        AppStrings.phrase('Price', locale),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -2170,7 +2153,7 @@ class BillPrintDialog extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    isBn ? 'আসার জন্য ধন্যবাদ!' : 'Thank you for visiting!',
+                    AppStrings.phrase('Thank you for visiting!', locale),
                     style: const TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
@@ -2210,16 +2193,14 @@ class BillPrintDialog extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isBn
-                                  ? 'রসিদ প্রিন্ট হচ্ছে...'
-                                  : 'Printing receipt...',
+                              AppStrings.phrase('Printing receipt...', locale),
                             ),
                             backgroundColor: primaryOrange,
                           ),
                         );
                       },
                       icon: const Icon(Icons.print, size: 18),
-                      label: Text(isBn ? 'প্রিন্ট করুন' : 'Print Now'),
+                      label: Text(AppStrings.phrase('Print Now', locale)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryOrange,
                         foregroundColor: Colors.white,
@@ -2240,7 +2221,7 @@ class BillPrintDialog extends StatelessWidget {
     );
   }
 
-  Widget _receiptInfoRow(String label, String value, bool isBn) {
+  Widget _receiptInfoRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -2556,12 +2537,8 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                                   ),
                                   Text(
                                     group.multiSelect
-                                        ? (locale == 'bn'
-                                              ? 'একাধিক নির্বাচন'
-                                              : 'Multi-select')
-                                        : (locale == 'bn'
-                                              ? '১টি নির্বাচন'
-                                              : 'Choose 1'),
+                                        ? AppStrings.phrase('Multi-select', locale)
+                                        : AppStrings.phrase('Choose 1', locale),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -2820,7 +2797,7 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                             context,
                             name: widget.item.localizedName(locale),
                             stock: widget.item.stock,
-                            isBn: locale == 'bn',
+                            locale: locale,
                           );
                           return;
                         }

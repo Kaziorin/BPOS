@@ -1,8 +1,11 @@
+import '../localization/app_i18n.dart';
+
 class MenuItem {
   final int id;
   final String? productId;
   final String name;
   final String nameBn;
+  final Map<String, String> localizedNames;
   final double price;
   final String category;
   final String imageUrl;
@@ -19,6 +22,7 @@ class MenuItem {
     this.productId,
     required this.name,
     this.nameBn = '',
+    this.localizedNames = const {},
     required this.price,
     required this.category,
     required this.imageUrl,
@@ -37,6 +41,7 @@ class MenuItem {
       productId: productId,
       name: name,
       nameBn: nameBn,
+      localizedNames: localizedNames,
       price: price,
       category: category,
       imageUrl: imageUrl,
@@ -50,9 +55,13 @@ class MenuItem {
     );
   }
 
-  /// Returns the locale-appropriate name.
-  String localizedName(String locale) =>
-      (locale == 'bn' && nameBn.isNotEmpty) ? nameBn : name;
+  /// Returns the locale-appropriate name for any supported language.
+  String localizedName(String locale) => AppI18n.instance.resolveEntityName(
+        name,
+        locale,
+        nameBn: nameBn,
+        localizedNames: localizedNames,
+      );
 
   factory MenuItem.fromApiJson(Map<String, dynamic> json, int index) {
     String catName = 'all';
@@ -102,17 +111,33 @@ class MenuItem {
             return ModifierOption(nameKey: aName, extraPrice: aPrice);
           }).toList();
           modGroups = [
-            ModifierGroup(titleKey: 'Add-ons / অতিরিক্ত', multiSelect: true, options: options),
+            ModifierGroup(titleKey: 'modifiers.addons', multiSelect: true, options: options),
           ];
         }
       }
     } catch (_) {}
 
+    final parsedLocalized = <String, String>{};
+    if (json['localizedNames'] is Map) {
+      (json['localizedNames'] as Map).forEach((k, v) {
+        if (v != null && v.toString().trim().isNotEmpty) {
+          parsedLocalized[k.toString()] = v.toString();
+        }
+      });
+    } else if (json['translations'] is Map) {
+      (json['translations'] as Map).forEach((k, v) {
+        if (v is String && v.trim().isNotEmpty) {
+          parsedLocalized[k.toString()] = v;
+        }
+      });
+    }
+
     return MenuItem(
       id: index,
       productId: idStr,
       name: nameStr,
-      nameBn: nameStr,
+      nameBn: (json['nameBn'] ?? json['name_bn'] ?? '').toString(),
+      localizedNames: parsedLocalized,
       price: priceVal,
       category: catName.toLowerCase().replaceAll(' ', '_'),
       imageUrl: img.isNotEmpty ? img : 'assets/images/burger.png',
@@ -181,18 +206,24 @@ class MenuCategory {
   final String id;
   final String name;
   final String nameBn;
+  final Map<String, String> localizedNames;
   final String icon;
 
   const MenuCategory({
     required this.id,
     required this.name,
     this.nameBn = '',
+    this.localizedNames = const {},
     required this.icon,
   });
 
-  /// Returns the locale-appropriate name.
-  String localizedName(String locale) =>
-      (locale == 'bn' && nameBn.isNotEmpty) ? nameBn : name;
+  /// Returns the locale-appropriate name for any supported language.
+  String localizedName(String locale) => AppI18n.instance.resolveEntityName(
+        name,
+        locale,
+        nameBn: nameBn,
+        localizedNames: localizedNames,
+      );
 }
 
 class HeldOrder {
@@ -275,18 +306,18 @@ class CouponModel {
 // Sample Data
 class AppData {
   static const List<MenuCategory> categories = [
-    MenuCategory(id: 'all',          name: 'All Items',      nameBn: 'সব আইটেম',        icon: '🍽️'),
-    MenuCategory(id: 'popular',      name: 'Popular',        nameBn: 'জনপ্রিয়',          icon: '⭐'),
-    MenuCategory(id: 'starters',     name: 'Starters',       nameBn: 'স্টার্টার',          icon: '🥗'),
-    MenuCategory(id: 'main_course',  name: 'Main Course',    nameBn: 'প্রধান খাবার',       icon: '🍖'),
-    MenuCategory(id: 'pizza',        name: 'Pizza',          nameBn: 'পিজা',              icon: '🍕'),
-    MenuCategory(id: 'burgers',      name: 'Burgers',        nameBn: 'বার্গার',            icon: '🍔'),
-    MenuCategory(id: 'pasta',        name: 'Pasta',          nameBn: 'পাস্তা',             icon: '🍝'),
-    MenuCategory(id: 'rice_noodles', name: 'Rice & Noodles', nameBn: 'ভাত ও নুডলস',      icon: '🍜'),
-    MenuCategory(id: 'drinks',       name: 'Drinks',         nameBn: 'পানীয়',             icon: '🥤'),
-    MenuCategory(id: 'desserts',     name: 'Desserts',       nameBn: 'মিষ্টি',             icon: '🍰'),
-    MenuCategory(id: 'sides',        name: 'Sides',          nameBn: 'পার্শ্ব খাবার',       icon: '🍟'),
-    MenuCategory(id: 'addons',       name: 'Add-ons',        nameBn: 'অ্যাড-অন',           icon: '➕'),
+    MenuCategory(id: 'all',          name: 'All Items',      icon: '🍽️'),
+    MenuCategory(id: 'popular',      name: 'Popular',        icon: '⭐'),
+    MenuCategory(id: 'starters',     name: 'Starters',       icon: '🥗'),
+    MenuCategory(id: 'main_course',  name: 'Main Course',    icon: '🍖'),
+    MenuCategory(id: 'pizza',        name: 'Pizza',          icon: '🍕'),
+    MenuCategory(id: 'burgers',      name: 'Burgers',        icon: '🍔'),
+    MenuCategory(id: 'pasta',        name: 'Pasta',          icon: '🍝'),
+    MenuCategory(id: 'rice_noodles', name: 'Rice & Noodles', icon: '🍜'),
+    MenuCategory(id: 'drinks',       name: 'Drinks',         icon: '🥤'),
+    MenuCategory(id: 'desserts',     name: 'Desserts',       icon: '🍰'),
+    MenuCategory(id: 'sides',        name: 'Sides',          icon: '🍟'),
+    MenuCategory(id: 'addons',       name: 'Add-ons',        icon: '➕'),
   ];
 
   static const List<OrderType> orderTypes = [
@@ -299,7 +330,6 @@ class AppData {
     MenuItem(
       id: 1,
       name: 'Chicken Burger',
-      nameBn: 'চিকেন বার্গার',
       price: 250.0,
       category: 'burgers',
       imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop',
@@ -326,7 +356,6 @@ class AppData {
     MenuItem(
       id: 2,
       name: 'Margherita Pizza',
-      nameBn: 'মার্গেরিটা পিজা',
       price: 550.0,
       category: 'pizza',
       imageUrl: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop',
@@ -352,7 +381,6 @@ class AppData {
     MenuItem(
       id: 3,
       name: 'Grilled Chicken',
-      nameBn: 'গ্রিলড চিকেন',
       price: 420.0,
       category: 'main_course',
       imageUrl: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=400&h=300&fit=crop',
@@ -362,7 +390,6 @@ class AppData {
     MenuItem(
       id: 4,
       name: 'Beef Steak',
-      nameBn: 'বিফ স্টেক',
       price: 850.0,
       category: 'main_course',
       imageUrl: 'https://images.unsplash.com/photo-1546964124-0cce460f38ef?w=400&h=300&fit=crop',
@@ -370,7 +397,6 @@ class AppData {
     MenuItem(
       id: 5,
       name: 'Chicken Alfredo Pasta',
-      nameBn: 'চিকেন আলফ্রেডো পাস্তা',
       price: 380.0,
       category: 'pasta',
       imageUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=300&fit=crop',
@@ -379,7 +405,6 @@ class AppData {
     MenuItem(
       id: 6,
       name: 'Caesar Salad',
-      nameBn: 'সিজার সালাদ',
       price: 280.0,
       category: 'starters',
       imageUrl: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400&h=300&fit=crop',
@@ -388,7 +413,6 @@ class AppData {
     MenuItem(
       id: 7,
       name: 'BBQ Wings',
-      nameBn: 'বিবিকিউ উইংস',
       price: 320.0,
       category: 'starters',
       imageUrl: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=400&h=300&fit=crop',
@@ -397,7 +421,6 @@ class AppData {
     MenuItem(
       id: 8,
       name: 'French Fries',
-      nameBn: 'ফ্রেঞ্চ ফ্রাই',
       price: 150.0,
       category: 'sides',
       imageUrl: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=300&fit=crop',
@@ -405,7 +428,6 @@ class AppData {
     MenuItem(
       id: 9,
       name: 'Veg Fried Rice',
-      nameBn: 'ভেজ ফ্রাইড রাইস',
       price: 250.0,
       category: 'rice_noodles',
       imageUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&h=300&fit=crop',
@@ -414,7 +436,6 @@ class AppData {
     MenuItem(
       id: 10,
       name: 'Chocolate Lava Cake',
-      nameBn: 'চকলেট লাভা কেক',
       price: 180.0,
       category: 'desserts',
       imageUrl: 'https://images.unsplash.com/photo-1617305855058-336d24456869?w=400&h=300&fit=crop',
@@ -423,7 +444,6 @@ class AppData {
     MenuItem(
       id: 11,
       name: 'Mojito',
-      nameBn: 'মোহিতো',
       price: 120.0,
       category: 'drinks',
       imageUrl: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=300&fit=crop',
@@ -432,7 +452,6 @@ class AppData {
     MenuItem(
       id: 12,
       name: 'Coca Cola (Can)',
-      nameBn: 'কোকা কোলা (ক্যান)',
       price: 50.0,
       category: 'drinks',
       imageUrl: 'https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400&h=300&fit=crop',
@@ -440,7 +459,6 @@ class AppData {
     MenuItem(
       id: 13,
       name: 'Paneer Tikka',
-      nameBn: 'পনির টিক্কা',
       price: 350.0,
       category: 'starters',
       imageUrl: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&h=300&fit=crop',
@@ -450,7 +468,6 @@ class AppData {
     MenuItem(
       id: 14,
       name: 'Mushroom Soup',
-      nameBn: 'মাশরুম স্যুপ',
       price: 180.0,
       category: 'starters',
       imageUrl: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=300&fit=crop',
@@ -459,7 +476,6 @@ class AppData {
     MenuItem(
       id: 15,
       name: 'Pepperoni Pizza',
-      nameBn: 'পেপারোনি পিজা',
       price: 650.0,
       category: 'pizza',
       imageUrl: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=300&fit=crop',
@@ -467,7 +483,6 @@ class AppData {
     MenuItem(
       id: 16,
       name: 'Fish & Chips',
-      nameBn: 'ফিশ অ্যান্ড চিপস',
       price: 450.0,
       category: 'main_course',
       imageUrl: 'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=400&h=300&fit=crop',
@@ -475,7 +490,6 @@ class AppData {
     MenuItem(
       id: 17,
       name: 'Spaghetti Bolognese',
-      nameBn: 'স্প্যাগেটি বোলোনিজ',
       price: 380.0,
       category: 'pasta',
       imageUrl: 'https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400&h=300&fit=crop',
@@ -483,7 +497,6 @@ class AppData {
     MenuItem(
       id: 18,
       name: 'Tiramisu',
-      nameBn: 'তিরামিসু',
       price: 220.0,
       category: 'desserts',
       imageUrl: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=300&fit=crop',
@@ -491,7 +504,6 @@ class AppData {
     MenuItem(
       id: 19,
       name: 'Garlic Bread',
-      nameBn: 'গার্লিক ব্রেড',
       price: 120.0,
       category: 'sides',
       imageUrl: 'https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=400&h=300&fit=crop',
@@ -500,7 +512,6 @@ class AppData {
     MenuItem(
       id: 20,
       name: 'Mango Lassi',
-      nameBn: 'আমের লাচ্ছি',
       price: 150.0,
       category: 'drinks',
       imageUrl: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=400&h=300&fit=crop',
@@ -509,7 +520,6 @@ class AppData {
     MenuItem(
       id: 21,
       name: 'Extra Patty',
-      nameBn: 'অতিরিক্ত প্যাটি',
       price: 100.0,
       category: 'addons',
       imageUrl: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=300&fit=crop',
@@ -517,7 +527,6 @@ class AppData {
     MenuItem(
       id: 22,
       name: 'Gulab Jamun',
-      nameBn: 'গোলাপ জামুন',
       price: 120.0,
       category: 'desserts',
       imageUrl: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=400&h=300&fit=crop',

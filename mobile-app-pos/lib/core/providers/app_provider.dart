@@ -25,6 +25,7 @@ class AppProvider extends ChangeNotifier {
   bool get isDarkMode => _isDarkMode;
   String get locale => _locale;
   SupportedLocale get currentLocaleInfo => AppLocales.byCode(_locale);
+  String get intlLocale => currentLocaleInfo.intlLocale;
   bool get isRtl => AppLocales.isRtl(_locale);
   TextDirection get textDirection => AppLocales.textDirection(_locale);
 
@@ -66,6 +67,7 @@ class AppProvider extends ChangeNotifier {
       _locale = AppLocales.isSupported(savedLocale)
           ? savedLocale!
           : AppLocales.defaultCode;
+      AppI18n.instance.setActiveLocale(_locale);
       _selectedBusiness = prefs.getString(_kBusinessKey);
 
       final userJsonStr = prefs.getString(_kUserKey);
@@ -164,6 +166,7 @@ class AppProvider extends ChangeNotifier {
   void setLocale(String locale) {
     if (!AppLocales.isSupported(locale) || _locale == locale) return;
     _locale = locale;
+    AppI18n.instance.setActiveLocale(_locale);
     notifyListeners();
     _saveToPrefs();
   }

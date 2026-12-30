@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useI18n } from "@/context/I18nContext";
 
 export default function ContactPage() {
   const { config, storeName } = useStoreConfig();
   const { theme } = useTheme();
+  const { t, tPhrase } = useI18n();
   const contactCfg = theme.contactPage || {};
 
   const displayName = storeName || "SalePay";
@@ -41,7 +43,9 @@ export default function ContactPage() {
             <div>
               <h1 className="text-2xl font-semibold !text-stone-900">
                 {(() => {
-                  const fullTitle = (contactCfg.title || `Contact ${displayName}`).trim();
+                  const fullTitle = contactCfg.title
+                    ? tPhrase(contactCfg.title).trim()
+                    : `${t("navbar.contact")} ${displayName}`.trim();
                   const words = fullTitle.split(/\s+/);
                   if (words.length <= 1) return fullTitle;
                   return (

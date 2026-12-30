@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { CategoryItem } from "@/lib/api";
 import { SectionItem } from "@/lib/builderTypes";
+import { useI18n } from "@/context/I18nContext";
 
 interface Props {
   section: SectionItem;
@@ -88,7 +89,8 @@ export default function CategoryShowcaseSection({ section, categories, isDarkMod
   const loopCats = [...halfTrack, ...halfTrack];
   const durationSeconds = Math.max(28, halfTrack.length * 4);
 
-  const heading = (title || "Shop by Category").trim();
+  const { tPhrase } = useI18n();
+  const heading = tPhrase((title || "Shop by Category").trim());
   const words = heading.split(/\s+/);
   const headingHead = words.length > 1 ? words.slice(0, -1).join(" ") : "";
   const headingTail = words.length > 1 ? words[words.length - 1] : heading;

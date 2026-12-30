@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Star, Quote, CheckCircle, MessageSquarePlus, X } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { useI18n } from "@/context/I18nContext";
 import { StorefrontAPI } from "@/lib/api";
 import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
@@ -102,7 +103,8 @@ export default function TestimonialsSection({ section, isDarkMode = false }: Tes
       ? "text-right ml-auto"
       : "text-center mx-auto";
 
-  const heading = (title || "Loved by Happy Customers").trim();
+  const { tPhrase } = useI18n();
+  const heading = tPhrase((title || "Loved by Happy Customers").trim());
   const words = heading.split(/\s+/);
   const splitCount = words.length > 2 ? 2 : 1;
   const headingHead = words.length > 1 ? words.slice(0, -splitCount).join(" ") : "";

@@ -112,20 +112,27 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
       if (_tenderedAmount <= 0) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'),
-            backgroundColor: Color(0xFFDC2626),
+          SnackBar(
+            content: Text(AppStrings.get('checkout.enter_cash_tendered', context.read<AppProvider>().locale)),
+            backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
           ),
         );
         return;
       }
       if (_tenderedAmount < total) {
+        final loc = context.read<AppProvider>().locale;
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('পর্যাপ্ত ক্যাশ প্রদান করা হয়নি! মোট মূল্য: ৳${total.toStringAsFixed(2)}'),
+            content: Text(
+              AppStrings.get(
+                'checkout.insufficient_cash_total',
+                loc,
+                params: {'total': NumberUtils.toLocalized(total.toStringAsFixed(2), loc)},
+              ),
+            ),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -168,7 +175,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
       showCheckoutErrorMessage(
         context,
         error: e,
-        isBn: context.read<AppProvider>().locale == 'bn',
+        locale: context.read<AppProvider>().locale,
       );
     }
   }
@@ -185,7 +192,6 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
     final discount = widget.posProvider.discountValue;
     final itemCount = widget.posProvider.totalItemCount;
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -261,7 +267,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isBn ? 'চেকআউট ও পেমেন্ট' : 'Checkout & Payment',
+                            AppStrings.phrase('Checkout & Payment', locale),
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -271,7 +277,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '$itemCount ${isBn ? "আইটেম" : "items"} • ${isBn ? "টেবিল" : "Table"}: ${widget.posProvider.tableNumber} • ${isBn ? "ওয়েটার" : "Waiter"}: ${AppStrings.get(widget.posProvider.waiterKey, locale)}',
+                            '$itemCount ${AppStrings.phrase('items', locale)} • ${AppStrings.get('pos.table', locale)}: ${widget.posProvider.tableNumber} • ${AppStrings.get('pos.waiter', locale)}: ${AppStrings.get(widget.posProvider.waiterKey, locale)}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFFFFF3E0),
@@ -309,7 +315,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isBn ? 'মোট প্রদেয়' : 'Total Payable',
+                          AppStrings.get('order.total_payable', locale),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -333,7 +339,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                       children: [
                         Row(
                           children: [
-                            Text('${isBn ? "সাবটোটাল" : "Subtotal"}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            Text('${AppStrings.get('order.subtotal', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
                               '৳${NumberUtils.toLocalized(subtotal.toStringAsFixed(2), locale)}',
                               style: TextStyle(
@@ -348,7 +354,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                           const SizedBox(height: 2),
                           Row(
                             children: [
-                              Text('${isBn ? "ছাড়" : "Discount"}:  ', style: const TextStyle(fontSize: 11, color: Colors.green)),
+                              Text('${AppStrings.get('order.discount_label', locale)}:  ', style: const TextStyle(fontSize: 11, color: Colors.green)),
                               Text(
                                 '-৳${NumberUtils.toLocalized(discount.toStringAsFixed(2), locale)}',
                                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.green),
@@ -359,7 +365,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Text('${isBn ? "ভ্যাট (৮%)" : "VAT (8%)"}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            Text('${AppStrings.phrase('VAT (8%)', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
                               '৳${NumberUtils.toLocalized(tax.toStringAsFixed(2), locale)}',
                               style: TextStyle(
@@ -373,7 +379,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Text('${isBn ? "সার্ভিস চার্জ" : "Service"}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                            Text('${AppStrings.phrase('Service', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
                               '৳${NumberUtils.toLocalized(serviceCharge.toStringAsFixed(2), locale)}',
                               style: TextStyle(
@@ -398,7 +404,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isBn ? 'পেমেন্ট পদ্ধতি' : 'PAYMENT METHOD',
+                    AppStrings.phrase('PAYMENT METHOD', locale),
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
@@ -409,13 +415,13 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      _buildMethodItem('CASH', isBn ? 'নগদ' : 'Cash', Icons.payments_outlined, isDark, borderColor),
+                      _buildMethodItem('CASH', AppStrings.get('payment.payment_cash', locale), Icons.payments_outlined, isDark, borderColor),
                       const SizedBox(width: 8),
-                      _buildMethodItem('CARD', isBn ? 'কার্ড' : 'Card / POS', Icons.credit_card_outlined, isDark, borderColor),
+                      _buildMethodItem('CARD', AppStrings.phrase('Card / POS', locale), Icons.credit_card_outlined, isDark, borderColor),
                       const SizedBox(width: 8),
-                      _buildMethodItem('MOBILE_PAY', isBn ? 'মোবাইল\nব্যাংকিং' : 'Mobile\nBanking', Icons.phone_android_outlined, isDark, borderColor),
+                      _buildMethodItem('MOBILE_PAY', AppStrings.phrase('Mobile\nBanking', locale), Icons.phone_android_outlined, isDark, borderColor),
                       const SizedBox(width: 8),
-                      _buildMethodItem('CUSTOMER_DUE', isBn ? 'বাকি / রুম\nচার্জ' : 'Customer\nDue', Icons.receipt_long_outlined, isDark, borderColor),
+                      _buildMethodItem('CUSTOMER_DUE', AppStrings.phrase('Customer\nDue', locale), Icons.receipt_long_outlined, isDark, borderColor),
                     ],
                   ),
                 ],
@@ -501,7 +507,6 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
   }
 
   Widget _buildCashSection(bool isDark, Color borderColor, double total, String locale) {
-    final isBn = locale == 'bn';
     final change = _tenderedAmount >= total ? _tenderedAmount - total : 0.0;
     final isSufficient = _tenderedAmount >= total && total > 0;
 
@@ -513,7 +518,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isBn ? 'প্রদত্ত নগদ (Tendered)' : 'CASH TENDERED',
+              AppStrings.phrase('CASH TENDERED', locale),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -531,7 +536,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                   border: Border.all(color: primaryOrange.withValues(alpha: 0.3)),
                 ),
                 child: Text(
-                  isBn ? 'পুরো টাকা (Exact)' : 'Exact Amount',
+                  AppStrings.get('payment.exact_amount', locale),
                   style: const TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
@@ -667,7 +672,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    isBn ? 'ফেরত দেওয়ার পরিমাণ' : 'Return Amount (Change)',
+                    AppStrings.phrase('Return Amount (Change)', locale),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -692,14 +697,13 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
   }
 
   Widget _buildCardSection(bool isDark, Color borderColor, String locale) {
-    final isBn = locale == 'bn';
     final cardTypes = ['Visa', 'Mastercard', 'Amex', 'NexusPay'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isBn ? 'কার্ড নেটওয়ার্ক' : 'CARD NETWORK',
+          AppStrings.phrase('CARD NETWORK', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -744,7 +748,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
         ),
         const SizedBox(height: 12),
         Text(
-          isBn ? 'অনুমোদন / ট্রানজ্যাকশন কোড (ঐচ্ছিক)' : 'AUTH / APPROVAL CODE (OPTIONAL)',
+          AppStrings.phrase('AUTH / APPROVAL CODE (OPTIONAL)', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -768,7 +772,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: isBn ? 'যেমন: AUTH-98214' : 'e.g. AUTH-98214',
+              hintText: AppStrings.phrase('e.g. AUTH-98214', locale),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -789,9 +793,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isBn
-                      ? 'POS টার্মিনালে কার্ড সোয়াইপ/ট্যাপ করার পর অর্ডার সম্পন্ন করুন।'
-                      : 'Swipe or tap card on POS terminal, then click place order.',
+                  AppStrings.phrase('Swipe or tap card on POS terminal, then click place order.', locale),
                   style: const TextStyle(fontSize: 11, color: Color(0xFF1E40AF), fontWeight: FontWeight.w500),
                 ),
               ),
@@ -803,7 +805,6 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
   }
 
   Widget _buildMobilePaySection(bool isDark, Color borderColor, String locale) {
-    final isBn = locale == 'bn';
     final providers = [
       {'name': 'bKash', 'color': const Color(0xFFE2136E)},
       {'name': 'Nagad', 'color': const Color(0xFFF7941D)},
@@ -815,7 +816,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isBn ? 'মোবাইল ব্যাংকিং সেবা' : 'MOBILE WALLET PROVIDER',
+          AppStrings.phrase('MOBILE WALLET PROVIDER', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -862,7 +863,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
         ),
         const SizedBox(height: 12),
         Text(
-          isBn ? 'ট্রানজ্যাকশন আইডি (TrxID) / ফোন' : 'TRANSACTION ID / PHONE (OPTIONAL)',
+          AppStrings.phrase('TRANSACTION ID / PHONE (OPTIONAL)', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -886,7 +887,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: isBn ? 'যেমন: 9J29X4L0A1' : 'e.g. 9J29X4L0A1 or 017XXXXXXXX',
+              hintText: AppStrings.phrase('e.g. 9J29X4L0A1 or 017XXXXXXXX', locale),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -898,12 +899,11 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
   }
 
   Widget _buildCustomerDueSection(bool isDark, Color borderColor, String locale) {
-    final isBn = locale == 'bn';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isBn ? 'গ্রাহক / রুমের নাম' : 'CUSTOMER / ROOM NAME',
+          AppStrings.phrase('CUSTOMER / ROOM NAME', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -927,7 +927,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: isBn ? 'গ্রাহকের নাম বা রুম নম্বর লিখুন' : 'Enter Guest name or Room #',
+              hintText: AppStrings.phrase('Enter Guest name or Room #', locale),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -936,7 +936,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
         ),
         const SizedBox(height: 10),
         Text(
-          isBn ? 'গ্রাহকের ফোন নম্বর (ঐচ্ছিক)' : 'CUSTOMER PHONE (OPTIONAL)',
+          AppStrings.phrase('CUSTOMER PHONE (OPTIONAL)', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -961,7 +961,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: isBn ? 'যেমন: 017XXXXXXXX' : 'e.g. 017XXXXXXXX',
+              hintText: AppStrings.phrase('e.g. 017XXXXXXXX', locale),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -970,7 +970,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
         ),
         const SizedBox(height: 10),
         Text(
-          isBn ? 'মন্তব্য (Note)' : 'REMARK / NOTE',
+          AppStrings.phrase('REMARK / NOTE', locale),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -994,7 +994,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             decoration: InputDecoration(
-              hintText: isBn ? 'বাকি বা চার্জের কারণ' : 'Reason for ledger or table charge',
+              hintText: AppStrings.phrase('Reason for ledger or table charge', locale),
               hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -1006,7 +1006,6 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
   }
 
   Widget _buildBottomActionButton(double total, String locale) {
-    final isBn = locale == 'bn';
     final isCash = _selectedMethod == 'CASH';
     final isValidCash = !isCash || _tenderedAmount >= total;
 
@@ -1016,9 +1015,15 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_tenderedAmount <= 0
-                  ? (isBn ? 'দয়া করে ক্যাশ পরিমাণের তথ্য দিন!' : 'Please enter cash tendered amount!')
-                  : (isBn ? 'পর্যাপ্ত ক্যাশ দেওয়া হয়নি (মোট: ৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)})!' : 'Insufficient cash tendered!')),
+              content: Text(
+                _tenderedAmount <= 0
+                    ? AppStrings.get('checkout.enter_cash_tendered', locale)
+                    : AppStrings.get(
+                        'checkout.insufficient_cash_total',
+                        locale,
+                        params: {'total': NumberUtils.toLocalized(total.toStringAsFixed(2), locale)},
+                      ),
+              ),
               backgroundColor: const Color(0xFFDC2626),
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
@@ -1062,8 +1067,8 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
             const SizedBox(width: 8),
             Text(
               !isValidCash && isCash && _tenderedAmount <= 0
-                  ? (isBn ? 'ক্যাশ প্রদানের পরিমাণ লিখুন' : 'ENTER CASH TENDERED')
-                  : '${isBn ? "অর্ডার সম্পন্ন ও রিসিট প্রিন্ট" : "CONFIRM & PRINT RECEIPT"} (৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)})',
+                  ? AppStrings.phrase('ENTER CASH TENDERED', locale)
+                  : '${AppStrings.phrase('CONFIRM & PRINT RECEIPT', locale)} (৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)})',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -1145,7 +1150,6 @@ class RestaurantReceiptModal extends StatelessWidget {
     final textMuted = isDark ? Colors.grey.shade400 : const Color(0xFF475569);
     final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFFED7AA);
     final locale = context.watch<AppProvider>().locale;
-    final isBn = locale == 'bn';
 
     final orderId = order.id.isNotEmpty ? order.id : 'ORD-98214';
     final customer = order.customerName != null && order.customerName!.isNotEmpty
@@ -1173,7 +1177,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                   const Icon(Icons.check_circle_outline_rounded, size: 16, color: Color(0xFF10B981)),
                   const SizedBox(width: 6),
                   Text(
-                    isBn ? 'অর্ডার সফলভাবে সম্পন্ন ও পরিশোধিত' : 'ORDER PLACED & PAID SUCCESSFULLY',
+                    AppStrings.phrase('ORDER PLACED & PAID SUCCESSFULLY', locale),
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1648,7 +1652,13 @@ class RestaurantReceiptModal extends StatelessWidget {
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(isBn ? 'রিসিট প্রিন্ট হচ্ছে ($orderId)...' : 'Printing Thermal Receipt (80mm) for $orderId...'),
+                            content: Text(
+                              AppStrings.get(
+                                'checkout.printing_thermal_receipt',
+                                locale,
+                                params: {'orderId': orderId},
+                              ),
+                            ),
                             duration: const Duration(seconds: 2),
                             backgroundColor: const Color(0xFFFF6D00),
                           ),
@@ -1672,7 +1682,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isBn ? 'থার্মাল প্রিন্ট' : 'Print Thermal',
+                                  AppStrings.phrase('Print Thermal', locale),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -1722,7 +1732,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                             const Icon(Icons.refresh_rounded, size: 18, color: Colors.white),
                             const SizedBox(width: 6),
                             Text(
-                              isBn ? 'নতুন অর্ডার' : 'New Order',
+                              AppStrings.phrase('New Order', locale),
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,

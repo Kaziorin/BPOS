@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/localization/app_i18n.dart';
 import '../../../../core/services/api_service.dart';
 import '../../../../core/theme/theme_extensions.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
@@ -803,12 +804,9 @@ void showPharmacyBarcodeScanDialog(
       value: provider,
       child: SmartScannerDialog(
         accentColor: primaryTeal,
-        titleEn: 'Medicine Barcode & QR Scanner',
-        titleBn: 'ঔষধের বারকোড ও QR স্ক্যানার',
-        subtitleEn: 'Scan medicine box barcode or promo QR code',
-        subtitleBn: 'ঔষধের বারকোড, SKU বা ডিসকাউন্ট QR স্ক্যান করুন',
-        inputHintEn: 'Scan barcode / SKU / medicine name...',
-        inputHintBn: 'বারকোড / SKU / ঔষধের নাম লিখুন...',
+        titleKey: 'scanner.pharmacy_title',
+        subtitleKey: 'scanner.pharmacy_subtitle',
+        inputHintKey: 'scanner.pharmacy_hint',
         quickChips: quickChips,
         cartCountBuilder: (ctx) => ctx.watch<PharmacyProvider>().totalItemCount,
         onScan: provider.processScannedCode,
@@ -2317,9 +2315,9 @@ class _PharmacyCheckoutPaymentModalState
       if (_tenderedAmount <= 0) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'),
-            backgroundColor: Color(0xFFDC2626),
+          SnackBar(
+            content: Text(AppI18n.instance.t('checkout.enter_cash_tendered')),
+            backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -2331,7 +2329,10 @@ class _PharmacyCheckoutPaymentModalState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'পর্যাপ্ত ক্যাশ প্রদান করা হয়নি! মোট মূল্য: ৳${total.toStringAsFixed(2)}',
+              AppI18n.instance.t(
+                'checkout.insufficient_cash_total',
+                params: {'total': total.toStringAsFixed(2)},
+              ),
             ),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
@@ -3204,8 +3205,11 @@ class _PharmacyCheckoutPaymentModalState
             SnackBar(
               content: Text(
                 _tenderedAmount <= 0
-                    ? 'দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'
-                    : 'পর্যাপ্ত ক্যাশ প্রদান করা হয়নি (মোট: ৳${total.toStringAsFixed(2)})!',
+                    ? AppI18n.instance.t('checkout.enter_cash_tendered')
+                    : AppI18n.instance.t(
+                        'checkout.insufficient_cash_total',
+                        params: {'total': total.toStringAsFixed(2)},
+                      ),
               ),
               backgroundColor: const Color(0xFFDC2626),
               behavior: SnackBarBehavior.floating,

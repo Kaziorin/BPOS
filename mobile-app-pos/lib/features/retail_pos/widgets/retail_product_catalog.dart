@@ -156,13 +156,13 @@ class RetailProductCatalog extends StatelessWidget {
               const SizedBox(width: 10),
               InkWell(
                 onTap: () {
-                  final isBn = context.read<AppProvider>().locale == 'bn';
+                  final loc = context.read<AppProvider>().locale;
                   if (isOutOfStock || !retailProvider.addToCart(p)) {
                     showStockGuardMessage(
                       context,
-                      name: isBn ? p.nameBn : p.name,
+                      name: p.localizedName(loc),
                       stock: p.stock,
-                      isBn: isBn,
+                      locale: loc,
                     );
                   }
                 },
@@ -230,13 +230,13 @@ class RetailProductCatalog extends StatelessWidget {
                 ? const Color(0xFFEF4444)
                 : (isLowStock ? const Color(0xFFF59E0B) : const Color(0xFF10B981));
             void handleAdd() {
-              final isBn = context.read<AppProvider>().locale == 'bn';
+              final loc = context.read<AppProvider>().locale;
               if (isOutOfStock || !retailProvider.addToCart(p)) {
                 showStockGuardMessage(
                   context,
-                  name: isBn ? p.nameBn : p.name,
+                  name: p.localizedName(loc),
                   stock: p.stock,
-                  isBn: isBn,
+                  locale: loc,
                 );
               }
             }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../localization/app_i18n.dart';
 
 /// Shared feedback helpers when a POS product is out of stock or reaches its
 /// maximum available quantity.
@@ -6,17 +7,20 @@ void showStockGuardMessage(
   BuildContext context, {
   required String name,
   required int stock,
-  bool isBn = false,
+  String? locale,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
 
+  final loc = locale ?? AppI18n.instance.activeLocale;
   final isOut = stock <= 0;
   final message = isOut
-      ? (isBn ? '$name স্টকে নেই' : '$name is out of stock')
-      : (isBn
-          ? '$name এর সর্বোচ্চ স্টক ($stock) পূর্ণ হয়েছে'
-          : 'Max available stock ($stock) reached for $name');
+      ? AppI18n.instance.t('stock.out_of_stock', locale: loc, params: {'name': name})
+      : AppI18n.instance.t(
+          'stock.max_reached',
+          locale: loc,
+          params: {'name': name, 'stock': stock},
+        );
 
   messenger
     ..hideCurrentSnackBar()
@@ -51,13 +55,15 @@ void showStockGuardMessage(
 void showCheckoutErrorMessage(
   BuildContext context, {
   required Object error,
-  bool isBn = false,
+  String? locale,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
   if (messenger == null) return;
+
+  final loc = locale ?? AppI18n.instance.activeLocale;
   final raw = error.toString().replaceFirst('Exception: ', '').trim();
   final message = raw.isEmpty
-      ? (isBn ? 'বিক্রয় সম্পন্ন করা যায়নি' : 'Unable to complete sale')
+      ? AppI18n.instance.t('checkout.unable_to_complete', locale: loc)
       : raw;
 
   messenger

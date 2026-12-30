@@ -116,7 +116,6 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
     final provider = context.watch<GroceryProvider>();
     final total = provider.grandTotal;
     final change = _cashTendered >= total ? _cashTendered - total : 0.0;
@@ -170,7 +169,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isBn ? 'মোট পরিমাণ:' : 'Total Due:',
+                      AppStrings.phrase('Total Due:', locale),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: GroceryColors.textPrimary(isDark),
@@ -189,7 +188,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
               ),
               const SizedBox(height: 18),
               Text(
-                isBn ? 'পেমেন্ট পদ্ধতি:' : 'Payment Method:',
+                AppStrings.phrase('Payment Method:', locale),
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
                   color: GroceryColors.textPrimary(isDark),
@@ -221,7 +220,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                     ),
                     (
                       'Split',
-                      isBn ? 'স্প্লিট' : 'Split',
+                      AppStrings.get('pos.split', locale),
                       Icons.call_split_rounded,
                     ),
                   ];
@@ -248,14 +247,14 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                 Row(
                   children: [
                     Text(
-                      isBn ? 'প্রদত্ত নগদ:' : 'Cash Tendered:',
+                      AppStrings.phrase('Cash Tendered:', locale),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     const Spacer(),
                     TextButton(
                       onPressed: () => _setCash(total),
                       child: Text(
-                        isBn ? 'পুরো টাকা' : 'Exact Amount',
+                        AppStrings.get('payment.exact_amount', locale),
                         style: const TextStyle(
                           color: GroceryColors.primary,
                           fontWeight: FontWeight.bold,
@@ -337,7 +336,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isBn ? 'ফেরত:' : 'Change:',
+                        AppStrings.phrase('Change:', locale),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       Text(
@@ -357,7 +356,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
               if (_method == 'Split') ...[
                 const SizedBox(height: 18),
                 Text(
-                  isBn ? 'কতজনে ভাগ:' : 'Split among people:',
+                  AppStrings.phrase('Split among people:', locale),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
@@ -382,7 +381,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                     ),
                     const Spacer(),
                     Text(
-                      '${AppStrings.currency}${NumberUtils.toLocalized((total / _splitPeople).toStringAsFixed(2), locale)} ${isBn ? 'জনপ্রতি' : 'each'}',
+                      '${AppStrings.currency}${NumberUtils.toLocalized((total / _splitPeople).toStringAsFixed(2), locale)} ${AppStrings.phrase('each', locale)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         color: GroceryColors.primaryDark,
@@ -414,9 +413,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        isBn
-                            ? 'কাস্টমারকে QR স্ক্যান করতে বলুন'
-                            : 'Ask customer to scan QR',
+                        AppStrings.phrase('Ask customer to scan QR', locale),
                         style: TextStyle(
                           color: GroceryColors.textSecondary(isDark),
                           fontSize: 12,
@@ -475,7 +472,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                           );
                         } catch (e) {
                           if (!context.mounted) return;
-                          showCheckoutErrorMessage(context, error: e, isBn: isBn);
+                          showCheckoutErrorMessage(context, error: e, locale: locale);
                         }
                       },
                 style: ElevatedButton.styleFrom(
@@ -488,7 +485,7 @@ class _GroceryCheckoutDialogState extends State<GroceryCheckoutDialog> {
                   ),
                 ),
                 child: Text(
-                  isBn ? 'পেমেন্ট সম্পন্ন' : 'Complete Payment',
+                  AppStrings.phrase('Complete Payment', locale),
                   style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
@@ -565,7 +562,6 @@ class GroceryPaymentSuccessDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
     final provider = context.read<GroceryProvider>();
 
     return AlertDialog(
@@ -589,7 +585,7 @@ class GroceryPaymentSuccessDialog extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            isBn ? 'পেমেন্ট সফল!' : 'Payment Successful!',
+            AppStrings.phrase('Payment Successful!', locale),
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 18,
@@ -598,7 +594,7 @@ class GroceryPaymentSuccessDialog extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${isBn ? 'ইনভয়েস' : 'Invoice'}: ${sale.invoiceNo}',
+            '${AppStrings.get('grocery.invoice', locale)}: ${sale.invoiceNo}',
             style: TextStyle(
               color: GroceryColors.textSecondary(isDark),
               fontWeight: FontWeight.w700,
@@ -626,7 +622,7 @@ class GroceryPaymentSuccessDialog extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.print_rounded, size: 16),
-                  label: Text(isBn ? 'রসিদ' : 'Receipt'),
+                  label: Text(AppStrings.phrase('Receipt', locale)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -637,7 +633,7 @@ class GroceryPaymentSuccessDialog extends StatelessWidget {
                     backgroundColor: GroceryColors.primary,
                     foregroundColor: Colors.white,
                   ),
-                  child: Text(isBn ? 'নতুন সেল' : 'New Sale'),
+                  child: Text(AppStrings.phrase('New Sale', locale)),
                 ),
               ),
             ],
@@ -1508,7 +1504,6 @@ class GroceryHeldBillsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
     final provider = context.watch<GroceryProvider>();
     final held = provider.heldBills;
 
@@ -1582,9 +1577,7 @@ class GroceryHeldBillsDialog extends StatelessWidget {
                                   provider.deleteHeldBill(b.id);
                                   gSnack(
                                     context,
-                                    isBn
-                                        ? 'হোল্ড বিল মুছে ফেলা হয়েছে'
-                                        : 'Held bill deleted',
+                                    AppStrings.phrase('Held bill deleted', locale),
                                   );
                                 },
                                 child: Text(AppStrings.get('delete', locale)),
@@ -1598,9 +1591,7 @@ class GroceryHeldBillsDialog extends StatelessWidget {
                                   Navigator.pop(context);
                                   gSnack(
                                     context,
-                                    isBn
-                                        ? 'বিল রিকল করা হয়েছে'
-                                        : 'Bill recalled',
+                                    AppStrings.phrase('Bill recalled', locale),
                                   );
                                 },
                                 icon: const Icon(Icons.restore, size: 16),
@@ -1680,16 +1671,12 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
       Navigator.pop(context);
       gSnack(
         context,
-        locale == 'bn'
-            ? 'কাস্টমার যুক্ত ও নির্বাচিত হয়েছে'
-            : 'Customer added & selected',
+        AppStrings.phrase('Customer added & selected', locale),
       );
     } else {
       gSnack(
         context,
-        locale == 'bn'
-            ? 'কাস্টমার সেভ করতে ব্যর্থ হয়েছে'
-            : 'Failed to save customer',
+        AppStrings.phrase('Failed to save customer', locale),
       );
     }
   }
@@ -1763,9 +1750,7 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
                     controller: _searchCtrl,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: locale == 'bn'
-                          ? 'নাম বা ফোন দিয়ে খুঁজুন...'
-                          : 'Search name or phone...',
+                      hintText: AppStrings.phrase('Search name or phone...', locale),
                       prefixIcon: const Icon(Icons.search_rounded, size: 18),
                       isDense: true,
                       border: OutlineInputBorder(
@@ -1833,9 +1818,7 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
                               Navigator.pop(context);
                               gSnack(
                                 context,
-                                locale == 'bn'
-                                    ? 'কাস্টমার নির্বাচিত'
-                                    : 'Customer selected',
+                                AppStrings.phrase('Customer selected', locale),
                               );
                             },
                           ),
@@ -1930,7 +1913,7 @@ class _GroceryNoteDialogState extends State<GroceryNoteDialog> {
           onPressed: () {
             context.read<GroceryProvider>().setSalesNote(_ctrl.text);
             Navigator.pop(context);
-            gSnack(context, locale == 'bn' ? 'নোট সেভ হয়েছে' : 'Note saved');
+            gSnack(context, AppStrings.phrase('Note saved', locale));
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: GroceryColors.primary,
@@ -2024,7 +2007,6 @@ class _GroceryCouponDialogState extends State<GroceryCouponDialog> {
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
 
     return AlertDialog(
       backgroundColor: GroceryColors.cardBg(isDark),
@@ -2049,9 +2031,7 @@ class _GroceryCouponDialogState extends State<GroceryCouponDialog> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              isBn
-                  ? 'উদাহরণ: SAVE10, FRESH5, WELCOME20'
-                  : 'Try: SAVE10, FRESH5, WELCOME20',
+              AppStrings.phrase('Try: SAVE10, FRESH5, WELCOME20', locale),
               style: TextStyle(
                 fontSize: 11,
                 color: GroceryColors.textSecondary(isDark),
@@ -2074,8 +2054,8 @@ class _GroceryCouponDialogState extends State<GroceryCouponDialog> {
             gSnack(
               context,
               ok
-                  ? (isBn ? 'কুপন প্রয়োগ হয়েছে' : 'Coupon applied')
-                  : (isBn ? 'অবৈধ কুপন' : 'Invalid coupon'),
+                  ? AppStrings.phrase('Coupon applied', locale)
+                  : AppStrings.phrase('Invalid coupon', locale),
               color: ok ? GroceryColors.primaryDark : Colors.red.shade700,
             );
           },
@@ -2131,7 +2111,6 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
     final provider = context.read<GroceryProvider>();
-    final isBn = locale == 'bn';
 
     return AlertDialog(
       backgroundColor: GroceryColors.cardBg(isDark),
@@ -2149,7 +2128,7 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
               controller: _ctrl,
               onSubmitted: (_) => _search(provider),
               decoration: InputDecoration(
-                hintText: isBn ? 'প্রোডাক্ট নাম বা ID' : 'Product name or ID',
+                hintText: AppStrings.phrase('Product name or ID', locale),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search),
                   onPressed: () => _search(provider),
@@ -2200,12 +2179,12 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
                             context,
                             name: _found!.localizedName(locale),
                             stock: _found!.stock,
-                            isBn: isBn,
+                            locale: locale,
                           );
                           return;
                         }
                         Navigator.pop(context);
-                        gSnack(context, isBn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
+                        gSnack(context, AppStrings.phrase('Added to cart', locale));
                       },
                 icon: Icon(
                   (_found!.trackInventory && _found!.stock <= 0)
@@ -2214,7 +2193,7 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
                 ),
                 label: Text(
                   (_found!.trackInventory && _found!.stock <= 0)
-                      ? (isBn ? 'স্টকে নেই' : 'Out of Stock')
+                      ? AppStrings.phrase('Out of Stock', locale)
                       : AppStrings.get('add_to_cart', locale),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -2224,7 +2203,7 @@ class _GroceryPriceCheckDialogState extends State<GroceryPriceCheckDialog> {
               ),
             ] else if (_ctrl.text.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(isBn ? 'প্রোডাক্ট পাওয়া যায়নি' : 'Product not found'),
+              Text(AppStrings.phrase('Product not found', locale)),
             ],
           ],
         ),
@@ -2270,7 +2249,7 @@ class GroceryProductListDialog extends StatelessWidget {
         width: 400,
         height: 360,
         child: products.isEmpty
-            ? Center(child: Text(locale == 'bn' ? 'কিছু নেই' : 'Nothing here'))
+            ? Center(child: Text(AppStrings.phrase('Nothing here', locale)))
             : ListView.builder(
                 itemCount: products.length,
                 itemBuilder: (context, i) {
@@ -2288,7 +2267,7 @@ class GroceryProductListDialog extends StatelessWidget {
                       [
                         p.localizedUnit(locale),
                         if (showStock)
-                          '${locale == 'bn' ? 'স্টক' : 'Stock'}: ${NumberUtils.toLocalized(p.stock, locale)}',
+                          '${AppStrings.phrase('Stock', locale)}: ${NumberUtils.toLocalized(p.stock, locale)}',
                         if (showOffer && (p.offerPercent ?? 0) > 0)
                           '${NumberUtils.toLocalized(p.offerPercent!.toStringAsFixed(0), locale)}% OFF',
                       ].join(' · '),
@@ -2307,14 +2286,14 @@ class GroceryProductListDialog extends StatelessWidget {
                           context,
                           name: p.localizedName(locale),
                           stock: p.stock,
-                          isBn: locale == 'bn',
+                          locale: locale,
                         );
                         return;
                       }
                       Navigator.pop(context);
                       gSnack(
                         context,
-                        locale == 'bn' ? 'কার্টে যোগ হয়েছে' : 'Added to cart',
+                        AppStrings.phrase('Added to cart', locale),
                       );
                     },
                   );
@@ -2360,12 +2339,9 @@ class GroceryBarcodeDialog extends StatelessWidget {
 
     return SmartScannerDialog(
       accentColor: GroceryColors.primary,
-      titleEn: 'Grocery Barcode & QR Scanner',
-      titleBn: 'গ্রোসারি বারকোড ও QR স্ক্যানার',
-      subtitleEn: 'Scan product barcode, SKU, or promo coupon QR',
-      subtitleBn: 'পণ্যের বারকোড, SKU বা ডিসকাউন্ট কুপন স্ক্যান করুন',
-      inputHintEn: 'Barcode / SKU / product ID...',
-      inputHintBn: 'বারকোড / SKU / প্রোডাক্ট ID লিখুন...',
+      titleKey: 'scanner.grocery_title',
+      subtitleKey: 'scanner.grocery_subtitle',
+      inputHintKey: 'scanner.grocery_hint',
       quickChips: quickChips,
       cartCountBuilder: (ctx) => ctx.watch<GroceryProvider>().totalQty,
       onScan: provider.processScannedCode,
@@ -2381,7 +2357,6 @@ class GroceryReturnDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = context.watch<AppProvider>().locale;
     final isDark = context.watch<AppProvider>().isDarkMode;
-    final isBn = locale == 'bn';
     final sales = context.watch<GroceryProvider>().completedSales;
 
     return AlertDialog(
@@ -2397,7 +2372,7 @@ class GroceryReturnDialog extends StatelessWidget {
         child: sales.isEmpty
             ? Center(
                 child: Text(
-                  isBn ? 'রিটার্নের জন্য কোনো সেল নেই' : 'No sales to return',
+                  AppStrings.phrase('No sales to return', locale),
                 ),
               )
             : ListView.builder(
@@ -2417,9 +2392,7 @@ class GroceryReturnDialog extends StatelessWidget {
                         Navigator.pop(context);
                         gSnack(
                           context,
-                          isBn
-                              ? 'রিফান্ড প্রক্রিয়া শুরু হয়েছে'
-                              : 'Refund initiated',
+                          AppStrings.phrase('Refund initiated', locale),
                           color: Colors.orange.shade800,
                         );
                       },
@@ -2427,7 +2400,7 @@ class GroceryReturnDialog extends StatelessWidget {
                         backgroundColor: Colors.orange,
                         foregroundColor: Colors.white,
                       ),
-                      child: Text(isBn ? 'রিফান্ড' : 'Refund'),
+                      child: Text(AppStrings.phrase('Refund', locale)),
                     ),
                   );
                 },

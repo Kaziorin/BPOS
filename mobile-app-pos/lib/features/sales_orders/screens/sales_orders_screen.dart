@@ -124,9 +124,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            locale == 'bn'
-                ? 'রপ্তানি করার মতো কোন অর্ডার পাওয়া যায়নি'
-                : 'No sales orders available to export',
+            AppStrings.phrase('No sales orders available to export', locale),
           ),
           backgroundColor: const Color(0xFFEF4444),
         ),
@@ -175,12 +173,12 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
     if (!context.mounted) return;
 
     final exportMsg = exportedTarget == 'clipboard'
-        ? (locale == 'bn'
-            ? 'CSV ক্লিপবোর্ডে কপি করা হয়েছে'
-            : 'CSV copied to clipboard')
-        : (locale == 'bn'
-            ? 'CSV এক্সপোর্ট সম্পন্ন ($exportedTarget)'
-            : 'Sales orders exported ($exportedTarget)');
+        ? AppStrings.phrase('CSV copied to clipboard', locale)
+        : AppStrings.get(
+            'orders.csv_exported',
+            locale,
+            params: {'target': exportedTarget},
+          );
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -211,30 +209,24 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
           primary: Color(0xFFFF6D00),
           dark: Color(0xFFE65100),
           icon: Icons.restaurant_rounded,
-          titleEn: 'SalePay Restaurant',
-          titleBn: 'ব্লু ওশান রেস্তোরাঁ',
-          subtitleEn: 'Live Sales Orders & Floor POS',
-          subtitleBn: 'লাইভ সেলস অর্ডার ও কিচেন পিওএস',
+          titleKey: 'orders.biz_restaurant_title',
+          subtitleKey: 'orders.biz_restaurant_subtitle',
         );
       case 'pharmacy':
         return const _BusinessTheme(
           primary: Color(0xFF00897B),
           dark: Color(0xFF004D40),
           icon: Icons.local_pharmacy_rounded,
-          titleEn: 'SalePay Pharmacy',
-          titleBn: 'ব্লু ওশান ফার্মেসি',
-          subtitleEn: 'Rx Drug Orders & Dispensing',
-          subtitleBn: 'প্রেসক্রিপশন অর্ডার ও ড্রাগ কাউন্টার',
+          titleKey: 'orders.biz_pharmacy_title',
+          subtitleKey: 'orders.biz_pharmacy_subtitle',
         );
       case 'grocery':
         return const _BusinessTheme(
           primary: Color(0xFF22C55E),
           dark: Color(0xFF16A34A),
           icon: Icons.local_grocery_store_rounded,
-          titleEn: 'SalePay Grocery',
-          titleBn: 'ব্লু ওশান গ্রোসারি',
-          subtitleEn: 'Daily Counter Orders & Produce POS',
-          subtitleBn: 'দৈনিক কাউন্টার অর্ডার ও কাঁচাবাজার পিওএস',
+          titleKey: 'orders.biz_grocery_title',
+          subtitleKey: 'orders.biz_grocery_subtitle',
         );
       case 'wholesale':
       case 'wholesaler':
@@ -242,10 +234,8 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
           primary: Color(0xFF4F46E5),
           dark: Color(0xFF3730A3),
           icon: Icons.inventory_2_rounded,
-          titleEn: 'SalePay Wholesale',
-          titleBn: 'ব্লু ওশান হোলসেল',
-          subtitleEn: 'B2B Invoices & Bulk Freight Orders',
-          subtitleBn: 'বি২বি চালান ও পাইকারি বাল্ক পিওএস',
+          titleKey: 'orders.biz_wholesale_title',
+          subtitleKey: 'orders.biz_wholesale_subtitle',
         );
       case 'retail':
       default:
@@ -253,10 +243,8 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
           primary: Color(0xFFC62828),
           dark: Color(0xFF8B5CF6),
           icon: Icons.shopping_bag_rounded,
-          titleEn: 'SalePay Retail',
-          titleBn: 'ব্লু ওশান রিটেইল',
-          subtitleEn: 'Store Checkout Orders & Fast POS',
-          subtitleBn: 'কাউন্টার চেকআউট অর্ডার ও এক্সপ্রেস পিওএস',
+          titleKey: 'orders.biz_retail_title',
+          subtitleKey: 'orders.biz_retail_subtitle',
         );
     }
   }
@@ -457,9 +445,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         Text(
-                                          locale == 'bn'
-                                              ? 'অর্ডার তালিকা লোড হচ্ছে...'
-                                              : 'Loading sales orders...',
+                                          AppStrings.phrase('Loading sales orders...', locale),
                                           style: TextStyle(
                                             color: textSecondary,
                                             fontSize: 12,
@@ -685,7 +671,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                 Text(
                   (user?.tenantName ?? '').toString().trim().isNotEmpty
                       ? user!.tenantName.toString().trim()
-                      : (locale == 'bn' ? bizTheme.titleBn : bizTheme.titleEn),
+                      : AppStrings.get(bizTheme.titleKey, locale),
                   style: TextStyle(
                     fontSize: isMobile ? 14.5 : 17,
                     fontWeight: FontWeight.w900,
@@ -694,9 +680,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  locale == 'bn'
-                      ? 'সেলস অর্ডার রেজিস্টার'
-                      : 'Sales Orders Register',
+                  AppStrings.phrase('Sales Orders Register', locale),
                   style: TextStyle(
                     fontSize: isMobile ? 10.5 : 11.5,
                     color: bizTheme.primary,
@@ -806,9 +790,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                           size: isMobile ? 19 : 20,
                         ),
                         padding: EdgeInsets.zero,
-                        tooltip: locale == 'bn'
-                            ? 'নোটিফিকেশন'
-                            : 'Notifications',
+                        tooltip: AppStrings.phrase('Notifications', locale),
                         onPressed: () => _showNotificationsSheet(
                           context: context,
                           locale: locale,
@@ -893,7 +875,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        locale == 'bn' ? 'নোটিফিকেশন' : 'Notifications',
+                        AppStrings.phrase('Notifications', locale),
                         style: TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w900,
@@ -908,7 +890,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       _loadOrders();
                     },
                     child: Text(
-                      locale == 'bn' ? 'রিফ্রেশ' : 'Refresh',
+                      AppStrings.phrase('Refresh', locale),
                       style: TextStyle(
                         color: bizTheme.primary,
                         fontWeight: FontWeight.w700,
@@ -931,9 +913,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          locale == 'bn'
-                              ? 'কোনো নতুন নোটিফিকেশন নেই'
-                              : 'No new notifications',
+                          AppStrings.phrase('No new notifications', locale),
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
@@ -1033,7 +1013,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               children: [
                 Flexible(
                   child: Text(
-                    locale == 'bn' ? 'অর্ডার তালিকা' : 'Orders List',
+                    AppStrings.phrase('Orders List', locale),
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w900,
@@ -1104,7 +1084,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          locale == 'bn' ? 'সিএসভি' : 'Export CSV',
+                          AppStrings.phrase('Export CSV', locale),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
@@ -1163,7 +1143,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
             Icon(Icons.home_outlined, size: 16, color: textSecondary),
             const SizedBox(width: 6),
             Text(
-              locale == 'bn' ? 'হোম' : 'Home',
+              AppStrings.get('nav.home', locale),
               style: TextStyle(
                 fontSize: 12.5,
                 color: textSecondary,
@@ -1181,7 +1161,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               ),
             ),
             Text(
-              locale == 'bn' ? 'সেলস' : 'Sales',
+              AppStrings.phrase('Sales', locale),
               style: TextStyle(
                 fontSize: 12.5,
                 color: textSecondary,
@@ -1199,7 +1179,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               ),
             ),
             Text(
-              locale == 'bn' ? 'অর্ডার সমূহ' : 'Orders',
+              AppStrings.phrase('Orders', locale),
               style: TextStyle(
                 fontSize: 12.5,
                 color: textPrimary,
@@ -1243,7 +1223,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       ),
                       const SizedBox(width: 7),
                       Text(
-                        locale == 'bn' ? 'সিএসভি এক্সপোর্ট' : 'Export CSV',
+                        AppStrings.phrase('Export CSV', locale),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -1419,9 +1399,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  locale == 'bn'
-                                      ? 'গ্রাহকের তথ্য'
-                                      : 'Customer Info',
+                                  AppStrings.phrase('Customer Info', locale),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     color: Colors.grey,
@@ -1452,9 +1430,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  locale == 'bn'
-                                      ? 'পেমেন্ট ও স্ট্যাটাস'
-                                      : 'Payment & Status',
+                                  AppStrings.phrase('Payment & Status', locale),
                                   style: const TextStyle(
                                     fontSize: 10.5,
                                     color: Colors.grey,
@@ -1495,9 +1471,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
 
                       // Items list header
                       Text(
-                        locale == 'bn'
-                            ? 'অর্ডার আইটেম তালিকা'
-                            : 'Ordered Line Items',
+                        AppStrings.phrase('Ordered Line Items', locale),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w900,
@@ -1534,7 +1508,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                   Expanded(
                                     flex: 3,
                                     child: Text(
-                                      locale == 'bn' ? 'পণ্য' : 'Item',
+                                      AppStrings.phrase('Item', locale),
                                       style: const TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
@@ -1544,7 +1518,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      locale == 'bn' ? 'পরিমাণ' : 'Qty',
+                                      AppStrings.phrase('Qty', locale),
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         fontSize: 11,
@@ -1555,7 +1529,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      locale == 'bn' ? 'দর' : 'Rate',
+                                      AppStrings.phrase('Rate', locale),
                                       textAlign: TextAlign.right,
                                       style: const TextStyle(
                                         fontSize: 11,
@@ -1566,7 +1540,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      locale == 'bn' ? 'মোট' : 'Total',
+                                      AppStrings.phrase('Total', locale),
                                       textAlign: TextAlign.right,
                                       style: const TextStyle(
                                         fontSize: 11,
@@ -1676,7 +1650,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  locale == 'bn' ? 'সাবটোটাল' : 'Subtotal',
+                                  AppStrings.get('order.subtotal', locale),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey,
@@ -1701,7 +1675,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    locale == 'bn' ? 'ছাড়' : 'Discount',
+                                    AppStrings.get('order.discount_label', locale),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.green,
@@ -1725,9 +1699,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    locale == 'bn'
-                                        ? 'ভ্যাট / ট্যাক্স'
-                                        : 'Tax / VAT',
+                                    AppStrings.phrase('Tax / VAT', locale),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey,
@@ -1753,9 +1725,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    locale == 'bn'
-                                        ? 'সার্ভিস চার্জ'
-                                        : 'Service Charge',
+                                    AppStrings.phrase('Service Charge', locale),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey,
@@ -1779,7 +1749,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  locale == 'bn' ? 'সর্বমোট' : 'Total Amount',
+                                  AppStrings.phrase('Total Amount', locale),
                                   style: const TextStyle(
                                     fontSize: 14.5,
                                     fontWeight: FontWeight.w900,
@@ -1803,7 +1773,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  locale == 'bn' ? 'পরিশোধিত' : 'Paid Amount',
+                                  AppStrings.phrase('Paid Amount', locale),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.green,
@@ -1830,7 +1800,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    locale == 'bn' ? 'বকেয়া' : 'Due Amount',
+                                    AppStrings.phrase('Due Amount', locale),
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.red,
@@ -1883,9 +1853,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                 size: 17,
                               ),
                               label: Text(
-                                locale == 'bn'
-                                    ? 'বকেয়া আদায়'
-                                    : 'Collect Payment',
+                                AppStrings.phrase('Collect Payment', locale),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
@@ -1908,7 +1876,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               _confirmVoidOrder(context, order);
                             },
                             icon: const Icon(Icons.block_rounded, size: 16),
-                            label: Text(locale == 'bn' ? 'বাতিল' : 'Void'),
+                            label: Text(AppStrings.phrase('Void', locale)),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: const Color(0xFFE11D48),
                               side: const BorderSide(color: Color(0xFFFECDD3)),
@@ -1940,9 +1908,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                                 size: 17,
                               ),
                               label: Text(
-                                locale == 'bn'
-                                    ? 'রসিদ প্রিভিউ ও প্রিন্ট'
-                                    : 'Print Sales Receipt',
+                                AppStrings.phrase('Print Sales Receipt', locale),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
@@ -1965,7 +1931,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                               _confirmVoidOrder(context, order);
                             },
                             icon: const Icon(Icons.block_rounded, size: 16),
-                            label: Text(locale == 'bn' ? 'বাতিল' : 'Void'),
+                            label: Text(AppStrings.phrase('Void', locale)),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: const Color(0xFFE11D48),
                               side: const BorderSide(color: Color(0xFFFECDD3)),
@@ -2001,9 +1967,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                           size: 17,
                         ),
                         label: Text(
-                          locale == 'bn'
-                              ? 'রসিদ প্রিভিউ ও প্রিন্ট'
-                              : 'Print Sales Receipt',
+                          AppStrings.phrase('Print Sales Receipt', locale),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -2046,9 +2010,11 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
           title: Text(
-            locale == 'bn'
-                ? 'বকেয়া পেমেন্ট গ্রহণ (${order.orderNo})'
-                : 'Collect Due Payment (${order.orderNo})',
+            AppStrings.get(
+              'orders.collect_due_title',
+              locale,
+              params: {'orderNo': order.orderNo},
+            ),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           content: Column(
@@ -2058,7 +2024,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                 controller: amountCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: locale == 'bn' ? 'পরিমাণ (৳)' : 'Amount (৳)',
+                  labelText: AppStrings.phrase('Amount (৳)', locale),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -2066,7 +2032,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
               DropdownButtonFormField<String>(
                 initialValue: method,
                 decoration: InputDecoration(
-                  labelText: locale == 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method',
+                  labelText: AppStrings.phrase('Payment Method', locale),
                   border: const OutlineInputBorder(),
                 ),
                 items: const ['CASH', 'CARD', 'BKASH', 'NAGAD', 'BANK_TRANSFER']
@@ -2081,7 +2047,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
           actions: [
             TextButton(
               onPressed: submitting ? null : () => Navigator.pop(ctx),
-              child: Text(locale == 'bn' ? 'বাতিল' : 'Cancel'),
+              child: Text(AppStrings.get('common.cancel', locale)),
             ),
             ElevatedButton(
               onPressed: submitting
@@ -2103,9 +2069,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                           ScaffoldMessenger.of(this.context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                locale == 'bn'
-                                    ? 'পেমেন্ট সফলভাবে গ্রহণ হয়েছে'
-                                    : 'Payment collected successfully',
+                                AppStrings.phrase('Payment collected successfully', locale),
                               ),
                               backgroundColor: const Color(0xFF10B981),
                             ),
@@ -2134,7 +2098,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                       ),
                     )
                   : Text(
-                      locale == 'bn' ? 'জমা দিন' : 'Record Payment',
+                      AppStrings.phrase('Record Payment', locale),
                       style: const TextStyle(color: Colors.white),
                     ),
             ),
@@ -2154,26 +2118,26 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          locale == 'bn'
-              ? 'ইনভয়েস বাতিল করবেন?'
-              : 'Void / Cancel Invoice?',
+          AppStrings.phrase('Void / Cancel Invoice?', locale),
         ),
         content: Text(
-          locale == 'bn'
-              ? '${order.orderNo} বাতিল করলে স্টক পুনরায় সমন্বয় হবে।'
-              : 'Voiding ${order.orderNo} will cancel the invoice and restore stock in the system.',
+          AppStrings.get(
+            'orders.void_confirm_msg',
+            locale,
+            params: {'orderNo': order.orderNo},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(locale == 'bn' ? 'না' : 'Cancel'),
+            child: Text(AppStrings.get('common.cancel', locale)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFE11D48),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(locale == 'bn' ? 'হ্যাঁ, বাতিল করুন' : 'Void Invoice'),
+            child: Text(AppStrings.phrase('Void Invoice', locale)),
           ),
         ],
       ),
@@ -2189,9 +2153,11 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(
           content: Text(
-            locale == 'bn'
-                ? '${order.orderNo} সফলভাবে বাতিল হয়েছে'
-                : '${order.orderNo} voided successfully',
+            AppStrings.get(
+              'orders.voided_success',
+              locale,
+              params: {'orderNo': order.orderNo},
+            ),
           ),
           backgroundColor: const Color(0xFF10B981),
         ),
@@ -2217,7 +2183,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
     final isDark = app.isDarkMode;
     final storeName = (app.currentUser?.tenantName ?? '').trim().isNotEmpty
         ? app.currentUser!.tenantName.trim()
-        : (app.locale == 'bn' ? biz.titleBn : biz.titleEn);
+        : AppStrings.get(biz.titleKey, app.locale);
 
     showDialog(
       context: context,
@@ -3244,19 +3210,15 @@ class _BusinessTheme {
   final Color primary;
   final Color dark;
   final IconData icon;
-  final String titleEn;
-  final String titleBn;
-  final String subtitleEn;
-  final String subtitleBn;
+  final String titleKey;
+  final String subtitleKey;
 
   const _BusinessTheme({
     required this.primary,
     required this.dark,
     required this.icon,
-    required this.titleEn,
-    required this.titleBn,
-    required this.subtitleEn,
-    required this.subtitleBn,
+    required this.titleKey,
+    required this.subtitleKey,
   });
 }
 
@@ -3296,37 +3258,37 @@ class _OrdersKpiBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       {
-        'label': locale == 'bn' ? 'মোট অর্ডার' : 'Total Orders',
+        'label': AppStrings.get('sales_history.total_orders', locale),
         'val': NumberUtils.formatNumber(totalOrders, locale),
-        'sub': locale == 'bn' ? 'সকল সময়' : 'All time',
+        'sub': AppStrings.phrase('All time', locale),
         'color': const Color(0xFF6366F1),
         'icon': Icons.inventory_2_rounded,
       },
       {
-        'label': locale == 'bn' ? 'আজকের অর্ডার' : "Today's Orders",
+        'label': AppStrings.get('dashboard.todays_orders', locale),
         'val': NumberUtils.formatNumber(todayOrders, locale),
-        'sub': locale == 'bn' ? 'আজকের' : 'Placed today',
+        'sub': AppStrings.phrase('Placed today', locale),
         'color': accentColor,
         'icon': Icons.today_rounded,
       },
       {
-        'label': locale == 'bn' ? 'মোট বিক্রয়' : 'Sales Volume',
+        'label': AppStrings.phrase('Sales Volume', locale),
         'val': NumberUtils.formatCurrency(totalVolume, locale),
-        'sub': locale == 'bn' ? 'মোট আয়' : 'Total revenue',
+        'sub': AppStrings.phrase('Total revenue', locale),
         'color': const Color(0xFF10B981),
         'icon': Icons.payments_rounded,
       },
       {
-        'label': locale == 'bn' ? 'সম্পন্ন' : 'Completed',
+        'label': AppStrings.phrase('Completed', locale),
         'val': NumberUtils.formatNumber(completedCount, locale),
-        'sub': locale == 'bn' ? 'পেইড' : 'Paid / Delivered',
+        'sub': AppStrings.phrase('Paid / Delivered', locale),
         'color': const Color(0xFF0284C7),
         'icon': Icons.check_circle_rounded,
       },
       {
-        'label': locale == 'bn' ? 'পেন্ডিং' : 'Pending',
+        'label': AppStrings.phrase('Pending', locale),
         'val': NumberUtils.formatNumber(pendingCount, locale),
-        'sub': locale == 'bn' ? 'প্রক্রিয়াধীন' : 'In queue',
+        'sub': AppStrings.phrase('In queue', locale),
         'color': const Color(0xFFF59E0B),
         'icon': Icons.hourglass_top_rounded,
       },
@@ -3552,9 +3514,7 @@ class _FilterSearchBar extends StatelessWidget {
                       color: textPrimary,
                     ),
                     decoration: InputDecoration(
-                      hintText: locale == 'bn'
-                          ? 'অর্ডার নং, গ্রাহক নাম বা ফোন...'
-                          : 'Search by order no, customer or phone...',
+                      hintText: AppStrings.phrase('Search by order no, customer or phone...', locale),
                       hintStyle: TextStyle(
                         fontSize: isMobile ? 11.5 : 12,
                         color: textSecondary,
@@ -3593,7 +3553,7 @@ class _FilterSearchBar extends StatelessWidget {
               IconButton(
                 onPressed: onRefresh,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                tooltip: locale == 'bn' ? 'রিফ্রেশ' : 'Refresh',
+                tooltip: AppStrings.phrase('Refresh', locale),
                 padding: EdgeInsets.zero,
                 constraints: BoxConstraints(
                   minWidth: isMobile ? 36 : 40,
@@ -3615,15 +3575,11 @@ class _FilterSearchBar extends StatelessWidget {
             child: Row(
               children: statuses.map((st) {
                 final isSelected = selectedStatus == st;
-                String label = st;
-                if (locale == 'bn') {
-                  if (st == 'ALL') label = 'সবগুলো';
-                  if (st == 'CONFIRMED') label = 'গৃহীত';
-                  if (st == 'COMPLETED') label = 'সম্পন্ন';
-                  if (st == 'PAID') label = 'পরিশোধিত';
-                  if (st == 'PENDING') label = 'পেন্ডিং';
-                  if (st == 'CANCELLED') label = 'বাতিল';
-                }
+                final label = AppStrings.get(
+                  'orders.status_${st.toLowerCase()}',
+                  locale,
+                  fallback: st,
+                );
 
                 return Padding(
                   padding: const EdgeInsets.only(right: 6),
@@ -3721,7 +3677,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    locale == 'bn' ? 'অর্ডার নং ও উৎস' : 'Order # & Source',
+                    AppStrings.phrase('Order # & Source', locale),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -3732,7 +3688,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'অর্ডার তারিখ' : 'Order Date',
+                    AppStrings.phrase('Order Date', locale),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -3743,7 +3699,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'আইটেম সমূহ' : 'Line Items',
+                    AppStrings.phrase('Line Items', locale),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -3754,7 +3710,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'পদ্ধতি' : 'Payment Method',
+                    AppStrings.phrase('Payment Method', locale),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -3766,7 +3722,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'মোট / বকেয়া' : 'Total / Due',
+                    AppStrings.phrase('Total / Due', locale),
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -3778,7 +3734,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'স্ট্যাটাস' : 'Fulfillment Status',
+                    AppStrings.phrase('Fulfillment Status', locale),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -3790,7 +3746,7 @@ class _OrdersTableView extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Text(
-                    locale == 'bn' ? 'অ্যাকশন' : 'Actions',
+                    AppStrings.phrase('Actions', locale),
                     textAlign: TextAlign.right,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -3924,7 +3880,7 @@ class _OrdersTableView extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                '${order.items.length} ${locale == 'bn' ? 'টি আইটেম' : 'items'}',
+                                '${order.items.length} ${AppStrings.phrase('items', locale)}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
@@ -4050,18 +4006,14 @@ class _OrdersTableView extends StatelessWidget {
                                 Icons.visibility_outlined,
                                 size: 18,
                               ),
-                              tooltip: locale == 'bn'
-                                  ? 'বিস্তারিত দেখুন'
-                                  : 'Order Details',
+                              tooltip: AppStrings.phrase('Order Details', locale),
                               color: textSecondary,
                               hoverColor: accentColor.withValues(alpha: 0.1),
                             ),
                             IconButton(
                               onPressed: () => onPrintReceipt(order),
                               icon: const Icon(Icons.print_outlined, size: 18),
-                              tooltip: locale == 'bn'
-                                  ? 'রসিদ প্রিন্ট'
-                                  : 'Print Invoice Receipt',
+                              tooltip: AppStrings.phrase('Print Invoice Receipt', locale),
                               color: accentColor,
                               hoverColor: accentColor.withValues(alpha: 0.1),
                             ),
@@ -4276,7 +4228,7 @@ class _OrdersCardList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${order.items.length} ${locale == 'bn' ? 'টি আইটেম' : 'items'}',
+                            '${order.items.length} ${AppStrings.phrase('items', locale)}',
                             style: TextStyle(
                               fontSize: 11,
                               color: textSecondary,
@@ -4343,7 +4295,7 @@ class _OrdersCardList extends StatelessWidget {
                         IconButton(
                           onPressed: () => onViewDetails(order),
                           icon: const Icon(Icons.visibility_outlined, size: 16),
-                          tooltip: locale == 'bn' ? 'বিস্তারিত' : 'Details',
+                          tooltip: AppStrings.phrase('Details', locale),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
                             minWidth: 28,
@@ -4363,7 +4315,7 @@ class _OrdersCardList extends StatelessWidget {
                         IconButton(
                           onPressed: () => onPrintReceipt(order),
                           icon: const Icon(Icons.print_outlined, size: 16),
-                          tooltip: locale == 'bn' ? 'রসিদ' : 'Receipt',
+                          tooltip: AppStrings.phrase('Receipt', locale),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
                             minWidth: 28,
@@ -4427,9 +4379,7 @@ class _EmptyOrdersView extends StatelessWidget {
           Icon(Icons.receipt_long_outlined, size: 44, color: textSecondary),
           const SizedBox(height: 12),
           Text(
-            locale == 'bn'
-                ? 'কোন সেলস অর্ডার পাওয়া যায়নি'
-                : 'No sales orders found',
+            AppStrings.get('sales_history.empty_title', locale),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -4438,9 +4388,7 @@ class _EmptyOrdersView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            locale == 'bn'
-                ? 'পিওএস রেজিস্টার থেকে নতুন বিক্রি সম্পন্ন করুন'
-                : 'Create new sales orders from the POS register',
+            AppStrings.phrase('Create new sales orders from the POS register', locale),
             style: TextStyle(fontSize: 11.5, color: textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -4453,7 +4401,7 @@ class _EmptyOrdersView extends StatelessWidget {
               size: 16,
             ),
             label: Text(
-              locale == 'bn' ? 'পিওএস ওপেন করুন' : 'Open POS Screen',
+              AppStrings.phrase('Open POS Screen', locale),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -4533,9 +4481,15 @@ class _OrdersPaginationBar extends StatelessWidget {
         ? 0
         : (startIdx + visibleCount - 1).clamp(startIdx, effectiveTotal);
 
-    final rangeText = locale == 'bn'
-        ? 'দেখানো হচ্ছে ${NumberUtils.toLocalized(startIdx, locale)}–${NumberUtils.toLocalized(endIdx, locale)} / মোট ${NumberUtils.toLocalized(effectiveTotal, locale)}টি'
-        : 'Showing $startIdx–$endIdx of $effectiveTotal';
+    final rangeText = AppStrings.get(
+      'orders.pagination_range',
+      locale,
+      params: {
+        'start': NumberUtils.toLocalized(startIdx, locale),
+        'end': NumberUtils.toLocalized(endIdx, locale),
+        'total': NumberUtils.toLocalized(effectiveTotal, locale),
+      },
+    );
 
     final pageTokens = _visiblePageTokens();
 
@@ -4577,9 +4531,11 @@ class _OrdersPaginationBar extends StatelessWidget {
                     (s) => DropdownMenuItem<int>(
                       value: s,
                       child: Text(
-                        locale == 'bn'
-                            ? '${NumberUtils.toLocalized(s, locale)}/পৃষ্ঠা'
-                            : '$s/page',
+                        AppStrings.get(
+                          'orders.per_page',
+                          locale,
+                          params: {'count': NumberUtils.toLocalized(s, locale)},
+                        ),
                       ),
                     ),
                   )
@@ -4606,7 +4562,7 @@ class _OrdersPaginationBar extends StatelessWidget {
           children: [
             _PageNavButton(
               icon: Icons.chevron_left_rounded,
-              label: locale == 'bn' ? 'পিছনে' : 'Back',
+              label: AppStrings.phrase('Back', locale),
               iconFirst: true,
               enabled: currentPage > 1,
               textSecondary: textSecondary,
@@ -4675,7 +4631,7 @@ class _OrdersPaginationBar extends StatelessWidget {
             const SizedBox(width: 6),
             _PageNavButton(
               icon: Icons.chevron_right_rounded,
-              label: locale == 'bn' ? 'পরবর্তী' : 'Next',
+              label: AppStrings.phrase('Next', locale),
               iconFirst: false,
               enabled: currentPage < totalPages,
               textSecondary: textSecondary,

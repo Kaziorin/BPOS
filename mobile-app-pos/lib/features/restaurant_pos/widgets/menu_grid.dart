@@ -6,6 +6,7 @@ import '../../../core/providers/app_provider.dart';
 import '../../../core/models/menu_item.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../../core/widgets/stock_feedback.dart';
 import 'dialogs/pos_dialogs.dart';
 
@@ -21,7 +22,7 @@ void _handleMenuItemAdd(
       context,
       name: item.localizedName(locale),
       stock: item.stock,
-      isBn: locale == 'bn',
+      locale: locale,
     );
     return;
   }
@@ -31,7 +32,7 @@ void _handleMenuItemAdd(
         context,
         name: item.localizedName(locale),
         stock: item.stock,
-        isBn: locale == 'bn',
+        locale: locale,
       );
       return;
     }
@@ -43,7 +44,7 @@ void _handleMenuItemAdd(
       context,
       name: item.localizedName(locale),
       stock: item.stock,
-      isBn: locale == 'bn',
+      locale: locale,
     );
   }
 }
@@ -459,7 +460,7 @@ class _MenuItemCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                          AppStrings.phrase('Out of Stock', locale),
                           style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
                         ),
                       )
@@ -564,7 +565,7 @@ class _MenuListView extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  locale == 'bn' ? 'স্টক নেই' : 'Out of Stock',
+                                  AppStrings.phrase('Out of Stock', locale),
                                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)),
                                 ),
                               ),

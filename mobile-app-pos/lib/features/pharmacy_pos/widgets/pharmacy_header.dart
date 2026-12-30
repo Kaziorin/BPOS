@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/localization/app_i18n.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/providers/app_provider.dart';
 import '../../../../core/theme/theme_extensions.dart';
@@ -301,9 +302,7 @@ class PharmacyHeader extends StatelessWidget {
                           context.read<PharmacyProvider>().setSearchQuery(val),
                       style: const TextStyle(fontSize: 13),
                       decoration: InputDecoration(
-                        hintText: locale == 'bn'
-                            ? 'নাম, ব্র্যান্ড বা বারকোড দিয়ে ঔষধ খুঁজুন...'
-                            : 'Search medicine by name, brand or barcode...',
+                        hintText: AppStrings.phrase('Search medicine by name, brand or barcode...', locale),
                         hintStyle: TextStyle(
                           color: Colors.grey.shade400,
                           fontSize: 13,
@@ -512,7 +511,6 @@ class _PharmacyMoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primaryTeal = Color(0xFF009688);
-    final isBn = locale == 'bn';
     final textStyle = TextStyle(color: context.textPrimary);
 
     return PopupMenuButton<String>(
@@ -563,7 +561,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
               children: [
                 const Icon(Icons.home_rounded, size: 18, color: primaryTeal),
                 const SizedBox(width: 8),
-                Text(isBn ? 'হোম' : 'Home', style: textStyle),
+                Text(AppStrings.get('nav.home', locale), style: textStyle),
               ],
             ),
           ),
@@ -578,7 +576,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isBn ? 'সেলস হিস্ট্রি (লাইভ)' : 'Sales History (Live)',
+                  AppStrings.phrase('Sales History (Live)', locale),
                   style: textStyle,
                 ),
               ],
@@ -633,7 +631,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    appProvider.locale == 'en' ? 'বাংলা' : 'English',
+                    AppLocales.byCode(AppLocales.nextCode(appProvider.locale)).nativeName,
                     style: textStyle,
                   ),
                 ],
@@ -652,7 +650,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isBn ? 'প্রেসক্রিপশন স্ক্যান' : 'Scan Rx',
+                  AppStrings.phrase('Scan Rx', locale),
                   style: textStyle,
                 ),
               ],
@@ -669,7 +667,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isBn ? 'কুইক রিফিল' : 'Quick Refill',
+                  AppStrings.phrase('Quick Refill', locale),
                   style: textStyle,
                 ),
               ],
@@ -686,7 +684,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isBn ? 'ঔষধ যোগ করুন' : 'Add Medicine',
+                  AppStrings.phrase('Add Medicine', locale),
                   style: textStyle,
                 ),
               ],

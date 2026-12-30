@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Tag, Copy, Check, ChevronLeft, ChevronRight, Zap, Clock } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
 import { storeAssetUrl } from "@/lib/assets";
+import { useI18n } from "@/context/I18nContext";
 
 interface HeroSliderProps {
   section: SectionItem;
@@ -23,6 +24,7 @@ interface HeroSlide {
 }
 
 export default function HeroSliderSection({ section, noticeSection, flashSaleSection, isDarkMode }: HeroSliderProps) {
+  const { tPhrase } = useI18n();
   const { title, subtitle, badge, settings } = section;
   const ctaText = settings?.ctaText || "Shop Now";
   const ctaLink = settings?.ctaLink || "/products?sort=newest";
@@ -162,8 +164,9 @@ export default function HeroSliderSection({ section, noticeSection, flashSaleSec
   const currentSlide = slides[safeIndex];
 
   const renderTwoToneTitle = (heading: string, accentWords = 2, accentClass = "text-orange-600") => {
-    const words = heading.trim().split(/\s+/);
-    if (words.length <= accentWords) return heading;
+    const localized = tPhrase(heading).trim();
+    const words = localized.split(/\s+/);
+    if (words.length <= accentWords) return localized;
     return (
       <>
         {words.slice(0, -accentWords).join(" ")}{" "}

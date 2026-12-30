@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/utils/fullscreen_helper.dart' as fs;
@@ -438,7 +439,6 @@ class _WholesalerMoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = app.locale;
-    final isBn = locale == 'bn';
     final textStyle = TextStyle(color: WholesalerColors.textPrimary(isDark));
     const accent = Color(0xFF4F46E5);
 
@@ -479,7 +479,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
             children: [
               const Icon(Icons.home_rounded, size: 18, color: accent),
               const SizedBox(width: 8),
-              Text(isBn ? 'হোম' : 'Home', style: textStyle),
+              Text(AppStrings.get('nav.home', locale), style: textStyle),
             ],
           ),
         ),
@@ -490,7 +490,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
               const Icon(Icons.receipt_long_rounded, size: 18, color: accent),
               const SizedBox(width: 8),
               Text(
-                isBn ? 'সেলস হিস্ট্রি (লাইভ)' : 'Sales History (Live)',
+                AppStrings.phrase('Sales History (Live)', locale),
                 style: textStyle,
               ),
             ],
@@ -514,7 +514,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
               const Icon(Icons.language_rounded, size: 18, color: accent),
               const SizedBox(width: 8),
               Text(
-                locale == 'en' ? 'বাংলা' : 'English',
+                AppLocales.byCode(AppLocales.nextCode(locale)).nativeName,
                 style: textStyle,
               ),
             ],
@@ -550,7 +550,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
               const Icon(Icons.business_rounded, size: 18, color: accent),
               const SizedBox(width: 8),
               Text(
-                isBn ? 'কাস্টমার নির্বাচন / যোগ' : 'Select / Add Customer',
+                AppStrings.phrase('Select / Add Customer', locale),
                 style: textStyle,
               ),
             ],
@@ -563,7 +563,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
               const Icon(Icons.grid_view_rounded, size: 18, color: accent),
               const SizedBox(width: 8),
               Text(
-                isBn ? 'সব হোলসেল টুলস' : 'All POS Tools',
+                AppStrings.phrase('All POS Tools', locale),
                 style: textStyle,
               ),
             ],

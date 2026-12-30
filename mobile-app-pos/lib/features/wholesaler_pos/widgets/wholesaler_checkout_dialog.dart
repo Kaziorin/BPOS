@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 import '../../../core/services/api_service.dart';
@@ -160,9 +161,9 @@ class _WholesalerCheckoutPaymentModalState
       if (_tenderedAmount <= 0) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'),
-            backgroundColor: Color(0xFFDC2626),
+          SnackBar(
+            content: Text(AppI18n.instance.t('checkout.enter_cash_tendered')),
+            backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -174,7 +175,10 @@ class _WholesalerCheckoutPaymentModalState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'পর্যাপ্ত ক্যাশ প্রদান করা হয়নি! মোট মূল্য: ৳${NumberFormat('#,##0.00').format(total)}',
+              AppI18n.instance.t(
+                'checkout.insufficient_cash_total',
+                params: {'total': NumberFormat('#,##0.00').format(total)},
+              ),
             ),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
@@ -1297,8 +1301,11 @@ class _WholesalerCheckoutPaymentModalState
             SnackBar(
               content: Text(
                 _tenderedAmount <= 0
-                    ? 'দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'
-                    : 'পর্যাপ্ত ক্যাশ প্রদান করা হয়নি (মোট: ৳${fmt.format(total)})!',
+                    ? AppI18n.instance.t('checkout.enter_cash_tendered')
+                    : AppI18n.instance.t(
+                        'checkout.insufficient_cash_total',
+                        params: {'total': fmt.format(total)},
+                      ),
               ),
               backgroundColor: const Color(0xFFDC2626),
               behavior: SnackBarBehavior.floating,

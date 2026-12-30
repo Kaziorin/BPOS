@@ -305,33 +305,33 @@ class _WholesalerKpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final kpis = [
       _WholesaleKpiData(
-        title: locale == 'bn' ? 'আজকের বি২বি টার্নওভার' : "Today's B2B Turnover",
+        title: AppStrings.phrase("Today's B2B Turnover", locale),
         value: NumberUtils.formatCurrency(184500, locale),
-        subtext: locale == 'bn' ? '+২২.৪% এই সপ্তাহে' : '+22.4% this week',
+        subtext: AppStrings.phrase('+22.4% this week', locale),
         isPositive: true,
         icon: Icons.account_balance_wallet_rounded,
         accentColor: const Color(0xFF4F46E5),
       ),
       _WholesaleKpiData(
-        title: locale == 'bn' ? 'মোট বাকি পাওনা' : 'Credit Due (Accounts Rec)',
+        title: AppStrings.phrase('Credit Due (Accounts Rec)', locale),
         value: NumberUtils.formatCurrency(342000, locale),
-        subtext: locale == 'bn' ? '১৮ জন ডিলার / গ্রাহক' : '18 active dealers',
+        subtext: AppStrings.phrase('18 active dealers', locale),
         isPositive: false,
         icon: Icons.pending_actions_rounded,
         accentColor: const Color(0xFFEF4444),
       ),
       _WholesaleKpiData(
-        title: locale == 'bn' ? 'ডেলিভারি চালানের সংখ্যা' : 'Bulk Freight Dispatches',
+        title: AppStrings.phrase('Bulk Freight Dispatches', locale),
         value: NumberUtils.formatNumber(7, locale),
-        subtext: locale == 'bn' ? '৫টি লোডিং সম্পন্ন' : '5 loaded & on route',
+        subtext: AppStrings.phrase('5 loaded & on route', locale),
         isPositive: true,
         icon: Icons.local_shipping_rounded,
         accentColor: const Color(0xFF10B981),
       ),
       _WholesaleKpiData(
-        title: locale == 'bn' ? 'গুদাম ক্যাপাসিটি ব্যবহার' : 'Warehouse Capacity',
+        title: AppStrings.phrase('Warehouse Capacity', locale),
         value: '84%',
-        subtext: locale == 'bn' ? 'ঢাকা ও চট্টগ্রাম হাব' : 'Dhaka & Ctg Hubs',
+        subtext: AppStrings.phrase('Dhaka & Ctg Hubs', locale),
         isPositive: true,
         icon: Icons.warehouse_rounded,
         accentColor: const Color(0xFFF59E0B),
@@ -499,7 +499,7 @@ class _AccountsReceivableCard extends StatelessWidget {
                   const Icon(Icons.request_quote_rounded, color: WholesalerColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'ডিলার বাকির খাতা ও ক্রেডিট স্থিতি' : 'Dealer Credit & Accounts Receivable',
+                    AppStrings.phrase('Dealer Credit & Accounts Receivable', locale),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -509,7 +509,7 @@ class _AccountsReceivableCard extends StatelessWidget {
                 ],
               ),
               Text(
-                locale == 'bn' ? '৪ জন প্রধান ডিলার' : 'Top Accounts',
+                AppStrings.phrase('Top Accounts', locale),
                 style: TextStyle(fontSize: 12, color: textSecondary, fontWeight: FontWeight.w600),
               ),
             ],
@@ -562,7 +562,7 @@ class _AccountsReceivableCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${locale == 'bn' ? 'ক্রেডিট সীমা' : 'Credit limit'}: ${NumberUtils.formatCurrency(limit, locale)}',
+                            '${AppStrings.phrase('Credit limit', locale)}: ${NumberUtils.formatCurrency(limit, locale)}',
                             style: TextStyle(fontSize: 11, color: textSecondary),
                           ),
                         ],
@@ -647,7 +647,7 @@ class _WarehouseCapacityCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'ওয়্যারহাউস ও স্টক ক্যাপাসিটি' : 'Warehouse Inventory Allocation',
+                AppStrings.phrase('Warehouse Inventory Allocation', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -680,7 +680,7 @@ class _WarehouseCapacityCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${NumberUtils.formatNumber(hub['cartons'] as int, locale)} ${locale == 'bn' ? 'কার্টন' : 'ctns'} (${NumberUtils.formatNumber(pct, locale)}%)',
+                        '${NumberUtils.formatNumber(hub['cartons'] as int, locale)} ${AppStrings.phrase('ctns', locale)} (${NumberUtils.formatNumber(pct, locale)}%)',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -750,7 +750,7 @@ class _DispatchManifestsCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                locale == 'bn' ? 'আজকের ফ্রেইট চালান ও ডেলিভারি' : 'Daily Freight Dispatches',
+                AppStrings.phrase('Daily Freight Dispatches', locale),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -871,7 +871,7 @@ class _BulkOrderCtaCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      locale == 'bn' ? 'নতুন বি২বি চালান তৈরি করুন' : 'Create New B2B Invoice',
+                      AppStrings.phrase('Create New B2B Invoice', locale),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
@@ -879,7 +879,7 @@ class _BulkOrderCtaCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      locale == 'bn' ? 'সরাসরি পাইকারি পিওএস রেজিস্টার' : 'Open Bulk Wholesaler Register',
+                      AppStrings.phrase('Open Bulk Wholesaler Register', locale),
                       style: TextStyle(fontSize: 11, color: textSecondary),
                     ),
                   ],
@@ -899,7 +899,7 @@ class _BulkOrderCtaCard extends StatelessWidget {
               },
               icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
               label: Text(
-                locale == 'bn' ? 'হোলসেল পিওএস ওপেন করুন' : 'Open Wholesaler POS',
+                AppStrings.phrase('Open Wholesaler POS', locale),
                 style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
               ),
               style: ElevatedButton.styleFrom(

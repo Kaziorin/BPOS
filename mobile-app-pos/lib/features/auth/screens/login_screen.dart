@@ -34,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          app.locale == 'bn' ? 'সার্ভার URL সেটিংস' : 'Server URL Settings',
+          app.t('auth.server_url_settings'),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         content: Column(
@@ -69,11 +69,11 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(app.locale == 'bn' ? 'বাতিল' : 'Cancel'),
+            child: Text(app.t('common.cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(app.locale == 'bn' ? 'সেভ' : 'Save'),
+            child: Text(app.t('common.save')),
           ),
         ],
       ),

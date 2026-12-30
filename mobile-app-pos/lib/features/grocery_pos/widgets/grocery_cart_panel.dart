@@ -108,7 +108,7 @@ class _CartColumnHeaders extends StatelessWidget {
           color: GroceryColors.textSecondary(isDark),
         );
 
-    String t(String en, String bn) => locale == 'bn' ? bn : en;
+    String t(String en) => AppStrings.phrase(en, locale);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -118,22 +118,22 @@ class _CartColumnHeaders extends StatelessWidget {
           // Item column
           Expanded(
             flex: 7,
-            child: Text(t('ITEM', 'পণ্য'), style: style()),
+            child: Text(t('ITEM'), style: style()),
           ),
           // Price column
           Expanded(
             flex: 3,
-            child: Text(t('PRICE', 'মূল্য'), textAlign: TextAlign.center, style: style()),
+            child: Text(t('PRICE'), textAlign: TextAlign.center, style: style()),
           ),
           // Qty column
           Expanded(
             flex: 3,
-            child: Text(t('QTY', 'পরিমাণ'), textAlign: TextAlign.center, style: style()),
+            child: Text(t('QTY'), textAlign: TextAlign.center, style: style()),
           ),
           // Total column
           SizedBox(
             width: totalWidth,
-            child: Text(t('TOTAL', 'মোট'), textAlign: TextAlign.right, style: style()),
+            child: Text(t('TOTAL'), textAlign: TextAlign.right, style: style()),
           ),
           SizedBox(width: deleteWidth), // space for delete icon
         ],
@@ -489,7 +489,7 @@ class _QtyStepper extends StatelessWidget {
                 context,
                 name: p?.localizedName(locale) ?? 'Item',
                 stock: p?.stock ?? 0,
-                isBn: locale == 'bn',
+                locale: locale,
               );
             }
           }, green: true, btnSize: btnSize, iconSize: iconSize),
@@ -694,8 +694,8 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
                   gSnack(
                     context,
                     ok
-                        ? (locale == 'bn' ? 'কুপন প্রয়োগ হয়েছে' : 'Coupon applied')
-                        : (locale == 'bn' ? 'অবৈধ কুপন' : 'Invalid coupon'),
+                        ? AppStrings.phrase('Coupon applied', locale)
+                        : AppStrings.phrase('Invalid coupon', locale),
                     color: ok ? const Color(0xFF047857) : Colors.red.shade700,
                   );
                 },
@@ -1197,7 +1197,7 @@ class _POSCalculatorPad extends StatelessWidget {
                       context,
                       name: last.product.localizedName(loc),
                       stock: last.product.stock,
-                      isBn: loc == 'bn',
+                      locale: loc,
                     );
                   }
                 }
@@ -1627,7 +1627,7 @@ class _MobilePayButtons extends StatelessWidget {
           flex: 24,
           child: smallBtn(
             icon: Icons.print_rounded,
-            label: locale == 'bn' ? 'প্রিন্ট' : 'Print',
+            label: AppStrings.phrase('Print', locale),
             iconColor: GroceryColors.primary,
             labelColor: GroceryColors.primaryDark,
             bgColor: isDark ? GroceryColors.inputBg(true) : Colors.white,
@@ -1651,7 +1651,7 @@ class _MobilePayButtons extends StatelessWidget {
           flex: 24,
           child: smallBtn(
             icon: Icons.pause_circle_outline_rounded,
-            label: locale == 'bn' ? 'হোল্ড' : 'Hold',
+            label: AppStrings.get('pos.hold', locale),
             iconColor: const Color(0xFFD97706),
             labelColor: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
             bgColor: isDark ? GroceryColors.inputBg(true) : const Color(0xFFFFFBEB),

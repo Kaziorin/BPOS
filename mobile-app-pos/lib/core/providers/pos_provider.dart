@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../localization/app_i18n.dart';
 import '../models/auth_user.dart';
 import '../models/menu_item.dart';
 import '../services/api_service.dart';
@@ -10,8 +11,8 @@ enum PosScanResultType { productAdded, tableSelected, couponApplied, notFound }
 class PosScanResult {
   final PosScanResultType type;
   final String rawCode;
-  final String messageEn;
-  final String messageBn;
+  final String messageKey;
+  final Map<String, Object?>? messageParams;
   final MenuItem? item;
   final String? tableNumber;
   final String? couponCode;
@@ -19,15 +20,19 @@ class PosScanResult {
   const PosScanResult({
     required this.type,
     required this.rawCode,
-    required this.messageEn,
-    required this.messageBn,
+    required this.messageKey,
+    this.messageParams,
     this.item,
     this.tableNumber,
     this.couponCode,
   });
 
   bool get isSuccess => type != PosScanResultType.notFound;
-  String message(String locale) => locale == 'bn' ? messageBn : messageEn;
+  String message(String locale) => AppI18n.instance.t(
+        messageKey,
+        locale: locale,
+        params: messageParams,
+      );
 }
 
 class POSProvider extends ChangeNotifier {
@@ -161,13 +166,11 @@ class POSProvider extends ChangeNotifier {
       const MenuCategory(
         id: 'all',
         name: 'All Items',
-        nameBn: 'সব আইটেম',
         icon: 'grid',
       ),
       const MenuCategory(
         id: 'popular',
         name: 'Popular',
-        nameBn: 'জনপ্রিয়',
         icon: 'star',
       ),
     ];
@@ -345,7 +348,7 @@ class POSProvider extends ChangeNotifier {
         ? _liveMenuItems
         : (_liveMenuItems.isNotEmpty ? _liveMenuItems : AppData.menuItems);
 
-    // ক্যাটাগরি ফিল্টার
+    // Category filter
     if (_selectedCategory == 'popular') {
       final popItems = items.where((item) => item.isPopular).toList();
       items = popItems.isNotEmpty ? popItems : items;
@@ -366,7 +369,7 @@ class POSProvider extends ChangeNotifier {
       items = catFiltered;
     }
 
-    // সার্চ ফিল্টার (ইংরেজি ও বাংলা উভয় নামেই সার্চ হবে)
+    // Search filter (matches both default and localized names)
     if (_searchQuery.isNotEmpty) {
       final query = _searchQuery.toLowerCase();
       items = items
@@ -564,8 +567,7 @@ class POSProvider extends ChangeNotifier {
       return const PosScanResult(
         type: PosScanResultType.notFound,
         rawCode: '',
-        messageEn: 'Empty code scanned',
-        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+        messageKey: 'scanner.empty_code',
       );
     }
 
@@ -647,8 +649,8 @@ class POSProvider extends ChangeNotifier {
           type: PosScanResultType.couponApplied,
           rawCode: trimmed,
           couponCode: codeUp,
-          messageEn: 'Coupon applied: $codeUp',
-          messageBn: 'কুপন প্রয়োগ হয়েছে: $codeUp',
+          messageKey: 'scanner.coupon_applied',
+          messageParams: {'code': codeUp},
         );
       }
     }
@@ -704,27 +706,26 @@ class POSProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
+      final activeLoc = AppI18n.instance.activeLocale;
+      final itemName = matched.localizedName(activeLoc);
       if (!addToCart(matched)) {
         return PosScanResult(
           type: PosScanResultType.notFound,
           rawCode: trimmed,
           item: matched,
-          messageEn: matched.stock <= 0
-              ? '"${matched.name}" is out of stock'
-              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
-          messageBn: matched.stock <= 0
-              ? '"${matched.localizedName('bn')}" স্টকে নেই'
-              : '"${matched.localizedName('bn')}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+          messageKey: matched.stock <= 0 ? 'stock.out_of_stock' : 'stock.max_reached',
+          messageParams: {'name': itemName, 'stock': matched.stock},
         );
       }
       return PosScanResult(
         type: PosScanResultType.productAdded,
         rawCode: trimmed,
         item: matched,
-        messageEn:
-            'Added: ${matched.name} (৳${matched.price.toStringAsFixed(0)})',
-        messageBn:
-            'কার্টে যোগ হয়েছে: ${matched.localizedName('bn')} (৳${matched.price.toStringAsFixed(0)})',
+        messageKey: 'scanner.added_to_cart',
+        messageParams: {
+          'name': itemName,
+          'price': matched.price.toStringAsFixed(0),
+        },
       );
     }
 
@@ -746,16 +747,16 @@ class POSProvider extends ChangeNotifier {
         type: PosScanResultType.couponApplied,
         rawCode: trimmed,
         couponCode: codeUp,
-        messageEn: 'Coupon applied: $codeUp',
-        messageBn: 'কুপন প্রয়োগ হয়েছে: $codeUp',
+        messageKey: 'scanner.coupon_applied',
+        messageParams: {'code': codeUp},
       );
     }
 
     return PosScanResult(
       type: PosScanResultType.notFound,
       rawCode: trimmed,
-      messageEn: 'No item, table, or coupon matched "$lookupCode"',
-      messageBn: '"$lookupCode" এর সাথে কোনো আইটেম, টেবিল বা কুপন মেলেনি',
+      messageKey: 'scanner.restaurant_not_found',
+      messageParams: {'code': lookupCode},
     );
   }
 
@@ -780,8 +781,8 @@ class POSProvider extends ChangeNotifier {
       type: PosScanResultType.tableSelected,
       rawCode: rawCode,
       tableNumber: resolvedNo,
-      messageEn: 'Table selected: $resolvedNo (Dine-In)',
-      messageBn: 'টেবিল নির্বাচিত হয়েছে: $resolvedNo (ডাইন-ইন)',
+      messageKey: 'scanner.table_selected',
+      messageParams: {'table': resolvedNo},
     );
   }
 

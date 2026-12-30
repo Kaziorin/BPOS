@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/widgets/language_toggle.dart';
 import '../../restaurant_pos/screens/restaurant_dashboard_screen.dart';
@@ -131,7 +132,7 @@ class HomeScreen extends StatelessWidget {
                             children: [
                               const Icon(Icons.language_rounded, size: 20),
                               const SizedBox(width: 12),
-                              Text(appProvider.locale == 'en' ? 'বাংলা' : 'English'),
+                              Text(AppLocales.byCode(AppLocales.nextCode(appProvider.locale)).nativeName),
                             ],
                           ),
                         ),
@@ -447,7 +448,7 @@ class _SettingsDialog extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            locale == 'en' ? 'Fixed — cannot be changed' : 'নির্ধারিত — পরিবর্তন করা যাবে না',
+                            AppStrings.get('settings.currency_fixed', locale),
                             style: TextStyle(
                               fontSize: 11,
                               color: const Color(0xFF006400).withValues(alpha: 0.75),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/widgets/smart_scanner_dialog.dart';
@@ -13,109 +14,109 @@ class GroceryProvider extends ChangeNotifier {
 
   final List<GroceryProduct> _allProducts = [
     const GroceryProduct(
-      id: '1', name: 'Banana', nameBn: 'কলা', unit: '1kg', unitBn: '১ কেজি',
+      id: '1', name: 'Banana', unit: '1kg',
       price: 60.00, category: 'Fruits & Veg', emoji: '🍌',
       imageUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=300',
       colorHint: ColorHint.yellow, stock: 85,
     ),
     GroceryProduct(
-      id: '2', name: 'Red Apple', nameBn: 'লাল আপেল', unit: '1kg', unitBn: '১ কেজি',
+      id: '2', name: 'Red Apple', unit: '1kg',
       price: 180.00, category: 'Fruits & Veg', emoji: '🍎',
       imageUrl: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=300',
       colorHint: ColorHint.red, stock: 42,
     ),
     GroceryProduct(
-      id: '3', name: 'Potato', nameBn: 'আলু', unit: '1kg', unitBn: '১ কেজি',
+      id: '3', name: 'Potato', unit: '1kg',
       price: 35.00, category: 'Fruits & Veg', emoji: '🥔',
       imageUrl: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=300',
       colorHint: ColorHint.brown, stock: 120,
     ),
     GroceryProduct(
-      id: '4', name: 'Onion', nameBn: 'পেঁয়াজ', unit: '1kg', unitBn: '১ কেজি',
+      id: '4', name: 'Onion', unit: '1kg',
       price: 55.00, category: 'Fruits & Veg', emoji: '🧅',
       imageUrl: 'https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=300',
       colorHint: ColorHint.purple, stock: 95,
     ),
     GroceryProduct(
-      id: '5', name: 'Tomato', nameBn: 'টমেটো', unit: '1kg', unitBn: '১ কেজি',
+      id: '5', name: 'Tomato', unit: '1kg',
       price: 45.00, category: 'Fruits & Veg', emoji: '🍅',
       imageUrl: 'https://images.unsplash.com/photo-1546470427-e212b7d31075?w=300',
       colorHint: ColorHint.red, stock: 60,
     ),
     GroceryProduct(
-      id: '6', name: 'Cucumber', nameBn: 'শসা', unit: '1kg', unitBn: '১ কেজি',
+      id: '6', name: 'Cucumber', unit: '1kg',
       price: 40.00, category: 'Fruits & Veg', emoji: '🥒',
       imageUrl: 'https://images.unsplash.com/photo-1449300079323-97d94626e21b?w=300',
       colorHint: ColorHint.green, stock: 38,
     ),
     GroceryProduct(
-      id: '7', name: 'Basmati Rice', nameBn: 'বাসমতি চাল', unit: '1kg', unitBn: '১ কেজি',
+      id: '7', name: 'Basmati Rice', unit: '1kg',
       price: 120.00, category: 'Grocery', emoji: '🌾',
       imageUrl: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300',
       colorHint: ColorHint.yellow, offerPercent: 5, stock: 70,
     ),
     GroceryProduct(
-      id: '8', name: 'Sunflower Oil', nameBn: 'সূর্যমুখী তেল', unit: '1L', unitBn: '১ লিটার',
+      id: '8', name: 'Sunflower Oil', unit: '1L',
       price: 185.00, category: 'Grocery', emoji: '🫒',
       imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300',
       colorHint: ColorHint.yellow, offerPercent: 2, stock: 55,
     ),
     GroceryProduct(
-      id: '9', name: 'Milk', nameBn: 'দুধ', unit: '1L', unitBn: '১ লিটার',
+      id: '9', name: 'Milk', unit: '1L',
       price: 70.00, category: 'Dairy', emoji: '🥛',
       imageUrl: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=300',
       colorHint: ColorHint.blue, stock: 48,
     ),
     GroceryProduct(
-      id: '10', name: 'Eggs (Dozen)', nameBn: 'ডিম (ডজন)', unit: '12 pcs', unitBn: '১২ পিস',
+      id: '10', name: 'Eggs (Dozen)', unit: '12 pcs',
       price: 145.00, category: 'Dairy', emoji: '🥚',
       imageUrl: 'https://images.unsplash.com/photo-1582722877114-3ee5b4a0d0e9?w=300',
       colorHint: ColorHint.yellow, stock: 30,
     ),
     GroceryProduct(
-      id: '11', name: 'Sugar', nameBn: 'চিনি', unit: '1kg', unitBn: '১ কেজি',
+      id: '11', name: 'Sugar', unit: '1kg',
       price: 110.00, category: 'Grocery', emoji: '🧂',
       imageUrl: 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=300',
       colorHint: ColorHint.teal, stock: 80,
     ),
     GroceryProduct(
-      id: '12', name: 'Atta', nameBn: 'আটা', unit: '1kg', unitBn: '১ কেজি',
+      id: '12', name: 'Atta', unit: '1kg',
       price: 55.00, category: 'Grocery', emoji: '🌾',
       imageUrl: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=300',
       colorHint: ColorHint.brown, stock: 65,
     ),
     GroceryProduct(
-      id: '13', name: 'Lays Classic', nameBn: 'লেইস ক্লাসিক', unit: '52g', unitBn: '৫২ গ্রাম',
+      id: '13', name: 'Lays Classic', unit: '52g',
       price: 30.00, category: 'Snacks', emoji: '🥔',
       imageUrl: 'https://images.unsplash.com/photo-1566478989037-ed9699f0c1e4?w=300',
       colorHint: ColorHint.yellow, stock: 90,
     ),
     GroceryProduct(
-      id: '14', name: 'Coca-Cola', nameBn: 'কোকা-কোলা', unit: '1.25L', unitBn: '১.২৫ লিটার',
+      id: '14', name: 'Coca-Cola', unit: '1.25L',
       price: 65.00, category: 'Beverages', emoji: '🥤',
       imageUrl: 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=300',
       colorHint: ColorHint.red, stock: 75,
     ),
     GroceryProduct(
-      id: '15', name: 'Nescafe', nameBn: 'নেসক্যাফে', unit: '50g', unitBn: '৫০ গ্রাম',
+      id: '15', name: 'Nescafe', unit: '50g',
       price: 220.00, category: 'Beverages', emoji: '☕',
       imageUrl: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=300',
       colorHint: ColorHint.brown, offerPercent: 10, stock: 25,
     ),
     GroceryProduct(
-      id: '16', name: 'Surf Excel', nameBn: 'সার্ফ এক্সেল', unit: '1kg', unitBn: '১ কেজি',
+      id: '16', name: 'Surf Excel', unit: '1kg',
       price: 180.00, category: 'Household', emoji: '🧴',
       imageUrl: 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=300',
       colorHint: ColorHint.blue, stock: 40,
     ),
     GroceryProduct(
-      id: '17', name: 'Toilet Tissue', nameBn: 'টয়লেট টিস্যু', unit: '4 rolls', unitBn: '৪ রোল',
+      id: '17', name: 'Toilet Tissue', unit: '4 rolls',
       price: 95.00, category: 'Household', emoji: '🧻',
       imageUrl: 'https://images.unsplash.com/photo-1584556812952-905ffd0c611a?w=300',
       colorHint: ColorHint.teal, stock: 50,
     ),
     GroceryProduct(
-      id: '18', name: 'Detergent', nameBn: 'ডিটারজেন্ট', unit: '500g', unitBn: '৫০০ গ্রাম',
+      id: '18', name: 'Detergent', unit: '500g',
       price: 85.00, category: 'Household', emoji: '🫧',
       imageUrl: 'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=300',
       colorHint: ColorHint.blue, stock: 35,
@@ -125,7 +126,6 @@ class GroceryProvider extends ChangeNotifier {
   static const GroceryCustomer _walkInCustomer = GroceryCustomer(
     id: 'c0',
     name: 'Walk-in Customer',
-    nameBn: 'ওয়াক-ইন কাস্টমার',
     phone: '—',
     loyaltyPoints: 0,
   );
@@ -580,13 +580,11 @@ class GroceryProvider extends ChangeNotifier {
     return GroceryProduct(
       id: idStr,
       name: p['name']?.toString() ?? 'Grocery Item $fallbackIndex',
-      nameBn: p['nameBn']?.toString() ??
-          p['name']?.toString() ??
-          'মুদি পণ্য $fallbackIndex',
+      nameBn: (p['nameBn'] ?? p['name_bn'] ?? '').toString(),
       unit: p['unit'] is Map
           ? (p['unit']['name'] ?? 'pcs').toString()
           : (p['unit']?.toString() ?? 'pcs'),
-      unitBn: 'পিস',
+      unitBn: (p['unitBn'] ?? '').toString(),
       price: price,
       category: p['category'] is Map
           ? (p['category']['name'] ?? 'All Items').toString()
@@ -630,8 +628,7 @@ class GroceryProvider extends ChangeNotifier {
       return const SmartScanOutcome(
         isSuccess: false,
         rawCode: '',
-        messageEn: 'Empty code scanned',
-        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+        messageKey: 'scanner.empty_code',
       );
     }
 
@@ -640,8 +637,8 @@ class GroceryProvider extends ChangeNotifier {
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Coupon applied: $codeUp',
-        messageBn: 'কুপন প্রয়োগ হয়েছে: $codeUp',
+        messageKey: 'scanner.coupon_applied',
+        messageParams: {'code': codeUp},
       );
     }
     if (parsed.discountPercent != null && parsed.discountPercent! > 0) {
@@ -652,8 +649,8 @@ class GroceryProvider extends ChangeNotifier {
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Applied $pctText% bill discount',
-        messageBn: '$pctText% ডিসকাউন্ট প্রয়োগ হয়েছে',
+        messageKey: 'scanner.discount_applied',
+        messageParams: {'pct': pctText},
       );
     }
 
@@ -681,32 +678,30 @@ class GroceryProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
+      final activeLoc = AppI18n.instance.activeLocale;
+      final itemName = matched.localizedName(activeLoc);
       if (!addToCart(matched)) {
         return SmartScanOutcome(
           isSuccess: false,
           rawCode: parsed.raw,
-          messageEn: matched.stock <= 0
-              ? '"${matched.name}" is out of stock'
-              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
-          messageBn: matched.stock <= 0
-              ? '"${matched.nameBn}" স্টকে নেই'
-              : '"${matched.nameBn}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+          messageKey: matched.stock <= 0 ? 'stock.out_of_stock' : 'stock.max_reached',
+          messageParams: {'name': itemName, 'stock': matched.stock},
         );
       }
       final priceStr = matched.price.toStringAsFixed(2);
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Added "${matched.name}" (৳$priceStr)',
-        messageBn: 'কার্টে যোগ হয়েছে: ${matched.nameBn} (৳$priceStr)',
+        messageKey: 'scanner.added_to_cart',
+        messageParams: {'name': itemName, 'price': priceStr},
       );
     }
 
     return SmartScanOutcome(
       isSuccess: false,
       rawCode: lookupCode,
-      messageEn: 'No product matched "$lookupCode"',
-      messageBn: '"$lookupCode" কোডের কোনো পণ্য পাওয়া যায়নি',
+      messageKey: 'scanner.not_found',
+      messageParams: {'code': lookupCode},
     );
   }
 

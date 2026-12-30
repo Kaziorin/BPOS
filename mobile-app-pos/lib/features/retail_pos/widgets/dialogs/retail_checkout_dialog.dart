@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_i18n.dart';
 import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/retail_sale.dart';
 import '../../providers/retail_provider.dart';
@@ -107,9 +108,9 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
       if (_tenderedAmount <= 0) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'),
-            backgroundColor: Color(0xFFDC2626),
+          SnackBar(
+            content: Text(AppI18n.instance.t('checkout.enter_cash_tendered')),
+            backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -120,7 +121,12 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('পর্যাপ্ত ক্যাশ প্রদান করা হয়নি! মোট মূল্য: ৳${total.toStringAsFixed(2)}'),
+            content: Text(
+              AppI18n.instance.t(
+                'checkout.insufficient_cash_total',
+                params: {'total': total.toStringAsFixed(2)},
+              ),
+            ),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -833,9 +839,14 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_tenderedAmount <= 0
-                  ? 'দয়া করে Cash Tendered এর পরিমাণ প্রদান করুন!'
-                  : 'পর্যাপ্ত ক্যাশ প্রদান করা হয়নি (মোট: ৳${total.toStringAsFixed(2)})!'),
+              content: Text(
+                _tenderedAmount <= 0
+                    ? AppI18n.instance.t('checkout.enter_cash_tendered')
+                    : AppI18n.instance.t(
+                        'checkout.insufficient_cash_total',
+                        params: {'total': total.toStringAsFixed(2)},
+                      ),
+              ),
               backgroundColor: const Color(0xFFDC2626),
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),

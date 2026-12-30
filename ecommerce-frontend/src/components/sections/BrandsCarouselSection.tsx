@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { SectionItem } from "@/lib/builderTypes";
+import { useI18n } from "@/context/I18nContext";
 import { storeAssetUrl } from "@/lib/assets";
 
 interface Props {
@@ -106,7 +107,8 @@ export default function BrandsCarouselSection({ section, isDarkMode }: Props) {
   const loopBrands = [...halfTrack, ...halfTrack];
   const durationSeconds = Math.max(26, halfTrack.length * 3.8);
 
-  const heading = (title || "Shop by Top Brands").trim();
+  const { tPhrase } = useI18n();
+  const heading = tPhrase((title || "Shop by Top Brands").trim());
   const words = heading.split(/\s+/);
   const headingHead = words.length > 1 ? words.slice(0, -1).join(" ") : "";
   const headingTail = words.length > 1 ? words[words.length - 1] : heading;

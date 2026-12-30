@@ -1,9 +1,13 @@
+import '../../../core/localization/app_i18n.dart';
+
 class RetailProduct {
   final String id;
   final String name;
   final String nameBn;
+  final Map<String, String> localizedNames;
   final String unit;
   final String unitBn;
+  final Map<String, String> localizedUnits;
   final double price;
   final double costPrice;
   final int stock;
@@ -17,9 +21,11 @@ class RetailProduct {
   const RetailProduct({
     required this.id,
     required this.name,
-    required this.nameBn,
+    this.nameBn = '',
+    this.localizedNames = const {},
     required this.unit,
-    required this.unitBn,
+    this.unitBn = '',
+    this.localizedUnits = const {},
     required this.price,
     required this.costPrice,
     required this.stock,
@@ -30,4 +36,18 @@ class RetailProduct {
     this.isActive = true,
     this.trackInventory = true,
   });
+
+  String localizedName(String locale) => AppI18n.instance.resolveEntityName(
+        name,
+        locale,
+        nameBn: nameBn,
+        localizedNames: localizedNames,
+      );
+
+  String localizedUnit(String locale) => AppI18n.instance.resolveEntityName(
+        unit,
+        locale,
+        nameBn: unitBn,
+        localizedNames: localizedUnits,
+      );
 }

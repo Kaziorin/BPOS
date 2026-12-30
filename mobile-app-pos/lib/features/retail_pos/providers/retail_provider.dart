@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/models/auth_user.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/widgets/smart_scanner_dialog.dart';
@@ -17,9 +18,7 @@ class RetailProvider extends ChangeNotifier {
     const RetailProduct(
       id: 'prod-1',
       name: 'Coca-Cola 500ml',
-      nameBn: 'কোকা-কোলা ৫০০ মি.লি.',
       unit: '500ml',
-      unitBn: '৫০০ মি.লি.',
       price: 45.0,
       costPrice: 35.0,
       stock: 85,
@@ -31,9 +30,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-2',
       name: 'Pran Mango Juice 1L',
-      nameBn: 'প্রাণ ম্যাঙ্গো জুস ১ লিটার',
       unit: '1L',
-      unitBn: '১ লিটার',
       price: 95.0,
       costPrice: 75.0,
       stock: 42,
@@ -45,9 +42,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-3',
       name: 'Lays Classic Chips 50g',
-      nameBn: 'লেইস ক্লাসিক চিপস ৫০ গ্রাম',
       unit: '50g',
-      unitBn: '৫০ গ্রাম',
       price: 50.0,
       costPrice: 38.0,
       stock: 60,
@@ -59,9 +54,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-4',
       name: 'Kurkure Masala Munch 100g',
-      nameBn: 'কুরকুরে মশলা মাঞ্চ ১০০ গ্রাম',
       unit: '100g',
-      unitBn: '১০০ গ্রাম',
       price: 40.0,
       costPrice: 30.0,
       stock: 75,
@@ -73,9 +66,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-5',
       name: 'Teer Soyabean Oil 1L',
-      nameBn: 'তীর সয়াবিন তেল ১ লিটার',
       unit: '1L',
-      unitBn: '১ লিটার',
       price: 175.0,
       costPrice: 155.0,
       stock: 30,
@@ -87,9 +78,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-6',
       name: 'ACI Pure Salt 1kg',
-      nameBn: 'এসিআই পিওর লবণ ১ কেজি',
       unit: '1kg',
-      unitBn: '১ কেজি',
       price: 42.0,
       costPrice: 32.0,
       stock: 110,
@@ -101,9 +90,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-7',
       name: 'Miniket Rice 5kg',
-      nameBn: 'মিনিকেট চাল ৫ কেজি',
       unit: '5kg',
-      unitBn: '৫ কেজি',
       price: 385.0,
       costPrice: 340.0,
       stock: 25,
@@ -115,9 +102,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-8',
       name: 'Dano Milk Powder 500g',
-      nameBn: 'ডানো গুঁড়ো দুধ ৫০০ গ্রাম',
       unit: '500g',
-      unitBn: ' ৫০০ গ্রাম',
       price: 440.0,
       costPrice: 390.0,
       stock: 18,
@@ -129,9 +114,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-9',
       name: 'Milk Vita Pasteurized Milk 1L',
-      nameBn: 'মিল্ক ভিটা তরল দুধ ১ লিটার',
       unit: '1L',
-      unitBn: '১ লিটার',
       price: 90.0,
       costPrice: 75.0,
       stock: 40,
@@ -143,9 +126,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-10',
       name: 'Dove Beauty Soap 100g',
-      nameBn: 'ডাব বিউটি সাবান ১০০ গ্রাম',
       unit: '100g',
-      unitBn: '১০০ গ্রাম',
       price: 120.0,
       costPrice: 95.0,
       stock: 55,
@@ -157,9 +138,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-11',
       name: 'Sunsilk Shampoo 180ml',
-      nameBn: 'সানসিল্ক শ্যাম্পু ১৮০ মি.লি.',
       unit: '180ml',
-      unitBn: '১৮০ মি.লি.',
       price: 220.0,
       costPrice: 180.0,
       stock: 32,
@@ -171,9 +150,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-12',
       name: 'Pepsodent Toothpaste 150g',
-      nameBn: 'পেপসোডেন্ট টুথপেস্ট ১৫০ গ্রাম',
       unit: '150g',
-      unitBn: '১৫০ গ্রাম',
       price: 110.0,
       costPrice: 85.0,
       stock: 48,
@@ -185,9 +162,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-13',
       name: 'Wheel Washing Powder 1kg',
-      nameBn: 'হুইল ডিটারজেন্ট পাউডার ১ কেজি',
       unit: '1kg',
-      unitBn: '১ কেজি',
       price: 140.0,
       costPrice: 115.0,
       stock: 50,
@@ -199,9 +174,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-14',
       name: 'Harpic Cleaner 500ml',
-      nameBn: 'হারপিক লিকুইড ক্লিনার ৫০০ মি.লি.',
       unit: '500ml',
-      unitBn: '৫০০ মি.লি.',
       price: 165.0,
       costPrice: 135.0,
       stock: 28,
@@ -213,9 +186,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-15',
       name: 'Igloo Ice Cream 500ml',
-      nameBn: 'ইগলু আইসক্রিম ৫০০ মি.লি.',
       unit: '500ml',
-      unitBn: '৫০০ মি.লি.',
       price: 260.0,
       costPrice: 210.0,
       stock: 20,
@@ -227,9 +198,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-16',
       name: 'Kazi Chicken Nuggets 250g',
-      nameBn: 'কাজী চিকেন নাগেটস ২৫০ গ্রাম',
       unit: '250g',
-      unitBn: '২৫০ গ্রাম',
       price: 210.0,
       costPrice: 170.0,
       stock: 15,
@@ -241,9 +210,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-17',
       name: 'All Time Bread 350g',
-      nameBn: 'অল টাইম ফ্যামিলি পাউরুটি ৩৫০ গ্রাম',
       unit: '350g',
-      unitBn: '৩৫০ গ্রাম',
       price: 65.0,
       costPrice: 50.0,
       stock: 24,
@@ -255,9 +222,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-18',
       name: 'Nescafe Coffee 50g',
-      nameBn: 'নেসক্যাফে কফি ৫০ গ্রাম',
       unit: '50g',
-      unitBn: '৫০ গ্রাম',
       price: 280.0,
       costPrice: 235.0,
       stock: 35,
@@ -269,9 +234,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-19',
       name: 'White Bread',
-      nameBn: 'হোয়াইট ব্রেড',
       unit: '350g',
-      unitBn: '৩৫০ গ্রাম',
       price: 45.0,
       costPrice: 35.0,
       stock: 119,
@@ -283,9 +246,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-20',
       name: 'Whole Wheat Bread',
-      nameBn: 'হোল হুইট ব্রেড',
       unit: '350g',
-      unitBn: '৩৫০ গ্রাম',
       price: 55.0,
       costPrice: 42.0,
       stock: 85,
@@ -297,9 +258,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-21',
       name: 'Burger Bun',
-      nameBn: 'বার্গার বান',
       unit: 'Pcs',
-      unitBn: 'পিস',
       price: 18.0,
       costPrice: 12.0,
       stock: 200,
@@ -311,9 +270,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-22',
       name: 'Croissant',
-      nameBn: 'ক্রয়েসেন্ট',
       unit: 'Pcs',
-      unitBn: 'পিস',
       price: 60.0,
       costPrice: 45.0,
       stock: 40,
@@ -325,9 +282,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-23',
       name: 'Cake (Vanilla)',
-      nameBn: 'কেক (ভ্যানিলা)',
       unit: '500g',
-      unitBn: ' ৫০০ গ্রাম',
       price: 350.0,
       costPrice: 270.0,
       stock: 40,
@@ -339,9 +294,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-24',
       name: 'Chocolate Cake',
-      nameBn: 'চকলেট কেক',
       unit: '500g',
-      unitBn: '৫০০ গ্রাম',
       price: 420.0,
       costPrice: 330.0,
       stock: 25,
@@ -353,9 +306,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-25',
       name: 'Danish Pastry',
-      nameBn: 'ড্যানিশ পেস্ট্রি',
       unit: 'Pcs',
-      unitBn: 'পিস',
       price: 55.0,
       costPrice: 40.0,
       stock: 45,
@@ -367,9 +318,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-26',
       name: 'Muffin (Blueberry)',
-      nameBn: 'মাফিন (ব্লুবেরি)',
       unit: 'Pcs',
-      unitBn: 'পিস',
       price: 40.0,
       costPrice: 28.0,
       stock: 55,
@@ -381,9 +330,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-27',
       name: 'Cookies (Choco Chip)',
-      nameBn: 'কুকিজ (চকলেট চিপ)',
       unit: '200g',
-      unitBn: '২০০ গ্রাম',
       price: 120.0,
       costPrice: 90.0,
       stock: 70,
@@ -395,9 +342,7 @@ class RetailProvider extends ChangeNotifier {
     RetailProduct(
       id: 'prod-28',
       name: 'Biscuits (Butter)',
-      nameBn: 'বিস্কুট (বাটার)',
       unit: '200g',
-      unitBn: '২০০ গ্রাম',
       price: 80.0,
       costPrice: 60.0,
       stock: 90,
@@ -556,7 +501,6 @@ class RetailProvider extends ChangeNotifier {
           name: name,
           nameBn: name,
           unit: 'pcs',
-          unitBn: 'পিস',
           price: price,
           costPrice: price * 0.8,
           stock: 100,
@@ -850,12 +794,9 @@ class RetailProvider extends ChangeNotifier {
     return RetailProduct(
       id: p['id']?.toString() ?? 'prod-$fallbackIndex',
       name: p['name']?.toString() ?? 'Product $fallbackIndex',
-      nameBn:
-          p['nameBn']?.toString() ??
-          p['name']?.toString() ??
-          'Product $fallbackIndex',
+      nameBn: (p['nameBn'] ?? p['name_bn'] ?? '').toString(),
       unit: unitName,
-      unitBn: 'পিস',
+      unitBn: (p['unitBn'] ?? '').toString(),
       price: sellingPrice,
       costPrice: costPrice,
       stock: stock,
@@ -881,8 +822,7 @@ class RetailProvider extends ChangeNotifier {
       return const SmartScanOutcome(
         isSuccess: false,
         rawCode: '',
-        messageEn: 'Empty code scanned',
-        messageBn: 'খালি কোড স্ক্যান হয়েছে',
+        messageKey: 'scanner.empty_code',
       );
     }
 
@@ -894,8 +834,8 @@ class RetailProvider extends ChangeNotifier {
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Applied $pctText% discount',
-        messageBn: '$pctText% ডিসকাউন্ট প্রয়োগ হয়েছে',
+        messageKey: 'scanner.discount_applied',
+        messageParams: {'pct': pctText},
       );
     }
 
@@ -934,32 +874,30 @@ class RetailProvider extends ChangeNotifier {
     }
 
     if (matched != null) {
+      final activeLoc = AppI18n.instance.activeLocale;
+      final itemName = matched.localizedName(activeLoc);
       if (!addToCart(matched)) {
         return SmartScanOutcome(
           isSuccess: false,
           rawCode: parsed.raw,
-          messageEn: matched.stock <= 0
-              ? '"${matched.name}" is out of stock'
-              : 'Max stock (${matched.stock}) reached for "${matched.name}"',
-          messageBn: matched.stock <= 0
-              ? '"${matched.nameBn}" স্টকে নেই'
-              : '"${matched.nameBn}" এর সর্বোচ্চ স্টক (${matched.stock}) পূর্ণ হয়েছে',
+          messageKey: matched.stock <= 0 ? 'stock.out_of_stock' : 'stock.max_reached',
+          messageParams: {'name': itemName, 'stock': matched.stock},
         );
       }
       final priceStr = matched.price.toStringAsFixed(2);
       return SmartScanOutcome(
         isSuccess: true,
         rawCode: parsed.raw,
-        messageEn: 'Added "${matched.name}" (৳$priceStr)',
-        messageBn: 'কার্টে যোগ হয়েছে: ${matched.nameBn} (৳$priceStr)',
+        messageKey: 'scanner.added_to_cart',
+        messageParams: {'name': itemName, 'price': priceStr},
       );
     }
 
     return SmartScanOutcome(
       isSuccess: false,
       rawCode: lookupCode,
-      messageEn: 'No product matched "$lookupCode"',
-      messageBn: '"$lookupCode" কোডের কোনো পণ্য পাওয়া যায়নি',
+      messageKey: 'scanner.not_found',
+      messageParams: {'code': lookupCode},
     );
   }
 

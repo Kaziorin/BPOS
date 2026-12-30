@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/pos_provider.dart';
 import '../../../core/providers/app_provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
@@ -514,7 +515,7 @@ class _RightIcons extends StatelessWidget {
               color: Colors.white,
               size: 24,
             ),
-            tooltip: locale == 'bn' ? 'সেলস হিস্ট্রি' : 'Sales History',
+            tooltip: AppStrings.get('grocery.sales_history', locale),
             onPressed: () {
               showLiveSalesHistoryDialog(context, businessType: 'restaurant');
             },
@@ -605,9 +606,7 @@ class _RightIcons extends StatelessWidget {
             } else if (val == 'help') {
               showAboutDialog(
                 context: context,
-                applicationName: locale == 'bn'
-                    ? 'জেস্টবাইট POS সিস্টেম'
-                    : 'ZestBite POS System',
+                applicationName: AppStrings.phrase('ZestBite POS System', locale),
                 applicationVersion: '1.0.0',
                 applicationLegalese: '© 2026 ZestBite Technologies Inc.',
               );
@@ -638,7 +637,7 @@ class _RightIcons extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      locale == 'bn' ? 'হোম' : 'Home',
+                      AppStrings.get('nav.home', locale),
                       style: textStyle,
                     ),
                   ],
@@ -655,9 +654,7 @@ class _RightIcons extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      locale == 'bn'
-                          ? 'সেলস হিস্ট্রি (লাইভ)'
-                          : 'Sales History (Live)',
+                      AppStrings.phrase('Sales History (Live)', locale),
                       style: textStyle,
                     ),
                   ],
@@ -716,7 +713,7 @@ class _RightIcons extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        appProvider.locale == 'en' ? 'বাংলা' : 'English',
+                        AppLocales.byCode(AppLocales.nextCode(appProvider.locale)).nativeName,
                         style: textStyle,
                       ),
                     ],

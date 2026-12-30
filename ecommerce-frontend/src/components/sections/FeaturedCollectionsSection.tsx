@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { ProductItem } from "@/lib/api";
 import { SectionItem } from "@/lib/builderTypes";
+import { useI18n } from "@/context/I18nContext";
 import ProductGridSection from "@/components/sections/ProductGridSection";
 
 interface Props {
@@ -66,7 +67,8 @@ export default function FeaturedCollectionsSection({ section, products = [], isD
     },
   ];
 
-  const heading = (title || "Featured Collections").trim();
+  const { tPhrase } = useI18n();
+  const heading = tPhrase((title || "Featured Collections").trim());
   const words = heading.split(/\s+/);
   const headingHead = words.length > 1 ? words.slice(0, -1).join(" ") : "";
   const headingTail = words.length > 1 ? words[words.length - 1] : heading;

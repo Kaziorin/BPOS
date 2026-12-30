@@ -86,7 +86,7 @@ class RestaurantDashboardScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          locale == 'bn' ? 'জেস্টবাইট রেস্তোরাঁ ড্যাশবোর্ড' : 'ZestBite Restaurant Dashboard',
+                          AppStrings.phrase('ZestBite Restaurant Dashboard', locale),
                           style: TextStyle(
                             fontSize: isMobile ? 15 : 18,
                             fontWeight: FontWeight.w900,
@@ -95,7 +95,7 @@ class RestaurantDashboardScreen extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          locale == 'bn' ? 'লাইভ কিচেন, টেবিল ট্র্যাকিং ও দৈনিক বিক্রি' : 'Live Kitchen, Tables & Daily Revenue',
+                          AppStrings.phrase('Live Kitchen, Tables & Daily Revenue', locale),
                           style: TextStyle(
                             fontSize: isMobile ? 10 : 12,
                             color: textSecondary,
@@ -488,7 +488,7 @@ class _LiveTableStatusSection extends StatelessWidget {
                   const Icon(Icons.table_bar_rounded, color: RestaurantDashboardScreen.primaryOrange, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'ফ্লোর ও টেবিল মনিটরিং' : 'Live Floor & Table Monitor',
+                    AppStrings.phrase('Live Floor & Table Monitor', locale),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -500,7 +500,7 @@ class _LiveTableStatusSection extends StatelessWidget {
               InkWell(
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const POSScreen())),
                 child: Text(
-                  locale == 'bn' ? 'POS এ টেবিল বুক করুন →' : 'Book on POS →',
+                  AppStrings.phrase('Book on POS →', locale),
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -561,7 +561,7 @@ class _LiveTableStatusSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        occupied ? '৳$amount' : (locale == 'bn' ? 'খালি' : 'Available'),
+                        occupied ? '৳$amount' : AppStrings.get('dialogs.available', locale),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -622,7 +622,7 @@ class _KitchenQueueSection extends StatelessWidget {
                   const Icon(Icons.soup_kitchen_rounded, color: Color(0xFFF59E0B), size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    locale == 'bn' ? 'কিচেন অর্ডার কিউ (KOT)' : 'Live Kitchen Order Queue',
+                    AppStrings.phrase('Live Kitchen Order Queue', locale),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: textPrimary),
                   ),
                 ],
@@ -634,7 +634,7 @@ class _KitchenQueueSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  locale == 'bn' ? '৩টি তৈরি হচ্ছে' : '3 In Progress',
+                  AppStrings.phrase('3 In Progress', locale),
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFF59E0B)),
                 ),
               ),

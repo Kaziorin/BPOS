@@ -21,7 +21,6 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
     final appProvider = context.watch<AppProvider>();
     final user = appProvider.currentUser;
     final isDark = appProvider.isDarkMode;
-    final locale = appProvider.locale;
 
     final bgColor = isDark ? const Color(0xFF071322) : const Color(0xFFF2F8FF);
     final cardBg = isDark ? const Color(0xFF0F2036) : Colors.white;
@@ -41,56 +40,41 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
     final allBiz = [
       {
         'key': 'restaurant',
-        'titleEn': 'Restaurant POS & Orders',
-        'titleBn': 'রেস্তোরাঁ পিওএস ও অর্ডার',
-        'descEn': 'Dine-in tables, Kitchen KOT & floor order management',
-        'descBn': 'ডাইন-ইন, টেকঅ্যাওয়ে, কিচেন ও টেবিল অর্ডার',
-        'badgeEn': 'Dine-In & KOT',
-        'badgeBn': 'ডাইন-ইন ও KOT',
+        'titleKey': 'business_selector.restaurant_title',
+        'descKey': 'business_selector.restaurant_desc',
+        'badgeKey': 'business_selector.restaurant_badge',
         'color': const Color(0xFFEA580C),
         'icon': Icons.restaurant_rounded,
       },
       {
         'key': 'pharmacy',
-        'titleEn': 'Pharmacy POS & Rx Orders',
-        'titleBn': 'ফার্মেসি পিওএস ও প্রেসক্রিপশন',
-        'descEn': 'Prescriptions, FEFO drug batches & expiry tracking',
-        'descBn': 'প্রেসক্রিপশন, ড্রাগ ব্যাচ ও ওষুধ বিক্রয়',
-        'badgeEn': 'Rx & FEFO',
-        'badgeBn': 'Rx ও ব্যাচ',
+        'titleKey': 'business_selector.pharmacy_title',
+        'descKey': 'business_selector.pharmacy_desc',
+        'badgeKey': 'business_selector.pharmacy_badge',
         'color': const Color(0xFF0891B2),
         'icon': Icons.local_pharmacy_rounded,
       },
       {
         'key': 'grocery',
-        'titleEn': 'Grocery & FreshMart',
-        'titleBn': 'গ্রোসারি ও কাঁচাবাজার',
-        'descEn': 'Daily staples, produce weight scaling & rapid carts',
-        'descBn': 'নিত্যপ্রয়োজনীয় পণ্য, শাকসবজি ও মুদি অর্ডার',
-        'badgeEn': 'Fast Checkout',
-        'badgeBn': 'দ্রুত বিলিং',
+        'titleKey': 'business_selector.grocery_title',
+        'descKey': 'business_selector.grocery_desc',
+        'badgeKey': 'business_selector.grocery_badge',
         'color': const Color(0xFF059669),
         'icon': Icons.local_grocery_store_rounded,
       },
       {
         'key': 'wholesaler',
-        'titleEn': 'TradeMax Wholesaler',
-        'titleBn': 'ট্রেডম্যাক্স পাইকারি',
-        'descEn': 'B2B dealer invoices, carton tiers & credit ledger',
-        'descBn': 'বি২বি চালান, বাল্ক কার্গো ও ডিলার লেজার',
-        'badgeEn': 'B2B & Bulk',
-        'badgeBn': 'বি২বি ও বাল্ক',
+        'titleKey': 'business_selector.wholesaler_title',
+        'descKey': 'business_selector.wholesaler_desc',
+        'badgeKey': 'business_selector.wholesaler_badge',
         'color': const Color(0xFF0052CC),
         'icon': Icons.inventory_2_rounded,
       },
       {
         'key': 'retail',
-        'titleEn': 'Retail & Superstore',
-        'titleBn': 'রিটেইল ও সুপারস্টোর',
-        'descEn': 'Barcode counter, variants, cash drawer & receipts',
-        'descBn': 'সাধারণ পণ্য, ক্যাশ ড্রয়ার ও সুপারস্টোর কাউন্টার',
-        'badgeEn': 'Retail Counter',
-        'badgeBn': 'রিটেইল কাউন্টার',
+        'titleKey': 'business_selector.retail_title',
+        'descKey': 'business_selector.retail_desc',
+        'badgeKey': 'business_selector.retail_badge',
         'color': oceanPrimary,
         'icon': Icons.shopping_bag_rounded,
       },
@@ -231,9 +215,7 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
                             fit: BoxFit.scaleDown,
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
-                              locale == 'bn'
-                                  ? 'আপনার সক্রিয় পিওএস টার্মিনাল বেছে নিন'
-                                  : 'Select Active Business Terminal',
+                              appProvider.t('business_selector.select_terminal'),
                               maxLines: 1,
                               softWrap: false,
                               style: const TextStyle(
@@ -307,9 +289,7 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              locale == 'bn'
-                                  ? 'অনুমোদিত পিওএস টার্মিনাল'
-                                  : 'Authorized POS Terminals',
+                              appProvider.t('business_selector.authorized_terminals'),
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
@@ -331,7 +311,10 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
                                 ),
                               ),
                               child: Text(
-                                '${userBusinesses.length} ${locale == 'bn' ? 'টি সক্রিয়' : 'Active'}',
+                                appProvider.t(
+                                  'business_selector.active_count',
+                                  params: {'count': userBusinesses.length},
+                                ),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
@@ -356,15 +339,9 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
                             children: userBusinesses.map((biz) {
                               final color = biz['color'] as Color;
                               final key = biz['key'] as String;
-                              final title = locale == 'bn'
-                                  ? (biz['titleBn'] as String)
-                                  : (biz['titleEn'] as String);
-                              final desc = locale == 'bn'
-                                  ? (biz['descBn'] as String)
-                                  : (biz['descEn'] as String);
-                              final badge = locale == 'bn'
-                                  ? (biz['badgeBn'] as String)
-                                  : (biz['badgeEn'] as String);
+                              final title = appProvider.t(biz['titleKey'] as String);
+                              final desc = appProvider.t(biz['descKey'] as String);
+                              final badge = appProvider.t(biz['badgeKey'] as String);
 
                               return SizedBox(
                                 width: cardWidth,
@@ -511,9 +488,7 @@ class _BusinessSelectionScreenState extends State<BusinessSelectionScreen> {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 Text(
-                                                  locale == 'bn'
-                                                      ? 'পিওএস টার্মিনাল খুলুন'
-                                                      : 'Open POS Terminal',
+                                                  appProvider.t('business_selector.open_terminal'),
                                                   style: const TextStyle(
                                                     fontSize: 12.5,
                                                     fontWeight: FontWeight.w800,

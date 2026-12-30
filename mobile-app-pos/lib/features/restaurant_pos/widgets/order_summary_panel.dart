@@ -360,7 +360,7 @@ class _OrderItemRow extends StatelessWidget {
                           context,
                           name: item.menuItem.localizedName(locale),
                           stock: item.menuItem.stock,
-                          isBn: locale == 'bn',
+                          locale: locale,
                         );
                       }
                     },

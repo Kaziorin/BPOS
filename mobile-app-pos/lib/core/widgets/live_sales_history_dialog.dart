@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../localization/app_strings.dart';
 import '../models/sales_order_model.dart';
 import '../providers/app_provider.dart';
 import '../services/api_service.dart';
@@ -79,21 +80,21 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
     }
   }
 
-  String _getTitle(bool isBn) {
+  String _getTitle(String locale) {
     switch (widget.businessType.toLowerCase()) {
       case 'restaurant':
-        return isBn ? 'রেস্তোরাঁ সেলস হিস্ট্রি' : 'Restaurant Sales History';
+        return AppStrings.get('sales_history.restaurant_title', locale);
       case 'retail':
-        return isBn ? 'রিটেল সেলস হিস্ট্রি' : 'Retail Sales History';
+        return AppStrings.get('sales_history.retail_title', locale);
       case 'grocery':
-        return isBn ? 'মুদি সেলস হিস্ট্রি' : 'Grocery Sales History';
+        return AppStrings.get('sales_history.grocery_title', locale);
       case 'pharmacy':
-        return isBn ? 'ফার্মেসি সেলস হিস্ট্রি' : 'Pharmacy Sales History';
+        return AppStrings.get('sales_history.pharmacy_title', locale);
       case 'wholesaler':
       case 'wholesale':
-        return isBn ? 'পাইকারি সেলস হিস্ট্রি' : 'Wholesale Sales History';
+        return AppStrings.get('sales_history.wholesale_title', locale);
       default:
-        return isBn ? 'সেলস হিস্ট্রি' : 'Sales History';
+        return AppStrings.get('sales_history.default_title', locale);
     }
   }
 
@@ -102,7 +103,6 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
     final appProvider = context.watch<AppProvider>();
     final isDark = appProvider.isDarkMode;
     final locale = appProvider.locale;
-    final isBn = locale == 'bn';
     final primaryColor = _getPrimaryColor();
 
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
@@ -156,7 +156,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _getTitle(isBn),
+                          _getTitle(locale),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
@@ -166,7 +166,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          isBn ? 'সরাসরি ব্যাকএন্ড সিস্টেমের সাথে সংযুক্ত' : 'Live synced with backend system',
+                          AppStrings.get('sales_history.live_synced', locale),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -181,7 +181,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                   // Refresh button
                   IconButton(
                     onPressed: _loadSales,
-                    tooltip: isBn ? 'রিফ্রেশ করুন' : 'Refresh from server',
+                    tooltip: AppStrings.get('sales_history.refresh_tooltip', locale),
                     icon: _isLoading
                         ? const SizedBox(
                             width: 18,
@@ -224,7 +224,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      isBn ? 'মোট অর্ডার' : 'Total Orders',
+                                      AppStrings.get('sales_history.total_orders', locale),
                                       style: TextStyle(fontSize: 11, color: textSecondary, fontWeight: FontWeight.w600),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -263,7 +263,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      isBn ? 'মোট বিক্রয়' : 'Revenue',
+                                      AppStrings.get('sales_history.revenue', locale),
                                       style: TextStyle(fontSize: 11, color: textSecondary, fontWeight: FontWeight.w600),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -298,7 +298,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                       controller: _searchCtrl,
                       style: TextStyle(fontSize: 13, color: textPrimary),
                       decoration: InputDecoration(
-                        hintText: isBn ? 'ইনভয়েস বা গ্রাহক খুঁজুন...' : 'Search by Invoice # or Customer...',
+                        hintText: AppStrings.get('sales_history.search_hint', locale),
                         hintStyle: TextStyle(fontSize: 12, color: textSecondary),
                         prefixIcon: Icon(Icons.search, size: 18, color: textSecondary),
                         suffixIcon: _searchQuery.isNotEmpty
@@ -337,7 +337,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                           CircularProgressIndicator(color: primaryColor),
                           const SizedBox(height: 12),
                           Text(
-                            isBn ? 'সিস্টেম থেকে অর্ডার লোড হচ্ছে...' : 'Loading sales from system...',
+                            AppStrings.get('sales_history.loading', locale),
                             style: TextStyle(fontSize: 13, color: textSecondary),
                           ),
                         ],
@@ -351,14 +351,12 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                               Icon(Icons.receipt_long_outlined, size: 48, color: textSecondary.withValues(alpha: 0.5)),
                               const SizedBox(height: 12),
                               Text(
-                                isBn ? 'কোনো সেলস অর্ডার পাওয়া যায়নি' : 'No sales orders found',
+                                AppStrings.get('sales_history.empty_title', locale),
                                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: textPrimary),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                isBn
-                                    ? 'POS বা সফটওয়্যার থেকে অর্ডার করলে এখানে দেখাবে'
-                                    : 'Orders made in POS or Web Software will show here',
+                                AppStrings.get('sales_history.empty_subtitle', locale),
                                 style: TextStyle(fontSize: 12, color: textSecondary),
                               ),
                             ],
@@ -370,7 +368,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                           separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (context, i) {
                             final order = _orders[i];
-                            return _buildOrderCard(order, isDark, borderColor, textPrimary, textSecondary, primaryColor, isBn, locale);
+                            return _buildOrderCard(order, isDark, borderColor, textPrimary, textSecondary, primaryColor, locale);
                           },
                         ),
             ),
@@ -387,7 +385,6 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
     Color textPrimary,
     Color textSecondary,
     Color primaryColor,
-    bool isBn,
     String locale,
   ) {
     return Container(

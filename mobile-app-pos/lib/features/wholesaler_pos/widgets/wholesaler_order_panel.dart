@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../core/localization/app_i18n.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
@@ -381,7 +382,12 @@ class _OrderItemRowState extends State<_OrderItemRow>
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${widget.item.product.name} এর সর্বোচ্চ স্টক $maxStock!'),
+            content: Text(
+              AppI18n.instance.t(
+                'stock.max_reached',
+                params: {'name': widget.item.product.name, 'stock': maxStock},
+              ),
+            ),
             backgroundColor: const Color(0xFFD97706),
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 2),
@@ -604,7 +610,12 @@ class _OrderItemRowState extends State<_OrderItemRow>
                               ScaffoldMessenger.of(context).hideCurrentSnackBar();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('${p.name} এর সর্বোচ্চ স্টক (${p.stock}) পৌঁছে গেছে!'),
+                                  content: Text(
+                                    AppI18n.instance.t(
+                                      'stock.max_reached',
+                                      params: {'name': p.name, 'stock': p.stock},
+                                    ),
+                                  ),
                                   backgroundColor: const Color(0xFFD97706),
                                   behavior: SnackBarBehavior.floating,
                                   duration: const Duration(seconds: 2),
