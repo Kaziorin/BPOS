@@ -39,7 +39,7 @@ import {
   CustomStatCard,
   ConfirmModal,
 } from "@/components/custom";
-import { money, dateOnly } from "@/lib/format";
+import { money, dateOnly , getCurrencySymbol } from "@/lib/format";
 
 interface Category {
   id: string;
@@ -724,7 +724,7 @@ function ExpenseFormModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                  Amount (৳) *
+                  Amount ({getCurrencySymbol()}) *
                 </label>
                 <input
                   type="number"

@@ -33,6 +33,7 @@ import {
   CustomTextarea,
 } from "@/components/custom";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Props {
   onSaved?: () => void;
@@ -497,9 +498,9 @@ export function InvoicePrintSettingsManager({ onSaved }: Props) {
                   </div>
                   <div className="col-span-1 text-center font-bold text-black font-mono">1</div>
                   <div className="col-span-2 text-right text-gray-800 font-mono">
-                    {settings.showUnitPrice ? "৳320.00" : "—"}
+                    {settings.showUnitPrice ? `${getCurrencySymbol()}320.00` : "—"}
                   </div>
-                  <div className="col-span-3 text-right font-bold text-black font-mono">৳320.00</div>
+                  <div className="col-span-3 text-right font-bold text-black font-mono">{getCurrencySymbol()}320.00</div>
                 </div>
 
                 <div className="grid grid-cols-12 items-baseline text-xs leading-tight py-0.5">
@@ -515,9 +516,9 @@ export function InvoicePrintSettingsManager({ onSaved }: Props) {
                   </div>
                   <div className="col-span-1 text-center font-bold text-black font-mono">2</div>
                   <div className="col-span-2 text-right text-gray-800 font-mono">
-                    {settings.showUnitPrice ? "৳70.00" : "—"}
+                    {settings.showUnitPrice ? `${getCurrencySymbol()}70.00` : "—"}
                   </div>
-                  <div className="col-span-3 text-right font-bold text-black font-mono">৳140.00</div>
+                  <div className="col-span-3 text-right font-bold text-black font-mono">{getCurrencySymbol()}140.00</div>
                 </div>
               </div>
             </div>
@@ -529,28 +530,28 @@ export function InvoicePrintSettingsManager({ onSaved }: Props) {
               {settings.showSubtotal && (
                 <div className="flex justify-between items-baseline">
                   <span className="text-gray-600">Subtotal:</span>
-                  <span className="font-mono font-bold text-black">৳460.00</span>
+                  <span className="font-mono font-bold text-black">{getCurrencySymbol()}460.00</span>
                 </div>
               )}
 
               {settings.showDiscount && (
                 <div className="flex justify-between items-baseline text-emerald-800 font-medium">
                   <span>Discount (10%):</span>
-                  <span className="font-mono">-৳46.00</span>
+                  <span className="font-mono">-{getCurrencySymbol()}46.00</span>
                 </div>
               )}
 
               {settings.showVatBreakdown && (
                 <div className="flex justify-between items-baseline text-gray-700">
                   <span>VAT (Mushak 6.3 - 5%):</span>
-                  <span className="font-mono text-black">৳20.70</span>
+                  <span className="font-mono text-black">{getCurrencySymbol()}20.70</span>
                 </div>
               )}
 
               {settings.showServiceCharge && isRestaurant && (
                 <div className="flex justify-between items-baseline text-gray-700">
                   <span>Service Charge (3%):</span>
-                  <span className="font-mono text-black">৳12.42</span>
+                  <span className="font-mono text-black">{getCurrencySymbol()}12.42</span>
                 </div>
               )}
 
@@ -558,7 +559,7 @@ export function InvoicePrintSettingsManager({ onSaved }: Props) {
                 <div className="flex justify-between items-baseline font-black text-sm text-black border-t-2 border-b-2 border-black py-1.5 my-1.5">
                   <span className="uppercase tracking-wider">NET PAYABLE:</span>
                   <span className="font-mono text-base tracking-tight">
-                    {isRestaurant ? "৳447.12" : "৳434.70"}
+                    {isRestaurant ? `${getCurrencySymbol()}447.12` : `${getCurrencySymbol()}434.70`}
                   </span>
                 </div>
               )}
@@ -573,14 +574,14 @@ export function InvoicePrintSettingsManager({ onSaved }: Props) {
               {settings.showPaidAmount && (
                 <div className="flex justify-between items-baseline">
                   <span className="text-gray-600">Paid Amount:</span>
-                  <span className="font-bold text-black font-mono">৳500.00</span>
+                  <span className="font-bold text-black font-mono">{getCurrencySymbol()}500.00</span>
                 </div>
               )}
 
               {settings.showChangeReturn && (
                 <div className="flex justify-between items-baseline font-bold text-emerald-900">
                   <span>Change / Return:</span>
-                  <span className="font-mono">{isRestaurant ? "৳52.88" : "৳65.30"}</span>
+                  <span className="font-mono">{isRestaurant ? `${getCurrencySymbol()}52.88` : `${getCurrencySymbol()}65.30`}</span>
                 </div>
               )}
             </div>

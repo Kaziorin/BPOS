@@ -31,6 +31,7 @@ import {
   playScanSuccessBeep,
   playScanErrorBeep,
 } from "@/lib/useBarcodeScanner";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Product {
   id: string;
@@ -51,7 +52,7 @@ function calcLine(item: CartItem): CartItem {
 }
 
 function formatMoney(amount: number): string {
-  return `৳${amount.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${amount.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function unwrapProducts(res: unknown): Product[] {
@@ -475,7 +476,7 @@ export default function SelfCheckoutPage() {
               </div>
               <div className="flex justify-between text-slate-500">
                 <span>Estimated VAT / Tax (Inclusive)</span>
-                <span className="tabular-nums">৳0.00</span>
+                <span className="tabular-nums">{getCurrencySymbol()}0.00</span>
               </div>
             </div>
 

@@ -6,6 +6,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────
 // PRODUCT GRID / LIST VIEW
 // ─────────────────────────────────────────────────────────────────
@@ -370,7 +371,7 @@ class _ProductCardState extends State<_ProductCard>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        '৳${p.price.toStringAsFixed(2)}',
+                                        '${AppStrings.currency}${p.price.toStringAsFixed(2)}',
                                         style: TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w900,
@@ -544,7 +545,7 @@ class _ProductListTileState extends State<_ProductListTile>
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('৳${p.price.toStringAsFixed(2)}',
+                    Text('${AppStrings.currency}${p.price.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: WholesalerColors.primary)),
                     Text(
                       isOutOfStock ? '● Out of Stock' : 'Stock: ${p.stock}',

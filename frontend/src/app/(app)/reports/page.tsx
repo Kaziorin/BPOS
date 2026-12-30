@@ -50,14 +50,15 @@ import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type TabType = "sales" | "inventory" | "financial" | "commission" | "installments" | "saved" | "scheduled";
 
 const currency = (v: any) =>
-  `৳${(Number(v) || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const currencyShort = (v: any) =>
-  `৳${(Number(v) || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+  `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 export function ReportsContent({ initialTab }: { initialTab?: TabType }) {
   const { t } = useI18n();

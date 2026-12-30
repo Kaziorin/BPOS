@@ -6,6 +6,7 @@ import '../../../core/widgets/smart_scanner_dialog.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────
 // CUSTOMER DIALOG
 // ─────────────────────────────────────────────────────────────────
@@ -940,10 +941,10 @@ class WOrderConfirmDialog extends StatelessWidget {
                   children: [
                     _ConfirmRow('Customer', w.customer.name, isDark),
                     _ConfirmRow('Items', '${w.totalItems} items', isDark),
-                    _ConfirmRow('Subtotal', '৳${fmt.format(w.subtotal)}', isDark),
-                    _ConfirmRow('Discount', '-৳${fmt.format(w.discountFlat)}', isDark),
-                    _ConfirmRow('Tax', '৳${fmt.format(w.taxAmount)}', isDark),
-                    _ConfirmRow('Shipping', '৳${fmt.format(w.shippingCost)}', isDark),
+                    _ConfirmRow('Subtotal', '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark),
+                    _ConfirmRow('Discount', '-${AppStrings.currency}${fmt.format(w.discountFlat)}', isDark),
+                    _ConfirmRow('Tax', '${AppStrings.currency}${fmt.format(w.taxAmount)}', isDark),
+                    _ConfirmRow('Shipping', '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark),
                     const Divider(height: 12),
                     Row(
                       children: [
@@ -953,7 +954,7 @@ class WOrderConfirmDialog extends StatelessWidget {
                               color: WholesalerColors.textPrimary(isDark),
                             )),
                         const Spacer(),
-                        Text('৳${fmt.format(w.grandTotal)}',
+                        Text('${AppStrings.currency}${fmt.format(w.grandTotal)}',
                             style: TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w900,
                               color: WholesalerColors.primary,

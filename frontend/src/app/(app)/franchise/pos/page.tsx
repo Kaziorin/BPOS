@@ -48,6 +48,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { LanguageToggle } from "@/lib/i18n";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ── Types & Interfaces ──────────────────────────────────────────────
 export interface FranchiseOutlet {
@@ -459,7 +460,7 @@ export default function FranchisePOSPage() {
 
   // ── Currency Formatting ─────────────────────────────────────────
   const fmt = (n: number) =>
-    `৳${Number(n || 0).toLocaleString("en-BD", {
+    `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;

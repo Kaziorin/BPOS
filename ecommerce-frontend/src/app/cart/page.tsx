@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ArrowLeft, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { storeAssetUrl } from "@/lib/assets";
+import { getCurrencySymbol } from "@/lib/format";
 
 export default function CartPage() {
   const { cart, cartCount, cartSubtotal, updateQty, removeFromCart, clearCart } = useCart();
@@ -76,7 +77,7 @@ export default function CartPage() {
                     </span>
                   )}
                   <p className="text-xs font-semibold text-slate-500">
-                    Unit Price: ৳{item.price.toLocaleString()}
+                    Unit Price: {getCurrencySymbol()}{item.price.toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -101,7 +102,7 @@ export default function CartPage() {
 
                 <div className="text-right min-w-[80px]">
                   <span className="text-sm font-black text-slate-900">
-                    ৳{(item.price * item.qty).toLocaleString()}
+                    {getCurrencySymbol()}{(item.price * item.qty).toLocaleString()}
                   </span>
                 </div>
 
@@ -126,17 +127,17 @@ export default function CartPage() {
           <div className="space-y-3 text-xs">
             <div className="flex justify-between text-slate-500">
               <span>Items Subtotal</span>
-              <span className="font-bold text-slate-800">৳{cartSubtotal.toLocaleString()}</span>
+              <span className="font-bold text-slate-800">{getCurrencySymbol()}{cartSubtotal.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-slate-500">
               <span>Delivery Fee</span>
               <span className="font-bold text-slate-800">
-                {shippingCost === 0 ? "FREE" : `৳${shippingCost}`}
+                {shippingCost === 0 ? "FREE" : `${getCurrencySymbol()}${shippingCost}`}
               </span>
             </div>
             <div className="flex justify-between text-sm font-black text-slate-900 pt-3 border-t border-slate-200">
               <span>Grand Total</span>
-              <span>৳{grandTotal.toLocaleString()}</span>
+              <span>{getCurrencySymbol()}{grandTotal.toLocaleString()}</span>
             </div>
           </div>
 

@@ -44,6 +44,7 @@ import {
   type AddonItem,
   type PlanItem,
 } from "@/lib/subscription-catalog";
+import { getCurrencySymbol } from "@/lib/format";
 
 export interface SubscriptionCheckoutModalProps {
   open: boolean;
@@ -780,7 +781,7 @@ export function SubscriptionCheckoutModal({
                                   <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5 flex items-baseline justify-between gap-2">
                                     <div className="flex items-baseline gap-1">
                                       <span className="font-mono text-2xl font-extrabold text-slate-950 tabular-nums">
-                                        ৳{displayMonthly.toLocaleString()}
+                                        {getCurrencySymbol()}{displayMonthly.toLocaleString()}
                                       </span>
                                       <span className="text-[11px] text-slate-500">
                                         /mo
@@ -788,7 +789,7 @@ export function SubscriptionCheckoutModal({
                                     </div>
                                     <span className="text-[10px] font-semibold text-emerald-700">
                                       {isYearly
-                                        ? `Save ৳${annualSavings.toLocaleString()}/yr`
+                                        ? `Save ${getCurrencySymbol()}${annualSavings.toLocaleString()}/yr`
                                         : "Monthly billing"}
                                     </span>
                                   </div>
@@ -982,7 +983,7 @@ export function SubscriptionCheckoutModal({
                             </button>
                           )}
                           <span className="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-bold text-sky-700 tabular-nums shadow-2xs">
-                            {selectedAddons.length} selected · +৳
+                            {selectedAddons.length} selected · +{getCurrencySymbol()}
                             {addonsTotal.toLocaleString()}/{isYearly ? "yr" : "mo"}
                           </span>
                         </div>
@@ -1070,7 +1071,7 @@ export function SubscriptionCheckoutModal({
                                     {checked ? "Included in total" : "Optional add-on"}
                                   </span>
                                   <span className="font-mono text-xs font-extrabold text-slate-950 tabular-nums">
-                                    +৳{price.toLocaleString()}
+                                    +{getCurrencySymbol()}{price.toLocaleString()}
                                     <span className="font-normal text-slate-500">
                                       /{isYearly ? "yr" : "mo"}
                                     </span>
@@ -1157,7 +1158,7 @@ export function SubscriptionCheckoutModal({
                                 </span>
                                 <div className="min-w-0">
                                   <p className="text-xs font-bold text-slate-950 truncate">
-                                    Start Free Trial (৳0 Today)
+                                    Start Free Trial ({getCurrencySymbol()}0 Today)
                                   </p>
                                   <p className="text-[10px] text-slate-500 truncate">
                                     Evaluate live for 7–30 days
@@ -1392,7 +1393,7 @@ export function SubscriptionCheckoutModal({
                                 <Pencil size={9} /> Edit
                               </button>
                               <p className="font-mono text-xs font-bold text-slate-950 tabular-nums mt-0.5">
-                                ৳{planPrice.toLocaleString()}
+                                {getCurrencySymbol()}{planPrice.toLocaleString()}
                               </p>
                             </div>
                           </div>
@@ -1456,7 +1457,7 @@ export function SubscriptionCheckoutModal({
                                         {addon.name}
                                       </span>
                                       <span className="font-mono text-sky-700">
-                                        +৳
+                                        +{getCurrencySymbol()}
                                         {(isYearly
                                           ? addon.yearlyPrice
                                           : addon.monthlyPrice
@@ -1480,7 +1481,7 @@ export function SubscriptionCheckoutModal({
                               </span>
                               <span className="text-[10px] text-slate-500">
                                 {activationMode === "trial" && isNewWorkspace
-                                  ? `Then ৳${totalDue.toLocaleString()}/${
+                                  ? `Then ${getCurrencySymbol()}${totalDue.toLocaleString()}/${
                                       isYearly ? "yr" : "mo"
                                     }`
                                   : `Billed ${isYearly ? "annually" : "monthly"}`}
@@ -1493,7 +1494,7 @@ export function SubscriptionCheckoutModal({
                                   : "text-slate-950"
                               }`}
                             >
-                              ৳
+                              {getCurrencySymbol()}
                               {activationMode === "trial" && isNewWorkspace
                                 ? "0"
                                 : totalDue.toLocaleString()}
@@ -1554,7 +1555,7 @@ export function SubscriptionCheckoutModal({
                       : ""}
                   </p>
                   <p className="font-mono text-sm sm:text-base font-extrabold text-slate-950 tabular-nums mt-0.5 leading-none">
-                    ৳{totalDue.toLocaleString()}
+                    {getCurrencySymbol()}{totalDue.toLocaleString()}
                     <span className="text-[11px] font-medium text-slate-500">
                       /{isYearly ? "yr" : "mo"}
                     </span>
@@ -1597,7 +1598,7 @@ export function SubscriptionCheckoutModal({
                   ) : workspaceAction === "upgrade" ? (
                     <>
                       <Crown size={14} />
-                      <span>Pay ৳{totalDue.toLocaleString()} &amp; Upgrade</span>
+                      <span>Pay {getCurrencySymbol()}{totalDue.toLocaleString()} &amp; Upgrade</span>
                     </>
                   ) : activationMode === "pay" ? (
                     <>
@@ -1605,7 +1606,7 @@ export function SubscriptionCheckoutModal({
                       <span>
                         {isProvisioning
                           ? "Activating..."
-                          : `Pay ৳${totalDue.toLocaleString()} & Activate`}
+                          : `Pay ${getCurrencySymbol()}${totalDue.toLocaleString()} & Activate`}
                       </span>
                     </>
                   ) : (

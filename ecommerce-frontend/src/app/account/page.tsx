@@ -31,6 +31,7 @@ import { downloadOrderInvoice } from "@/lib/invoice";
 import FormInput from "@/components/ui/FormInput";
 import ActionButton from "@/components/ui/ActionButton";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type AccountTab = "profile" | "address" | "orders";
 
@@ -708,7 +709,7 @@ function AccountContent() {
                                 </td>
                                 <td className="py-4 px-4 !text-stone-500 whitespace-nowrap">
                                   {ord.createdAt
-                                    ? new Date(ord.createdAt).toLocaleDateString("en-US", {
+                                    ? new Date(ord.createdAt).toLocaleDateString(getActiveIntlLocale(), {
                                         month: "short",
                                         day: "numeric",
                                         year: "numeric",
@@ -733,7 +734,7 @@ function AccountContent() {
                                   </div>
                                 </td>
                                 <td className="py-4 px-4 text-right font-bold text-orange-600 tabular-nums whitespace-nowrap">
-                                  ৳{(ord.total || 0).toLocaleString()}
+                                  {getCurrencySymbol()}{(ord.total || 0).toLocaleString()}
                                 </td>
                                 <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
                                   <div className="inline-flex items-center gap-2">
@@ -814,7 +815,7 @@ function AccountContent() {
                           )}
                           <div className="flex items-center justify-between gap-2 pt-1">
                             <span className="text-sm font-bold text-orange-600 tabular-nums">
-                              ৳{(ord.total || 0).toLocaleString()}
+                              {getCurrencySymbol()}{(ord.total || 0).toLocaleString()}
                             </span>
                             <div className="flex items-center gap-2">
                               {remainingSeconds > 0 && (

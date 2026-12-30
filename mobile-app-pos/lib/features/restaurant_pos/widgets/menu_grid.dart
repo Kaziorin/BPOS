@@ -364,7 +364,7 @@ class _MenuItemCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                '৳${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}',
+                                '${AppStrings.currency}${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}',
                                 style: TextStyle(fontSize: isMobile ? 12 : 15, fontWeight: FontWeight.w700, color: context.textSecondary),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -555,7 +555,7 @@ class _MenuListView extends StatelessWidget {
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Text('৳${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textSecondary)),
+                            Text('${AppStrings.currency}${NumberUtils.toLocalized(item.price.toStringAsFixed(2), locale)}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textSecondary)),
                             if (item.trackInventory && item.stock <= 0) ...[
                               const SizedBox(width: 8),
                               Container(

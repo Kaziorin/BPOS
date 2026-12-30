@@ -29,6 +29,7 @@ import { cn } from "@/lib/cn";
 import { assetUrl } from "@/lib/assets";
 import { CustomButton, CustomSelect } from "@/components/custom";
 import { getInvoiceSettings, type InvoiceSettings } from "@/lib/invoiceSettings";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export type InvoiceVerticalType =
   | "retail"
@@ -210,7 +211,7 @@ export function UniversalInvoiceModal({
   if (!open || !data) return null;
 
   const fmt = (n: number) =>
-    `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const invoiceDate =
     data.saleDate || data.createdAt || data.date
@@ -542,7 +543,7 @@ function GroceryInvoiceTemplate({ data, fmt, invoiceDate, invoiceSettings }: { d
         </div>
         <div className="flex justify-between text-slate-500 text-[11px]">
           <span>Carry Bag Eco-Charge:</span>
-          <span>৳5.00</span>
+          <span>{getCurrencySymbol()}5.00</span>
         </div>
         <div className="flex justify-between text-slate-500 text-[11px]">
           <span>NBR Mushak VAT (15% Included):</span>
@@ -631,8 +632,8 @@ function WholesaleInvoiceTemplate({ data, fmt, invoiceDate }: { data: InvoiceDat
             <th className="py-2.5 px-3">Description & Pack Spec</th>
             <th className="py-2.5 px-3 text-center">Cartons</th>
             <th className="py-2.5 px-3 text-center">Total Qty (Pcs)</th>
-            <th className="py-2.5 px-3 text-right">Unit Rate (৳)</th>
-            <th className="py-2.5 px-3 text-right">Amount (৳)</th>
+            <th className="py-2.5 px-3 text-right">Unit Rate ({getCurrencySymbol()})</th>
+            <th className="py-2.5 px-3 text-right">Amount ({getCurrencySymbol()})</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 font-medium">
@@ -842,8 +843,8 @@ function PharmacyInvoiceTemplate({ data, fmt, invoiceDate }: { data: InvoiceData
           <tr className="border-b border-slate-200 text-[11px] text-slate-500 uppercase">
             <th className="py-1">Medicine / Generic / Batch</th>
             <th className="py-1 text-center">Qty</th>
-            <th className="py-1 text-right">MRP (৳)</th>
-            <th className="py-1 text-right">Total (৳)</th>
+            <th className="py-1 text-right">MRP ({getCurrencySymbol()})</th>
+            <th className="py-1 text-right">Total ({getCurrencySymbol()})</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">

@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { QUICK_VAT_CARDS } from "./marketing-data";
+import { getCurrencySymbol } from "@/lib/format";
 
 const CARD_ICONS = {
   "MUSHAK 6.3": Receipt,
@@ -508,10 +509,10 @@ export function VatComplianceSection({
                           1
                         </span>
                         <span className="text-right text-slate-600 tabular-nums">
-                          ৳135
+                          {getCurrencySymbol()}135
                         </span>
                         <span className="text-right font-bold text-slate-900 tabular-nums">
-                          ৳135.00
+                          {getCurrencySymbol()}135.00
                         </span>
                       </div>
                     </div>
@@ -521,7 +522,7 @@ export function VatComplianceSection({
                       <div className="flex justify-between text-slate-600">
                         <span>Subtotal:</span>
                         <span className="font-semibold text-slate-900 tabular-nums">
-                          ৳135.00
+                          {getCurrencySymbol()}135.00
                         </span>
                       </div>
                       <motion.div
@@ -532,11 +533,11 @@ export function VatComplianceSection({
                         className="flex justify-between items-center rounded px-1.5 py-0.5 -mx-1.5 text-emerald-900 font-semibold"
                       >
                         <span>VAT (Mushak 6.3 - 15%):</span>
-                        <span className="tabular-nums">৳20.25</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}20.25</span>
                       </motion.div>
                       <div className="flex justify-between text-slate-500">
                         <span>Shipping &amp; Handling:</span>
-                        <span className="tabular-nums">৳0.00</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}0.00</span>
                       </div>
                     </div>
 
@@ -546,7 +547,7 @@ export function VatComplianceSection({
                         Net Payable:
                       </span>
                       <span className="text-sm font-extrabold text-red-600 tabular-nums">
-                        ৳155.25
+                        {getCurrencySymbol()}155.25
                       </span>
                     </div>
 
@@ -559,13 +560,13 @@ export function VatComplianceSection({
                       <div className="flex justify-between">
                         <span>Tendered / Received:</span>
                         <span className="font-semibold text-slate-900 tabular-nums">
-                          ৳155.25
+                          {getCurrencySymbol()}155.25
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span>Paid Amount:</span>
                         <span className="font-semibold text-slate-900 tabular-nums">
-                          ৳155.25
+                          {getCurrencySymbol()}155.25
                         </span>
                       </div>
                     </div>

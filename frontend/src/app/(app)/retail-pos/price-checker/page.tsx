@@ -27,6 +27,7 @@ import {
   playScanSuccessBeep,
   playScanErrorBeep,
 } from "@/lib/useBarcodeScanner";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface ProductVariant {
   id: string;
@@ -50,7 +51,7 @@ interface ProductResult {
 
 function formatMoney(amount: number | string): string {
   const num = typeof amount === "string" ? parseFloat(amount) || 0 : amount;
-  return `৳${num.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${num.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function normalizeProduct(raw: any): ProductResult | null {

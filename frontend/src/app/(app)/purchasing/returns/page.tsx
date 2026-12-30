@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomButton, CustomBreadcrumb } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface ReturnItem {
   id: string;
@@ -388,7 +389,7 @@ export default function PurchaseReturnsPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const inputCls = "mt-1 block w-full rounded-sm border border-slate-200 px-3.5 py-2.5 text-sm bg-white text-gray-600 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition";
 
   // KPIs
@@ -663,7 +664,7 @@ export default function PurchaseReturnsPage() {
                   <th className="py-3.5 px-4">Supplier & Warehouse</th>
                   <th className="py-3.5 px-4">Type & Reason</th>
                   <th className="py-3.5 px-4">Returned Items</th>
-                  <th className="py-3.5 px-4 text-right">Debit Total (৳)</th>
+                  <th className="py-3.5 px-4 text-right">Debit Total ({getCurrencySymbol()})</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -1114,8 +1115,8 @@ export default function PurchaseReturnsPage() {
                           <th className="py-2.5 px-3 w-10 text-center">#</th>
                           <th className="py-2.5 px-3">Product Item</th>
                           <th className="py-2.5 px-3 text-center w-36">Return Qty *</th>
-                          <th className="py-2.5 px-3 text-right w-32">Unit Cost (৳) *</th>
-                          <th className="py-2.5 px-3 text-right w-32">Debit Total (৳)</th>
+                          <th className="py-2.5 px-3 text-right w-32">Unit Cost ({getCurrencySymbol()}) *</th>
+                          <th className="py-2.5 px-3 text-right w-32">Debit Total ({getCurrencySymbol()})</th>
                           <th className="py-2.5 px-3 text-center w-12"></th>
                         </tr>
                       </thead>
@@ -1291,7 +1292,7 @@ export default function PurchaseReturnsPage() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  Issued on <strong>{new Date(viewReturn.returnDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</strong>
+                  Issued on <strong>{new Date(viewReturn.returnDate).toLocaleDateString(getActiveIntlLocale(), { year: "numeric", month: "short", day: "numeric" })}</strong>
                   {viewReturn.purchaseOrder?.poNo && (
                     <> · Ref PO: <strong className="font-mono text-blue-600">{viewReturn.purchaseOrder.poNo}</strong></>
                   )}

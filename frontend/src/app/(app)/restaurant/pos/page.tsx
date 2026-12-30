@@ -71,6 +71,7 @@ import { getCategoryIcon } from "@/lib/categoryIcons";
 import { publishRestaurantCart } from "@/lib/customer-display";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface TableOption {
   id: string;
@@ -290,7 +291,7 @@ const DEFAULT_CATEGORIES: CategorySidebarItem[] = [
 ];
 
 const fmt = (amount: number) =>
-  `৳${(amount || 0).toLocaleString("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  `${getCurrencySymbol()}${(amount || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 const getCategoryName = (cat: any): string => {
   if (typeof cat === "string") return cat;
@@ -3027,7 +3028,7 @@ export default function RestaurantPOSPage() {
           />
 
           <CustomInput
-            label="Price (৳)"
+            label={`Price (${getCurrencySymbol()})`}
             type="number"
             required
             min="1"
@@ -3454,7 +3455,7 @@ export default function RestaurantPOSPage() {
             <div className="flex justify-between">
               <span className="text-slate-500">Date</span>
               <span className="font-semibold text-gray-600">
-                {completedBill && new Date(completedBill.date).toLocaleString("en-BD", {
+                {completedBill && new Date(completedBill.date).toLocaleString(getActiveIntlLocale(), {
                   year: "numeric", month: "2-digit", day: "2-digit",
                   hour: "2-digit", minute: "2-digit", hour12: false,
                 })}
@@ -3684,7 +3685,7 @@ export default function RestaurantPOSPage() {
             <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold text-gray-500">
-                  Cash Tendered (৳)
+                  Cash Tendered ({getCurrencySymbol()})
                 </label>
                 <button
                   type="button"
@@ -3702,7 +3703,7 @@ export default function RestaurantPOSPage() {
               </div>
 
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-gray-400">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-gray-400">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="0"
@@ -3733,7 +3734,7 @@ export default function RestaurantPOSPage() {
                     }}
                     className="rounded-sm border border-slate-200 bg-white py-1.5 text-xs font-bold text-gray-600 hover:bg-orange-50 hover:border-orange-300 transition cursor-pointer"
                   >
-                    +৳{denom}
+                    +{getCurrencySymbol()}{denom}
                   </button>
                 ))}
               </div>
@@ -4307,7 +4308,7 @@ export default function RestaurantPOSPage() {
                       {(isBusy || isReserved) && !isSelected && (
                         <span className={`mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-black uppercase ${color.badge}`}>
                           <span className={`h-1.5 w-1.5 rounded-full ${isBusy ? "bg-amber-500" : "bg-purple-500"}`} />
-                          {isBusy ? `৳${t.currentBill ? t.currentBill.toLocaleString() : "Busy"}` : "Reserved"}
+                          {isBusy ? `${getCurrencySymbol()}${t.currentBill ? t.currentBill.toLocaleString() : "Busy"}` : "Reserved"}
                         </span>
                       )}
                       {isSelected && (

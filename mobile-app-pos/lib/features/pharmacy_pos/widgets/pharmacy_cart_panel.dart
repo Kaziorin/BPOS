@@ -5,6 +5,7 @@ import '../../../core/widgets/stock_feedback.dart';
 import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 
+import '../../../core/localization/app_strings.dart';
 class PharmacyCartPanel extends StatefulWidget {
   final bool isMobile;
   const PharmacyCartPanel({super.key, this.isMobile = false});
@@ -334,7 +335,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                           ],
                         ),
                         Text(
-                          '৳${item.medicine.price.toStringAsFixed(2)} • Stock: ${item.medicine.stock}',
+                          '${AppStrings.currency}${item.medicine.price.toStringAsFixed(2)} • Stock: ${item.medicine.stock}',
                           style: const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
                       ],
@@ -361,7 +362,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    '৳ ${item.total.toStringAsFixed(2)}',
+                    '${AppStrings.currency} ${item.total.toStringAsFixed(2)}',
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5, color: Color(0xFF00695C)),
                   ),
                   const SizedBox(width: 6),
@@ -554,17 +555,17 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
           Expanded(
             child: Column(
               children: [
-                _totalRow('Sub Total', '৳ ${provider.subTotal.toStringAsFixed(2)}'),
+                _totalRow('Sub Total', '${AppStrings.currency} ${provider.subTotal.toStringAsFixed(2)}'),
                 if (provider.globalDiscount > 0)
-                  _totalRow('Discount (${provider.globalDiscount}%)', '- ৳ ${provider.totalDiscount.toStringAsFixed(2)}', color: Colors.green),
-                _totalRow('VAT (${provider.taxRatePct}%)', '৳ ${provider.vat.toStringAsFixed(2)}'),
+                  _totalRow('Discount (${provider.globalDiscount}%)', '- ${AppStrings.currency} ${provider.totalDiscount.toStringAsFixed(2)}', color: Colors.green),
+                _totalRow('VAT (${provider.taxRatePct}%)', '${AppStrings.currency} ${provider.vat.toStringAsFixed(2)}'),
                 const Divider(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text('Total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                     Text(
-                      '৳ ${provider.total.toStringAsFixed(2)}',
+                      '${AppStrings.currency} ${provider.total.toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF00695C)),
                     ),
                   ],
@@ -722,7 +723,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                       ],
                     ),
                     Text(
-                      '৳ ${provider.total.toStringAsFixed(2)}',
+                      '${AppStrings.currency} ${provider.total.toStringAsFixed(2)}',
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900),
                     ),
                     const Row(

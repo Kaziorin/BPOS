@@ -8,6 +8,7 @@ import { SectionItem } from "@/lib/builderTypes";
 import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Props {
   section: SectionItem;
@@ -32,7 +33,7 @@ export default function PromotionsSection({ section, isDarkMode }: Props) {
       title: "New Customer Special",
       discount: "50% OFF",
       desc: "Get 50% discount on your first online checkout.",
-      minSpend: "Min Order $30 / ৳300",
+      minSpend: `Min Order $30 / ${getCurrencySymbol()}300`,
       expires: "Valid for 3 days",
       badge: "FIRST ORDER",
       bgGradient: "from-blue-600 via-indigo-600 to-purple-600",
@@ -43,7 +44,7 @@ export default function PromotionsSection({ section, isDarkMode }: Props) {
       title: "Weekend Flash Voucher",
       discount: "30% OFF",
       desc: "Save 30% on all trending apparel, electronics & groceries.",
-      minSpend: "Min Order $50 / ৳500",
+      minSpend: `Min Order $50 / ${getCurrencySymbol()}500`,
       expires: "Ends Tonight at 11:59 PM",
       badge: "HOT DEAL",
       bgGradient: "from-amber-500 via-orange-600 to-rose-600",
@@ -54,7 +55,7 @@ export default function PromotionsSection({ section, isDarkMode }: Props) {
       title: "Zero Shipping Delivery",
       discount: "FREE SHIP",
       desc: "Free express doorstep delivery anywhere nationwide.",
-      minSpend: "Min Order $25 / ৳250",
+      minSpend: `Min Order $25 / ${getCurrencySymbol()}250`,
       expires: "Limited Time Offer",
       badge: "FREE DELIVERY",
       bgGradient: "from-emerald-600 via-teal-600 to-cyan-600",
@@ -97,7 +98,7 @@ export default function PromotionsSection({ section, isDarkMode }: Props) {
         id: c.id,
         code: c.code,
         title: `${c.code} Voucher`,
-        discount: c.discountType === "PERCENTAGE" ? `${c.discountValue}% OFF` : `৳${c.discountValue} OFF`,
+        discount: c.discountType === "PERCENTAGE" ? `${c.discountValue}% OFF` : `${getCurrencySymbol()}${c.discountValue} OFF`,
         desc: c.minOrderAmount ? `Applicable on orders above ${formatPrice(c.minOrderAmount)}` : "Applicable on all items in cart",
         minSpend: c.minOrderAmount ? `Min Order ${formatPrice(c.minOrderAmount)}` : "No Min Spend",
         expires: c.endDate ? `Valid until ${new Date(c.endDate).toLocaleDateString()}` : "Active Now",

@@ -43,6 +43,7 @@ import {
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CustomerCredit {
   id: string;
@@ -283,7 +284,7 @@ export default function CreditPage() {
         method: collectMethod,
         reference: collectRef || `Due settlement for ${selectedCustomer.name}`,
       });
-      showToast(`Settled ৳${Number(collectAmount).toLocaleString()} for ${selectedCustomer.name}!`);
+      showToast(`Settled ${getCurrencySymbol()}${Number(collectAmount).toLocaleString()} for ${selectedCustomer.name}!`);
       setShowCollectModal(false);
       loadCustomers();
       loadStats();
@@ -388,7 +389,7 @@ export default function CreditPage() {
               </div>
             </div>
             <div className="mt-2 text-lg sm:text-xl font-black text-gray-600">
-              {statsLoading ? "—" : `৳${Number(stats?.totalCreditLimit || 0).toLocaleString()}`}
+              {statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.totalCreditLimit || 0).toLocaleString()}`}
             </div>
             <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-slate-500">
               <span>{stats?.totalCustomers || customers.length} credit accounts</span>
@@ -404,7 +405,7 @@ export default function CreditPage() {
               </div>
             </div>
             <div className="mt-2 text-lg sm:text-xl font-black text-amber-700">
-              {statsLoading ? "—" : `৳${Number(stats?.totalUtilizedDue || 0).toLocaleString()}`}
+              {statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.totalUtilizedDue || 0).toLocaleString()}`}
             </div>
             <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-600">
               <span>Outstanding credit due</span>
@@ -420,7 +421,7 @@ export default function CreditPage() {
               </div>
             </div>
             <div className="mt-2 text-lg sm:text-xl font-black text-emerald-700">
-              {statsLoading ? "—" : `৳${Number(stats?.totalAvailableCredit || 0).toLocaleString()}`}
+              {statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.totalAvailableCredit || 0).toLocaleString()}`}
             </div>
             <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
               <span>Safe purchasing headroom</span>
@@ -439,7 +440,7 @@ export default function CreditPage() {
               {statsLoading ? "—" : stats?.overLimitCount ?? 0}
             </div>
             <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-rose-600">
-              <span>৳{Number(stats?.overLimitAmount || 0).toLocaleString()} exceeded</span>
+              <span>{getCurrencySymbol()}{Number(stats?.overLimitAmount || 0).toLocaleString()} exceeded</span>
             </div>
           </div>
 
@@ -652,8 +653,8 @@ export default function CreditPage() {
                       </button>
                     </th>
                     <th className="py-3.5 pl-2 pr-3">Customer & Contact</th>
-                    <th className="px-3 py-3.5 text-right">Credit Limit (৳)</th>
-                    <th className="px-3 py-3.5 text-right">Utilized Due (৳)</th>
+                    <th className="px-3 py-3.5 text-right">Credit Limit ({getCurrencySymbol()})</th>
+                    <th className="px-3 py-3.5 text-right">Utilized Due ({getCurrencySymbol()})</th>
                     <th className="px-3 py-3.5 text-right">Available Capacity</th>
                     <th className="px-3 py-3.5 text-center">Credit Health / Utilization</th>
                     <th className="px-3 py-3.5 text-center">Terms & Status</th>
@@ -685,7 +686,7 @@ export default function CreditPage() {
 
                         {/* Credit Limit */}
                         <td className="px-3 py-3.5 text-right font-black text-gray-600 tabular-nums">
-                          ৳{Number(c.creditLimit).toLocaleString()}
+                          {getCurrencySymbol()}{Number(c.creditLimit).toLocaleString()}
                         </td>
 
                         {/* Utilized Due */}
@@ -699,7 +700,7 @@ export default function CreditPage() {
                                 : "text-slate-400"
                             }`}
                           >
-                            ৳{Number(c.currentDue).toLocaleString()}
+                            {getCurrencySymbol()}{Number(c.currentDue).toLocaleString()}
                           </span>
                         </td>
 
@@ -710,7 +711,7 @@ export default function CreditPage() {
                               c.availableCredit > 0 ? "text-emerald-700" : "text-rose-600"
                             }`}
                           >
-                            ৳{Number(c.availableCredit).toLocaleString()}
+                            {getCurrencySymbol()}{Number(c.availableCredit).toLocaleString()}
                           </span>
                         </td>
 
@@ -870,12 +871,12 @@ export default function CreditPage() {
                       <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                         <div>
                           <span className="text-[11px] text-slate-400">Credit Limit</span>
-                          <p className="font-black text-gray-600">৳{Number(c.creditLimit).toLocaleString()}</p>
+                          <p className="font-black text-gray-600">{getCurrencySymbol()}{Number(c.creditLimit).toLocaleString()}</p>
                         </div>
                         <div className="text-right">
                           <span className="text-[11px] text-slate-400">Utilized Due</span>
                           <p className={`font-black ${c.currentDue > 0 ? (c.isOverLimit ? "text-rose-600" : "text-amber-700") : "text-slate-400"}`}>
-                            ৳{Number(c.currentDue).toLocaleString()}
+                            {getCurrencySymbol()}{Number(c.currentDue).toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -883,7 +884,7 @@ export default function CreditPage() {
                       {/* Progress Bar */}
                       <div className="mt-3">
                         <div className="flex justify-between text-[10px] font-semibold text-slate-500">
-                          <span>Available: ৳{Number(c.availableCredit).toLocaleString()}</span>
+                          <span>Available: {getCurrencySymbol()}{Number(c.availableCredit).toLocaleString()}</span>
                           <span>{c.utilizationPct}%</span>
                         </div>
                         <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -981,15 +982,15 @@ export default function CreditPage() {
               <div className="rounded-sm border border-brand-border bg-gradient-to-br from-primary-50/70 via-white to-sky-50/40 p-4 space-y-2">
                 <div className="flex justify-between text-slate-600">
                   <span>Current Outstanding Due:</span>
-                  <span className="font-bold text-gray-600">৳{Number(selectedCustomer.currentDue).toLocaleString()}</span>
+                  <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(selectedCustomer.currentDue).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Current Credit Limit:</span>
-                  <span className="font-bold text-gray-600">৳{Number(selectedCustomer.creditLimit).toLocaleString()}</span>
+                  <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(selectedCustomer.creditLimit).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Available Credit:</span>
-                  <span className="font-bold text-emerald-700">৳{Number(selectedCustomer.availableCredit).toLocaleString()}</span>
+                  <span className="font-bold text-emerald-700">{getCurrencySymbol()}{Number(selectedCustomer.availableCredit).toLocaleString()}</span>
                 </div>
               </div>
 
@@ -998,7 +999,7 @@ export default function CreditPage() {
                 <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider">Credit Limit & Grace Terms</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block font-bold text-gray-600">Approved Credit Limit (৳) *</label>
+                    <label className="mb-1 block font-bold text-gray-600">Approved Credit Limit ({getCurrencySymbol()}) *</label>
                     <input
                       type="number"
                       min={0}
@@ -1106,13 +1107,13 @@ export default function CreditPage() {
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Total Due Outstanding:</span>
-                  <span className="font-black text-rose-600">৳{Number(selectedCustomer.currentDue).toLocaleString()}</span>
+                  <span className="font-black text-rose-600">{getCurrencySymbol()}{Number(selectedCustomer.currentDue).toLocaleString()}</span>
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="font-bold text-gray-600">Settlement Amount (৳) *</label>
+                  <label className="font-bold text-gray-600">Settlement Amount ({getCurrencySymbol()}) *</label>
                   <button
                     type="button"
                     onClick={() => setCollectAmount(Number(selectedCustomer.currentDue))}
@@ -1213,7 +1214,7 @@ export default function CreditPage() {
               <div>
                 <label className="mb-1 block font-bold text-gray-600">Reminder Message Preview</label>
                 <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-3 font-mono text-[11px] text-gray-600">
-                  Dear {selectedCustomer.name}, your account has an outstanding credit balance of ৳
+                  Dear {selectedCustomer.name}, your account has an outstanding credit balance of {getCurrencySymbol()}
                   {Number(selectedCustomer.currentDue).toLocaleString()}. Please settle at your earliest convenience. Thank you!
                 </div>
               </div>
@@ -1222,7 +1223,7 @@ export default function CreditPage() {
                 {selectedCustomer.phone && (
                   <a
                     href={`https://wa.me/${selectedCustomer.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                      `Dear ${selectedCustomer.name}, your account has an outstanding credit balance of ৳${Number(selectedCustomer.currentDue).toLocaleString()}. Please settle at your earliest convenience. Thank you!`
+                      `Dear ${selectedCustomer.name}, your account has an outstanding credit balance of ${getCurrencySymbol()}${Number(selectedCustomer.currentDue).toLocaleString()}. Please settle at your earliest convenience. Thank you!`
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -1276,7 +1277,7 @@ export default function CreditPage() {
               <div className="rounded-sm border border-brand-border bg-gradient-to-br from-primary-50/70 via-white to-sky-50/40 p-4 text-center shadow-2xs">
                 <span className="text-[10px] font-bold uppercase text-slate-500">Utilized Credit Due</span>
                 <div className="mt-1 text-3xl font-black text-gray-600">
-                  ৳{Number(selectedForDrawer.currentDue).toLocaleString()}
+                  {getCurrencySymbol()}{Number(selectedForDrawer.currentDue).toLocaleString()}
                 </div>
                 <div className="mt-2 flex items-center justify-center gap-1.5">
                   <span
@@ -1301,11 +1302,11 @@ export default function CreditPage() {
                 <span className="font-bold text-slate-400 uppercase text-[10px]">Credit Terms & Limits</span>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Approved Credit Limit:</span>
-                  <span className="font-bold text-gray-600">৳{Number(selectedForDrawer.creditLimit).toLocaleString()}</span>
+                  <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(selectedForDrawer.creditLimit).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Available Headroom:</span>
-                  <span className="font-bold text-emerald-700">৳{Number(selectedForDrawer.availableCredit).toLocaleString()}</span>
+                  <span className="font-bold text-emerald-700">{getCurrencySymbol()}{Number(selectedForDrawer.availableCredit).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">Grace Terms:</span>

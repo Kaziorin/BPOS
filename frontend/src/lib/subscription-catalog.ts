@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { api } from "./api";
+import { getActiveIntlLocale } from "@/lib/format";
 
 export interface BusinessCategory {
   id: string;
@@ -335,7 +336,7 @@ export function resolveAddonIcon(iconName?: string): LucideIcon {
 export function formatPlanQuota(value?: number, unlimitedThreshold = 900): string {
   if (value === undefined || value === null) return "—";
   if (value >= unlimitedThreshold) return "Unlimited";
-  return value.toLocaleString("en-US");
+  return value.toLocaleString(getActiveIntlLocale());
 }
 
 export async function fetchPublicPricing(): Promise<{

@@ -53,6 +53,7 @@ import {
   CustomInput,
   CustomSelect,
 } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 export type PharmaCat = string;
 
@@ -592,7 +593,7 @@ export function PharmacyPOSLeftPanel({
                         darkMode ? "border-slate-800 bg-slate-900/70" : "border-teal-100 bg-teal-50/80"
                       )}>
                         <span className="text-xs font-bold text-[#00796b] dark:text-teal-400 tabular-nums truncate">
-                          ৳{p.sellingPrice.toFixed(2)}
+                          {getCurrencySymbol()}{p.sellingPrice.toFixed(2)}
                         </span>
                         {!outOfStock && (
                           <button

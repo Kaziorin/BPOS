@@ -26,6 +26,7 @@ import {
   CustomCard,
   type CustomTableColumn,
 } from "@/components/custom";
+import { getActiveIntlLocale } from "@/lib/format";
 
 interface Movement {
   id: string;
@@ -247,10 +248,10 @@ export default function MovementsPage() {
         const d = new Date(r.createdAt);
         const isValid = !isNaN(d.getTime());
         const datePart = isValid
-          ? d.toLocaleDateString("en-BD", { month: "short", day: "numeric", year: "numeric" })
+          ? d.toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric", year: "numeric" })
           : r.createdAt;
         const timePart = isValid
-          ? d.toLocaleTimeString("en-BD", { hour: "2-digit", minute: "2-digit" })
+          ? d.toLocaleTimeString(getActiveIntlLocale(), { hour: "2-digit", minute: "2-digit" })
           : "";
 
         return (

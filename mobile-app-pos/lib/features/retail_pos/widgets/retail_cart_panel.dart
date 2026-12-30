@@ -6,6 +6,7 @@ import '../../../core/widgets/stock_feedback.dart';
 import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
+import '../../../core/localization/app_strings.dart';
 class RetailCartPanel extends StatelessWidget {
   final bool isMobile;
 
@@ -339,7 +340,7 @@ class RetailCartPanel extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.center,
                             child: Text(
-                              '৳${item.product.price.toStringAsFixed(2)}',
+                              '${AppStrings.currency}${item.product.price.toStringAsFixed(2)}',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12.5,
@@ -462,7 +463,7 @@ class RetailCartPanel extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerRight,
                                   child: Text(
-                                    '৳${item.lineTotal.toStringAsFixed(2)}',
+                                    '${AppStrings.currency}${item.lineTotal.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w900,
@@ -531,7 +532,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '৳${subtotal.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${subtotal.toStringAsFixed(2)}',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
@@ -553,7 +554,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '-৳${discount.toStringAsFixed(2)}',
+                                '-${AppStrings.currency}${discount.toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
@@ -575,7 +576,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '৳${tax.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${tax.toStringAsFixed(2)}',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
@@ -631,7 +632,7 @@ class RetailCartPanel extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '৳${total.toStringAsFixed(2)}',
+                              '${AppStrings.currency}${total.toStringAsFixed(2)}',
                               style: const TextStyle(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w900,
@@ -646,7 +647,7 @@ class RetailCartPanel extends StatelessWidget {
                                   const Icon(Icons.local_offer_outlined, size: 10.5, color: Color(0xFF059669)),
                                   const SizedBox(width: 3),
                                   Text(
-                                    'You Save ৳${discount.toStringAsFixed(2)}',
+                                    'You Save ${AppStrings.currency}${discount.toStringAsFixed(2)}',
                                     style: const TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
@@ -842,7 +843,7 @@ class RetailCartPanel extends StatelessWidget {
                           ),
                           const Spacer(),
                           Text(
-                            '৳${total.toStringAsFixed(2)}',
+                            '${AppStrings.currency}${total.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
@@ -981,7 +982,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  '৳${total.toStringAsFixed(2)}',
+                                  '${AppStrings.currency}${total.toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w900,
@@ -1132,7 +1133,7 @@ class RetailMobileBottomBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '৳${retailProvider.total.toStringAsFixed(2)}',
+                  '${AppStrings.currency}${retailProvider.total.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,

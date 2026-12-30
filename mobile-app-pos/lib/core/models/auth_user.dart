@@ -5,6 +5,7 @@ class AuthUser {
   final String token;
   final String tenantId;
   final String tenantName;
+  final String currencyCode;
   final String role;
   final List<String> businessTypes;
   final bool isSuperAdmin;
@@ -24,6 +25,7 @@ class AuthUser {
     required this.token,
     required this.tenantId,
     required this.tenantName,
+    this.currencyCode = 'BDT',
     required this.role,
     required this.businessTypes,
     this.isSuperAdmin = false,
@@ -49,6 +51,7 @@ class AuthUser {
     String? token,
     String? tenantId,
     String? tenantName,
+    String? currencyCode,
     String? role,
     List<String>? businessTypes,
     bool? isSuperAdmin,
@@ -68,6 +71,7 @@ class AuthUser {
       token: token ?? this.token,
       tenantId: tenantId ?? this.tenantId,
       tenantName: tenantName ?? this.tenantName,
+      currencyCode: currencyCode ?? this.currencyCode,
       role: role ?? this.role,
       businessTypes: businessTypes ?? this.businessTypes,
       isSuperAdmin: isSuperAdmin ?? this.isSuperAdmin,
@@ -182,6 +186,11 @@ class AuthUser {
           (tenant['name'] ?? user['tenantName'] ?? json['tenantName'])
               ?.toString() ??
           'SalePay POS',
+      currencyCode:
+          (tenant['currency'] ?? user['currencyCode'] ?? user['currency'] ?? json['currencyCode'] ?? 'BDT')
+              .toString()
+              .trim()
+              .toUpperCase(),
       role: roleName,
       businessTypes: list,
       isSuperAdmin: superAdmin,
@@ -207,6 +216,7 @@ class AuthUser {
     'token': token,
     'tenantId': tenantId,
     'tenantName': tenantName,
+    'currencyCode': currencyCode,
     'role': role,
     'businessTypes': businessTypes,
     'isSuperAdmin': isSuperAdmin,

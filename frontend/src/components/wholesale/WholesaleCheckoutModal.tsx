@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, CheckCircle2, Printer, CreditCard, Banknote, Smartphone, Landmark, Wallet, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export type WsCheckoutPayMethod = "CASH" | "CARD" | "MOBILE" | "BANK" | "CREDIT";
 
@@ -172,23 +173,23 @@ export function WholesaleCheckoutModal({
           <div>
             <p className={cn("text-[10px] font-black uppercase tracking-[0.15em] mb-1", textSub)}>Grand Total Due</p>
             <p className="text-[36px] font-black tabular-nums text-blue-600 leading-none tracking-tighter">
-              ৳{total.toLocaleString("en-BD", { minimumFractionDigits: 2 })}
+              {getCurrencySymbol()}{total.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}
             </p>
           </div>
           <div className={cn("text-[11px] font-bold space-y-1 text-right shrink-0", textSub)}>
             <div className="flex justify-between gap-8">
               <span>Subtotal</span>
-              <span className={textPrimary}>৳{subtotal.toFixed(2)}</span>
+              <span className={textPrimary}>{getCurrencySymbol()}{subtotal.toFixed(2)}</span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between gap-8">
                 <span>Discount</span>
-                <span className="text-emerald-500">−৳{discountAmount.toFixed(2)}</span>
+                <span className="text-emerald-500">−{getCurrencySymbol()}{discountAmount.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between gap-8">
               <span>Tax & Shipping</span>
-              <span className={textPrimary}>৳{(taxAmount + shipping).toFixed(2)}</span>
+              <span className={textPrimary}>{getCurrencySymbol()}{(taxAmount + shipping).toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -246,7 +247,7 @@ export function WholesaleCheckoutModal({
               </div>
 
               <div className="relative">
-                <span className={cn("absolute left-4 top-1/2 -translate-y-1/2 text-[18px] font-black pointer-events-none", darkMode ? "text-slate-500" : "text-slate-300")}>৳</span>
+                <span className={cn("absolute left-4 top-1/2 -translate-y-1/2 text-[18px] font-black pointer-events-none", darkMode ? "text-slate-500" : "text-slate-300")}>{getCurrencySymbol()}</span>
                 <input
                   ref={refInput}
                   type="number"
@@ -276,7 +277,7 @@ export function WholesaleCheckoutModal({
                         : "border-slate-100 bg-white text-gray-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
                     )}
                   >
-                    +৳{d >= 1000 ? `${d / 1000}k` : d}
+                    +{getCurrencySymbol()}{d >= 1000 ? `${d / 1000}k` : d}
                   </button>
                 ))}
               </div>
@@ -301,7 +302,7 @@ export function WholesaleCheckoutModal({
                   "text-[22px] font-black tabular-nums tracking-tighter",
                   cashChange > 0 ? "text-emerald-600" : remainingDue > 0 ? "text-rose-600" : darkMode ? "text-slate-600" : "text-slate-200"
                 )}>
-                  ৳{cashChange > 0 ? cashChange.toFixed(2) : remainingDue.toFixed(2)}
+                  {getCurrencySymbol()}{cashChange > 0 ? cashChange.toFixed(2) : remainingDue.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -319,7 +320,7 @@ export function WholesaleCheckoutModal({
               </div>
 
               <div className="relative">
-                <span className={cn("absolute left-4 top-1/2 -translate-y-1/2 text-[18px] font-black", darkMode ? "text-slate-500" : "text-slate-300")}>৳</span>
+                <span className={cn("absolute left-4 top-1/2 -translate-y-1/2 text-[18px] font-black", darkMode ? "text-slate-500" : "text-slate-300")}>{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="0"
@@ -353,7 +354,7 @@ export function WholesaleCheckoutModal({
                   "text-[22px] font-black tabular-nums tracking-tighter",
                   remainingDue > 0 ? "text-rose-600" : darkMode ? "text-slate-600" : "text-slate-200"
                 )}>
-                  ৳{remainingDue.toFixed(2)}
+                  {getCurrencySymbol()}{remainingDue.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -452,7 +453,7 @@ export function WholesaleCheckoutModal({
                 {submitting ? "Processing..." : "Complete Order"}
               </span>
             </div>
-            <span className="text-[20px] font-black tabular-nums">৳{total.toFixed(2)}</span>
+            <span className="text-[20px] font-black tabular-nums">{getCurrencySymbol()}{total.toFixed(2)}</span>
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, ArrowLeft, Edit, Save, Building2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb, CustomButton } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 export default function SupplierDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -87,9 +88,9 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
       {/* Stats bar */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
-          { label: "Total Purchased", value: `৳${Number(supplier.purchaseHistory?.totalPurchased || 0).toFixed(0)}` },
+          { label: "Total Purchased", value: `${getCurrencySymbol()}${Number(supplier.purchaseHistory?.totalPurchased || 0).toFixed(0)}` },
           { label: "Total POs", value: String(supplier.purchaseHistory?.totalOrders || 0) },
-          { label: "Current Due", value: `৳${Number(supplier.currentDue).toFixed(0)}` },
+          { label: "Current Due", value: `${getCurrencySymbol()}${Number(supplier.currentDue).toFixed(0)}` },
           { label: "Products Supplied", value: String(supplier._count?.products || 0) },
         ].map((stat) => (
           <div key={stat.label} className="rounded-sm border border-gray-200 bg-white p-4">
@@ -156,11 +157,11 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
             </div>
             <div>
               <label className={labelClass}>Credit Limit</label>
-              {editing ? <input type="number" value={form.creditLimit || ""} onChange={(e) => setForm({ ...form, creditLimit: Number(e.target.value) })} className={inputClass} /> : <p className="mt-1 text-sm text-gray-600">৳{Number(supplier.creditLimit).toFixed(0)}</p>}
+              {editing ? <input type="number" value={form.creditLimit || ""} onChange={(e) => setForm({ ...form, creditLimit: Number(e.target.value) })} className={inputClass} /> : <p className="mt-1 text-sm text-gray-600">{getCurrencySymbol()}{Number(supplier.creditLimit).toFixed(0)}</p>}
             </div>
             <div>
               <label className={labelClass}>Current Due</label>
-              <p className="mt-1 text-sm text-gray-600">৳{Number(supplier.currentDue).toFixed(0)}</p>
+              <p className="mt-1 text-sm text-gray-600">{getCurrencySymbol()}{Number(supplier.currentDue).toFixed(0)}</p>
             </div>
             <div>
               <label className={labelClass}>Rebate %</label>
@@ -216,7 +217,7 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
                 {supplier.recentPOs.map((po: any) => (
                   <tr key={po.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium text-gray-600">{po.poNo}</td>
-                    <td className="px-4 py-3 text-right text-gray-600">৳{Number(po.total).toFixed(0)}</td>
+                    <td className="px-4 py-3 text-right text-gray-600">{getCurrencySymbol()}{Number(po.total).toFixed(0)}</td>
                     <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${po.status === "COMPLETED" ? "bg-green-100 text-green-700" : po.status === "CANCELLED" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>{po.status}</span></td>
                     <td className="px-4 py-3 text-gray-500">{new Date(po.createdAt).toLocaleDateString()}</td>
                   </tr>

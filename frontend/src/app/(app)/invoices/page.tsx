@@ -52,6 +52,7 @@ import {
   CustomInput,
   CustomDatePicker,
 } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Invoice {
   id: string;
@@ -498,7 +499,7 @@ export default function InvoicesPage() {
         reference: collectRef || `Payment for ${selectedInvoiceForCollect.invoiceNo}`,
         branchId: selectedInvoiceForCollect.branchId,
       });
-      showToast(`Payment of ৳${Number(collectAmount).toLocaleString()} recorded successfully!`, "success");
+      showToast(`Payment of ${getCurrencySymbol()}${Number(collectAmount).toLocaleString()} recorded successfully!`, "success");
       setShowCollectModal(false);
       loadInvoices();
       loadStats();
@@ -598,7 +599,7 @@ export default function InvoicesPage() {
         reference: allocRef || "Multi-invoice allocation settlement",
         allocations: activeAllocations,
       });
-      showToast(`Settled payment of ৳${totalAllocated.toLocaleString()} across ${activeAllocations.length} invoices!`, "success");
+      showToast(`Settled payment of ${getCurrencySymbol()}${totalAllocated.toLocaleString()} across ${activeAllocations.length} invoices!`, "success");
       setShowAllocateModal(false);
       loadInvoices();
       loadStats();
@@ -955,7 +956,7 @@ export default function InvoicesPage() {
   const modalProductOptions = useMemo(() => [
     { label: "-- Custom item --", value: "" },
     ...products.map((p) => ({
-      label: `${p.name}${p.sku ? ` [${p.sku}]` : ""}${p.retailPrice ? ` (৳${Number(p.retailPrice).toLocaleString()})` : ""}`,
+      label: `${p.name}${p.sku ? ` [${p.sku}]` : ""}${p.retailPrice ? ` (${getCurrencySymbol()}${Number(p.retailPrice).toLocaleString()})` : ""}`,
       value: p.id,
     })),
   ], [products]);
@@ -1024,25 +1025,25 @@ export default function InvoicesPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <CustomStatCard
           label="Total Invoiced"
-          value={statsLoading ? "—" : `৳${Number(stats?.totalAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.totalAmount || 0).toLocaleString()}`}
           icon={FileText}
           tone="primary"
         />
         <CustomStatCard
           label="Collected"
-          value={statsLoading ? "—" : `৳${Number(stats?.paidAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.paidAmount || 0).toLocaleString()}`}
           icon={CheckCircle2}
           tone="green"
         />
         <CustomStatCard
           label="Outstanding"
-          value={statsLoading ? "—" : `৳${Number(stats?.outstandingAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.outstandingAmount || 0).toLocaleString()}`}
           icon={Clock}
           tone="blue"
         />
         <CustomStatCard
           label="Overdue Alert"
-          value={statsLoading ? "—" : `৳${Number(stats?.overdueAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.overdueAmount || 0).toLocaleString()}`}
           icon={AlertTriangle}
           tone="red"
         />
@@ -1084,13 +1085,13 @@ export default function InvoicesPage() {
             <div className="flex items-center gap-2 rounded-sm border border-brand-border bg-white px-3 py-1.5 shadow-2xs">
               <span className="text-[11px] font-semibold text-gray-500">Total Receivables:</span>
               <span className="text-xs font-black text-gray-600">
-                ৳{agingBuckets.totalReceivables.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.totalReceivables.toLocaleString()}
               </span>
             </div>
             <div className="flex items-center gap-2 rounded-sm border border-rose-200 bg-rose-50/60 px-3 py-1.5 shadow-2xs">
               <span className="text-[11px] font-semibold text-rose-700">Overdue Exposure:</span>
               <span className="text-xs font-black text-rose-800">
-                ৳{agingBuckets.totalOverdue.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.totalOverdue.toLocaleString()}
               </span>
               {agingBuckets.totalReceivables > 0 && (
                 <span className="rounded-xs bg-rose-200/80 px-1.5 py-0.5 text-[10px] font-black text-rose-900">
@@ -1114,35 +1115,35 @@ export default function InvoicesPage() {
               <div
                 style={{ width: `${agingBuckets.pNotDue}%` }}
                 className="h-full bg-emerald-500 transition-all rounded-xs"
-                title={`Current (Not Due): ৳${agingBuckets.notDue.toLocaleString()} (${agingBuckets.pNotDue.toFixed(1)}%)`}
+                title={`Current (Not Due): ${getCurrencySymbol()}${agingBuckets.notDue.toLocaleString()} (${agingBuckets.pNotDue.toFixed(1)}%)`}
               />
             )}
             {agingBuckets.p1_30 > 0 && (
               <div
                 style={{ width: `${agingBuckets.p1_30}%` }}
                 className="h-full bg-amber-400 transition-all rounded-xs ml-0.5"
-                title={`1 - 30 Days: ৳${agingBuckets.b1_30.toLocaleString()} (${agingBuckets.p1_30.toFixed(1)}%)`}
+                title={`1 - 30 Days: ${getCurrencySymbol()}${agingBuckets.b1_30.toLocaleString()} (${agingBuckets.p1_30.toFixed(1)}%)`}
               />
             )}
             {agingBuckets.p31_60 > 0 && (
               <div
                 style={{ width: `${agingBuckets.p31_60}%` }}
                 className="h-full bg-orange-500 transition-all rounded-xs ml-0.5"
-                title={`31 - 60 Days: ৳${agingBuckets.b31_60.toLocaleString()} (${agingBuckets.p31_60.toFixed(1)}%)`}
+                title={`31 - 60 Days: ${getCurrencySymbol()}${agingBuckets.b31_60.toLocaleString()} (${agingBuckets.p31_60.toFixed(1)}%)`}
               />
             )}
             {agingBuckets.p61_90 > 0 && (
               <div
                 style={{ width: `${agingBuckets.p61_90}%` }}
                 className="h-full bg-rose-500 transition-all rounded-xs ml-0.5"
-                title={`61 - 90 Days: ৳${agingBuckets.b61_90.toLocaleString()} (${agingBuckets.p61_90.toFixed(1)}%)`}
+                title={`61 - 90 Days: ${getCurrencySymbol()}${agingBuckets.b61_90.toLocaleString()} (${agingBuckets.p61_90.toFixed(1)}%)`}
               />
             )}
             {agingBuckets.p90_plus > 0 && (
               <div
                 style={{ width: `${agingBuckets.p90_plus}%` }}
                 className="h-full bg-red-700 transition-all rounded-xs ml-0.5"
-                title={`90+ Days Critical: ৳${agingBuckets.b90_plus.toLocaleString()} (${agingBuckets.p90_plus.toFixed(1)}%)`}
+                title={`90+ Days Critical: ${getCurrencySymbol()}${agingBuckets.b90_plus.toLocaleString()} (${agingBuckets.p90_plus.toFixed(1)}%)`}
               />
             )}
           </div>
@@ -1162,7 +1163,7 @@ export default function InvoicesPage() {
             </div>
             <div className="my-2">
               <p className="text-base font-black text-gray-600 tracking-tight">
-                ৳{agingBuckets.notDue.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.notDue.toLocaleString()}
               </p>
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-emerald-200/70">
@@ -1183,7 +1184,7 @@ export default function InvoicesPage() {
             </div>
             <div className="my-2">
               <p className="text-base font-black text-amber-900 tracking-tight">
-                ৳{agingBuckets.b1_30.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.b1_30.toLocaleString()}
               </p>
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-amber-200/70">
@@ -1204,7 +1205,7 @@ export default function InvoicesPage() {
             </div>
             <div className="my-2">
               <p className="text-base font-black text-orange-900 tracking-tight">
-                ৳{agingBuckets.b31_60.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.b31_60.toLocaleString()}
               </p>
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-orange-200/70">
@@ -1225,7 +1226,7 @@ export default function InvoicesPage() {
             </div>
             <div className="my-2">
               <p className="text-base font-black text-rose-900 tracking-tight">
-                ৳{agingBuckets.b61_90.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.b61_90.toLocaleString()}
               </p>
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-rose-200/70">
@@ -1246,7 +1247,7 @@ export default function InvoicesPage() {
             </div>
             <div className="my-2">
               <p className="text-base font-black text-red-950 tracking-tight">
-                ৳{agingBuckets.b90_plus.toLocaleString()}
+                {getCurrencySymbol()}{agingBuckets.b90_plus.toLocaleString()}
               </p>
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-red-200">
@@ -1505,9 +1506,9 @@ export default function InvoicesPage() {
                     <th className="py-3.5 pl-2 pr-3">Invoice Details</th>
                     <th className="px-3 py-3.5">Customer & BIN</th>
                     <th className="px-3 py-3.5">Issue & Due Date</th>
-                    <th className="px-3 py-3.5 text-right">Total (৳)</th>
-                    <th className="px-3 py-3.5 text-right">Paid (৳)</th>
-                    <th className="px-3 py-3.5 text-right">Balance Due (৳)</th>
+                    <th className="px-3 py-3.5 text-right">Total ({getCurrencySymbol()})</th>
+                    <th className="px-3 py-3.5 text-right">Paid ({getCurrencySymbol()})</th>
+                    <th className="px-3 py-3.5 text-right">Balance Due ({getCurrencySymbol()})</th>
                     <th className="px-3 py-3.5 text-center">Status</th>
                     <th className="py-3.5 pl-3 pr-6 text-right">Actions</th>
                   </tr>
@@ -1581,7 +1582,7 @@ export default function InvoicesPage() {
                         <td className="px-3 py-3.5">
                           <div className="flex flex-col gap-0.5">
                             <span className="font-medium text-gray-600">
-                              {new Date(inv.issueDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                              {new Date(inv.issueDate).toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric", year: "numeric" })}
                             </span>
                             {inv.dueDate && (
                               <div className="flex items-center gap-1">
@@ -1590,7 +1591,7 @@ export default function InvoicesPage() {
                                     overdue ? "font-bold text-rose-600" : "text-gray-500 font-medium"
                                   }`}
                                 >
-                                  Due: {new Date(inv.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                  Due: {new Date(inv.dueDate).toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric" })}
                                 </span>
                                 {overdue && (
                                   <span className="rounded-xs bg-rose-100 px-1 py-0.2 text-[9px] font-black text-rose-700 capitalize">
@@ -1604,14 +1605,14 @@ export default function InvoicesPage() {
 
                         {/* Total Amount */}
                         <td className="px-3 py-3.5 text-right font-black text-gray-600 tabular-nums">
-                          ৳{Number(inv.total).toLocaleString()}
+                          {getCurrencySymbol()}{Number(inv.total).toLocaleString()}
                         </td>
 
                         {/* Paid Amount */}
                         <td className="px-3 py-3.5 text-right">
                           <div className="flex flex-col items-end">
                             <span className="font-bold text-emerald-700 tabular-nums">
-                              ৳{Number(inv.paidTotal).toLocaleString()}
+                              {getCurrencySymbol()}{Number(inv.paidTotal).toLocaleString()}
                             </span>
                             {/* Mini progress gauge */}
                             <div className="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
@@ -1632,7 +1633,7 @@ export default function InvoicesPage() {
                               dueAmt > 0 ? (overdue ? "text-rose-600 font-black" : "text-gray-600") : "text-gray-500"
                             }`}
                           >
-                            {dueAmt > 0 ? `৳${dueAmt.toLocaleString()}` : "—"}
+                            {dueAmt > 0 ? `${getCurrencySymbol()}${dueAmt.toLocaleString()}` : "—"}
                           </span>
                         </td>
 
@@ -1777,12 +1778,12 @@ export default function InvoicesPage() {
                       <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                         <div>
                           <span className="text-[11px] font-medium text-gray-600">Total Invoiced</span>
-                          <p className="font-black text-gray-600">৳{Number(inv.total).toLocaleString()}</p>
+                          <p className="font-black text-gray-600">{getCurrencySymbol()}{Number(inv.total).toLocaleString()}</p>
                         </div>
                         <div className="text-right">
                           <span className="text-[11px] font-medium text-gray-600">Due Balance</span>
                           <p className={`font-black ${dueAmt > 0 ? "text-rose-600" : "text-gray-500"}`}>
-                            ৳{dueAmt.toLocaleString()}
+                            {getCurrencySymbol()}{dueAmt.toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -1790,7 +1791,7 @@ export default function InvoicesPage() {
                       {/* Progress Bar */}
                       <div className="mt-3">
                         <div className="flex justify-between text-[10px] font-semibold text-gray-500">
-                          <span>Paid: ৳{Number(inv.paidTotal).toLocaleString()}</span>
+                          <span>Paid: {getCurrencySymbol()}{Number(inv.paidTotal).toLocaleString()}</span>
                           <span>{percentPaid}%</span>
                         </div>
                         <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -2020,10 +2021,10 @@ export default function InvoicesPage() {
                         <th className="py-2.5 pl-4 pr-2 w-64">Product Autocomplete</th>
                         <th className="px-2 py-2.5">Description *</th>
                         <th className="px-2 py-2.5 w-20 text-center">Qty</th>
-                        <th className="px-2 py-2.5 w-28 text-right">Price (৳)</th>
-                        <th className="px-2 py-2.5 w-24 text-right">Disc (৳)</th>
-                        <th className="px-2 py-2.5 w-24 text-right">VAT (৳)</th>
-                        <th className="px-2 py-2.5 w-28 text-right">Line Total (৳)</th>
+                        <th className="px-2 py-2.5 w-28 text-right">Price ({getCurrencySymbol()})</th>
+                        <th className="px-2 py-2.5 w-24 text-right">Disc ({getCurrencySymbol()})</th>
+                        <th className="px-2 py-2.5 w-24 text-right">VAT ({getCurrencySymbol()})</th>
+                        <th className="px-2 py-2.5 w-28 text-right">Line Total ({getCurrencySymbol()})</th>
                         <th className="py-2.5 pl-2 pr-4 w-10"></th>
                       </tr>
                     </thead>
@@ -2100,7 +2101,7 @@ export default function InvoicesPage() {
 
                           {/* Total */}
                           <td className="px-2 py-2 text-right font-bold text-gray-600 tabular-nums">
-                            ৳{Number(item.lineTotal || 0).toLocaleString()}
+                            {getCurrencySymbol()}{Number(item.lineTotal || 0).toLocaleString()}
                           </td>
 
                           {/* Delete Line */}
@@ -2171,7 +2172,7 @@ export default function InvoicesPage() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold text-gray-600 block mb-0.5">Unit Price (৳)</label>
+                          <label className="text-[10px] font-bold text-gray-600 block mb-0.5">Unit Price ({getCurrencySymbol()})</label>
                           <input
                             type="number"
                             min={0}
@@ -2181,7 +2182,7 @@ export default function InvoicesPage() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold text-rose-600 block mb-0.5">Discount (৳)</label>
+                          <label className="text-[10px] font-bold text-rose-600 block mb-0.5">Discount ({getCurrencySymbol()})</label>
                           <input
                             type="number"
                             min={0}
@@ -2191,7 +2192,7 @@ export default function InvoicesPage() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-bold text-brand-dark block mb-0.5">Tax/VAT (৳)</label>
+                          <label className="text-[10px] font-bold text-brand-dark block mb-0.5">Tax/VAT ({getCurrencySymbol()})</label>
                           <input
                             type="number"
                             min={0}
@@ -2205,7 +2206,7 @@ export default function InvoicesPage() {
                       {/* Card Total */}
                       <div className="flex items-center justify-between rounded-sm bg-brand-50/50 p-2 text-xs border border-brand-border">
                         <span className="font-semibold text-gray-600">Line Subtotal:</span>
-                        <span className="font-bold text-gray-600">৳{Number(item.lineTotal || 0).toLocaleString()}</span>
+                        <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(item.lineTotal || 0).toLocaleString()}</span>
                       </div>
                     </div>
                   ))}
@@ -2230,7 +2231,7 @@ export default function InvoicesPage() {
                   <h4 className="text-xs font-bold text-gray-600">Payment Terms & Initial Settlement</h4>
                   <div>
                     <label className="mb-1 block text-[11px] font-bold text-gray-600">
-                      Immediate Deposit / Initial Payment (৳)
+                      Immediate Deposit / Initial Payment ({getCurrencySymbol()})
                     </label>
                     <input
                       type="number"
@@ -2283,26 +2284,26 @@ export default function InvoicesPage() {
                     <h4 className="text-xs font-bold capitalize text-brand-dark">Financial Calculation</h4>
                     <div className="flex justify-between text-xs text-gray-600">
                       <span>Subtotal</span>
-                      <span className="font-bold tabular-nums text-gray-600">৳{formSubtotal.toLocaleString()}</span>
+                      <span className="font-bold tabular-nums text-gray-600">{getCurrencySymbol()}{formSubtotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-xs text-rose-600 font-semibold">
                       <span>Total Discounts</span>
-                      <span className="font-bold tabular-nums">- ৳{formDiscountTotal.toLocaleString()}</span>
+                      <span className="font-bold tabular-nums">- {getCurrencySymbol()}{formDiscountTotal.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-xs text-brand-dark font-semibold">
                       <span>Total Tax / Mushak VAT</span>
-                      <span className="font-bold tabular-nums">+ ৳{formTaxTotal.toLocaleString()}</span>
+                      <span className="font-bold tabular-nums">+ {getCurrencySymbol()}{formTaxTotal.toLocaleString()}</span>
                     </div>
                     <div className="border-t border-brand-border pt-2.5 flex justify-between text-base font-bold text-gray-600">
                       <span>Grand Total</span>
-                      <span className="tabular-nums text-brand-dark font-black text-lg">৳{formGrandTotal.toLocaleString()}</span>
+                      <span className="tabular-nums text-brand-dark font-black text-lg">{getCurrencySymbol()}{formGrandTotal.toLocaleString()}</span>
                     </div>
                   </div>
 
                   <div className="mt-4 rounded-sm bg-white border border-brand-border p-3 text-xs flex justify-between items-center shadow-2xs">
                     <span className="text-gray-600 font-bold">Due Balance After Deposit:</span>
                     <span className="font-black text-rose-600 tabular-nums text-sm sm:text-base">
-                      ৳{Math.max(0, formGrandTotal - form.initialPayment).toLocaleString()}
+                      {getCurrencySymbol()}{Math.max(0, formGrandTotal - form.initialPayment).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -2370,16 +2371,16 @@ export default function InvoicesPage() {
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span className="font-semibold">Total Amount:</span>
-                  <span className="font-bold text-gray-600">৳{Number(selectedInvoiceForCollect.total).toLocaleString()}</span>
+                  <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(selectedInvoiceForCollect.total).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span className="font-semibold">Already Paid:</span>
-                  <span className="font-bold text-emerald-700">৳{Number(selectedInvoiceForCollect.paidTotal).toLocaleString()}</span>
+                  <span className="font-bold text-emerald-700">{getCurrencySymbol()}{Number(selectedInvoiceForCollect.paidTotal).toLocaleString()}</span>
                 </div>
                 <div className="border-t border-brand-border pt-2 flex justify-between font-bold text-gray-600">
                   <span className="font-bold text-gray-600">Current Due:</span>
                   <span className="text-rose-600 font-black text-sm">
-                    ৳{Math.max(0, Number(selectedInvoiceForCollect.total) - Number(selectedInvoiceForCollect.paidTotal)).toLocaleString()}
+                    {getCurrencySymbol()}{Math.max(0, Number(selectedInvoiceForCollect.total) - Number(selectedInvoiceForCollect.paidTotal)).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -2387,7 +2388,7 @@ export default function InvoicesPage() {
               {/* Payment inputs */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="font-bold text-gray-600">Payment Amount (৳) *</label>
+                  <label className="font-bold text-gray-600">Payment Amount ({getCurrencySymbol()}) *</label>
                   <button
                     type="button"
                     onClick={() =>
@@ -2501,7 +2502,7 @@ export default function InvoicesPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block font-bold text-gray-600">Total Settlement Amount (৳) *</label>
+                  <label className="mb-1.5 block font-bold text-gray-600">Total Settlement Amount ({getCurrencySymbol()}) *</label>
                   <input
                     type="number"
                     min={1}
@@ -2565,7 +2566,7 @@ export default function InvoicesPage() {
                           <th className="px-2 py-2.5 text-right">Total</th>
                           <th className="px-2 py-2.5 text-right">Paid</th>
                           <th className="px-2 py-2.5 text-right">Balance</th>
-                          <th className="py-2.5 pl-2 pr-3 text-right">Allocate (৳)</th>
+                          <th className="py-2.5 pl-2 pr-3 text-right">Allocate ({getCurrencySymbol()})</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
@@ -2573,9 +2574,9 @@ export default function InvoicesPage() {
                           <tr key={row.invoiceId} className="hover:bg-slate-50">
                             <td className="py-2 pl-3 pr-2 font-mono font-bold text-gray-600">{row.invoiceNo}</td>
                             <td className="px-2 py-2 text-gray-500 font-medium">{row.date}</td>
-                            <td className="px-2 py-2 text-right font-medium text-gray-600">৳{row.total.toLocaleString()}</td>
-                            <td className="px-2 py-2 text-right font-medium text-emerald-600">৳{row.paidTotal.toLocaleString()}</td>
-                            <td className="px-2 py-2 text-right font-bold text-rose-600">৳{row.due.toLocaleString()}</td>
+                            <td className="px-2 py-2 text-right font-medium text-gray-600">{getCurrencySymbol()}{row.total.toLocaleString()}</td>
+                            <td className="px-2 py-2 text-right font-medium text-emerald-600">{getCurrencySymbol()}{row.paidTotal.toLocaleString()}</td>
+                            <td className="px-2 py-2 text-right font-bold text-rose-600">{getCurrencySymbol()}{row.due.toLocaleString()}</td>
                             <td className="py-2 pl-2 pr-3 text-right">
                               <input
                                 type="number"
@@ -2615,12 +2616,12 @@ export default function InvoicesPage() {
                     <div className="h-[36px] flex items-center gap-2 rounded-sm border border-brand-border bg-white px-3 shadow-2xs">
                       <span className="text-xs font-bold capitalize text-gray-600">Total Allocated:</span>
                       <span className="text-xs font-black text-brand-dark">
-                        ৳{totalAllocated.toLocaleString()}
+                        {getCurrencySymbol()}{totalAllocated.toLocaleString()}
                       </span>
                       <span className="text-gray-300 font-bold">/</span>
                       <span className="text-xs font-bold capitalize text-gray-600">Target:</span>
                       <span className="text-xs font-bold text-gray-600">
-                        ৳{targetSettlement.toLocaleString()}
+                        {getCurrencySymbol()}{targetSettlement.toLocaleString()}
                       </span>
                     </div>
 
@@ -2631,11 +2632,11 @@ export default function InvoicesPage() {
                         </span>
                       ) : isExceeded ? (
                         <span className="h-[36px] inline-flex items-center gap-1.5 px-3 rounded-sm text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs">
-                          <AlertCircle size={14} className="text-rose-600" /> Exceeded by ৳{Math.abs(diff).toLocaleString()}
+                          <AlertCircle size={14} className="text-rose-600" /> Exceeded by {getCurrencySymbol()}{Math.abs(diff).toLocaleString()}
                         </span>
                       ) : (
                         <span className="h-[36px] inline-flex items-center gap-1.5 px-3 rounded-sm text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 shadow-2xs">
-                          <Clock size={14} className="text-amber-600" /> Remaining: ৳{diff.toLocaleString()}
+                          <Clock size={14} className="text-amber-600" /> Remaining: {getCurrencySymbol()}{diff.toLocaleString()}
                         </span>
                       )
                     )}
@@ -2709,7 +2710,7 @@ export default function InvoicesPage() {
                 <label className="mb-1.5 block font-bold text-gray-600">Reminder Message Preview</label>
                 <div className="rounded-sm border border-brand-border bg-brand-50/30 p-3.5 font-mono text-[11px] text-gray-600 leading-relaxed">
                   Dear {selectedInvoiceForReminder.customer?.name || "Customer"}, your invoice{" "}
-                  <strong className="text-brand-dark">{selectedInvoiceForReminder.invoiceNo}</strong> has an outstanding balance of ৳
+                  <strong className="text-brand-dark">{selectedInvoiceForReminder.invoiceNo}</strong> has an outstanding balance of {getCurrencySymbol()}
                   <strong className="text-rose-600">
                     {Math.max(
                       0,
@@ -2724,7 +2725,7 @@ export default function InvoicesPage() {
                 {selectedInvoiceForReminder.customer?.phone && (
                   <a
                     href={`https://wa.me/${selectedInvoiceForReminder.customer.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                      `Dear ${selectedInvoiceForReminder.customer?.name || "Customer"}, your invoice ${selectedInvoiceForReminder.invoiceNo} has an outstanding balance of ৳${Math.max(
+                      `Dear ${selectedInvoiceForReminder.customer?.name || "Customer"}, your invoice ${selectedInvoiceForReminder.invoiceNo} has an outstanding balance of ${getCurrencySymbol()}${Math.max(
                         0,
                         Number(selectedInvoiceForReminder.total) - Number(selectedInvoiceForReminder.paidTotal)
                       ).toLocaleString()}. Thank you!`
@@ -2860,8 +2861,8 @@ export default function InvoicesPage() {
                         <tr key={idx} className="bg-white">
                           <td className="py-2 pl-3 font-medium text-gray-600">{item.description}</td>
                           <td className="py-2 text-center text-gray-600">{item.qty}</td>
-                          <td className="py-2 text-right text-gray-600">৳{Number(item.unitPrice).toLocaleString()}</td>
-                          <td className="py-2 pr-3 text-right font-bold text-gray-600">৳{Number(item.lineTotal).toLocaleString()}</td>
+                          <td className="py-2 text-right text-gray-600">{getCurrencySymbol()}{Number(item.unitPrice).toLocaleString()}</td>
+                          <td className="py-2 pr-3 text-right font-bold text-gray-600">{getCurrencySymbol()}{Number(item.lineTotal).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2873,31 +2874,31 @@ export default function InvoicesPage() {
               <div className="rounded-sm border border-brand-border bg-gradient-to-br from-primary-50/70 via-white to-brand-50/40 p-4 text-gray-600 space-y-2 shadow-2xs">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal:</span>
-                  <span className="font-bold">৳{Number(selectedInvoiceForDrawer.subtotal ?? selectedInvoiceForDrawer.total).toLocaleString()}</span>
+                  <span className="font-bold">{getCurrencySymbol()}{Number(selectedInvoiceForDrawer.subtotal ?? selectedInvoiceForDrawer.total).toLocaleString()}</span>
                 </div>
                 {Number(selectedInvoiceForDrawer.discountTotal || 0) > 0 && (
                   <div className="flex justify-between text-rose-600">
                     <span>Discount:</span>
-                    <span>- ৳{Number(selectedInvoiceForDrawer.discountTotal).toLocaleString()}</span>
+                    <span>- {getCurrencySymbol()}{Number(selectedInvoiceForDrawer.discountTotal).toLocaleString()}</span>
                   </div>
                 )}
                 {Number(selectedInvoiceForDrawer.taxTotal || 0) > 0 && (
                   <div className="flex justify-between text-brand-dark font-semibold">
                     <span>Tax / VAT (Mushak):</span>
-                    <span>+ ৳{Number(selectedInvoiceForDrawer.taxTotal).toLocaleString()}</span>
+                    <span>+ {getCurrencySymbol()}{Number(selectedInvoiceForDrawer.taxTotal).toLocaleString()}</span>
                   </div>
                 )}
                 <div className="border-t border-brand-border pt-2 flex justify-between text-sm font-bold text-gray-600">
                   <span>Grand Total:</span>
-                  <span className="text-brand-dark font-black">৳{Number(selectedInvoiceForDrawer.total).toLocaleString()}</span>
+                  <span className="text-brand-dark font-black">{getCurrencySymbol()}{Number(selectedInvoiceForDrawer.total).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-xs text-emerald-700">
                   <span>Paid Total:</span>
-                  <span className="font-bold">৳{Number(selectedInvoiceForDrawer.paidTotal).toLocaleString()}</span>
+                  <span className="font-bold">{getCurrencySymbol()}{Number(selectedInvoiceForDrawer.paidTotal).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-xs font-bold text-rose-600">
                   <span>Due Balance:</span>
-                  <span>৳{Math.max(0, Number(selectedInvoiceForDrawer.total) - Number(selectedInvoiceForDrawer.paidTotal)).toLocaleString()}</span>
+                  <span>{getCurrencySymbol()}{Math.max(0, Number(selectedInvoiceForDrawer.total) - Number(selectedInvoiceForDrawer.paidTotal)).toLocaleString()}</span>
                 </div>
               </div>
 
@@ -2913,7 +2914,7 @@ export default function InvoicesPage() {
                           <p className="text-[11px] text-gray-500 font-medium">{new Date(p.createdAt).toLocaleString()}</p>
                           {p.reference && <p className="text-[10px] text-slate-500 font-mono">Ref: {p.reference}</p>}
                         </div>
-                        <span className="font-black text-emerald-600">৳{Number(p.amount).toLocaleString()}</span>
+                        <span className="font-black text-emerald-600">{getCurrencySymbol()}{Number(p.amount).toLocaleString()}</span>
                       </div>
                     ))}
                   </div>

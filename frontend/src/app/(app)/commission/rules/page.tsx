@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loader2, ArrowLeft, Plus, Settings, Trash2, Power, Layers, Calculator, X, Check } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb, CustomButton } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Rule {
   id: string;
@@ -245,7 +246,7 @@ export default function CommissionRulesPage() {
                     {(rule.slabConfig as any[]).map((tier: any, i: number) => (
                       <div key={i} className="flex items-center justify-between rounded-sm bg-gradient-to-r from-primary-50/70 to-transparent px-3 py-1.5 text-xs">
                         <span className="tabular-nums text-gray-600">
-                          ৳{Number(tier.from).toLocaleString()} {tier.to == null ? "+" : `– ৳${Number(tier.to).toLocaleString()}`}
+                          {getCurrencySymbol()}{Number(tier.from).toLocaleString()} {tier.to == null ? "+" : `– ${getCurrencySymbol()}${Number(tier.to).toLocaleString()}`}
                         </span>
                         <span className="font-bold tabular-nums text-primary-700">{(Number(tier.rate) * 100).toFixed(1)}%</span>
                       </div>
@@ -256,7 +257,7 @@ export default function CommissionRulesPage() {
                   <p className="text-sm text-gray-600">{(Number(rule.rate) * 100).toFixed(1)}% of sale total</p>
                 )}
                 {rule.commissionType === "FIXED" && rule.fixedAmount && (
-                  <p className="text-sm text-gray-600">Flat ৳{Number(rule.fixedAmount).toLocaleString()} per sale</p>
+                  <p className="text-sm text-gray-600">Flat {getCurrencySymbol()}{Number(rule.fixedAmount).toLocaleString()} per sale</p>
                 )}
                 {rule.commissionType === "PROFIT" && rule.rate && (
                   <p className="text-sm text-gray-600">{(Number(rule.rate) * 100).toFixed(1)}% of sale profit</p>
@@ -265,7 +266,7 @@ export default function CommissionRulesPage() {
                   <p className="text-sm text-gray-600">{(Number(rule.collectionRate) * 100).toFixed(1)}% of collected amount</p>
                 )}
                 {rule.commissionType === "TARGET" && rule.targetAmount && (
-                  <p className="text-sm text-gray-600">{(Number(rule.rate ?? 0) * 100).toFixed(1)}% · target ৳{Number(rule.targetAmount).toLocaleString()}</p>
+                  <p className="text-sm text-gray-600">{(Number(rule.rate ?? 0) * 100).toFixed(1)}% · target {getCurrencySymbol()}{Number(rule.targetAmount).toLocaleString()}</p>
                 )}
                 {["PRODUCT", "CATEGORY"].includes(rule.commissionType) && (
                   <p className="text-sm text-gray-600">{(Number(rule.rate ?? 0) * 100).toFixed(1)}% on matching {rule.commissionType.toLowerCase()}</p>
@@ -346,7 +347,7 @@ export default function CommissionRulesPage() {
                     </div>
                     {form.commissionType === "TARGET" && (
                       <div>
-                        <label className={labelCls}>Monthly Target (৳)</label>
+                        <label className={labelCls}>Monthly Target ({getCurrencySymbol()})</label>
                         <input type="number" value={form.targetAmount} onChange={(e) => setForm({ ...form, targetAmount: e.target.value })} className={inputCls} placeholder="1000000" />
                       </div>
                     )}
@@ -354,7 +355,7 @@ export default function CommissionRulesPage() {
                 )}
                 {form.commissionType === "FIXED" && (
                   <div>
-                    <label className={labelCls}>Flat Amount (৳)</label>
+                    <label className={labelCls}>Flat Amount ({getCurrencySymbol()})</label>
                     <input type="number" value={form.fixedAmount} onChange={(e) => setForm({ ...form, fixedAmount: e.target.value })} className={inputCls} placeholder="500" />
                   </div>
                 )}
@@ -406,9 +407,9 @@ export default function CommissionRulesPage() {
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Calculator size={16} className="text-primary-600" />
                   {preview != null ? (
-                    <span>A ৳250,000 sale earns <strong className="text-primary-700">৳{preview.toLocaleString()}</strong></span>
+                    <span>A {getCurrencySymbol()}250,000 sale earns <strong className="text-primary-700">{getCurrencySymbol()}{preview.toLocaleString()}</strong></span>
                   ) : (
-                    <span>Preview the payout on a ৳250,000 sale</span>
+                    <span>Preview the payout on a {getCurrencySymbol()}250,000 sale</span>
                   )}
                 </div>
                 <button type="button" onClick={dryRun}

@@ -24,6 +24,7 @@ import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { LanguageToggle } from "@/lib/i18n";
 import { resolveGroceryProductImage } from "@/components/grocery/grocery-image-helper";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface TenantInfo {
   branch: { id: string; name: string } | null;
@@ -406,7 +407,7 @@ export default function GroceryPOSPage() {
     setTimeout(() => setCouponToast(""), 3500);
   };
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const playBeep = () => {
     if (!soundEnabled || !hardwareSettings.scannerBeep) return;
@@ -1023,10 +1024,10 @@ export default function GroceryPOSPage() {
               </div>
               <div className="flex flex-col leading-none gap-0.5">
                 <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
-                  {now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
+                  {now.toLocaleTimeString(getActiveIntlLocale(), { hour: "numeric", minute: "2-digit", hour12: true })}
                 </span>
                 <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
-                  {now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                  {now.toLocaleDateString(getActiveIntlLocale(), { weekday: "short", month: "short", day: "numeric" })}
                 </span>
               </div>
             </div>
@@ -1324,7 +1325,7 @@ export default function GroceryPOSPage() {
 
                         <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-gray-100">
                           <span className="text-xs font-extrabold text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded-sm shadow-2xs">
-                            ৳ {Number(p.sellingPrice).toFixed(2)}
+                            {getCurrencySymbol()} {Number(p.sellingPrice).toFixed(2)}
                           </span>
                           <div className={`w-6 h-6 rounded-sm flex items-center justify-center shadow-2xs transition-all duration-200 ${
                             isOutOfStock || isMaxInCart
@@ -1501,7 +1502,7 @@ export default function GroceryPOSPage() {
                         )}
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-gray-600 truncate leading-tight">{item.name}</p>
-                          <p className="text-[10px] text-slate-500 font-medium">৳ {item.unitPrice.toFixed(2)} / {item.uom || "pcs"}</p>
+                          <p className="text-[10px] text-slate-500 font-medium">{getCurrencySymbol()} {item.unitPrice.toFixed(2)} / {item.uom || "pcs"}</p>
                         </div>
                       </div>
                       <div className="flex items-center justify-center">
@@ -1511,13 +1512,13 @@ export default function GroceryPOSPage() {
                           <button onClick={e => { e.stopPropagation(); updateQty(item.id, item.isWeighed ? 0.1 : 1); }} className="w-4 h-4 flex items-center justify-center text-slate-500 hover:text-gray-600 font-bold text-xs flex-shrink-0 cursor-pointer">+</button>
                         </div>
                       </div>
-                      <div className="text-right text-xs font-semibold text-gray-600">৳ {item.unitPrice.toFixed(2)}</div>
+                      <div className="text-right text-xs font-semibold text-gray-600">{getCurrencySymbol()} {item.unitPrice.toFixed(2)}</div>
                       <div className="text-center">
                         {item.discountPct
                           ? <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.2 rounded-sm inline-block">{item.discountPct}%</span>
                           : <span className="text-slate-300">-</span>}
                       </div>
-                      <div className="text-right text-xs font-bold text-emerald-700">৳ {lineFinal.toFixed(2)}</div>
+                      <div className="text-right text-xs font-bold text-emerald-700">{getCurrencySymbol()} {lineFinal.toFixed(2)}</div>
                       <div className="text-right">
                         <button onClick={e => { e.stopPropagation(); removeItem(item.id); }}
                           className="w-5 h-5 rounded-full bg-gray-50 text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition border border-gray-200 cursor-pointer">
@@ -1588,38 +1589,38 @@ export default function GroceryPOSPage() {
               <div className="bg-gradient-to-b from-white via-emerald-50/30 to-emerald-100/40 rounded-sm px-3 py-2 border-t border-x border-emerald-200/90 border-b-[2.5px] border-b-emerald-300 shadow-2xs flex flex-col justify-between">
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between items-center text-slate-500 font-semibold">
-                    <span>Subtotal</span><span className="text-gray-600 font-bold">৳ {subTotal.toFixed(2)}</span>
+                    <span>Subtotal</span><span className="text-gray-600 font-bold">{getCurrencySymbol()} {subTotal.toFixed(2)}</span>
                   </div>
                   {discAmt > 0 && (
                     <div className="flex justify-between items-center text-slate-500 font-semibold">
-                      <span>Discount</span><span className="text-emerald-700 font-bold">- ৳ {discAmt.toFixed(2)}</span>
+                      <span>Discount</span><span className="text-emerald-700 font-bold">- {getCurrencySymbol()} {discAmt.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="flex justify-between items-center text-slate-500 font-semibold">
-                    <span>Tax (15%)</span><span className="text-gray-600 font-bold">৳ {taxTotal.toFixed(2)}</span>
+                    <span>Tax (15%)</span><span className="text-gray-600 font-bold">{getCurrencySymbol()} {taxTotal.toFixed(2)}</span>
                   </div>
                   <div className="pt-1 border-t border-dashed border-emerald-200 flex justify-between items-baseline">
                     <span className="text-xs font-bold text-gray-600 uppercase">Net Total</span>
-                    <span className="text-lg font-extrabold text-emerald-600">৳ {grandTotal.toFixed(2)}</span>
+                    <span className="text-lg font-extrabold text-emerald-600">{getCurrencySymbol()} {grandTotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between items-center text-[11px] pt-0.5">
                     <span className="text-slate-600 font-semibold">Cash Given:</span>
-                    <span className="text-gray-600 font-mono font-bold">৳ {paidAmount.toFixed(2)}</span>
+                    <span className="text-gray-600 font-mono font-bold">{getCurrencySymbol()} {paidAmount.toFixed(2)}</span>
                   </div>
                 </div>
                 {changeDue > 0 ? (
                   <div className="mt-1 bg-emerald-600 text-white py-1 px-2.5 rounded-sm font-extrabold text-xs shadow-xs animate-in zoom-in-95 flex items-center justify-between">
                     <span className="text-[10px] uppercase tracking-wide opacity-90">Change:</span>
-                    <span className="font-mono text-sm font-black">৳ {changeDue.toFixed(2)}</span>
+                    <span className="font-mono text-sm font-black">{getCurrencySymbol()} {changeDue.toFixed(2)}</span>
                   </div>
                 ) : remainingDue > 0 ? (
                   <div className="mt-1 bg-amber-500 text-white py-1 px-2.5 rounded-sm font-extrabold text-xs shadow-xs flex items-center justify-between">
                     <span className="text-[10px] uppercase tracking-wide opacity-90">Due:</span>
-                    <span className="font-mono text-sm font-black">৳ {remainingDue.toFixed(2)}</span>
+                    <span className="font-mono text-sm font-black">{getCurrencySymbol()} {remainingDue.toFixed(2)}</span>
                   </div>
                 ) : (
                   <div className="mt-1 bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-center py-0.5 px-2 rounded-sm font-bold text-[11px]">
-                    Change: ৳ 0.00
+                    Change: {getCurrencySymbol()} 0.00
                   </div>
                 )}
               </div>
@@ -1708,7 +1709,7 @@ export default function GroceryPOSPage() {
                       </span>
                     </div>
                     <span className="text-lg font-extrabold tabular-nums whitespace-nowrap">
-                      ৳ {grandTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} →
+                      {getCurrencySymbol()} {grandTotal.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} →
                     </span>
                   </button>
 
@@ -1943,10 +1944,10 @@ export default function GroceryPOSPage() {
                           <p className="font-bold text-gray-600 truncate">{item.name}</p>
                         </div>
                         <div className="text-slate-500 font-mono text-[10px]">
-                          {item.qty} {item.uom || "pcs"} x ৳{item.unitPrice.toFixed(2)}
+                          {item.qty} {item.uom || "pcs"} x {getCurrencySymbol()}{item.unitPrice.toFixed(2)}
                         </div>
                         <div className="font-bold text-gray-600 font-mono">
-                          ৳{item.lineTotal.toFixed(2)}
+                          {getCurrencySymbol()}{item.lineTotal.toFixed(2)}
                         </div>
                       </div>
                     ))}
@@ -1956,17 +1957,17 @@ export default function GroceryPOSPage() {
                   <div className="space-y-1 text-xs pt-1">
                     <div className="flex justify-between text-slate-600">
                       <span>Subtotal:</span>
-                      <span>৳{subTotal.toFixed(2)}</span>
+                      <span>{getCurrencySymbol()}{subTotal.toFixed(2)}</span>
                     </div>
                     {discAmt > 0 && (
                       <div className="flex justify-between text-emerald-600 font-semibold">
                         <span>Discount Saved:</span>
-                        <span>- ৳{discAmt.toFixed(2)}</span>
+                        <span>- {getCurrencySymbol()}{discAmt.toFixed(2)}</span>
                       </div>
                     )}
                     <div className="flex justify-between font-extrabold text-sm text-gray-600 border-t border-b border-gray-200 py-1 my-1">
                       <span>Net Cart Total:</span>
-                      <span className="text-emerald-700 font-black">৳{grandTotal.toFixed(2)}</span>
+                      <span className="text-emerald-700 font-black">{getCurrencySymbol()}{grandTotal.toFixed(2)}</span>
                     </div>
                   </div>
 
@@ -2029,7 +2030,7 @@ export default function GroceryPOSPage() {
                   </div>
                   <div className="text-right flex items-center gap-4">
                     <div className="leading-tight">
-                      <p className="text-sm font-black text-emerald-700">৳ {p.sellingPrice.toFixed(2)}</p>
+                      <p className="text-sm font-black text-emerald-700">{getCurrencySymbol()} {p.sellingPrice.toFixed(2)}</p>
                       <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Per {p.uom}</p>
                     </div>
                     <CustomButton
@@ -2065,7 +2066,7 @@ export default function GroceryPOSPage() {
                   </div>
                   <div>
                     <p className="text-xs font-black text-gray-600 leading-tight">{p.name}</p>
-                    <p className="text-[10px] font-bold text-gray-400 mt-0.5">Rate: ৳{p.sellingPrice.toFixed(2)} / {p.uom}</p>
+                    <p className="text-[10px] font-bold text-gray-400 mt-0.5">Rate: {getCurrencySymbol()}{p.sellingPrice.toFixed(2)} / {p.uom}</p>
                   </div>
                 </div>
                 <span className={`text-[10px] font-black px-3 py-1 rounded-sm border uppercase tracking-wider ${(p.stock ?? 0) <= 0
@@ -2121,7 +2122,7 @@ export default function GroceryPOSPage() {
                     </div>
                     <div className="text-right flex items-center gap-4">
                       <div className="leading-tight">
-                        <p className="text-sm font-black text-emerald-700">৳ {s.grandTotal.toFixed(2)}</p>
+                        <p className="text-sm font-black text-emerald-700">{getCurrencySymbol()} {s.grandTotal.toFixed(2)}</p>
                         <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Sale Confirmed</p>
                       </div>
                       <button onClick={() => {
@@ -2179,7 +2180,7 @@ export default function GroceryPOSPage() {
             {[
               { code: "SAVE10", title: "10% Off Grocery Special", desc: "Valid on all grocery items", disc: "10% OFF" },
               { code: "FLAT50", title: "15% Off Family Shopping", desc: "Special weekend promo discount", disc: "15% OFF" },
-              { code: "SUPER20", title: "20% Super Store Sale", desc: "Applicable on orders over ৳1,000", disc: "20% OFF" },
+              { code: "SUPER20", title: "20% Super Store Sale", desc: `Applicable on orders over ${getCurrencySymbol()}1,000`, disc: "20% OFF" },
             ].map(o => (
               <div key={o.code} className="p-4 rounded-sm border border-emerald-100 bg-emerald-50/50 flex items-center justify-between group hover:bg-white transition-all">
                 <div>
@@ -2222,7 +2223,7 @@ export default function GroceryPOSPage() {
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">{h.time}</span>
                   </div>
                   <p className="text-[10px] font-bold text-amber-700 mt-1 uppercase tracking-tight">
-                    {h.items.length} Items • Total: ৳{h.items.reduce((a, i) => a + i.lineTotal, 0).toFixed(2)}
+                    {h.items.length} Items • Total: {getCurrencySymbol()}{h.items.reduce((a, i) => a + i.lineTotal, 0).toFixed(2)}
                   </p>
                 </div>
                 <CustomButton
@@ -2400,17 +2401,17 @@ export default function GroceryPOSPage() {
                   <div className="flex items-center justify-center gap-3 text-center">
                     <div>
                       <p className="text-[10px] text-slate-400 font-bold">Bill Total</p>
-                      <p className="text-base font-extrabold text-gray-600">৳ {completedInv.grandTotal.toFixed(2)}</p>
+                      <p className="text-base font-extrabold text-gray-600">{getCurrencySymbol()} {completedInv.grandTotal.toFixed(2)}</p>
                     </div>
                     <div className="h-7 w-px bg-gray-200" />
                     <div>
                       <p className="text-[10px] text-slate-400 font-bold">Cash Received</p>
-                      <p className="text-base font-extrabold text-gray-600">৳ {(completedInv.paidAmount || completedInv.grandTotal).toFixed(2)}</p>
+                      <p className="text-base font-extrabold text-gray-600">{getCurrencySymbol()} {(completedInv.paidAmount || completedInv.grandTotal).toFixed(2)}</p>
                     </div>
                     <div className="h-7 w-px bg-gray-200" />
                     <div>
                       <p className="text-[10px] text-emerald-600 font-bold">Change Return</p>
-                      <p className="text-lg font-black text-emerald-600">৳ {(completedInv.changeReturn || 0).toFixed(2)}</p>
+                      <p className="text-lg font-black text-emerald-600">{getCurrencySymbol()} {(completedInv.changeReturn || 0).toFixed(2)}</p>
                     </div>
                   </div>
                 </div>
@@ -2454,10 +2455,10 @@ export default function GroceryPOSPage() {
                           <p className="font-bold text-gray-600 break-words">{item.name}</p>
                         </div>
                         <div className="text-slate-500 font-mono text-[10px] whitespace-nowrap">
-                          {item.qty} {item.uom || "pcs"} x ৳{item.unitPrice.toFixed(2)}
+                          {item.qty} {item.uom || "pcs"} x {getCurrencySymbol()}{item.unitPrice.toFixed(2)}
                         </div>
                         <div className="font-bold text-gray-600 font-mono">
-                          ৳{item.lineTotal.toFixed(2)}
+                          {getCurrencySymbol()}{item.lineTotal.toFixed(2)}
                         </div>
                       </div>
                     ))}
@@ -2467,29 +2468,29 @@ export default function GroceryPOSPage() {
                   <div className="space-y-1 text-xs pt-1">
                     <div className="flex justify-between text-slate-600">
                       <span>Subtotal:</span>
-                      <span>৳{completedInv.subTotal.toFixed(2)}</span>
+                      <span>{getCurrencySymbol()}{completedInv.subTotal.toFixed(2)}</span>
                     </div>
                     {completedInv.discAmt > 0 && (
                       <div className="flex justify-between text-emerald-600 font-semibold">
                         <span>Discount Saved:</span>
-                        <span>- ৳{completedInv.discAmt.toFixed(2)}</span>
+                        <span>- {getCurrencySymbol()}{completedInv.discAmt.toFixed(2)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-slate-600">
                       <span>VAT (15%):</span>
-                      <span>৳{(completedInv.grandTotal - completedInv.subTotal + completedInv.discAmt).toFixed(2)}</span>
+                      <span>{getCurrencySymbol()}{(completedInv.grandTotal - completedInv.subTotal + completedInv.discAmt).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between font-extrabold text-sm text-gray-600 border-t border-b border-gray-200 py-1 my-1">
                       <span>Net Bill Total:</span>
-                      <span className="text-gray-600">৳{completedInv.grandTotal.toFixed(2)}</span>
+                      <span className="text-gray-600">{getCurrencySymbol()}{completedInv.grandTotal.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-gray-600 font-semibold text-[11px]">
                       <span>Cash Received:</span>
-                      <span>৳{(completedInv.paidAmount || completedInv.grandTotal).toFixed(2)}</span>
+                      <span>{getCurrencySymbol()}{(completedInv.paidAmount || completedInv.grandTotal).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-emerald-700 font-black text-sm pt-0.5">
                       <span>Change Returned:</span>
-                      <span>৳{(completedInv.changeReturn || 0).toFixed(2)}</span>
+                      <span>{getCurrencySymbol()}{(completedInv.changeReturn || 0).toFixed(2)}</span>
                     </div>
                   </div>
 

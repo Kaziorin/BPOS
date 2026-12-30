@@ -63,6 +63,7 @@ import {
   CustomModal,
   CustomCard,
 } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ═══════════════════════════════════════════
 // TOAST NOTIFICATION
@@ -410,7 +411,7 @@ export function SalesHistoryPanel({ open, onClose, darkMode }: SalesHistoryPanel
         <div className="grid grid-cols-3 gap-3 border-b border-slate-100 px-5 py-3 bg-white">
           <div className="rounded-sm bg-emerald-50 p-3 text-center border border-emerald-100/60">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Sales</p>
-            <p className="text-[18px] font-black text-emerald-600 tabular-nums">৳{totalRevenue.toFixed(2)}</p>
+            <p className="text-[18px] font-black text-emerald-600 tabular-nums">{getCurrencySymbol()}{totalRevenue.toFixed(2)}</p>
           </div>
           <div className="rounded-sm bg-brand-50 p-3 text-center border border-brand-border/60">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Transactions</p>
@@ -419,7 +420,7 @@ export function SalesHistoryPanel({ open, onClose, darkMode }: SalesHistoryPanel
           <div className="rounded-sm bg-purple-50 p-3 text-center border border-purple-100/60">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Avg. Bill</p>
             <p className="text-[18px] font-black text-purple-600 tabular-nums">
-              ৳{avgBill.toFixed(2)}
+              {getCurrencySymbol()}{avgBill.toFixed(2)}
             </p>
           </div>
         </div>
@@ -523,7 +524,7 @@ export function SalesHistoryPanel({ open, onClose, darkMode }: SalesHistoryPanel
                     </div>
                     <div className="text-right shrink-0 flex items-center gap-2">
                       <div>
-                        <p className="text-[13px] font-black text-[#00796b] tabular-nums">৳{totalAmount.toFixed(2)}</p>
+                        <p className="text-[13px] font-black text-[#00796b] tabular-nums">{getCurrencySymbol()}{totalAmount.toFixed(2)}</p>
                         <StatusBadge status={status} className="mt-0.5" />
                       </div>
                       {isExpanded ? (
@@ -554,7 +555,7 @@ export function SalesHistoryPanel({ open, onClose, darkMode }: SalesHistoryPanel
                         )}
                         {due > 0 && (
                           <div className="col-span-2 text-amber-700 font-bold">
-                            Due Amount: ৳{due.toFixed(2)}
+                            Due Amount: {getCurrencySymbol()}{due.toFixed(2)}
                           </div>
                         )}
                       </div>
@@ -569,11 +570,11 @@ export function SalesHistoryPanel({ open, onClose, darkMode }: SalesHistoryPanel
                                 <div className="min-w-0 flex-1 pr-2">
                                   <p className="font-bold text-gray-600 truncate">{it.name || it.productName || "Product"}</p>
                                   <p className="text-[10px] text-slate-400">
-                                    Qty: {it.qty} × ৳{Number(it.unitPrice || 0).toFixed(2)}
+                                    Qty: {it.qty} × {getCurrencySymbol()}{Number(it.unitPrice || 0).toFixed(2)}
                                   </p>
                                 </div>
                                 <p className="font-black text-gray-600 shrink-0 tabular-nums">
-                                  ৳{Number(it.lineTotal || (it.qty || 0) * (it.unitPrice || 0)).toFixed(2)}
+                                  {getCurrencySymbol()}{Number(it.lineTotal || (it.qty || 0) * (it.unitPrice || 0)).toFixed(2)}
                                 </p>
                               </div>
                             ))}
@@ -801,7 +802,7 @@ export function LoyaltyModal({ open, onClose, customerName, currentPoints, onRed
           <p className="text-[11px] font-semibold opacity-80">{customerName || "Walk-in Customer"}</p>
           <p className="text-[38px] font-black tabular-nums">{currentPoints}</p>
           <p className="text-[11px] font-semibold opacity-80">Available Points</p>
-          <p className="mt-1 text-[12px] font-bold opacity-90">≈ ৳{(currentPoints * 0.5).toFixed(2)} value</p>
+          <p className="mt-1 text-[12px] font-bold opacity-90">≈ {getCurrencySymbol()}{(currentPoints * 0.5).toFixed(2)} value</p>
         </div>
 
         {/* Redeem section */}
@@ -829,7 +830,7 @@ export function LoyaltyModal({ open, onClose, customerName, currentPoints, onRed
               Redeem
             </CustomButton>
           </div>
-          <p className="mt-1 text-[10.5px] text-slate-400 dark:text-slate-500">1 point = ৳0.50 discount</p>
+          <p className="mt-1 text-[10.5px] text-slate-400 dark:text-slate-500">1 point = {getCurrencySymbol()}0.50 discount</p>
         </div>
 
         {/* Add bonus points (mock) */}
@@ -911,7 +912,7 @@ export function QuickReturnModal({ open, onClose, cart, onReturn, darkMode }: Qu
                   <div key={item.productId} className="flex items-center gap-3 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 p-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-[12.5px] font-extrabold text-gray-600 dark:text-slate-100 truncate">{item.name}</p>
-                      <p className="text-[10.5px] text-slate-400 dark:text-slate-400">৳{item.unitPrice.toFixed(2)} × {item.qty} ordered</p>
+                      <p className="text-[10.5px] text-slate-400 dark:text-slate-400">{getCurrencySymbol()}{item.unitPrice.toFixed(2)} × {item.qty} ordered</p>
                     </div>
                     <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-sm p-1">
                       <CustomButton
@@ -938,7 +939,7 @@ export function QuickReturnModal({ open, onClose, cart, onReturn, darkMode }: Qu
             {totalRefund > 0 && (
               <div className="rounded-sm bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 px-4 py-3 flex items-center justify-between">
                 <span className="text-[12px] font-bold text-orange-700 dark:text-orange-300">Total Refund:</span>
-                <span className="text-[16px] font-black text-orange-600 dark:text-orange-400 tabular-nums">৳{totalRefund.toFixed(2)}</span>
+                <span className="text-[16px] font-black text-orange-600 dark:text-orange-400 tabular-nums">{getCurrencySymbol()}{totalRefund.toFixed(2)}</span>
               </div>
             )}
 
@@ -1735,7 +1736,7 @@ export function AdvancedFilterPanel({ open, onClose, onApply, darkMode }: Advanc
     >
       <div className="space-y-4">
         <div>
-          <label className="block mb-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">Price Range (৳)</label>
+          <label className="block mb-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">Price Range ({getCurrencySymbol()})</label>
           <div className="flex items-center gap-2">
             <CustomInput
               type="number"
@@ -1818,7 +1819,7 @@ export function GenericAlternativesModal({
       open={open}
       onClose={onClose}
       title="Generic Alternatives"
-      subtitle={originalProduct ? `For: ${originalProduct.name} · Original: ৳${originalProduct.sellingPrice.toFixed(2)}` : "Find cheaper generic substitutes for any medicine"}
+      subtitle={originalProduct ? `For: ${originalProduct.name} · Original: ${getCurrencySymbol()}${originalProduct.sellingPrice.toFixed(2)}` : "Find cheaper generic substitutes for any medicine"}
       icon={<Leaf size={20} />}
       size="3xl"
       themeColor="teal"
@@ -1872,13 +1873,13 @@ export function GenericAlternativesModal({
                     </p>
                     {isCheaper && (
                       <p className="mt-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                        Saves ৳{saving.toFixed(2)} ({savingPct}% cheaper)
+                        Saves {getCurrencySymbol()}{saving.toFixed(2)} ({savingPct}% cheaper)
                       </p>
                     )}
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-[15px] font-black text-[#00796b] dark:text-brand-primary tabular-nums">
-                      ৳{alt.sellingPrice.toFixed(2)}
+                      {getCurrencySymbol()}{alt.sellingPrice.toFixed(2)}
                     </p>
                     {isCheaper && (
                       <div className="mt-0.5">
@@ -2125,25 +2126,25 @@ export function PaymentCheckoutModal({
           <div>
             <p className={cn("text-[10px] font-bold uppercase tracking-widest mb-0.5", textSub)}>Total Due</p>
             <p className="text-[32px] font-black tabular-nums text-[#00796b] leading-none">
-              ৳{total.toFixed(2)}
+              {getCurrencySymbol()}{total.toFixed(2)}
             </p>
           </div>
           <div className={cn("text-[10.5px] font-semibold space-y-0.5 text-right shrink-0", textSub)}>
             <div className="flex justify-between gap-6">
               <span>Subtotal</span>
-              <span className={textPrimary}>৳{subtotal.toFixed(2)}</span>
+              <span className={textPrimary}>{getCurrencySymbol()}{subtotal.toFixed(2)}</span>
             </div>
             {totalDiscount > 0 && (
               <div className="flex justify-between gap-6">
                 <span>Discount</span>
-                <span className="text-emerald-500">−৳{totalDiscount.toFixed(2)}</span>
+                <span className="text-emerald-500">−{getCurrencySymbol()}{totalDiscount.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between gap-6">
               <span>
                 VAT {subtotal > 0 && vatAmount > 0 ? `(${Math.round((vatAmount / Math.max(1, subtotal - (totalDiscount || 0))) * 100)}%)` : "(15%)"}
               </span>
-              <span className={textPrimary}>৳{vatAmount.toFixed(2)}</span>
+              <span className={textPrimary}>{getCurrencySymbol()}{vatAmount.toFixed(2)}</span>
             </div>
           </div>
         </div>
@@ -2203,7 +2204,7 @@ export function PaymentCheckoutModal({
                   value={cashInput}
                   onChange={(e) => setCashInput(e.target.value)}
                   placeholder="0.00"
-                  leftIcon={<span className={cn("text-[16px] font-black", darkMode ? "text-slate-400" : "text-[#00796b]")}>৳</span>}
+                  leftIcon={<span className={cn("text-[16px] font-black", darkMode ? "text-slate-400" : "text-[#00796b]")}>{getCurrencySymbol()}</span>}
                   rightIcon={isExact ? (
                     <span className="text-[10px] font-bold text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       ✓ Exact
@@ -2234,7 +2235,7 @@ export function PaymentCheckoutModal({
                         : "border-slate-200 bg-white text-gray-600 hover:border-brand-border hover:bg-brand-50 hover:text-[#00796b]"
                     )}
                   >
-                    +৳{d >= 1000 ? `${d / 1000}k` : d}
+                    +{getCurrencySymbol()}{d >= 1000 ? `${d / 1000}k` : d}
                   </CustomButton>
                 ))}
               </div>
@@ -2258,7 +2259,7 @@ export function PaymentCheckoutModal({
                   "text-[20px] font-black tabular-nums",
                   change > 0 ? (darkMode ? "text-emerald-400" : "text-emerald-600") : darkMode ? "text-slate-500" : "text-slate-400"
                 )}>
-                  ৳{change.toFixed(2)}
+                  {getCurrencySymbol()}{change.toFixed(2)}
                 </span>
               </div>
             </div>
@@ -2278,7 +2279,7 @@ export function PaymentCheckoutModal({
                   {CHECKOUT_METHODS.find(m => m.id === payMethod)?.label} Payment Selected
                 </p>
                 <p className={cn("text-[11px] font-medium mt-0.5", darkMode ? "text-brand-primary" : "text-brand-primary/80")}>
-                  {CHECKOUT_METHODS.find(m => m.id === payMethod)?.desc} · Amount: ৳{total.toFixed(2)}
+                  {CHECKOUT_METHODS.find(m => m.id === payMethod)?.desc} · Amount: {getCurrencySymbol()}{total.toFixed(2)}
                 </p>
               </div>
             </div>
@@ -2336,7 +2337,7 @@ export function PaymentCheckoutModal({
                 {submitting ? "Processing..." : "Complete Payment"}
               </span>
             </div>
-            <span className="text-[18px] font-black tabular-nums">৳{total.toFixed(2)}</span>
+            <span className="text-[18px] font-black tabular-nums">{getCurrencySymbol()}{total.toFixed(2)}</span>
           </CustomButton>
         </div>
       </div>
@@ -2427,11 +2428,11 @@ export function PharmacyPOSHeldBillsModal({
                         </CustomBadge>
                       </div>
                       <p className={cn("text-xs font-semibold mt-0.5", darkMode ? "text-slate-400" : "text-slate-500")}>
-                        {bill.createdAt ? new Date(bill.createdAt).toLocaleTimeString("en-BD", { hour: "2-digit", minute: "2-digit" }) : "N/A"}
+                        {bill.createdAt ? new Date(bill.createdAt).toLocaleTimeString(getActiveIntlLocale(), { hour: "2-digit", minute: "2-digit" }) : "N/A"}
                         {bill.note ? ` • ${bill.note}` : ""}
                       </p>
                       <p className={cn("text-sm font-black mt-2", darkMode ? "text-brand-primary" : "text-[#00796b]")}>
-                        ৳{total.toFixed(2)}
+                        {getCurrencySymbol()}{total.toFixed(2)}
                       </p>
                     </div>
                   </div>

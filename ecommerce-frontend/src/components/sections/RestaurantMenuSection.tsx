@@ -7,6 +7,7 @@ import { SectionItem } from "@/lib/builderTypes";
 import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface RestaurantMenuSectionProps {
   section: SectionItem;
@@ -173,11 +174,11 @@ export default function RestaurantMenuSection({ section, isDarkMode = false }: R
               <div className="p-4 sm:p-5 pt-0 flex items-center justify-between">
                 <div>
                   <div className="text-base font-black text-orange-600 dark:text-orange-400">
-                    ৳{dish.price}
+                    {getCurrencySymbol()}{dish.price}
                   </div>
                   {dish.oldPrice && (
                     <div className="text-[11px] text-slate-400 line-through">
-                      ৳{dish.oldPrice}
+                      {getCurrencySymbol()}{dish.oldPrice}
                     </div>
                   )}
                 </div>

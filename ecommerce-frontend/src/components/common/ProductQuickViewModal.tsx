@@ -20,6 +20,7 @@ import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import { useTheme } from "@/context/ThemeContext";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface ProductQuickViewModalProps {
   product: ProductItem | null;
@@ -60,7 +61,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   const handleWhatsAppOrder = () => {
     const rawPhone = theme.whatsappOrderPhone || theme.footerWhatsapp || "+8801700000000";
     const cleanPhone = rawPhone.replace(/[^0-9]/g, "");
-    const msg = `Hello! I would like to order:\n\n*Product:* ${product.name}\n*Quantity:* ${quantity}\n*Price:* ৳${currentPrice * quantity}\n*SKU:* ${product.sku || product.id}\n\nPlease confirm my order.`;
+    const msg = `Hello! I would like to order:\n\n*Product:* ${product.name}\n*Quantity:* ${quantity}\n*Price:* ${getCurrencySymbol()}${currentPrice * quantity}\n*SKU:* ${product.sku || product.id}\n\nPlease confirm my order.`;
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank");
   };
@@ -132,10 +133,10 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
             {/* Pricing */}
             <div className="flex items-baseline gap-2.5 pt-1">
               <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tabular-nums font-mono">
-                ৳{currentPrice.toLocaleString()}
+                {getCurrencySymbol()}{currentPrice.toLocaleString()}
               </span>
               <span className="text-xs text-slate-400 line-through tabular-nums font-mono">
-                ৳{regularPrice.toLocaleString()}
+                {getCurrencySymbol()}{regularPrice.toLocaleString()}
               </span>
             </div>
 
@@ -168,7 +169,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 </div>
 
                 <span className="text-xs text-slate-500 font-medium">
-                  Total: <strong className="text-slate-900 dark:text-white tabular-nums font-mono">৳{(currentPrice * quantity).toLocaleString()}</strong>
+                  Total: <strong className="text-slate-900 dark:text-white tabular-nums font-mono">{getCurrencySymbol()}{(currentPrice * quantity).toLocaleString()}</strong>
                 </span>
               </div>
             </div>

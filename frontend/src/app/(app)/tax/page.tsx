@@ -47,7 +47,7 @@ import {
   CustomStatCard,
   ConfirmModal,
 } from "@/components/custom";
-import { money } from "@/lib/format";
+import { money , getCurrencySymbol } from "@/lib/format";
 
 // ──────────────── Types ────────────────
 
@@ -1012,7 +1012,7 @@ function RateFormModal({
                   className="w-full rounded-sm border border-slate-300 pl-3.5 pr-8 py-2 text-sm font-semibold focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {form.rateType === "PERCENTAGE" ? "%" : "৳"}
+                  {form.rateType === "PERCENTAGE" ? "%" : `${getCurrencySymbol()}`}
                 </span>
               </div>
             </div>
@@ -1026,7 +1026,7 @@ function RateFormModal({
                 className="w-full rounded-sm border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 font-medium"
               >
                 <option value="PERCENTAGE">Percentage (%)</option>
-                <option value="FIXED">Fixed Amount (৳)</option>
+                <option value="FIXED">Fixed Amount ({getCurrencySymbol()})</option>
               </select>
             </div>
           </div>
@@ -1070,7 +1070,7 @@ function RateFormModal({
                   Tax-Inclusive Pricing (MRP includes Tax)
                 </span>
                 <p className="text-xs text-slate-500">
-                  When enabled, shelf price already includes VAT (e.g. ৳115 shelf price with 15% VAT = ৳100 base + ৳15 tax).
+                  When enabled, shelf price already includes VAT (e.g. {getCurrencySymbol()}115 shelf price with 15% VAT = {getCurrencySymbol()}100 base + {getCurrencySymbol()}15 tax).
                 </p>
               </div>
             </label>
@@ -1574,7 +1574,7 @@ function TaxCalculatorSandbox({ rates, rules }: { rates: TaxRate[]; rules: TaxRu
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
-              Transaction Base Amount (৳)
+              Transaction Base Amount ({getCurrencySymbol()})
             </label>
             <div className="relative">
               <input

@@ -6,9 +6,10 @@ import { CustomButton } from "@/components/custom";
 import type { DiscountMode, WsCartItem } from "./wholesale-pos-types";
 import type { WsCheckoutPayMethod } from "./WholesaleCheckoutModal";
 import { resolveWholesaleProductImage } from "./wholesale-image-helper";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 function fmt(n: number) {
-  return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 interface WholesalePOSRightPanelProps {

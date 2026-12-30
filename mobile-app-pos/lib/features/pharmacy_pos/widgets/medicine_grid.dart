@@ -6,6 +6,7 @@ import '../providers/pharmacy_provider.dart';
 import '../models/medicine_model.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 
+import '../../../core/localization/app_strings.dart';
 class MedicineGrid extends StatelessWidget {
   final bool isMobile;
   const MedicineGrid({super.key, this.isMobile = false});
@@ -443,7 +444,7 @@ class _MedicineCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          '৳ ${medicine.price.toStringAsFixed(2)}',
+                          '${AppStrings.currency} ${medicine.price.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 14,

@@ -33,6 +33,7 @@ import {
   CustomButton,
 } from "@/components/custom";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 export interface RestaurantAddon {
   id: string;
@@ -670,7 +671,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                   {size.isEnabled ? (
                     <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0 flex-1 sm:w-44">
-                        <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap shrink-0">Price (৳):</span>
+                        <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap shrink-0">Price ({getCurrencySymbol()}):</span>
                         <CustomInput
                           type="number"
                           min="0"
@@ -735,10 +736,10 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
               <div className="sm:col-span-4">
                 <CustomInput
                   type="number"
-                  placeholder="Price (৳)"
+                  placeholder={`Price (${getCurrencySymbol()})`}
                   value={newCustomSizePrice}
                   onChange={(e) => setNewCustomSizePrice(e.target.value)}
-                  rightIcon={<span className="text-xs text-slate-400 font-bold">৳</span>}
+                  rightIcon={<span className="text-xs text-slate-400 font-bold">{getCurrencySymbol()}</span>}
                 />
               </div>
               <div className="sm:col-span-2">
@@ -784,10 +785,10 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                 <CustomInput
                   type="number"
                   step="0.01"
-                  placeholder="Extra Price (৳ e.g. 30.00)"
+                  placeholder={`Extra Price (${getCurrencySymbol()} e.g. 30.00)`}
                   value={newAddonPrice}
                   onChange={(e) => setNewAddonPrice(e.target.value)}
-                  rightIcon={<span className="text-xs text-slate-400 font-bold">৳</span>}
+                  rightIcon={<span className="text-xs text-slate-400 font-bold">{getCurrencySymbol()}</span>}
                 />
               </div>
               <div className="sm:col-span-2">
@@ -823,7 +824,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                   }}
                   className="text-[10px] bg-white border border-slate-200 hover:border-brand-border px-2 py-0.5 rounded-sm text-gray-600 transition cursor-pointer"
                 >
-                  + {item.name} (৳{item.price})
+                  + {item.name} ({getCurrencySymbol()}{item.price})
                 </button>
               ))}
             </div>
@@ -855,7 +856,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                       <div>
                         <div className="text-xs font-bold text-gray-600">{addon.name}</div>
                         <div className="text-[11px] font-semibold text-brand-primary">
-                          +৳{parseFloat(addon.price || "0").toFixed(2)}
+                          +{getCurrencySymbol()}{parseFloat(addon.price || "0").toFixed(2)}
                         </div>
                       </div>
                     </div>
@@ -922,10 +923,10 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                 <CustomInput
                   type="number"
                   step="0.01"
-                  placeholder="Price ৳"
+                  placeholder={`Price ${getCurrencySymbol()}`}
                   value={newRelatedPrice}
                   onChange={(e) => setNewRelatedPrice(e.target.value)}
-                  rightIcon={<span className="text-xs text-slate-400 font-bold">৳</span>}
+                  rightIcon={<span className="text-xs text-slate-400 font-bold">{getCurrencySymbol()}</span>}
                 />
               </div>
               <div className="sm:col-span-2">
@@ -961,7 +962,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                   }}
                   className="text-[10px] bg-white border border-slate-200 hover:border-brand-border px-2 py-0.5 rounded-sm text-gray-600 transition cursor-pointer"
                 >
-                  + {item.name} (৳{item.price})
+                  + {item.name} ({getCurrencySymbol()}{item.price})
                 </button>
               ))}
             </div>
@@ -993,7 +994,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                       <div>
                         <div className="text-xs font-bold text-gray-600">{item.name}</div>
                         <div className="text-[10px] text-slate-400">
-                          {item.category || "Sides"} • <span className="text-brand-primary font-semibold">৳{item.price || "0"}</span>
+                          {item.category || "Sides"} • <span className="text-brand-primary font-semibold">{getCurrencySymbol()}{item.price || "0"}</span>
                         </div>
                       </div>
                     </div>
@@ -1077,10 +1078,10 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                     <CustomInput
                       type="number"
                       step="0.01"
-                      placeholder="Unit Cost ৳"
+                      placeholder={`Unit Cost ${getCurrencySymbol()}`}
                       value={newIngCost}
                       onChange={(e) => setNewIngCost(e.target.value)}
-                      rightIcon={<span className="text-xs text-slate-400 font-bold">৳</span>}
+                      rightIcon={<span className="text-xs text-slate-400 font-bold">{getCurrencySymbol()}</span>}
                     />
                   </div>
                   <div className="sm:col-span-1">
@@ -1124,8 +1125,8 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                             <td className="px-3 py-2 font-bold text-gray-600">{item.ingredientName}</td>
                             <td className="px-3 py-2 text-center font-mono font-semibold text-brand-dark">{item.quantity}</td>
                             <td className="px-3 py-2 text-center text-slate-500 capitalize">{item.unit}</td>
-                            <td className="px-3 py-2 text-right text-slate-600">৳{parseFloat(item.unitCost || "0").toFixed(2)}</td>
-                            <td className="px-3 py-2 text-right font-bold text-gray-600">৳{subtotal.toFixed(2)}</td>
+                            <td className="px-3 py-2 text-right text-slate-600">{getCurrencySymbol()}{parseFloat(item.unitCost || "0").toFixed(2)}</td>
+                            <td className="px-3 py-2 text-right font-bold text-gray-600">{getCurrencySymbol()}{subtotal.toFixed(2)}</td>
                             <td className="px-3 py-2 text-center">
                               <button
                                 type="button"
@@ -1145,7 +1146,7 @@ export const RestaurantProductFields: React.FC<Props> = ({ formData, onChange })
                           Estimated Recipe Raw Food Cost (per Serving):
                         </td>
                         <td className="px-3 py-2 font-bold text-brand-dark text-right text-xs">
-                          ৳{totalRecipeCost.toFixed(2)}
+                          {getCurrencySymbol()}{totalRecipeCost.toFixed(2)}
                         </td>
                         <td></td>
                       </tr>

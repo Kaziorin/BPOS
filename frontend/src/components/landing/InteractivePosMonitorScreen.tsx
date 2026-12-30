@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import type { DemoProduct, PosVerticalDemoSpec } from "./pos-demo-data";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CartLine {
   product: DemoProduct;
@@ -329,7 +330,7 @@ export function InteractivePosMonitorScreen({
           <div className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5">
             <span className="text-slate-400 mr-1">Sales:</span>
             <span className="font-bold text-slate-900 tabular-nums">
-              ৳{todaySales.toLocaleString()}
+              {getCurrencySymbol()}{todaySales.toLocaleString()}
             </span>
           </div>
           <div className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5">
@@ -425,7 +426,7 @@ export function InteractivePosMonitorScreen({
 
                   <div className="flex items-center justify-between gap-1 pt-1 px-0.5 border-t border-slate-100">
                     <span className="text-[11px] font-bold text-slate-900 tabular-nums">
-                      ৳{prod.price.toLocaleString()}
+                      {getCurrencySymbol()}{prod.price.toLocaleString()}
                     </span>
                     <span
                       className={`flex h-5 w-5 items-center justify-center rounded text-white transition-transform group-hover:scale-105 ${spec.accentBgClass}`}
@@ -499,7 +500,7 @@ export function InteractivePosMonitorScreen({
                           {line.product.name}
                         </p>
                         <p className="text-[10px] text-slate-400 tabular-nums">
-                          ৳{line.product.price.toLocaleString()} / {line.product.unit}
+                          {getCurrencySymbol()}{line.product.price.toLocaleString()} / {line.product.unit}
                         </p>
                       </div>
                     </div>
@@ -528,7 +529,7 @@ export function InteractivePosMonitorScreen({
 
                     <div className="text-right shrink-0 flex items-center gap-1">
                       <span className="text-[11px] font-bold text-slate-900 tabular-nums">
-                        ৳{(line.product.price * line.qty).toLocaleString()}
+                        {getCurrencySymbol()}{(line.product.price * line.qty).toLocaleString()}
                       </span>
                       <button
                         type="button"
@@ -556,16 +557,16 @@ export function InteractivePosMonitorScreen({
             <div className="space-y-0.5 text-[11px]">
               <div className="flex justify-between text-slate-500">
                 <span>Subtotal</span>
-                <span className="tabular-nums">৳{subtotal.toLocaleString()}</span>
+                <span className="tabular-nums">{getCurrencySymbol()}{subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-slate-500">
                 <span>{spec.vatLabel}</span>
-                <span className="tabular-nums">৳{vatAmount.toLocaleString()}</span>
+                <span className="tabular-nums">{getCurrencySymbol()}{vatAmount.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-sm font-bold text-slate-900 pt-1 border-t border-slate-200">
                 <span>Grand Total</span>
                 <span className={`tabular-nums ${spec.accentTextClass}`}>
-                  ৳{grandTotal.toLocaleString()}
+                  {getCurrencySymbol()}{grandTotal.toLocaleString()}
                 </span>
               </div>
             </div>
@@ -615,7 +616,7 @@ export function InteractivePosMonitorScreen({
             >
               <span>{spec.actionButtonLabel}</span>
               <span className="tabular-nums">
-                ৳{grandTotal.toLocaleString()} →
+                {getCurrencySymbol()}{grandTotal.toLocaleString()} →
               </span>
             </button>
           </div>
@@ -664,16 +665,16 @@ export function InteractivePosMonitorScreen({
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-1 text-xs">
                   <div className="flex justify-between text-slate-500">
                     <span>Items ({totalQty})</span>
-                    <span className="tabular-nums">৳{subtotal.toLocaleString()}</span>
+                    <span className="tabular-nums">{getCurrencySymbol()}{subtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-slate-500">
                     <span>{spec.vatLabel} (Mushak 6.3)</span>
-                    <span className="tabular-nums">৳{vatAmount.toLocaleString()}</span>
+                    <span className="tabular-nums">{getCurrencySymbol()}{vatAmount.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-200">
                     <span>Net Payable</span>
                     <span className="text-rose-600 tabular-nums">
-                      ৳{grandTotal.toLocaleString()}
+                      {getCurrencySymbol()}{grandTotal.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -699,7 +700,7 @@ export function InteractivePosMonitorScreen({
 
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-500 mb-1">
-                      Received Amount (৳)
+                      Received Amount ({getCurrencySymbol()})
                     </label>
                     <input
                       type="number"
@@ -716,7 +717,7 @@ export function InteractivePosMonitorScreen({
                 <div className="flex items-center justify-between text-xs px-1">
                   <span className="text-slate-500">Change Return</span>
                   <span className="font-bold text-emerald-700 tabular-nums">
-                    ৳{changeAmount.toLocaleString()}
+                    {getCurrencySymbol()}{changeAmount.toLocaleString()}
                   </span>
                 </div>
 
@@ -824,7 +825,7 @@ export function InteractivePosMonitorScreen({
                             {line.qty}×{line.product.price.toLocaleString()}
                           </span>
                           <span className="font-bold text-slate-900 shrink-0 tabular-nums">
-                            ৳{(line.qty * line.product.price).toLocaleString()}
+                            {getCurrencySymbol()}{(line.qty * line.product.price).toLocaleString()}
                           </span>
                         </div>
                       ))}
@@ -833,18 +834,18 @@ export function InteractivePosMonitorScreen({
                     <div className="py-1.5 space-y-0.5 text-[9.5px] text-slate-600 border-b border-slate-300">
                       <div className="flex justify-between">
                         <span>Subtotal:</span>
-                        <span className="tabular-nums">৳{receipt.subtotal.toLocaleString()}</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}{receipt.subtotal.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between">
                         <span>{spec.vatLabel}:</span>
-                        <span className="tabular-nums">৳{receipt.vat.toLocaleString()}</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}{receipt.vat.toLocaleString()}</span>
                       </div>
                     </div>
 
                     <div className="py-1.5 flex items-center justify-between text-xs font-bold border-b border-slate-300">
                       <span>Net Payable:</span>
                       <span className="text-red-600 tabular-nums">
-                        ৳{receipt.total.toLocaleString()}
+                        {getCurrencySymbol()}{receipt.total.toLocaleString()}
                       </span>
                     </div>
 
@@ -855,12 +856,12 @@ export function InteractivePosMonitorScreen({
                       </div>
                       <div className="flex justify-between">
                         <span>Received / Paid:</span>
-                        <span className="tabular-nums">৳{receipt.tendered.toLocaleString()}</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}{receipt.tendered.toLocaleString()}</span>
                       </div>
                       {receipt.change > 0 && (
                         <div className="flex justify-between text-emerald-700 font-bold">
                           <span>Change Return:</span>
-                          <span className="tabular-nums">৳{receipt.change.toLocaleString()}</span>
+                          <span className="tabular-nums">{getCurrencySymbol()}{receipt.change.toLocaleString()}</span>
                         </div>
                       )}
                     </div>

@@ -35,6 +35,7 @@ import { useAuth } from "@/lib/auth";
 import { getAccessiblePosTerminals, getTenantEntitlementContext } from "@/lib/pos-terminals";
 import { LanguageToggle } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
+import { getCurrencySymbol } from "@/lib/format";
 
 const DEMO_EMOJIS = ["🎧", "⌚", "🎵", "⌨️", "🔋", "📦"];
 
@@ -548,7 +549,7 @@ export default function CustomerDisplayPage() {
                 >
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-black uppercase tracking-widest text-white/90">AMOUNT DUE</span>
-                    <span className="text-xs font-bold text-white/90">BDT (৳)</span>
+                    <span className="text-xs font-bold text-white/90">BDT ({getCurrencySymbol()})</span>
                   </div>
                   <div className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-none mt-1.5 tabular-nums">
                     {fmtDisplayMoney(total)}

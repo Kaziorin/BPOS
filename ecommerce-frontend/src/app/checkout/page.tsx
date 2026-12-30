@@ -22,6 +22,7 @@ import { StorefrontAPI } from "@/lib/api";
 import { storeAssetUrl } from "@/lib/assets";
 import FormSelect from "@/components/ui/FormSelect";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -245,7 +246,7 @@ export default function CheckoutPage() {
                     onChange={setDeliveryMethod}
                     options={deliveryMethods.map((m) => ({
                       value: m.id,
-                      label: `${m.name} — ৳${Number(m.cost || 0).toLocaleString()}${m.eta ? ` (${m.eta})` : ""}`,
+                      label: `${m.name} — ${getCurrencySymbol()}${Number(m.cost || 0).toLocaleString()}${m.eta ? ` (${m.eta})` : ""}`,
                     }))}
                     ariaLabel="Delivery Type"
                   />
@@ -369,11 +370,11 @@ export default function CheckoutPage() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-slate-800 line-clamp-1">{item.name}</h4>
-                    <span className="text-slate-400">Qty: {item.qty} × ৳{item.price.toLocaleString()}</span>
+                    <span className="text-slate-400">Qty: {item.qty} × {getCurrencySymbol()}{item.price.toLocaleString()}</span>
                   </div>
                 </div>
                 <span className="font-bold text-slate-900">
-                  ৳{(item.price * item.qty).toLocaleString()}
+                  {getCurrencySymbol()}{(item.price * item.qty).toLocaleString()}
                 </span>
               </div>
             ))}
@@ -387,7 +388,7 @@ export default function CheckoutPage() {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <div>
                     <span className="font-bold text-emerald-800 uppercase font-mono">{appliedCoupon}</span>
-                    <span className="text-emerald-600 block text-[10px]">Discount Applied: -৳{couponDiscount.toLocaleString()}</span>
+                    <span className="text-emerald-600 block text-[10px]">Discount Applied: -{getCurrencySymbol()}{couponDiscount.toLocaleString()}</span>
                   </div>
                 </div>
                 <button
@@ -422,23 +423,23 @@ export default function CheckoutPage() {
           <div className="space-y-2.5 text-xs pt-4 border-t border-slate-100">
             <div className="flex justify-between text-slate-500">
               <span>Subtotal</span>
-              <span className="font-bold text-slate-800">৳{cartSubtotal.toLocaleString()}</span>
+              <span className="font-bold text-slate-800">{getCurrencySymbol()}{cartSubtotal.toLocaleString()}</span>
             </div>
             {couponDiscount > 0 && (
               <div className="flex justify-between text-emerald-600 font-bold">
                 <span>Coupon Discount ({appliedCoupon})</span>
-                <span>-৳{couponDiscount.toLocaleString()}</span>
+                <span>-{getCurrencySymbol()}{couponDiscount.toLocaleString()}</span>
               </div>
             )}
             <div className="flex justify-between text-slate-500">
               <span>Delivery Cost</span>
               <span className="font-bold text-slate-800">
-                {currentDeliveryCost === 0 ? "FREE" : `৳${currentDeliveryCost}`}
+                {currentDeliveryCost === 0 ? "FREE" : `${getCurrencySymbol()}${currentDeliveryCost}`}
               </span>
             </div>
             <div className="flex justify-between text-base font-black text-slate-900 pt-3 border-t border-slate-200">
               <span>Grand Total</span>
-              <span>৳{grandTotal.toLocaleString()}</span>
+              <span>{getCurrencySymbol()}{grandTotal.toLocaleString()}</span>
             </div>
           </div>
 

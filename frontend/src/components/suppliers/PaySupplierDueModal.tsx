@@ -6,6 +6,7 @@ import {
   CreditCard, Wallet, Building2, Banknote, Printer, ArrowRight 
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface PaySupplierDueModalProps {
   isOpen: boolean;
@@ -151,16 +152,16 @@ export function PaySupplierDueModal({ isOpen, onClose, onSuccess, supplier }: Pa
               <div className="border-t border-brand-border/80 pt-2 space-y-1">
                 <div className="flex justify-between text-gray-500">
                   <span>Previous Due</span>
-                  <span className="font-semibold text-gray-600">৳{Number(successReceipt.previousDue).toLocaleString()}</span>
+                  <span className="font-semibold text-gray-600">{getCurrencySymbol()}{Number(successReceipt.previousDue).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-rose-600 font-bold">
                   <span>Amount Paid</span>
-                  <span>- ৳{Number(successReceipt.amount).toLocaleString()}</span>
+                  <span>- {getCurrencySymbol()}{Number(successReceipt.amount).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-gray-600 font-bold pt-1 border-t border-brand-border/80">
                   <span>Remaining Due</span>
                   <span className={successReceipt.remainingDue > 0 ? "text-rose-600" : "text-emerald-600"}>
-                    ৳{Number(successReceipt.remainingDue).toLocaleString()}
+                    {getCurrencySymbol()}{Number(successReceipt.remainingDue).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -195,7 +196,7 @@ export function PaySupplierDueModal({ isOpen, onClose, onSuccess, supplier }: Pa
             <div className="rounded-sm border border-rose-200/70 bg-rose-50/50 p-3.5 flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-700">Current Payable Due</span>
-                <p className="text-xl font-bold text-rose-600">৳{currDue.toLocaleString()}</p>
+                <p className="text-xl font-bold text-rose-600">{getCurrencySymbol()}{currDue.toLocaleString()}</p>
               </div>
               <button
                 type="button"
@@ -209,10 +210,10 @@ export function PaySupplierDueModal({ isOpen, onClose, onSuccess, supplier }: Pa
             {/* Amount input */}
             <div>
               <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                Payment Amount (৳) <span className="text-rose-500">*</span>
+                Payment Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-xs">৳</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-xs">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="1"
@@ -229,7 +230,7 @@ export function PaySupplierDueModal({ isOpen, onClose, onSuccess, supplier }: Pa
                 <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
                   Remaining balance after payment:{" "}
                   <span className="font-bold text-gray-600">
-                    ৳{Math.max(0, currDue - Number(amount)).toLocaleString()}
+                    {getCurrencySymbol()}{Math.max(0, currDue - Number(amount)).toLocaleString()}
                   </span>
                 </p>
               )}

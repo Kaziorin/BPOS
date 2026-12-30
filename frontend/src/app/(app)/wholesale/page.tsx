@@ -39,6 +39,7 @@ import {
   applyBatchStock,
   type RegisterProduct,
 } from "@/lib/catalog";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 function getCustomerTier(pts: number) {
   if (pts >= 5000) return { name: "VIP Partner", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-100" };
@@ -85,7 +86,7 @@ export default function WholesaleHubPage() {
     loadData();
   }, [loadData]);
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const totalVolume = sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
   const activeOrders = sales.filter(s => s.status !== "COMPLETED" && s.status !== "CANCELLED").length;

@@ -11,6 +11,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type Tab = "orders" | "riders" | "vehicles" | "zones";
 
@@ -61,7 +62,7 @@ interface Zone { id: string; name: string; city: string | null; area: string | n
 interface CustomerOption { id: string; name: string; phone: string | null; address: string | null; }
 interface SaleOption { id: string; invoiceNo: string; total: number; paidTotal: number; customerId: string | null; }
 
-const currency = (v: number) => `৳${(Number(v) || 0).toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}`;
 
 const STATUS_META: Record<string, { label: string; badge: string; dot: string }> = {
   PENDING: { label: "Pending", badge: "bg-slate-100 text-slate-700 border-slate-200", dot: "bg-slate-500" },
@@ -795,9 +796,9 @@ export default function DeliveryPage() {
             <CustomInput label="Area" value={zoneForm.area} onChange={(e) => setZoneForm({ ...zoneForm, area: e.target.value })} placeholder="Dhanmondi, Mirpur…" />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <CustomInput label="Delivery fee (৳)" type="number" value={zoneForm.deliveryFee} onChange={(e) => setZoneForm({ ...zoneForm, deliveryFee: e.target.value })} placeholder="60" />
-            <CustomInput label="Min order (৳)" type="number" value={zoneForm.minOrderAmount} onChange={(e) => setZoneForm({ ...zoneForm, minOrderAmount: e.target.value })} placeholder="0" />
-            <CustomInput label="Free above (৳)" type="number" value={zoneForm.freeDeliveryAbove} onChange={(e) => setZoneForm({ ...zoneForm, freeDeliveryAbove: e.target.value })} placeholder="e.g. 1000" />
+            <CustomInput label={`Delivery fee (${getCurrencySymbol()})`} type="number" value={zoneForm.deliveryFee} onChange={(e) => setZoneForm({ ...zoneForm, deliveryFee: e.target.value })} placeholder="60" />
+            <CustomInput label={`Min order (${getCurrencySymbol()})`} type="number" value={zoneForm.minOrderAmount} onChange={(e) => setZoneForm({ ...zoneForm, minOrderAmount: e.target.value })} placeholder="0" />
+            <CustomInput label={`Free above (${getCurrencySymbol()})`} type="number" value={zoneForm.freeDeliveryAbove} onChange={(e) => setZoneForm({ ...zoneForm, freeDeliveryAbove: e.target.value })} placeholder="e.g. 1000" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <CustomButton variant="outline" onClick={() => setShowZone(false)}>Cancel</CustomButton>

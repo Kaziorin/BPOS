@@ -55,6 +55,7 @@ import {
   initialVerticalFormState,
   VerticalFormState,
 } from "@/components/products/ProductFormRegistry";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Category {
   id: string;
@@ -1061,7 +1062,7 @@ export default function CreateProductPage() {
               <div className="sm:col-span-4 flex flex-col justify-end">
                 <div className="flex items-center h-8 mb-1.5">
                   <label className="text-xs font-bold text-gray-600 capitalize">
-                    {isRestaurant ? "Recipe / Base Cost (৳)" : "Product Cost (৳)"} <span className="text-rose-500 ml-0.5">*</span>
+                    {isRestaurant ? `Recipe / Base Cost (${getCurrencySymbol()})` : `Product Cost (${getCurrencySymbol()})`} <span className="text-rose-500 ml-0.5">*</span>
                   </label>
                 </div>
                 <CustomInput
@@ -1102,7 +1103,7 @@ export default function CreateProductPage() {
                           : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
                       )}
                     >
-                      Flat (৳)
+                      Flat ({getCurrencySymbol()})
                     </button>
                   </div>
                 </div>
@@ -1112,14 +1113,14 @@ export default function CreateProductPage() {
                   value={marginValue}
                   onChange={(e) => handleMarginValueChange(e.target.value)}
                   placeholder={marginType === "PERCENTAGE" ? "25.00" : "50.00"}
-                  rightIcon={<span className="text-xs text-slate-400 font-bold">{marginType === "PERCENTAGE" ? "%" : "৳"}</span>}
+                  rightIcon={<span className="text-xs text-slate-400 font-bold">{marginType === "PERCENTAGE" ? "%" : `${getCurrencySymbol()}`}</span>}
                 />
               </div>
 
               {/* Menu Price */}
               <div className={isRestaurant ? "sm:col-span-4" : "sm:col-span-3"}>
                 <CustomInput
-                  label={isRestaurant ? "Menu Price (৳)" : "Selling Price (৳)"}
+                  label={isRestaurant ? `Menu Price (${getCurrencySymbol()})` : `Selling Price (${getCurrencySymbol()})`}
                   required
                   type="number"
                   step="0.01"
@@ -1132,7 +1133,7 @@ export default function CreateProductPage() {
               {!isRestaurant && (
                 <div className="sm:col-span-3">
                   <CustomInput
-                    label="Wholesale Price (৳)"
+                    label={`Wholesale Price (${getCurrencySymbol()})`}
                     type="number"
                     step="0.01"
                     value={form.wholesalePrice}

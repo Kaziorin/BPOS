@@ -313,7 +313,7 @@ class _RestaurantKpis extends StatelessWidget {
     final kpis = [
       _KpiData(
         title: AppStrings.get('todays_revenue', locale),
-        value: '৳${NumberUtils.toLocalized('42,850', locale)}',
+        value: '${AppStrings.currency}${NumberUtils.toLocalized('42,850', locale)}',
         sub: '+14.5% vs yesterday',
         icon: Icons.monetization_on_rounded,
         color: const Color(0xFFFF6D00),
@@ -561,7 +561,7 @@ class _LiveTableStatusSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        occupied ? '৳$amount' : AppStrings.get('dialogs.available', locale),
+                        occupied ? '${AppStrings.currency}$amount' : AppStrings.get('dialogs.available', locale),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -706,11 +706,11 @@ class _TopDishesSection extends StatelessWidget {
     required this.textPrimary,
   });
 
-  static const List<Map<String, dynamic>> dishes = [
-    {'name': 'Beef Kacchi Biryani', 'sold': '48 sold', 'rev': '৳21,600', 'share': '50%'},
-    {'name': 'Chicken BBQ Burger', 'sold': '34 sold', 'rev': '৳8,500', 'share': '20%'},
-    {'name': 'Butter Chicken & Naan', 'sold': '28 sold', 'rev': '৳7,840', 'share': '18%'},
-    {'name': 'Iced Caramel Latte', 'sold': '24 sold', 'rev': '৳4,800', 'share': '12%'},
+  static List<Map<String, dynamic>> get dishes => [
+    {'name': 'Beef Kacchi Biryani', 'sold': '48 sold', 'rev': '${AppStrings.currency}21,600', 'share': '50%'},
+    {'name': 'Chicken BBQ Burger', 'sold': '34 sold', 'rev': '${AppStrings.currency}8,500', 'share': '20%'},
+    {'name': 'Butter Chicken & Naan', 'sold': '28 sold', 'rev': '${AppStrings.currency}7,840', 'share': '18%'},
+    {'name': 'Iced Caramel Latte', 'sold': '24 sold', 'rev': '${AppStrings.currency}4,800', 'share': '12%'},
   ];
 
   @override

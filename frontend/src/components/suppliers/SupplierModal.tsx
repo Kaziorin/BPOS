@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { X, Loader2, Truck, Phone, Mail, MapPin, DollarSign, Building2, FileText, CheckCircle2, ShieldAlert } from "lucide-react";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface SupplierModalProps {
   isOpen: boolean;
@@ -336,7 +337,7 @@ export function SupplierModal({ isOpen, onClose, onSuccess, supplier }: Supplier
                   </div>
 
                   <div>
-                    <label className={labelClass}>Credit Limit (৳)</label>
+                    <label className={labelClass}>Credit Limit ({getCurrencySymbol()})</label>
                     <input
                       type="number"
                       min="0"
@@ -353,7 +354,7 @@ export function SupplierModal({ isOpen, onClose, onSuccess, supplier }: Supplier
 
                   {!isEdit ? (
                     <div>
-                      <label className={labelClass}>Opening Payable Due (৳)</label>
+                      <label className={labelClass}>Opening Payable Due ({getCurrencySymbol()})</label>
                       <input
                         type="number"
                         min="0"
@@ -369,7 +370,7 @@ export function SupplierModal({ isOpen, onClose, onSuccess, supplier }: Supplier
                     </div>
                   ) : (
                     <div>
-                      <label className={labelClass}>Current Payable Due (৳)</label>
+                      <label className={labelClass}>Current Payable Due ({getCurrencySymbol()})</label>
                       <input
                         type="number"
                         min="0"

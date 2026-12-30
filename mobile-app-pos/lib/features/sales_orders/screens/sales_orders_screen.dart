@@ -973,7 +973,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                           ),
                         ),
                         trailing: Text(
-                          '৳${NumberUtils.toLocalized(o.total.toStringAsFixed(0), locale)}',
+                          '${AppStrings.currency}${NumberUtils.toLocalized(o.total.toStringAsFixed(0), locale)}',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w900,
@@ -2024,7 +2024,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                 controller: amountCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppStrings.phrase('Amount (৳)', locale),
+                  labelText: AppStrings.phrase('Amount (${AppStrings.currency})', locale),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -2633,7 +2633,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
-                                  '৳${fmt.format(item.unitPrice)}',
+                                  '${AppStrings.currency}${fmt.format(item.unitPrice)}',
                                   textAlign: TextAlign.right,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -2648,7 +2648,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
-                                  '৳${fmt.format(item.lineTotal)}',
+                                  '${AppStrings.currency}${fmt.format(item.lineTotal)}',
                                   textAlign: TextAlign.right,
                                   style: TextStyle(
                                     fontSize: 11,
@@ -2682,7 +2682,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(order.subtotal)}',
+                        '${AppStrings.currency}${fmt.format(order.subtotal)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -2706,7 +2706,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '-৳${fmt.format(order.discountTotal)}',
+                          '-${AppStrings.currency}${fmt.format(order.discountTotal)}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -2730,7 +2730,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(order.taxTotal)}',
+                        '${AppStrings.currency}${fmt.format(order.taxTotal)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -2753,7 +2753,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(order.serviceCharge)}',
+                        '${AppStrings.currency}${fmt.format(order.serviceCharge)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -2787,7 +2787,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(order.total)}',
+                        '${AppStrings.currency}${fmt.format(order.total)}',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w900,
@@ -2844,7 +2844,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '৳${fmt.format(order.tenderedAmount)}',
+                          '${AppStrings.currency}${fmt.format(order.tenderedAmount)}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -2868,7 +2868,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(order.paidTotal)}',
+                        '${AppStrings.currency}${fmt.format(order.paidTotal)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -2893,7 +2893,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '৳${fmt.format(order.dueTotal)}',
+                          '${AppStrings.currency}${fmt.format(order.dueTotal)}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
@@ -2920,7 +2920,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '৳${fmt.format(order.changeReturn > 0 ? order.changeReturn : (order.tenderedAmount - order.total))}',
+                          '${AppStrings.currency}${fmt.format(order.changeReturn > 0 ? order.changeReturn : (order.tenderedAmount - order.total))}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,

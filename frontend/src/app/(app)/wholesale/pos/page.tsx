@@ -32,6 +32,7 @@ import {
 } from "@/components/wholesale/wholesale-pos-types";
 import { toast } from "react-toastify";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 /** Placeholder for empty product state. */
 const EMPTY_PRODUCTS: RegisterProduct[] = [];
@@ -647,7 +648,7 @@ function WholesalePOSInner() {
   const deliveryDate = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 3);
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return d.toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric", year: "numeric" });
   }, []);
 
   if (result) {
@@ -954,7 +955,7 @@ function WholesalePOSInner() {
                         <div className="flex items-center gap-3">
                           <div className="text-right">
                             <p className={cn("text-sm font-black", darkMode ? "text-white" : "text-gray-600")}>
-                              ৳{Number(s.total || 0).toFixed(2)}
+                              {getCurrencySymbol()}{Number(s.total || 0).toFixed(2)}
                             </p>
                             <p className={cn("text-[10px] font-bold uppercase", darkMode ? "text-slate-500" : "text-slate-400")}>
                               {s.paymentStatus || "PAID"}
@@ -1000,7 +1001,7 @@ function WholesalePOSInner() {
                       <div className="flex items-center gap-3">
                         <div className="text-right">
                           <p className={cn("text-sm font-black", darkMode ? "text-white" : "text-gray-600")}>
-                            ৳{held.items.reduce((s, i) => s + i.lineTotal, 0).toFixed(2)}
+                            {getCurrencySymbol()}{held.items.reduce((s, i) => s + i.lineTotal, 0).toFixed(2)}
                           </p>
                           <p className={cn("text-[10px] font-bold uppercase", darkMode ? "text-slate-600" : "text-slate-400")}>
                             Total

@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { TrendPoint } from "@/lib/types";
-import { money } from "@/lib/format";
+import { money , getActiveIntlLocale } from "@/lib/format";
 
 function CustomTooltip({
   active,
@@ -26,7 +26,7 @@ function CustomTooltip({
   return (
     <div className="rounded-sm border border-brand-border bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs">
       <p className="font-semibold text-brand-dark">
-        {date?.toLocaleDateString("en-BD", { weekday: "short", day: "2-digit", month: "short" })}
+        {date?.toLocaleDateString(getActiveIntlLocale(), { weekday: "short", day: "2-digit", month: "short" })}
       </p>
       <p className="mt-0.5 font-bold text-brand-primary [font-variant-numeric:tabular-nums]">
         {money(payload[0].value)}
@@ -50,7 +50,7 @@ export function SalesTrendChart({ data }: { data?: TrendPoint[] | null }) {
         <CartesianGrid vertical={false} stroke="var(--theme-primary-100, #E0F2FE)" strokeDasharray="3 3" />
         <XAxis
           dataKey="date"
-          tickFormatter={(v: string) => new Date(v).toLocaleDateString("en-BD", { weekday: "short" })}
+          tickFormatter={(v: string) => new Date(v).toLocaleDateString(getActiveIntlLocale(), { weekday: "short" })}
           tick={{ fill: "var(--theme-primary-700, #0369A1)", fontSize: 11, fontWeight: 500 }}
           axisLine={{ stroke: "var(--theme-primary-200, #BAE6FD)" }}
           tickLine={false}

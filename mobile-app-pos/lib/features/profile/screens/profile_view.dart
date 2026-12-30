@@ -471,7 +471,7 @@ class ProfileView extends StatelessWidget {
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
                             label: app.t('settings.currency', fallback: 'Currency'),
-                            value: app.t('settings.currency_desc', fallback: 'Bangladeshi Taka (৳)'),
+                            value: app.t('settings.currency_desc', fallback: 'Bangladeshi Taka (${AppStrings.currency})'),
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
                           ),

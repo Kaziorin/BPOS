@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loader2, ArrowLeft, Users, Wallet, TrendingUp, CheckCircle, Clock, DollarSign } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface AgentStats {
   totalEarned: number;
@@ -60,7 +61,7 @@ export default function CommissionAgentsPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
   return (
     <div className="w-full max-w-full p-6 space-y-6">

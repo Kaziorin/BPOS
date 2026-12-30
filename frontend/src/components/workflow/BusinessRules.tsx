@@ -34,6 +34,7 @@ import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
 import { taka, fmtDt } from "./ApprovalCenter";
+import { getCurrencySymbol } from "@/lib/format";
 
 export interface BusinessRule {
   id: string;
@@ -640,7 +641,7 @@ export default function BusinessRules({ autoCreate = false }: { autoCreate?: boo
                     onChange={(e: any) => setSimContext({ ...simContext, discountPct: Number(e.target.value) })}
                   />
                   <CustomInput
-                    label="Transaction Amount (৳)"
+                    label={`Transaction Amount (${getCurrencySymbol()})`}
                     type="number"
                     value={simContext.amount}
                     onChange={(e: any) => setSimContext({ ...simContext, amount: Number(e.target.value) })}
@@ -651,13 +652,13 @@ export default function BusinessRules({ autoCreate = false }: { autoCreate?: boo
               {simTrigger === "CREDIT_SALE" && (
                 <div className="grid grid-cols-2 gap-2">
                   <CustomInput
-                    label="Customer Current Due (৳)"
+                    label={`Customer Current Due (${getCurrencySymbol()})`}
                     type="number"
                     value={simContext.dueBalance}
                     onChange={(e: any) => setSimContext({ ...simContext, dueBalance: Number(e.target.value) })}
                   />
                   <CustomInput
-                    label="Credit Limit (৳)"
+                    label={`Credit Limit (${getCurrencySymbol()})`}
                     type="number"
                     value={simContext.creditLimit}
                     onChange={(e: any) => setSimContext({ ...simContext, creditLimit: Number(e.target.value) })}

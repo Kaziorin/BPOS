@@ -11,6 +11,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Franchisee {
   id: string;
@@ -51,7 +52,7 @@ interface Settlement {
   createdAt: string;
 }
 
-const currency = (v: number) => `৳${v.toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${v.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}`;
 
 const STATUS_BADGES: Record<string, string> = {
   ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -388,7 +389,7 @@ export default function FranchisePage() {
             <CustomInput label="Phone" value={frForm.phone} onChange={(e) => setFrForm({ ...frForm, phone: e.target.value })} />
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <CustomInput label="Opening fee (৳)" type="number" min={0} value={frForm.openingFee} onChange={(e) => setFrForm({ ...frForm, openingFee: e.target.value })} />
+            <CustomInput label={`Opening fee (${getCurrencySymbol()})`} type="number" min={0} value={frForm.openingFee} onChange={(e) => setFrForm({ ...frForm, openingFee: e.target.value })} />
             <CustomInput label="Royalty rate (%)" type="number" min={0} max={100} value={frForm.royaltyRatePct} onChange={(e) => setFrForm({ ...frForm, royaltyRatePct: e.target.value })} />
             <CustomInput label="Commission rate (%)" type="number" min={0} max={100} value={frForm.commissionRatePct} onChange={(e) => setFrForm({ ...frForm, commissionRatePct: e.target.value })} />
           </div>

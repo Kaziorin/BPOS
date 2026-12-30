@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../localization/app_i18n.dart';
+import '../localization/app_strings.dart';
 import '../models/auth_user.dart';
 import '../services/api_service.dart';
 
@@ -12,10 +13,12 @@ class AppProvider extends ChangeNotifier {
   static const _kBusinessKey = 'bpos_selected_business';
   static const _kDarkModeKey = 'bpos_is_dark_mode';
   static const _kLocaleKey = 'bpos_locale';
+  static const _kCurrencyKey = 'bpos_currency_code';
   static const _kServerUrlKey = 'bpos_server_url';
 
   bool _isDarkMode = false;
   String _locale = AppLocales.defaultCode;
+  String _currencyCode = 'BDT';
 
   AuthUser? _currentUser;
   String? _selectedBusiness;
@@ -26,6 +29,8 @@ class AppProvider extends ChangeNotifier {
   String get locale => _locale;
   SupportedLocale get currentLocaleInfo => AppLocales.byCode(_locale);
   String get intlLocale => currentLocaleInfo.intlLocale;
+  String get currencyCode => _currencyCode;
+  String get currencySymbol => AppStrings.symbolFor(_currencyCode);
   bool get isRtl => AppLocales.isRtl(_locale);
   TextDirection get textDirection => AppLocales.textDirection(_locale);
 
@@ -68,6 +73,11 @@ class AppProvider extends ChangeNotifier {
           ? savedLocale!
           : AppLocales.defaultCode;
       AppI18n.instance.setActiveLocale(_locale);
+      final savedCurrency = prefs.getString(_kCurrencyKey);
+      if (savedCurrency != null && savedCurrency.trim().isNotEmpty) {
+        _currencyCode = savedCurrency.trim().toUpperCase();
+        AppStrings.setCurrencyCode(_currencyCode);
+      }
       _selectedBusiness = prefs.getString(_kBusinessKey);
 
       final userJsonStr = prefs.getString(_kUserKey);
@@ -115,6 +125,10 @@ class AppProvider extends ChangeNotifier {
     try {
       final freshUser = await ApiService.instance.fetchMe();
       _currentUser = freshUser;
+      if (freshUser.currencyCode.isNotEmpty) {
+        _currencyCode = freshUser.currencyCode;
+        AppStrings.setCurrencyCode(_currencyCode);
+      }
       if (freshUser.isSingleBusiness) {
         _selectedBusiness = freshUser.businessTypes.first;
       } else if (_selectedBusiness != null &&
@@ -171,12 +185,25 @@ class AppProvider extends ChangeNotifier {
     _saveToPrefs();
   }
 
+  void setCurrency(String code) {
+    final norm = code.trim().toUpperCase();
+    if (norm.isEmpty || _currencyCode == norm) return;
+    _currencyCode = norm;
+    AppStrings.setCurrencyCode(_currencyCode);
+    notifyListeners();
+    _saveToPrefs();
+  }
+
   void toggleLocale() {
     setLocale(AppLocales.nextCode(_locale));
   }
 
   void login(AuthUser user) {
     _currentUser = user;
+    if (user.currencyCode.isNotEmpty) {
+      _currencyCode = user.currencyCode;
+      AppStrings.setCurrencyCode(_currencyCode);
+    }
     if (user.isSingleBusiness) {
       _selectedBusiness = user.businessTypes.first;
     } else {
@@ -227,6 +254,7 @@ class AppProvider extends ChangeNotifier {
       }
       await prefs.setBool(_kDarkModeKey, _isDarkMode);
       await prefs.setString(_kLocaleKey, _locale);
+      await prefs.setString(_kCurrencyKey, _currencyCode);
     } catch (e) {
       debugPrint('Error saving to prefs: $e');
     }

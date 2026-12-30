@@ -839,7 +839,7 @@ class _PaymentSummary extends StatelessWidget {
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
-                '৳ ${p.subtotal.toStringAsFixed(2)}',
+                '${AppStrings.currency} ${p.subtotal.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -856,7 +856,7 @@ class _PaymentSummary extends StatelessWidget {
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
-                '৳ ${p.vat.toStringAsFixed(2)}',
+                '${AppStrings.currency} ${p.vat.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -882,7 +882,7 @@ class _PaymentSummary extends StatelessWidget {
                 ),
               ),
               Text(
-                '৳ ${p.grandTotal.toStringAsFixed(2)}',
+                '${AppStrings.currency} ${p.grandTotal.toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w900,
@@ -899,7 +899,7 @@ class _PaymentSummary extends StatelessWidget {
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
-                '৳ ${p.tenderedAmount.toStringAsFixed(2)}',
+                '${AppStrings.currency} ${p.tenderedAmount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -919,7 +919,7 @@ class _PaymentSummary extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Change: ৳ ${p.changeAmount.toStringAsFixed(2)}',
+                'Change: ${AppStrings.currency} ${p.changeAmount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
@@ -1499,7 +1499,7 @@ class _POSActionButtons extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
-                        '৳ $total',
+                        '${AppStrings.currency} $total',
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w900,

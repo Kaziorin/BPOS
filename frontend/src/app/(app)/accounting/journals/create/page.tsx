@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BookMarked, Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomInput, CustomButton, CustomBreadcrumb, CustomCard } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Line { accountCode: string; debit: string; credit: string; memo: string }
 interface Account { id: string; code: string; name: string; accountType: string }
@@ -114,7 +115,7 @@ export default function CreateJournalPage() {
 
           <div className={`flex items-center justify-between rounded-sm px-4 py-3 text-sm font-medium ${balanced ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
             <span>{balanced ? "✓ Balanced" : "Not yet balanced"}</span>
-            <span className="tabular-nums">Debit ৳{totDebit.toFixed(2)} · Credit ৳{totCredit.toFixed(2)}</span>
+            <span className="tabular-nums">Debit {getCurrencySymbol()}{totDebit.toFixed(2)} · Credit {getCurrencySymbol()}{totCredit.toFixed(2)}</span>
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-brand-light">

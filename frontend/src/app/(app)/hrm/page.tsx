@@ -47,7 +47,7 @@ import {
   CustomStatCard,
   ConfirmModal,
 } from "@/components/custom";
-import { money } from "@/lib/format";
+import { money , getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type TabType =
   | "employees"
@@ -824,7 +824,7 @@ function EmployeeFormModal({
 
           <div>
             <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
-              Monthly Base Salary (৳)
+              Monthly Base Salary ({getCurrencySymbol()})
             </label>
             <input
               type="number"
@@ -919,7 +919,7 @@ function AttendanceTab({ onNotify }: { onNotify: (msg: string, type?: "success" 
           <div className="flex items-center gap-2">
             <Clock size={18} className="text-primary-600" />
             <h3 className="font-bold text-gray-600 text-sm">
-              Today&apos;s Live Punch Clock ({new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })})
+              Today&apos;s Live Punch Clock ({new Date().toLocaleDateString(getActiveIntlLocale(), { weekday: "short", month: "short", day: "numeric" })})
             </h3>
           </div>
           <span className="text-xs text-slate-500 font-semibold">{employees.length} active staff</span>
@@ -1963,7 +1963,7 @@ function CreateTargetModal({ employees, onClose, onSaved }: { employees: Employe
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Target Amount (৳) *</label>
+            <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Target Amount ({getCurrencySymbol()}) *</label>
             <input
               type="number"
               required

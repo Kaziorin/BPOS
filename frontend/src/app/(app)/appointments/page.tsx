@@ -51,7 +51,7 @@ import {
   CustomDropdownSelect,
   CustomDatePicker,
 } from "@/components/custom";
-import { money, dateOnly, dateTime } from "@/lib/format";
+import { money, dateOnly, dateTime , getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type ViewMode = "list" | "calendar" | "availability" | "services";
 
@@ -799,14 +799,14 @@ export default function AppointmentsPage() {
                   const d = new Date((row.startAt || "").replace(" ", "T"));
                   const isValid = !isNaN(d.getTime());
                   const formatted = isValid
-                    ? d.toLocaleDateString("en-BD", {
+                    ? d.toLocaleDateString(getActiveIntlLocale(), {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
                       })
                     : row.startAt;
                   const timeStr = isValid
-                    ? d.toLocaleTimeString("en-BD", { hour: "2-digit", minute: "2-digit" })
+                    ? d.toLocaleTimeString(getActiveIntlLocale(), { hour: "2-digit", minute: "2-digit" })
                     : "";
 
                   return (
@@ -830,7 +830,7 @@ export default function AppointmentsPage() {
                 width: "110px",
                 render: (row) => (
                   <span className="font-black tabular-nums text-xs sm:text-sm text-emerald-700">
-                    ৳{Number(row.price || 0).toLocaleString()}
+                    {getCurrencySymbol()}{Number(row.price || 0).toLocaleString()}
                   </span>
                 ),
               },
@@ -989,7 +989,7 @@ export default function AppointmentsPage() {
                 const dateObj = new Date(dateStr + "T12:00:00");
                 const formattedHeading = isNaN(dateObj.getTime())
                   ? dateStr
-                  : dateObj.toLocaleDateString("en-BD", {
+                  : dateObj.toLocaleDateString(getActiveIntlLocale(), {
                       weekday: "long",
                       month: "long",
                       day: "numeric",
@@ -1420,7 +1420,7 @@ export default function AppointmentsPage() {
               onChange={(e) => setForm({ ...form, durationMin: Number(e.target.value) || 30 })}
             />
             <CustomInput
-              label="Price (৳)"
+              label={`Price (${getCurrencySymbol()})`}
               type="number"
               min={0}
               value={String(form.price)}

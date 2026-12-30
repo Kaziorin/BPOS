@@ -20,6 +20,7 @@ import RecipeManager from "@/components/restaurant/RecipeManager";
 import TimeSlotsManager from "@/components/restaurant/TimeSlotsManager";
 import { CustomBreadcrumb, CustomTabs } from "@/components/custom";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 type TabType = "floors" | "kds" | "recipes" | "shifts";
 
@@ -228,7 +229,7 @@ function RestaurantPageContent() {
           </div>
           <div className="flex items-baseline justify-between w-full">
             <span className="text-2xl sm:text-3xl font-bold text-gray-600">
-              ৳{stats.todaySales.toLocaleString()}
+              {getCurrencySymbol()}{stats.todaySales.toLocaleString()}
             </span>
           </div>
           <p className="text-xs text-gray-500 font-medium w-full">68 Completed guest checks</p>

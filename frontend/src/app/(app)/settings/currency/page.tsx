@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { SUPPORTED_LOCALES, useI18n } from '@/lib/i18n';
+import {
+  getActiveCurrency,
+  getActiveTimezone,
+  setActiveLocalizationPreferences,
+} from '@/lib/format';
 import { Globe, Plus, Check } from 'lucide-react';
 import { CustomBreadcrumb } from '@/components/custom/CustomBreadcrumb';
 import { CustomTabs } from '@/components/custom/CustomTabs';
@@ -44,7 +50,7 @@ export default function CurrencyLocalizationPage() {
 
 function CurrencyTab() {
   const [currencies, setCurrencies] = useState<any[]>([]);
-  const [tenantCurrency, setTenantCurrency] = useState('BDT');
+  const [tenantCurrency, setTenantCurrency] = useState(() => getActiveCurrency());
   const [converting, setConverting] = useState(false);
   const [convertForm, setConvertForm] = useState({ amount: 100, fromCurrency: 'BDT', toCurrency: 'USD' });
   const [convertResult, setConvertResult] = useState<any>(null);
@@ -63,6 +69,7 @@ function CurrencyTab() {
         setCurrencies(Array.isArray(d) ? d : [
           { code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', decimalPlaces: 2 },
           { code: 'USD', name: 'US Dollar', symbol: '$', decimalPlaces: 2 },
+          { code: 'JPY', name: 'Japanese Yen', symbol: '¥', decimalPlaces: 0 },
           { code: 'EUR', name: 'Euro', symbol: '€', decimalPlaces: 2 },
           { code: 'GBP', name: 'British Pound', symbol: '£', decimalPlaces: 2 },
           { code: 'SAR', name: 'Saudi Riyal', symbol: '﷼', decimalPlaces: 2 },
@@ -72,6 +79,7 @@ function CurrencyTab() {
         setCurrencies([
           { code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', decimalPlaces: 2 },
           { code: 'USD', name: 'US Dollar', symbol: '$', decimalPlaces: 2 },
+          { code: 'JPY', name: 'Japanese Yen', symbol: '¥', decimalPlaces: 0 },
           { code: 'EUR', name: 'Euro', symbol: '€', decimalPlaces: 2 },
           { code: 'GBP', name: 'British Pound', symbol: '£', decimalPlaces: 2 },
         ]);
@@ -79,7 +87,10 @@ function CurrencyTab() {
 
       if (tcRes.status === 'fulfilled') {
         const tc = (tcRes.value as any)?.currency ?? (tcRes.value as any)?.data?.currency;
-        if (tc) setTenantCurrency(tc);
+        if (tc) {
+          setTenantCurrency(tc);
+          setActiveLocalizationPreferences({ currencyCode: tc });
+        }
       }
     } finally {
       setLoading(false);
@@ -91,10 +102,9 @@ function CurrencyTab() {
   const setBase = async (code: string) => {
     try {
       await api.patch('/tenant/currency', { currency: code });
-      setTenantCurrency(code);
-    } catch {
-      setTenantCurrency(code);
-    }
+    } catch {}
+    setTenantCurrency(code);
+    setActiveLocalizationPreferences({ currencyCode: code });
   };
 
   const doConvert = async () => {
@@ -409,27 +419,49 @@ function RatesTab() {
 }
 
 function LocalizationTab() {
+  const { locale, setLocale } = useI18n();
+  const [savedNotice, setSavedNotice] = useState(false);
   const [localeSettings, setLocaleSettings] = useState<any>({
-    locale: 'en',
+    locale,
     dateFormat: 'YYYY-MM-DD',
-    timezone: 'Asia/Dhaka',
+    timezone: getActiveTimezone(),
   });
 
-  const supportedLocales = [
-    { value: 'en', label: '🇺🇸 English' },
-    { value: 'bn', label: '🇧🇩 বাংলা (Bengali)' },
-    { value: 'ar', label: '🇸🇦 العربية (Arabic)' },
-  ];
+  useEffect(() => {
+    setLocaleSettings((s: any) => ({ ...s, locale }));
+  }, [locale]);
+
+  const supportedLocales = SUPPORTED_LOCALES.map((l) => ({
+    value: l.code,
+    label: `${l.nativeName} (${l.code.toUpperCase()})`,
+  }));
 
   const dateFormats = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD-MM-YYYY'].map((f) => ({
     label: f,
     value: f,
   }));
 
-  const timezones = ['Asia/Dhaka', 'Asia/Kolkata', 'Asia/Riyadh', 'Europe/London', 'America/New_York'].map((t) => ({
+  const timezones = [
+    'Asia/Dhaka',
+    'Asia/Tokyo',
+    'Asia/Kolkata',
+    'Asia/Riyadh',
+    'Asia/Dubai',
+    'Europe/London',
+    'America/New_York',
+  ].map((t) => ({
     label: t,
     value: t,
   }));
+
+  const handleSave = () => {
+    if (localeSettings.locale && localeSettings.locale !== locale) {
+      setLocale(localeSettings.locale);
+    }
+    setActiveLocalizationPreferences({ timeZone: localeSettings.timezone });
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2500);
+  };
 
   return (
     <div className="space-y-4 text-xs">
@@ -442,7 +474,7 @@ function LocalizationTab() {
           <CustomDropdownSelect
             label="Language"
             options={supportedLocales}
-            value={localeSettings.locale || 'en'}
+            value={localeSettings.locale || locale}
             onChange={(val) => setLocaleSettings((s: any) => ({ ...s, locale: val }))}
             className="py-1.5"
           />
@@ -456,18 +488,23 @@ function LocalizationTab() {
           <CustomDropdownSelect
             label="Timezone"
             options={timezones}
-            value={localeSettings.timezone || 'Asia/Dhaka'}
+            value={localeSettings.timezone || getActiveTimezone()}
             onChange={(val) => setLocaleSettings((s: any) => ({ ...s, timezone: val }))}
             className="py-1.5"
           />
         </div>
-        <CustomButton
-          onClick={() => alert('Locale settings saved successfully!')}
-          size="sm"
-          className="bg-brand-primary hover:bg-brand-dark text-white rounded-sm font-semibold text-xs"
-        >
-          Save Locale Settings
-        </CustomButton>
+        <div className="flex items-center gap-3">
+          <CustomButton
+            onClick={handleSave}
+            size="sm"
+            className="bg-brand-primary hover:bg-brand-dark text-white rounded-sm font-semibold text-xs"
+          >
+            Save Locale Settings
+          </CustomButton>
+          {savedNotice && (
+            <span className="text-emerald-600 font-semibold">Saved!</span>
+          )}
+        </div>
       </div>
     </div>
   );

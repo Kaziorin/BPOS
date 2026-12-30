@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
 
+import '../../../core/localization/app_strings.dart';
 class PharmacyMobileBottomBar extends StatelessWidget {
   final VoidCallback onOpenCart;
 
@@ -52,7 +53,7 @@ class PharmacyMobileBottomBar extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '৳ ${totalAmount.toStringAsFixed(2)}',
+                    '${AppStrings.currency} ${totalAmount.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,

@@ -47,6 +47,7 @@ import {
   type InvoiceVerticalType,
 } from "@/components/invoices/UniversalInvoiceModal";
 import { CollectDueModal } from "@/components/customers/CollectDueModal";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface SaleSummary {
   id: string;
@@ -408,7 +409,7 @@ export default function SalesPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-600">
-              ৳{Math.round(totalRevenue).toLocaleString()}
+              {getCurrencySymbol()}{Math.round(totalRevenue).toLocaleString()}
             </span>
             <span className="text-xs font-medium text-emerald-600">
               {sales.length} orders
@@ -431,7 +432,7 @@ export default function SalesPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-emerald-600">
-              ৳{Math.round(totalPaid).toLocaleString()}
+              {getCurrencySymbol()}{Math.round(totalPaid).toLocaleString()}
             </span>
             <span className="text-xs font-medium text-emerald-600">
               {totalRevenue > 0 ? `${Math.round((totalPaid / totalRevenue) * 100)}%` : "100%"}
@@ -464,7 +465,7 @@ export default function SalesPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-rose-600">
-              ৳{Math.round(totalDue).toLocaleString()}
+              {getCurrencySymbol()}{Math.round(totalDue).toLocaleString()}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-rose-600/80 font-medium">
@@ -482,7 +483,7 @@ export default function SalesPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-600">
-              ৳{sales.length > 0 ? Math.round(totalRevenue / sales.length).toLocaleString() : "0"}
+              {getCurrencySymbol()}{sales.length > 0 ? Math.round(totalRevenue / sales.length).toLocaleString() : "0"}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-gray-400">
@@ -737,7 +738,7 @@ export default function SalesPage() {
               getSortValue: (s) => Number(s.total || 0),
               render: (s) => (
                 <span className="text-xs font-bold text-gray-600 block tabular-nums">
-                  ৳{Math.round(s.total || 0).toLocaleString()}
+                  {getCurrencySymbol()}{Math.round(s.total || 0).toLocaleString()}
                 </span>
               ),
             },
@@ -749,7 +750,7 @@ export default function SalesPage() {
               getSortValue: (s) => Number(s.paidTotal || 0),
               render: (s) => (
                 <span className="text-xs font-bold text-emerald-700 block tabular-nums">
-                  ৳{Math.round(s.paidTotal || 0).toLocaleString()}
+                  {getCurrencySymbol()}{Math.round(s.paidTotal || 0).toLocaleString()}
                 </span>
               ),
             },
@@ -763,7 +764,7 @@ export default function SalesPage() {
                 const due = Number(s.dueTotal || 0);
                 return due > 0 ? (
                   <span className="inline-flex items-center gap-0.5 font-bold text-rose-600 bg-rose-50 border border-rose-200/80 px-1.5 py-0.5 rounded-sm text-[11px] tabular-nums">
-                    ৳{Math.round(due).toLocaleString()}
+                    {getCurrencySymbol()}{Math.round(due).toLocaleString()}
                   </span>
                 ) : (
                   <span className="text-xs text-gray-400 font-semibold">—</span>
@@ -845,16 +846,16 @@ export default function SalesPage() {
                   <div className="grid grid-cols-3 gap-1.5 mt-3 pt-2.5 border-t border-slate-200 text-center">
                     <div className="rounded-sm bg-brand-50/40 border border-brand-border/60 p-1.5">
                       <p className="text-[10px] text-gray-400 font-medium">Total</p>
-                      <p className="text-xs font-bold text-gray-600">৳{total.toLocaleString()}</p>
+                      <p className="text-xs font-bold text-gray-600">{getCurrencySymbol()}{total.toLocaleString()}</p>
                     </div>
                     <div className="rounded-sm bg-brand-50/40 border border-brand-border/60 p-1.5">
                       <p className="text-[10px] text-gray-400 font-medium">Paid</p>
-                      <p className="text-xs font-bold text-emerald-600">৳{paid.toLocaleString()}</p>
+                      <p className="text-xs font-bold text-emerald-600">{getCurrencySymbol()}{paid.toLocaleString()}</p>
                     </div>
                     <div className="rounded-sm bg-brand-50/40 border border-brand-border/60 p-1.5">
                       <p className="text-[10px] text-gray-400 font-medium">Due</p>
                       <p className={`text-xs font-bold ${isDue ? "text-rose-600" : "text-gray-600"}`}>
-                        ৳{due.toLocaleString()}
+                        {getCurrencySymbol()}{due.toLocaleString()}
                       </p>
                     </div>
                   </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { X, Loader2, DollarSign, CheckCircle2, Receipt, AlertCircle, CreditCard, Wallet, Building2, Banknote } from "lucide-react";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CollectDueModalProps {
   isOpen: boolean;
@@ -118,7 +119,7 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
               </div>
               <div className="flex justify-between text-gray-500">
                 <span>Amount Paid</span>
-                <span className="font-bold text-emerald-700">৳{successReceipt.amount.toLocaleString()}</span>
+                <span className="font-bold text-emerald-700">{getCurrencySymbol()}{successReceipt.amount.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-gray-500">
                 <span>Method</span>
@@ -127,7 +128,7 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
               <div className="border-t border-brand-border pt-1.5 flex justify-between text-gray-500">
                 <span>Remaining Due</span>
                 <span className={`font-bold ${successReceipt.remainingDue > 0 ? "text-rose-600" : "text-emerald-700"}`}>
-                  ৳{successReceipt.remainingDue.toLocaleString()}
+                  {getCurrencySymbol()}{successReceipt.remainingDue.toLocaleString()}
                 </span>
               </div>
             </div>
@@ -153,7 +154,7 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
             <div className="rounded-sm border border-rose-200 bg-rose-50/40 p-3 flex items-center justify-between shadow-2xs">
               <div>
                 <p className="text-[10px] font-semibold text-rose-600">Current Due Balance</p>
-                <p className="text-xl font-bold text-rose-700 mt-0.5">৳{currDue.toLocaleString()}</p>
+                <p className="text-xl font-bold text-rose-700 mt-0.5">{getCurrencySymbol()}{currDue.toLocaleString()}</p>
               </div>
               <span className="rounded-sm bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
                 Pending
@@ -168,10 +169,10 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
 
             <div>
               <label className="block text-xs font-semibold text-brand-dark mb-1">
-                Payment Amount (৳) <span className="text-rose-500">*</span>
+                Payment Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">৳</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   step="any"
@@ -189,7 +190,7 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
                   onClick={() => setAmount(String(currDue))}
                   className="rounded-sm bg-brand-50 border border-brand-border/80 px-2 py-0.5 text-[10px] font-semibold text-brand-primary hover:bg-brand-50 transition cursor-pointer"
                 >
-                  Full Due (৳{currDue.toLocaleString()})
+                  Full Due ({getCurrencySymbol()}{currDue.toLocaleString()})
                 </button>
                 {currDue > 1000 && (
                   <button
@@ -197,7 +198,7 @@ export function CollectDueModal({ isOpen, onClose, onSuccess, customer }: Collec
                     onClick={() => setAmount(String(Math.round(currDue / 2)))}
                     className="rounded-sm bg-brand-50 border border-brand-border/80 px-2 py-0.5 text-[10px] font-semibold text-brand-primary hover:bg-brand-50 transition cursor-pointer"
                   >
-                    50% (৳{Math.round(currDue / 2).toLocaleString()})
+                    50% ({getCurrencySymbol()}{Math.round(currDue / 2).toLocaleString()})
                   </button>
                 )}
               </div>

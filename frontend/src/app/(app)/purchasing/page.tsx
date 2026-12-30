@@ -28,7 +28,7 @@ interface RecentPO {
   items: { qty: string; qtyReceived: string }[];
 }
 
-const fmt = (n: number) => `৳${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+const fmt = (n: number) => `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 const PO_STATUS: Record<string, { label: string; cls: string }> = {
   DRAFT: { label: "Draft", cls: "bg-slate-100 text-slate-600" },
@@ -41,6 +41,7 @@ const PO_STATUS: Record<string, { label: string; cls: string }> = {
 
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export default function PurchasingPage() {
   const [summary, setSummary] = useState<Summary | null>(null);

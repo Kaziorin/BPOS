@@ -22,6 +22,7 @@ import { useTheme } from "@/context/ThemeContext";
 import FormInput from "@/components/ui/FormInput";
 import ActionButton from "@/components/ui/ActionButton";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 const ORDER_STEPS = [
   { key: "PENDING", label: "Order Placed", desc: "Received in system" },
@@ -186,7 +187,7 @@ function TrackOrderContent() {
                         <span>
                           Placed on{" "}
                           {order.createdAt
-                            ? new Date(order.createdAt).toLocaleDateString("en-US", {
+                            ? new Date(order.createdAt).toLocaleDateString(getActiveIntlLocale(), {
                                 month: "short",
                                 day: "numeric",
                                 year: "numeric",
@@ -290,12 +291,12 @@ function TrackOrderContent() {
                       </div>
                       <div className="flex items-center justify-between !text-stone-600">
                         <span>Delivery Fee</span>
-                        <span className="tabular-nums">৳{order.shippingCost || 60}</span>
+                        <span className="tabular-nums">{getCurrencySymbol()}{order.shippingCost || 60}</span>
                       </div>
                       <div className="flex items-center justify-between pt-2 border-t border-orange-100 font-bold text-sm !text-stone-800">
                         <span>Total Payable</span>
                         <span className="text-orange-600 tabular-nums">
-                          ৳{(order.total ?? order.totalAmount ?? 0).toLocaleString()}
+                          {getCurrencySymbol()}{(order.total ?? order.totalAmount ?? 0).toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -335,13 +336,13 @@ function TrackOrderContent() {
                                   {it.productName || it.name || `Item #${idx + 1}`}
                                 </h4>
                                 <span className="text-xs !text-stone-500">
-                                  Qty: <strong>{qtyVal}</strong> &times; ৳{unitPrice}
+                                  Qty: <strong>{qtyVal}</strong> &times; {getCurrencySymbol()}{unitPrice}
                                 </span>
                               </div>
                             </div>
 
                             <span className="text-xs sm:text-sm font-bold !text-stone-800 tabular-nums">
-                              ৳{(it.lineTotal ?? qtyVal * unitPrice).toLocaleString()}
+                              {getCurrencySymbol()}{(it.lineTotal ?? qtyVal * unitPrice).toLocaleString()}
                             </span>
                           </div>
                         );

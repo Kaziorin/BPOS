@@ -12,6 +12,7 @@ import {
   updateAdminOrderStatus,
 } from "@/lib/adminApi";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<AdminOverviewData | null>(null);
@@ -75,7 +76,7 @@ export default function AdminDashboardPage() {
           <div>
             <span className="text-xs font-medium !text-stone-500">Online Revenue</span>
             <p className="text-2xl font-bold !text-stone-800 tabular-nums mt-1">
-              ৳{(stats?.totalRevenue || 0).toLocaleString()}
+              {getCurrencySymbol()}{(stats?.totalRevenue || 0).toLocaleString()}
             </p>
           </div>
           <span className="w-11 h-11 rounded-2xl bg-[#FFF1E0] text-orange-600 flex items-center justify-center">
@@ -160,7 +161,7 @@ export default function AdminDashboardPage() {
                     />
                   </td>
                   <td className="py-3.5 pl-4 pr-5 text-right font-bold text-orange-600 tabular-nums">
-                    ৳{(ord.total || 0).toLocaleString()}
+                    {getCurrencySymbol()}{(ord.total || 0).toLocaleString()}
                   </td>
                 </tr>
               ))}

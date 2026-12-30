@@ -34,11 +34,12 @@ import {
   CustomDropdownSelect,
 } from "@/components/custom";
 import { toast } from "react-toastify";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type Tab = "loyalty" | "wallet" | "gift";
 
 const currency = (v: any) =>
-  `৳${(Number(v) || 0).toLocaleString("en-BD", {
+  `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -1383,7 +1384,7 @@ export default function LoyaltyPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Points per ৳1 spent</label>
+              <label className={labelClass}>Points per {getCurrencySymbol()}1 spent</label>
               <input
                 type="number"
                 step="any"
@@ -1393,15 +1394,15 @@ export default function LoyaltyPage() {
                   setSettingsForm({ ...settingsForm, pointsPerAmount: e.target.value })
                 }
                 className={inputClass}
-                placeholder="e.g. 1 (1 pt per ৳1)"
+                placeholder={`e.g. 1 (1 pt per ${getCurrencySymbol()}1)`}
               />
               <p className="mt-1 text-[11px] text-gray-400 font-medium">
-                Example: 1 = customer receives 1 point for every ৳1 spent.
+                Example: 1 = customer receives 1 point for every {getCurrencySymbol()}1 spent.
               </p>
             </div>
 
             <div>
-              <label className={labelClass}>৳ value per point</label>
+              <label className={labelClass}>{getCurrencySymbol()} value per point</label>
               <input
                 type="number"
                 step="any"
@@ -1411,10 +1412,10 @@ export default function LoyaltyPage() {
                   setSettingsForm({ ...settingsForm, redeemValuePerPoint: e.target.value })
                 }
                 className={inputClass}
-                placeholder="e.g. 0.25 (৳0.25 per point)"
+                placeholder={`e.g. 0.25 (${getCurrencySymbol()}0.25 per point)`}
               />
               <p className="mt-1 text-[11px] text-gray-400 font-medium">
-                Example: 0.25 = 100 points equals ৳25 discount at checkout.
+                Example: 0.25 = 100 points equals {getCurrencySymbol()}25 discount at checkout.
               </p>
             </div>
 
@@ -1801,11 +1802,11 @@ export default function LoyaltyPage() {
 
             <div>
               <label className={labelClass}>
-                Purchase / Transaction Amount (৳) <span className="text-rose-500">*</span>
+                Purchase / Transaction Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">
-                  ৳
+                  {getCurrencySymbol()}
                 </span>
                 <input
                   type="number"
@@ -1987,7 +1988,7 @@ export default function LoyaltyPage() {
                       )}
                       <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
-                        {new Date(row.createdAt).toLocaleString("en-BD", {
+                        {new Date(row.createdAt).toLocaleString(getActiveIntlLocale(), {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })}
@@ -2071,11 +2072,11 @@ export default function LoyaltyPage() {
 
             <div>
               <label className={labelClass}>
-                Transaction Amount (৳) <span className="text-rose-500">*</span>
+                Transaction Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">
-                  ৳
+                  {getCurrencySymbol()}
                 </span>
                 <input
                   type="number"
@@ -2197,7 +2198,7 @@ export default function LoyaltyPage() {
                       )}
                       <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
-                        {new Date(tx.createdAt).toLocaleString("en-BD", {
+                        {new Date(tx.createdAt).toLocaleString(getActiveIntlLocale(), {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })}
@@ -2273,11 +2274,11 @@ export default function LoyaltyPage() {
 
             <div>
               <label className={labelClass}>
-                Initial Amount (৳) <span className="text-rose-500">*</span>
+                Initial Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">
-                  ৳
+                  {getCurrencySymbol()}
                 </span>
                 <input
                   type="number"
@@ -2372,11 +2373,11 @@ export default function LoyaltyPage() {
 
             <div>
               <label className={labelClass}>
-                Transaction Amount (৳) <span className="text-rose-500">*</span>
+                Transaction Amount ({getCurrencySymbol()}) <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-primary font-bold">
-                  ৳
+                  {getCurrencySymbol()}
                 </span>
                 <input
                   type="number"
@@ -2494,7 +2495,7 @@ export default function LoyaltyPage() {
                       )}
                       <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
-                        {new Date(tx.createdAt).toLocaleString("en-BD", {
+                        {new Date(tx.createdAt).toLocaleString(getActiveIntlLocale(), {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })}

@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb, CustomButton } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface AgingBucket {
   current: number;
@@ -198,7 +199,7 @@ export default function AgingReportPage() {
   }, [rows, sortBy, sortDir]);
 
   const fmt = (n: number) =>
-    `৳${(n || 0).toLocaleString("en-BD", {
+    `${getCurrencySymbol()}${(n || 0).toLocaleString(getActiveIntlLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     })}`;
@@ -240,7 +241,7 @@ export default function AgingReportPage() {
         referenceNo: collectRef || `COL-${Date.now().toString().slice(-6)}`,
         note: collectNote || "Collected via AR Aging Management",
       });
-      showToast(`Payment of ৳${amt.toLocaleString()} recorded successfully!`);
+      showToast(`Payment of ${getCurrencySymbol()}${amt.toLocaleString()} recorded successfully!`);
       setShowCollectModal(false);
       setSelectedCustomer(null);
       setCollectAmount("");
@@ -922,7 +923,7 @@ export default function AgingReportPage() {
                         <span>Aging Distribution</span>
                         <span className="font-medium text-gray-600">
                           {r.aging.days90plus > 0
-                            ? `৳${r.aging.days90plus.toLocaleString()} in 90+`
+                            ? `${getCurrencySymbol()}${r.aging.days90plus.toLocaleString()} in 90+`
                             : "No 90+ Default"}
                         </span>
                       </div>
@@ -1040,7 +1041,7 @@ export default function AgingReportPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Collection Amount (৳) *
+                  Collection Amount ({getCurrencySymbol()}) *
                 </label>
                 <input
                   type="number"

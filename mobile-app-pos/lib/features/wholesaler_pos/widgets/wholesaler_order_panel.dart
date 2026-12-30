@@ -9,6 +9,7 @@ import '../theme/wholesaler_colors.dart';
 import 'wholesaler_dialogs.dart';
 import 'wholesaler_checkout_dialog.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────
 // RIGHT PANEL: ORDER ITEMS + PRICING SUMMARY
 // ─────────────────────────────────────────────────────────────────
@@ -504,7 +505,7 @@ class _OrderItemRowState extends State<_OrderItemRow>
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.center,
                   child: Text(
-                    '৳${NumberFormat('#,##0.00').format(item.unitPrice)}',
+                    '${AppStrings.currency}${NumberFormat('#,##0.00').format(item.unitPrice)}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -660,7 +661,7 @@ class _OrderItemRowState extends State<_OrderItemRow>
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Text(
-                      '৳${NumberFormat('#,##0.00').format(item.lineTotal)}',
+                      '${AppStrings.currency}${NumberFormat('#,##0.00').format(item.lineTotal)}',
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         fontSize: 12,
@@ -888,7 +889,7 @@ class _PricingSummary extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
       child: Column(
         children: [
-          _SummaryRow(label: 'Subtotal', value: '৳${fmt.format(w.subtotal)}', isDark: isDark),
+          _SummaryRow(label: 'Subtotal', value: '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark: isDark),
           const SizedBox(height: 4),
           // Discount row with control
           Row(
@@ -923,7 +924,7 @@ class _PricingSummary extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '-৳${fmt.format(w.discountFlat)}',
+                '-${AppStrings.currency}${fmt.format(w.discountFlat)}',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -935,11 +936,11 @@ class _PricingSummary extends StatelessWidget {
           const SizedBox(height: 4),
           _SummaryRow(
             label: 'Tax (${(w.taxRate * 100).toStringAsFixed(0)}%)',
-            value: '৳${fmt.format(w.taxAmount)}',
+            value: '${AppStrings.currency}${fmt.format(w.taxAmount)}',
             isDark: isDark,
           ),
           const SizedBox(height: 4),
-          _SummaryRow(label: 'Shipping & Handling', value: '৳${fmt.format(w.shippingCost)}', isDark: isDark),
+          _SummaryRow(label: 'Shipping & Handling', value: '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark: isDark),
           const SizedBox(height: 8),
           Divider(color: WholesalerColors.border(isDark)),
           // Grand Total
@@ -953,7 +954,7 @@ class _PricingSummary extends StatelessWidget {
                   )),
               const Spacer(),
               Text(
-                '৳${fmt.format(w.grandTotal)}',
+                '${AppStrings.currency}${fmt.format(w.grandTotal)}',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,

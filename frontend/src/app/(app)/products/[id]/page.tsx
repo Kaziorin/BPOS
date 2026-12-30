@@ -30,6 +30,7 @@ import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { ConfirmModal } from "@/components/custom/ConfirmModal";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 const VERTICAL_THEME_MAP: Record<string, string> = {
   RESTAURANT: "restaurant-flame",
@@ -296,11 +297,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <div className="flex items-center gap-3 w-full sm:w-auto border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0">
             <div className="bg-slate-50 rounded-sm border border-slate-200 px-3.5 py-2 text-right">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Cost</span>
-              <span className="text-sm font-bold text-gray-600">৳{Number(cost).toFixed(2)}</span>
+              <span className="text-sm font-bold text-gray-600">{getCurrencySymbol()}{Number(cost).toFixed(2)}</span>
             </div>
             <div className="bg-brand-50 rounded-sm border border-brand-border px-3.5 py-2 text-right">
               <span className="text-[10px] font-bold uppercase tracking-wider text-brand-primary block">Selling</span>
-              <span className="text-sm font-bold text-brand-dark">৳{Number(selling).toFixed(2)}</span>
+              <span className="text-sm font-bold text-brand-dark">{getCurrencySymbol()}{Number(selling).toFixed(2)}</span>
             </div>
             <div className="bg-emerald-50 rounded-sm border border-emerald-200 px-3.5 py-2 text-right">
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Margin</span>
@@ -492,10 +493,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         <td className="py-2 px-3 font-mono text-slate-600">{v.sku}</td>
                         <td className="py-2 px-3 font-mono text-slate-500">{v.barcode || "—"}</td>
                         <td className="py-2 px-3 text-right text-slate-600">
-                          {v.costPrice ? `৳${Number(v.costPrice).toFixed(2)}` : "—"}
+                          {v.costPrice ? `${getCurrencySymbol()}${Number(v.costPrice).toFixed(2)}` : "—"}
                         </td>
                         <td className="py-2 px-3 text-right font-bold text-gray-600">
-                          {v.sellingPrice ? `৳${Number(v.sellingPrice).toFixed(2)}` : "—"}
+                          {v.sellingPrice ? `${getCurrencySymbol()}${Number(v.sellingPrice).toFixed(2)}` : "—"}
                         </td>
                         <td className="py-2 px-3 text-center">
                           <span
@@ -538,7 +539,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     className="w-28 rounded-sm border border-slate-200 px-2 py-1 text-xs text-right font-bold"
                   />
                 ) : (
-                  <span className="text-xs font-bold text-gray-600">৳{Number(product.costPrice || 0).toFixed(2)}</span>
+                  <span className="text-xs font-bold text-gray-600">{getCurrencySymbol()}{Number(product.costPrice || 0).toFixed(2)}</span>
                 )}
               </div>
 
@@ -553,7 +554,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     className="w-28 rounded-sm border border-slate-200 px-2 py-1 text-xs text-right font-bold text-brand-dark"
                   />
                 ) : (
-                  <span className="text-xs font-bold text-brand-dark">৳{Number(product.sellingPrice || 0).toFixed(2)}</span>
+                  <span className="text-xs font-bold text-brand-dark">{getCurrencySymbol()}{Number(product.sellingPrice || 0).toFixed(2)}</span>
                 )}
               </div>
 
@@ -569,7 +570,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   />
                 ) : (
                   <span className="text-xs font-semibold text-gray-600">
-                    {product.wholesalePrice ? `৳${Number(product.wholesalePrice).toFixed(2)}` : "—"}
+                    {product.wholesalePrice ? `${getCurrencySymbol()}${Number(product.wholesalePrice).toFixed(2)}` : "—"}
                   </span>
                 )}
               </div>
@@ -577,7 +578,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="flex items-center justify-between py-1 border-b border-slate-100">
                 <span className="text-xs text-slate-500">Min / Max Price:</span>
                 <span className="text-xs font-medium text-slate-600">
-                  {product.minPrice ? `৳${product.minPrice}` : "—"} / {product.maxPrice ? `৳${product.maxPrice}` : "—"}
+                  {product.minPrice ? `${getCurrencySymbol()}${product.minPrice}` : "—"} / {product.maxPrice ? `${getCurrencySymbol()}${product.maxPrice}` : "—"}
                 </span>
               </div>
 
@@ -603,7 +604,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <div className="rounded-sm bg-brand-50 border border-brand-border p-3 space-y-1">
               <div className="flex items-center justify-between text-xs font-bold text-brand-dark">
                 <span>Profit per Unit:</span>
-                <span>৳{profit.toFixed(2)}</span>
+                <span>{getCurrencySymbol()}{profit.toFixed(2)}</span>
               </div>
               <div className="flex items-center justify-between text-[11px] font-semibold text-brand-primary">
                 <span>Profit Margin (%):</span>

@@ -7,6 +7,7 @@ import { ArrowRight, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { INDUSTRY_SPECS, SHOW_VAT_MUSHAK_PUBLIC } from "./marketing-data";
 import { assetUrl } from "@/lib/assets";
+import { getCurrencySymbol } from "@/lib/format";
 
 export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
   const currentYear = new Date().getFullYear();
@@ -59,7 +60,7 @@ export function MarketingFooter({ onBookDemo }: { onBookDemo?: () => void }) {
               </a>
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-[#0B4F8A]/70 shrink-0" />
-                <span>Dhaka, Bangladesh · Built for BDT (৳) &amp; Multi-Outlet Retail</span>
+                <span>Dhaka, Bangladesh · Built for BDT ({getCurrencySymbol()}) &amp; Multi-Outlet Retail</span>
               </div>
               {SHOW_VAT_MUSHAK_PUBLIC && (
                 <div className="flex items-center gap-2">

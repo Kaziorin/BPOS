@@ -23,6 +23,7 @@ import { CustomerDrawer } from "@/components/customers/CustomerDrawer";
 import { CollectDueModal } from "@/components/customers/CollectDueModal";
 import { CustomerGroupsModal } from "@/components/customers/CustomerGroupsModal";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Customer {
   id: string;
@@ -365,7 +366,7 @@ export default function CustomersPage() {
           return (
             <div className="inline-flex flex-col items-end">
               <span className={`font-mono text-xs ${isDue ? "font-bold text-rose-600" : "font-semibold text-gray-600"}`}>
-                ৳{due.toLocaleString()}
+                {getCurrencySymbol()}{due.toLocaleString()}
               </span>
               {isDue && (
                 <button
@@ -504,7 +505,7 @@ export default function CustomersPage() {
         <CustomStatCard
           label="Total Customers"
           value={statsLoading ? "—" : (stats?.total || 0).toLocaleString()}
-          subtitle={`${stats?.active || 0} active · ৳${stats ? Math.round(stats.totalSalesValue).toLocaleString() : 0} volume`}
+          subtitle={`${stats?.active || 0} active · ${getCurrencySymbol()}${stats ? Math.round(stats.totalSalesValue).toLocaleString() : 0} volume`}
           icon={Users}
           tone="blue"
         />
@@ -512,7 +513,7 @@ export default function CustomersPage() {
         {/* Outstanding Receivables (Dues) */}
         <CustomStatCard
           label="Outstanding Due"
-          value={statsLoading ? "—" : `৳${Math.round(stats?.totalDue || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Math.round(stats?.totalDue || 0).toLocaleString()}`}
           subtitle={`${stats?.customersWithDue || 0} accounts pending`}
           icon={DollarSign}
           tone="red"
@@ -796,7 +797,7 @@ export default function CustomersPage() {
                         <div className="flex items-center justify-between gap-1 rounded-sm border border-slate-200/80 bg-slate-50/70 px-2 py-1.5 shadow-2xs">
                           <span className="text-[11px] font-semibold text-gray-500">Due</span>
                           <span className={`text-[11px] font-bold tabular-nums ${isDue ? "text-rose-600" : "text-gray-600"}`}>
-                            ৳{due.toLocaleString()}
+                            {getCurrencySymbol()}{due.toLocaleString()}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2 py-1.5 shadow-2xs">

@@ -294,7 +294,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                         Expanded(
                           child: _buildMetricMiniCard(
                             title: 'SALES TODAY',
-                            value: '৳${salesToday.toStringAsFixed(2)}',
+                            value: '${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
                             badge: 'Live',
                             icon: Icons.show_chart_rounded,
                             color: const Color(0xFF8B5CF6),
@@ -324,7 +324,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                         Expanded(
                           child: _buildMetricMiniCard(
                             title: 'AVG. SALE',
-                            value: '৳${avgSale.toStringAsFixed(2)}',
+                            value: '${AppStrings.currency}${avgSale.toStringAsFixed(2)}',
                             badge: 'Avg',
                             icon: Icons.local_offer_outlined,
                             color: const Color(0xFFF59E0B),
@@ -549,7 +549,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           const SizedBox(width: 8),
                           _buildModuleChip(
                             'Accounting',
-                            'Today\'s Collection ৳${salesToday.toStringAsFixed(2)}',
+                            'Today\'s Collection ${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
                             Icons.account_balance_wallet_rounded,
                             const Color(0xFF10B981),
                             cardColor,
@@ -620,7 +620,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                             children: [
                               _buildSummaryStat(
                                 'Sales',
-                                '৳${salesToday.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
                                 textSecondary,
                                 textPrimary,
                               ),
@@ -642,7 +642,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                               ),
                               _buildSummaryStat(
                                 'Avg. sale',
-                                '৳${avgSale.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${avgSale.toStringAsFixed(2)}',
                                 textSecondary,
                                 textPrimary,
                               ),

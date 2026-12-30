@@ -11,6 +11,7 @@
 
 import { axiosClient } from "@/lib/api";
 import { buildEscPosBytes, type ReceiptPrintData } from "@/lib/escpos";
+import { getCurrencySymbol } from "@/lib/format";
 
 export type PrinterBrand = "epson" | "star";
 export type PrinterTransport = "webusb" | "webserial" | "bluetooth" | "lan";
@@ -40,7 +41,7 @@ export function buildStarPrntBytes(
   const colWidth = paperWidth === "58mm" ? 32 : 48;
   const divider = "-".repeat(colWidth);
   const decimals = data.decimalPlaces ?? 2;
-  const sym = data.currencyCode ? `${data.currencyCode} ` : "৳";
+  const sym = data.currencyCode ? `${data.currencyCode} ` : `${getCurrencySymbol()}`;
 
   // Star Line init: ESC @
   add(0x1B, 0x40);

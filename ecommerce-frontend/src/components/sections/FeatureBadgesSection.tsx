@@ -3,6 +3,7 @@
 import React from "react";
 import { Truck, ShieldCheck, RotateCcw, Headphones, CreditCard, Sparkles } from "lucide-react";
 import { SectionItem } from "@/lib/builderTypes";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Props {
   section: SectionItem;
@@ -25,7 +26,7 @@ interface FeatureBadgeItem {
 
 export default function FeatureBadgesSection({ section, isDarkMode }: Props) {
   const items: FeatureBadgeItem[] = section.settings?.items || [
-    { icon: "Truck", title: "Free Shipping", desc: "On orders over $50 / ৳500" },
+    { icon: "Truck", title: "Free Shipping", desc: `On orders over $50 / ${getCurrencySymbol()}500` },
     { icon: "ShieldCheck", title: "Secure Payment", desc: "100% secure checkout" },
     { icon: "RotateCcw", title: "Easy Returns", desc: "Within 7 days return policy" },
     { icon: "Headphones", title: "24/7 Support", desc: "Dedicated support team" },

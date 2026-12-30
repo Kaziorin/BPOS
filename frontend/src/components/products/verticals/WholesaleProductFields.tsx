@@ -3,6 +3,7 @@
 import React from "react";
 import { Truck, DollarSign, PackageCheck, Layers } from "lucide-react";
 import { CustomCheckbox } from "@/components/custom/CustomCheckbox";
+import { getCurrencySymbol } from "@/lib/format";
 
 export interface WholesaleTier {
   minQty: string;
@@ -136,7 +137,7 @@ export const WholesaleProductFields: React.FC<Props> = ({ formData, onChange }) 
               <span className="text-xs text-slate-400">=</span>
               <input
                 type="number"
-                placeholder="Custom Price (৳)"
+                placeholder={`Custom Price (${getCurrencySymbol()})`}
                 value={tier.unitPrice}
                 onChange={(e) => handleTierChange(idx, "unitPrice", e.target.value)}
                 className="w-32 rounded-sm border border-brand-border bg-white px-2.5 py-1 text-xs text-brand-dark font-bold"

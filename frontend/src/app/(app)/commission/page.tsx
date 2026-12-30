@@ -9,6 +9,7 @@ import {
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Commission {
   id: string;
@@ -104,7 +105,7 @@ export default function CommissionPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
   return (
     <div className="w-full max-w-full space-y-6">

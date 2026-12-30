@@ -4,6 +4,7 @@ import '../../../../core/widgets/stock_feedback.dart';
 import '../../models/retail_sale.dart';
 import '../../providers/retail_provider.dart';
 
+import '../../../../core/localization/app_strings.dart';
 void showRetailReceiptDialog(BuildContext context, RetailSale sale, bool isDark) {
   showDialog(
     context: context,
@@ -303,7 +304,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '৳${total.toStringAsFixed(2)}',
+                                  '${AppStrings.currency}${total.toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w900,
@@ -320,7 +321,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                                   children: [
                                     const Text('Subtotal:   ', style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
                                     Text(
-                                      '৳${subtotal.toStringAsFixed(2)}',
+                                      '${AppStrings.currency}${subtotal.toStringAsFixed(2)}',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
@@ -334,7 +335,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                                   children: [
                                     Text('Tax (${widget.retailProvider.taxRatePct}%):   ', style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
                                     Text(
-                                      '৳${tax.toStringAsFixed(2)}',
+                                      '${AppStrings.currency}${tax.toStringAsFixed(2)}',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
@@ -504,7 +505,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'CASH TENDERED (৳)',
+                'CASH TENDERED (${AppStrings.currency})',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -544,9 +545,9 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
             ),
             child: Row(
               children: [
-                const Text(
-                  '৳',
-                  style: TextStyle(
+                Text(
+                  AppStrings.currency,
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF94A3B8),
@@ -594,7 +595,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                         border: Border.all(color: borderColor),
                       ),
                       child: Text(
-                        '+৳$d',
+                        '+${AppStrings.currency}$d',
                         style: TextStyle(
                           fontSize: d >= 1000 ? 9.5 : 10.0,
                           fontWeight: FontWeight.w700,
@@ -626,8 +627,8 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                     _tenderedAmount == 0
                         ? 'Please enter cash amount received'
                         : (_tenderedAmount < total
-                            ? 'Remaining due: ৳${(total - _tenderedAmount).toStringAsFixed(2)}'
-                            : 'Change return: ৳${(_tenderedAmount - total).toStringAsFixed(2)}'),
+                            ? 'Remaining due: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
+                            : 'Change return: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: _tenderedAmount >= total ? FontWeight.w700 : FontWeight.w500,
@@ -642,7 +643,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                   ),
                 ),
                 Text(
-                  'Total: ৳${total.toStringAsFixed(2)}',
+                  'Total: ${AppStrings.currency}${total.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -816,7 +817,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Total ৳${total.toStringAsFixed(2)} will be debited to customer receivable ledger.',
+                  'Total ${AppStrings.currency}${total.toStringAsFixed(2)} will be debited to customer receivable ledger.',
                   style: TextStyle(fontSize: 10.5, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B)),
                 ),
               ],
@@ -890,8 +891,8 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
             const SizedBox(width: 8),
             Text(
               isCashZero
-                  ? 'Enter Tendered Cash (৳${total.toStringAsFixed(2)})'
-                  : 'Complete Payment (৳${total.toStringAsFixed(2)})',
+                  ? 'Enter Tendered Cash (${AppStrings.currency}${total.toStringAsFixed(2)})'
+                  : 'Complete Payment (${AppStrings.currency}${total.toStringAsFixed(2)})',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -1239,7 +1240,7 @@ class RetailReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${item.product.price.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${item.product.price.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1254,7 +1255,7 @@ class RetailReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${itemTotal.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${itemTotal.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1284,7 +1285,7 @@ class RetailReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${sale.subtotal.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${sale.subtotal.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1298,7 +1299,7 @@ class RetailReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${sale.taxTotal.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${sale.taxTotal.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1318,7 +1319,7 @@ class RetailReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: textDark, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${sale.total.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${sale.total.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1353,7 +1354,7 @@ class RetailReceiptModal extends StatelessWidget {
                           style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                         ),
                         Text(
-                          '৳${sale.tenderedAmount.toStringAsFixed(2)}',
+                          '${AppStrings.currency}${sale.tenderedAmount.toStringAsFixed(2)}',
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                         ),
                       ],
@@ -1368,7 +1369,7 @@ class RetailReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${sale.paidAmount.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${sale.paidAmount.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1383,7 +1384,7 @@ class RetailReceiptModal extends StatelessWidget {
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF059669), fontFamily: 'monospace'),
                         ),
                         Text(
-                          '৳${(sale.changeAmount > 0 ? sale.changeAmount : (sale.tenderedAmount - sale.total)).toStringAsFixed(2)}',
+                          '${AppStrings.currency}${(sale.changeAmount > 0 ? sale.changeAmount : (sale.tenderedAmount - sale.total)).toStringAsFixed(2)}',
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF059669), fontFamily: 'monospace'),
                         ),
                       ],

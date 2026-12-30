@@ -107,6 +107,7 @@ import ContactPage from "@/app/contact/page";
 import SidebarCategoryNav from "@/components/layout/SidebarCategoryNav";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { getCurrencySymbol } from "@/lib/format";
 
 // Section Meta Definition for Library
 interface SectionMeta {
@@ -556,7 +557,7 @@ export default function SetupPage() {
       newSec.settings = {
         customVouchers: [
           { code: "SAVE20", title: "Weekend Discount", discount: "20% OFF", desc: "Get 20% off on your entire shopping cart.", expires: "Valid 3 Days" },
-          { code: "FREESHIP", title: "Free Express Shipping", discount: "FREE SHIP", desc: "Free shipping for orders over $30 / ৳300.", expires: "Limited Offer" },
+          { code: "FREESHIP", title: "Free Express Shipping", discount: "FREE SHIP", desc: `Free shipping for orders over $30 / ${getCurrencySymbol()}300.`, expires: "Limited Offer" },
         ],
       };
     } else if (type === "category_showcase") {
@@ -611,7 +612,7 @@ export default function SetupPage() {
     } else if (type === "feature_badges") {
       newSec.settings = {
         items: [
-          { icon: "Truck", title: "Free Shipping", desc: "On orders over $50 / ৳500" },
+          { icon: "Truck", title: "Free Shipping", desc: `On orders over $50 / ${getCurrencySymbol()}500` },
           { icon: "ShieldCheck", title: "Secure Payment", desc: "100% secure checkout" },
           { icon: "RotateCcw", title: "Easy Returns", desc: "7 days instant return policy" },
           { icon: "Headphones", title: "24/7 Support", desc: "Dedicated friendly customer support" },
@@ -3040,7 +3041,7 @@ export default function SetupPage() {
 
                           <div className="space-y-2">
                             {(selectedSection.settings?.items || [
-                              { icon: "Truck", title: "Free Shipping", desc: "On orders over $50 / ৳500" },
+                              { icon: "Truck", title: "Free Shipping", desc: `On orders over $50 / ${getCurrencySymbol()}500` },
                               { icon: "ShieldCheck", title: "Secure Payment", desc: "100% secure checkout" },
                               { icon: "RotateCcw", title: "Easy Returns", desc: "7 days instant return policy" },
                               { icon: "Headphones", title: "24/7 Support", desc: "Dedicated friendly customer support" },

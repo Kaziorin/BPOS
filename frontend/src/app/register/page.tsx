@@ -49,6 +49,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { SslPaymentModal, type SslPaymentSuccessData } from "@/components/payment/SslPaymentModal";
+import { getCurrencySymbol } from "@/lib/format";
 
 // ─── Step Tabs Definition ─────────────────────────────────────────────
 const WIZARD_STEPS = [
@@ -555,7 +556,7 @@ export default function RegisterPage() {
               // Helpful context subtitle for each tab
               let subLabel = "";
               if (step.id === "category") subLabel = selectedCategoryObj.name;
-              else if (step.id === "plan") subLabel = `${currentPlanObj.name} (৳${planPrice.toLocaleString()})`;
+              else if (step.id === "plan") subLabel = `${currentPlanObj.name} (${getCurrencySymbol()}${planPrice.toLocaleString()})`;
               else if (step.id === "addons") subLabel = `${selectedAddons.length} addons chosen`;
               else if (step.id === "account") subLabel = formik.values.businessName ? "Ready" : "Pending";
 
@@ -742,14 +743,14 @@ export default function RegisterPage() {
 
                             <div className="flex items-baseline gap-1 mt-2 mb-0.5">
                               <span className="text-2xl font-bold tabular-nums text-slate-900">
-                                ৳{displayPrice.toLocaleString()}
+                                {getCurrencySymbol()}{displayPrice.toLocaleString()}
                               </span>
                               <span className="text-xs text-slate-500 font-medium">{unitLabel}</span>
                             </div>
 
                             {isYearly ? (
                               <p className="text-[11px] text-emerald-700 font-medium mb-3">
-                                12 months access (Save ৳{yearlySavings.toLocaleString()})
+                                12 months access (Save {getCurrencySymbol()}{yearlySavings.toLocaleString()})
                               </p>
                             ) : (
                               <p className="text-[11px] text-slate-500 mb-3">
@@ -859,7 +860,7 @@ export default function RegisterPage() {
 
                               <div className="flex flex-col items-end shrink-0 pl-2">
                                 <span className="text-xs font-bold tabular-nums text-slate-800">
-                                  +৳{price.toLocaleString()}
+                                  +{getCurrencySymbol()}{price.toLocaleString()}
                                 </span>
                                 <span className="text-[10px] text-slate-400 font-mono">{unit}</span>
                                 <div
@@ -904,7 +905,7 @@ export default function RegisterPage() {
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <Icon size={16} className={isSelected ? "text-sky-600" : "text-slate-400"} />
                               <span className="text-xs font-bold tabular-nums text-slate-800">
-                                +৳{price.toLocaleString()}{unit}
+                                +{getCurrencySymbol()}{price.toLocaleString()}{unit}
                               </span>
                             </div>
                             <div>
@@ -1047,7 +1048,7 @@ export default function RegisterPage() {
                       variant="primary"
                       className="font-bold px-6 py-2.5 text-xs rounded bg-sky-600 hover:bg-sky-700 text-white cursor-pointer shadow-xs"
                     >
-                      {formik.isSubmitting ? "Provisioning Database..." : `Pay ৳${totalPrice.toLocaleString()} & Activate Store`}
+                      {formik.isSubmitting ? "Provisioning Database..." : `Pay ${getCurrencySymbol()}${totalPrice.toLocaleString()} & Activate Store`}
                       <ArrowRight size={14} className="ml-1.5 inline" />
                     </CustomButton>
                   </div>
@@ -1083,7 +1084,7 @@ export default function RegisterPage() {
                   <div className="border-t border-slate-100 pt-2 flex justify-between items-center text-slate-700 font-medium">
                     <span>{currentPlanObj.name} Plan ({isYearly ? "Yearly" : "Monthly"})</span>
                     <span className="font-bold text-slate-900 tabular-nums">
-                      ৳{planPrice.toLocaleString()}{isYearly ? "/yr" : "/mo"}
+                      {getCurrencySymbol()}{planPrice.toLocaleString()}{isYearly ? "/yr" : "/mo"}
                     </span>
                   </div>
 
@@ -1094,7 +1095,7 @@ export default function RegisterPage() {
                       <div key={a.code} className="flex justify-between items-center text-slate-500 pl-2">
                         <span>+ {a.name}</span>
                         <span className="tabular-nums font-medium text-slate-700">
-                          ৳{price.toLocaleString()}{unit}
+                          {getCurrencySymbol()}{price.toLocaleString()}{unit}
                         </span>
                       </div>
                     );
@@ -1106,7 +1107,7 @@ export default function RegisterPage() {
                   <div>
                     <span className="text-xs text-slate-500 block">Subscription Total</span>
                     <span className="text-lg font-bold tabular-nums text-slate-900">
-                      ৳{totalPrice.toLocaleString()}
+                      {getCurrencySymbol()}{totalPrice.toLocaleString()}
                     </span>
                     <span className="text-xs text-slate-500 font-normal ml-1">
                       {isYearly ? "/ year" : "/ month"}
@@ -1116,7 +1117,7 @@ export default function RegisterPage() {
                   <div className="text-right">
                     <span className="text-xs text-slate-500 block">Due Now</span>
                     <span className="text-base font-bold text-[#e92929] font-mono">
-                      ৳{totalPrice.toLocaleString()}
+                      {getCurrencySymbol()}{totalPrice.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -1177,7 +1178,7 @@ export default function RegisterPage() {
                       className="w-full font-bold py-3 text-xs rounded bg-sky-600 hover:bg-sky-700 text-white cursor-pointer shadow-xs transition-colors flex items-center justify-center gap-1.5"
                     >
                       <CreditCard size={15} />
-                      <span>{formik.isSubmitting ? "Provisioning Database..." : `Pay ৳${totalPrice.toLocaleString()} & Activate`}</span>
+                      <span>{formik.isSubmitting ? "Provisioning Database..." : `Pay ${getCurrencySymbol()}${totalPrice.toLocaleString()} & Activate`}</span>
                     </CustomButton>
 
                     <button

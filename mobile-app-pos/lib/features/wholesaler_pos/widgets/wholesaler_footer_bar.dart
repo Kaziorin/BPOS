@@ -8,6 +8,7 @@ import '../theme/wholesaler_colors.dart';
 import 'wholesaler_dialogs.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────
 // SINGLE-ROW PILL FOOTER BAR (Matching Web & Screenshot Exactly)
 // ─────────────────────────────────────────────────────────────────
@@ -1289,7 +1290,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             bgColor: const Color(0xFFCFFAFE),
                             label: 'Commission',
                             value:
-                                '${w.commission}% (৳${w.commissionAmount.toStringAsFixed(0)})',
+                                '${w.commission}% (${AppStrings.currency}${w.commissionAmount.toStringAsFixed(0)})',
                             isDark: isDark,
                             onTap: () => _pickCommission(context, w, isDark),
                           ),
@@ -1632,7 +1633,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                             ),
                                           ),
                                           Text(
-                                            '$cust • ৳${total.toStringAsFixed(0)}',
+                                            '$cust • ${AppStrings.currency}${total.toStringAsFixed(0)}',
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: isDark
@@ -2152,7 +2153,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   (o) => DropdownMenuItem(
                                     value: o.id,
                                     child: Text(
-                                      '${o.orderNo} • ${o.customerName} (৳${o.total.toStringAsFixed(0)})',
+                                      '${o.orderNo} • ${o.customerName} (${AppStrings.currency}${o.total.toStringAsFixed(0)})',
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -2320,11 +2321,11 @@ class _MobileOptionsSheet extends StatelessWidget {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Amount (৳) *',
+                    decoration: InputDecoration(
+                      labelText: 'Amount (${AppStrings.currency}) *',
                       hintText: '0.00',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -2397,7 +2398,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                 WholesalerFooterBar._snack(
                                   context,
                                   res != null
-                                      ? 'Expense of ৳${amt.toStringAsFixed(0)} saved to database'
+                                      ? 'Expense of ${AppStrings.currency}${amt.toStringAsFixed(0)} saved to database'
                                       : 'Failed to save expense',
                                 );
                               },

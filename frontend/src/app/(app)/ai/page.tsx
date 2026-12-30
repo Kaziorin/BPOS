@@ -36,8 +36,9 @@ import {
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
-const currency = (v: number) => `৳${(v || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${(v || 0).toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 type TabType =
   | "copilot"
@@ -741,7 +742,7 @@ export default function AIPage() {
                   type="number"
                   value={dupAmount}
                   onChange={(e) => setDupAmount(e.target.value)}
-                  placeholder="Amount (৳)"
+                  placeholder={`Amount (${getCurrencySymbol()})`}
                   className="w-1/2 rounded-sm border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary-500"
                 />
                 <CustomButton

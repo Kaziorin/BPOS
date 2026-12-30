@@ -1,3 +1,5 @@
+import '../localization/app_strings.dart';
+
 class NumberUtils {
   NumberUtils._();
 
@@ -37,11 +39,19 @@ class NumberUtils {
     return toLocalized(text, locale);
   }
 
-  /// Formats an amount as currency with the Taka sign (৳) and localized numerals.
-  static String formatCurrency(num amount, String locale) {
-    final text = amount is int
-        ? amount.toString()
-        : amount.toStringAsFixed(amount.truncateToDouble() == amount ? 0 : 2);
-    return '৳ ${toLocalized(text, locale)}';
+  /// Formats an amount using the active currency symbol, decimals (e.g. 0 for JPY, 2 for BDT),
+  /// and localized numerals.
+  static String formatCurrency(num amount, String locale, {String? currencyCode}) {
+    final decimals = AppStrings.decimalsFor(currencyCode);
+    final sym = AppStrings.symbolFor(currencyCode);
+    final String text;
+    if (decimals == 0) {
+      text = amount.round().toString();
+    } else if (amount is int || amount.truncateToDouble() == amount) {
+      text = amount.toInt().toString();
+    } else {
+      text = amount.toStringAsFixed(decimals);
+    }
+    return '$sym ${toLocalized(text, locale)}';
   }
 }

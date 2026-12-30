@@ -12,6 +12,7 @@ import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomTable, CustomTableColumn } from "@/components/custom/CustomTable";
 import { ConfirmModal } from "@/components/custom/ConfirmModal";
 import { useI18n } from "@/lib/i18n";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Product {
   id: string;
@@ -304,7 +305,7 @@ export default function ProductsPage() {
       align: "center",
       sortable: true,
       render: (product) => (
-        <span className="text-xs text-slate-600 font-medium">৳{Number(product.costPrice || 0).toFixed(2)}</span>
+        <span className="text-xs text-slate-600 font-medium">{getCurrencySymbol()}{Number(product.costPrice || 0).toFixed(2)}</span>
       ),
     },
     {
@@ -313,7 +314,7 @@ export default function ProductsPage() {
       align: "center",
       sortable: true,
       render: (product) => (
-        <span className="text-xs font-bold text-gray-600">৳{Number(product.sellingPrice || 0).toFixed(2)}</span>
+        <span className="text-xs font-bold text-gray-600">{getCurrencySymbol()}{Number(product.sellingPrice || 0).toFixed(2)}</span>
       ),
     },
     {
@@ -323,7 +324,7 @@ export default function ProductsPage() {
       sortable: true,
       render: (product) => (
         product.wholesalePrice ? (
-          <span className="text-xs text-slate-600 font-semibold">৳{Number(product.wholesalePrice).toFixed(2)}</span>
+          <span className="text-xs text-slate-600 font-semibold">{getCurrencySymbol()}{Number(product.wholesalePrice).toFixed(2)}</span>
         ) : (
           <span className="text-xs text-slate-300">—</span>
         )

@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from "@/lib/format";
 /**
  * ESC/POS Thermal Receipt & Hardware Peripherals Utility
  * Supports direct WebSerial / WebUSB printing and ESC/POS raw byte stream generation.
@@ -145,7 +146,7 @@ export function buildEscPosBytes(data: ReceiptPrintData, paperWidth: "80mm" | "5
   const isRtl = data.rtl ?? loc === "ar";
   const L = RECEIPT_LABELS[loc] || RECEIPT_LABELS.en;
   const decimals = data.decimalPlaces ?? (data.currencyCode === "JPY" ? 0 : ["KWD", "BHD", "OMR"].includes(data.currencyCode || "") ? 3 : 2);
-  const sym = data.currencyCode ? `${data.currencyCode} ` : "৳";
+  const sym = data.currencyCode ? `${data.currencyCode} ` : `${getCurrencySymbol()}`;
 
   const add = (...b: number[]) => bytes.push(...b);
   const addStr = (str: string) => {

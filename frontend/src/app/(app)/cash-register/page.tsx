@@ -38,7 +38,7 @@ import {
   CustomDropdownSelect,
   CustomTextarea,
 } from "@/components/custom";
-import { money, dateTime } from "@/lib/format";
+import { money, dateTime , getCurrencySymbol } from "@/lib/format";
 
 interface ShiftTxn {
   id: string;
@@ -1360,7 +1360,7 @@ export default function CashRegisterPage() {
                       {Math.abs(Number(countedCash) - summary.expectedCash) < 0.01
                         ? "Drawer is perfectly balanced (Zero Variance)"
                         : Math.abs(Number(countedCash) - summary.expectedCash) > 500
-                        ? "Variance exceeds ৳500 policy threshold (Manager approval required)"
+                        ? `Variance exceeds ${getCurrencySymbol()}500 policy threshold (Manager approval required)`
                         : "Variance is within tolerance"}
                     </span>
                   </div>

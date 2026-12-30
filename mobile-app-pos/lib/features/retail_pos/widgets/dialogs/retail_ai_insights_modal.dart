@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_strings.dart';
 void showRetailAiInsightsDialog(BuildContext context, bool isDark) {
   showDialog(
     context: context,
@@ -20,13 +21,13 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
 
   static const _tabs = ['Smart Recommendations', 'Demand & Stock Predictions', 'Store Intelligence'];
 
-  static const _recommendations = [
-    {'match': '95%', 'stock': 119, 'name': 'White Bread', 'price': '৳45.00'},
-    {'match': '92%', 'stock': 85, 'name': 'Whole Wheat Bread', 'price': '৳55.00'},
-    {'match': '89%', 'stock': 200, 'name': 'Burger Bun', 'price': '৳18.00'},
-    {'match': '86%', 'stock': 40, 'name': 'Croissant', 'price': '৳60.00'},
-    {'match': '83%', 'stock': 40, 'name': 'Cake (Vanilla)', 'price': '৳350.00'},
-    {'match': '80%', 'stock': 25, 'name': 'Chocolate Cake', 'price': '৳420.00'},
+  static List<Map<String, dynamic>> get _recommendations => [
+    {'match': '95%', 'stock': 119, 'name': 'White Bread', 'price': '${AppStrings.currency}45.00'},
+    {'match': '92%', 'stock': 85, 'name': 'Whole Wheat Bread', 'price': '${AppStrings.currency}55.00'},
+    {'match': '89%', 'stock': 200, 'name': 'Burger Bun', 'price': '${AppStrings.currency}18.00'},
+    {'match': '86%', 'stock': 40, 'name': 'Croissant', 'price': '${AppStrings.currency}60.00'},
+    {'match': '83%', 'stock': 40, 'name': 'Cake (Vanilla)', 'price': '${AppStrings.currency}350.00'},
+    {'match': '80%', 'stock': 25, 'name': 'Chocolate Cake', 'price': '${AppStrings.currency}420.00'},
   ];
 
   @override

@@ -628,11 +628,11 @@ class _TherapeuticShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final classes = [
-      {'name': AppStrings.phrase('Antibiotics', locale), 'pct': 0.34, 'color': const Color(0xFF00897B), 'sales': '৳ 9,660'},
-      {'name': AppStrings.phrase('Gastrointestinal', locale), 'pct': 0.28, 'color': const Color(0xFF0288D1), 'sales': '৳ 7,950'},
-      {'name': AppStrings.phrase('Pain Relief', locale), 'pct': 0.18, 'color': const Color(0xFF8B5CF6), 'sales': '৳ 5,110'},
-      {'name': AppStrings.phrase('Diabetes Care', locale), 'pct': 0.12, 'color': const Color(0xFFF59E0B), 'sales': '৳ 3,410'},
-      {'name': AppStrings.phrase('Vitamins & Supps', locale), 'pct': 0.08, 'color': const Color(0xFF10B981), 'sales': '৳ 2,290'},
+      {'name': AppStrings.phrase('Antibiotics', locale), 'pct': 0.34, 'color': const Color(0xFF00897B), 'sales': '${AppStrings.currency} 9,660'},
+      {'name': AppStrings.phrase('Gastrointestinal', locale), 'pct': 0.28, 'color': const Color(0xFF0288D1), 'sales': '${AppStrings.currency} 7,950'},
+      {'name': AppStrings.phrase('Pain Relief', locale), 'pct': 0.18, 'color': const Color(0xFF8B5CF6), 'sales': '${AppStrings.currency} 5,110'},
+      {'name': AppStrings.phrase('Diabetes Care', locale), 'pct': 0.12, 'color': const Color(0xFFF59E0B), 'sales': '${AppStrings.currency} 3,410'},
+      {'name': AppStrings.phrase('Vitamins & Supps', locale), 'pct': 0.08, 'color': const Color(0xFF10B981), 'sales': '${AppStrings.currency} 2,290'},
     ];
 
     return Container(

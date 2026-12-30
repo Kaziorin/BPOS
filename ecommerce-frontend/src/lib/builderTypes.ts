@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from "@/lib/format";
 export type SectionType =
   | "hero_slider"
   | "feature_badges"
@@ -156,7 +157,7 @@ export const DEFAULT_VIBRANT_THEME: ThemeConfig = {
   isDarkMode: false,
   fontFamily: "Plus Jakarta Sans, Inter, system-ui, sans-serif",
   showAnnouncement: true,
-  announcementText: "Free delivery on orders over ৳500 with code FREESHIP",
+  announcementText: `Free delivery on orders over ${getCurrencySymbol()}500 with code FREESHIP`,
   sections: [
     {
       id: "sec-notice-1",
@@ -192,7 +193,7 @@ export const DEFAULT_VIBRANT_THEME: ThemeConfig = {
       enabled: true,
       settings: {
         items: [
-          { icon: "Truck", title: "Free Shipping", desc: "On orders over $50 / ৳500" },
+          { icon: "Truck", title: "Free Shipping", desc: `On orders over $50 / ${getCurrencySymbol()}500` },
           { icon: "ShieldCheck", title: "Secure Payment", desc: "100% secure checkout" },
           { icon: "RotateCcw", title: "Easy Returns", desc: "Within 7 days return policy" },
           { icon: "Headphones", title: "24/7 Support", desc: "Dedicated support team" },
@@ -329,7 +330,7 @@ export const DEFAULT_SIDEBAR_THEME: ThemeConfig = {
   isDarkMode: false,
   fontFamily: "Inter, system-ui, sans-serif",
   showAnnouncement: true,
-  announcementText: "100% farm-fresh groceries delivered to your door. Free delivery on orders over ৳500.",
+  announcementText: `100% farm-fresh groceries delivered to your door. Free delivery on orders over ${getCurrencySymbol()}500.`,
   sections: [
     {
       id: "sec-hero-sidebar",

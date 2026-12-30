@@ -11,6 +11,7 @@ import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
+import { getCurrencySymbol } from "@/lib/format";
 
 const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString("en-GB") : "—");
 const CHIP: Record<string, string> = {
@@ -459,7 +460,7 @@ export default function NotificationsConsole({
           <div>
             <p className="mb-1 text-xs font-medium text-gray-500">Body</p>
             <textarea value={tplForm.body} onChange={(e) => setTplForm({ ...tplForm, body: e.target.value })} rows={5}
-              placeholder="Dear {name}, your total is ৳{amount}…"
+              placeholder={`Dear {name}, your total is ${getCurrencySymbol()}{amount}…`}
               className="w-full rounded-sm border border-gray-200 bg-white p-3 font-mono text-xs outline-none focus:border-primary-400" />
             <p className="mt-1 text-[11px] text-gray-400">Placeholders: {'{name} {amount} {invoiceNo} {deliveryNo} {status} {product} {coupon} …'}</p>
           </div>

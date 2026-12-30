@@ -272,7 +272,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
                                       child: Text(
-                                        '৳${NumberUtils.toLocalized(totalRevenue.toStringAsFixed(0), locale)}',
+                                        '${AppStrings.currency}${NumberUtils.toLocalized(totalRevenue.toStringAsFixed(0), locale)}',
                                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.green),
                                       ),
                                     ),
@@ -450,7 +450,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '৳${NumberUtils.toLocalized(order.total.toStringAsFixed(2), locale)}',
+                  '${AppStrings.currency}${NumberUtils.toLocalized(order.total.toStringAsFixed(2), locale)}',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -506,7 +506,7 @@ class _LiveSalesHistoryDialogState extends State<LiveSalesHistoryDialog> {
                           ),
                         ),
                         Text(
-                          '৳${item.lineTotal.toStringAsFixed(2)}',
+                          '${AppStrings.currency}${item.lineTotal.toStringAsFixed(2)}',
                           style: TextStyle(fontSize: 11.5, color: textSecondary, fontWeight: FontWeight.w700),
                         ),
                       ],

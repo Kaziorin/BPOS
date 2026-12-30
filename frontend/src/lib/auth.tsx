@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError, TENANT_STORAGE_KEY } from "./api";
+import { setActiveLocalizationPreferences } from "./format";
 import { AuthUser } from "./types";
 
 export interface TenantSubscription {
@@ -100,6 +101,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (norm) {
               localStorage.setItem("modernpos_user", JSON.stringify(norm));
               window.dispatchEvent(new Event("bpos:theme-changed"));
+            }
+            const tenantCurr =
+              u.currency || res?.data?.tenant?.currency || res?.tenant?.currency;
+            const tenantTz =
+              u.timezone || res?.data?.tenant?.timezone || res?.tenant?.timezone;
+            if (tenantCurr || tenantTz) {
+              setActiveLocalizationPreferences({
+                currencyCode: tenantCurr,
+                timeZone: tenantTz,
+              });
             }
             try {
               const rawTenant = localStorage.getItem(TENANT_STORAGE_KEY);

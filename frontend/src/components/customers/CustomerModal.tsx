@@ -5,6 +5,7 @@ import { X, Loader2, User, Phone, Mail, MapPin, CreditCard, FileText, CheckCircl
 import { api } from "@/lib/api";
 import { CustomButton, CustomDropdownSelect } from "@/components/custom";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CustomerModalProps {
   isOpen: boolean;
@@ -335,7 +336,7 @@ export function CustomerModal({ isOpen, onClose, onSuccess, customer, groups = [
                 </div>
 
                 <div>
-                  <label className={labelClass}>Credit Limit (৳)</label>
+                  <label className={labelClass}>Credit Limit ({getCurrencySymbol()})</label>
                   <input
                     type="number"
                     min="0"
@@ -360,7 +361,7 @@ export function CustomerModal({ isOpen, onClose, onSuccess, customer, groups = [
 
                 {!isEdit ? (
                   <div>
-                    <label className={labelClass}>Opening Due Balance (৳)</label>
+                    <label className={labelClass}>Opening Due Balance ({getCurrencySymbol()})</label>
                     <input
                       type="number"
                       min="0"
@@ -372,7 +373,7 @@ export function CustomerModal({ isOpen, onClose, onSuccess, customer, groups = [
                   </div>
                 ) : (
                   <div>
-                    <label className={labelClass}>Current Due Balance (৳)</label>
+                    <label className={labelClass}>Current Due Balance ({getCurrencySymbol()})</label>
                     <input
                       type="number"
                       min="0"

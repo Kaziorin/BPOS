@@ -40,6 +40,7 @@ import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomBadge } from "@/components/custom/CustomBadge";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export interface ApprovalRow {
   id: string;
@@ -148,7 +149,7 @@ const STEP_STATUS_CONFIG: Record<string, { bg: string; text: string; border: str
 };
 
 export const taka = (v: any) =>
-  `৳${(Number(v) || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const fmtDt = (v?: string | null) => {
   if (!v) return "—";

@@ -8,6 +8,7 @@ import { CustomButton } from "@/components/custom";
 import { getInvoiceSettings } from "@/lib/invoiceSettings";
 import { printDirectThermal, kickCashDrawerDirect } from "@/lib/escpos";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CartItem {
   id?: string;
@@ -233,8 +234,8 @@ export function ReceiptModal({ result, cart, payments, cashierName, customerName
                       <div className="text-[10px] text-gray-400 font-mono">SKU: {skuCode}</div>
                     </div>
                     <div className="col-span-1 text-center text-gray-600 font-mono">{item.qty}</div>
-                    <div className="col-span-3 text-right text-gray-600 font-mono">৳{item.unitPrice.toFixed(2)}</div>
-                    <div className="col-span-3 text-right font-bold text-gray-600 font-mono">৳{item.lineTotal.toFixed(2)}</div>
+                    <div className="col-span-3 text-right text-gray-600 font-mono">{getCurrencySymbol()}{item.unitPrice.toFixed(2)}</div>
+                    <div className="col-span-3 text-right font-bold text-gray-600 font-mono">{getCurrencySymbol()}{item.lineTotal.toFixed(2)}</div>
                   </div>
                 );
               })}
@@ -248,20 +249,20 @@ export function ReceiptModal({ result, cart, payments, cashierName, customerName
         <div className="space-y-1.5 text-xs text-gray-600">
           <div className="flex justify-between">
             <span className="text-gray-500">Subtotal:</span>
-            <span className="font-mono text-gray-600">৳{subtotal.toFixed(2)}</span>
+            <span className="font-mono text-gray-600">{getCurrencySymbol()}{subtotal.toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-gray-500">
             <span>{vatLabel}:</span>
-            <span className="font-mono">৳{vatAmount.toFixed(2)}</span>
+            <span className="font-mono">{getCurrencySymbol()}{vatAmount.toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-gray-500">
             <span>Shipping & Handling:</span>
-            <span className="font-mono">৳{shippingAmount.toFixed(2)}</span>
+            <span className="font-mono">{getCurrencySymbol()}{shippingAmount.toFixed(2)}</span>
           </div>
 
           <div className="flex justify-between font-bold text-sm text-gray-600 border-t border-b border-gray-300 py-1.5 my-1">
             <span>Net Payable:</span>
-            <span className="font-mono text-base">৳{netPayable.toFixed(2)}</span>
+            <span className="font-mono text-base">{getCurrencySymbol()}{netPayable.toFixed(2)}</span>
           </div>
 
           <div className="flex justify-between items-baseline gap-2">
@@ -272,25 +273,25 @@ export function ReceiptModal({ result, cart, payments, cashierName, customerName
           {tenderedAmount > 0 && (
             <div className="flex justify-between items-baseline gap-2">
               <span className="text-gray-500 shrink-0">Tendered / Received:</span>
-              <span className="font-bold text-gray-700 text-right font-mono">৳{tenderedAmount.toFixed(2)}</span>
+              <span className="font-bold text-gray-700 text-right font-mono">{getCurrencySymbol()}{tenderedAmount.toFixed(2)}</span>
             </div>
           )}
 
           <div className="flex justify-between items-baseline gap-2">
             <span className="text-gray-500 shrink-0">Paid Amount:</span>
-            <span className="font-bold text-gray-600 text-right font-mono">৳{paidTotal.toFixed(2)}</span>
+            <span className="font-bold text-gray-600 text-right font-mono">{getCurrencySymbol()}{paidTotal.toFixed(2)}</span>
           </div>
 
           {Number(result.dueTotal || 0) > 0 && (
             <div className="flex justify-between font-bold text-amber-700">
               <span>Remaining Due:</span>
-              <span className="font-mono">৳{Number(result.dueTotal).toFixed(2)}</span>
+              <span className="font-mono">{getCurrencySymbol()}{Number(result.dueTotal).toFixed(2)}</span>
             </div>
           )}
 
           <div className="flex justify-between font-bold text-emerald-700">
             <span>Change / Return:</span>
-            <span className="font-mono">৳{changeReturn.toFixed(2)}</span>
+            <span className="font-mono">{getCurrencySymbol()}{changeReturn.toFixed(2)}</span>
           </div>
         </div>
 

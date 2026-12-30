@@ -39,6 +39,7 @@ import {
 } from "@/components/custom";
 import type { WsCategory, WsSortBy } from "./wholesale-pos-types";
 import { resolveWholesaleProductImage } from "./wholesale-image-helper";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export const WS_CATEGORIES: {
   id: WsCategory;
@@ -64,7 +65,7 @@ const QUICK_ACTIONS = [
 ];
 
 function fmt(n: number) {
-  return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function stockStatus(qty?: number) {

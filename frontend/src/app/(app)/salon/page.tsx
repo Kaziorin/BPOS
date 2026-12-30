@@ -12,6 +12,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type Tab = "services" | "packages" | "bookings" | "staff";
 
@@ -62,7 +63,7 @@ interface SalonStaff {
 
 interface CustomerOption { id: string; name: string; phone: string | null; }
 
-const currency = (v: number) => `৳${v.toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${v.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}`;
 
 const STATUS_BADGES: Record<string, string> = {
   BOOKED: "bg-sky-50 text-sky-700 border-sky-200",
@@ -447,7 +448,7 @@ export default function SalonPage() {
                     <td className="px-4 py-3 font-medium text-gray-600">{a.customerName || "Walk-in"}</td>
                     <td className="px-4 py-3 text-xs text-gray-600">{a.serviceName || "—"}</td>
                     <td className="px-4 py-3 text-xs text-gray-500">{a.staffName || "—"}</td>
-                    <td className="px-4 py-3 text-xs text-gray-500">{new Date(a.startAt.replace(" ", "T")).toLocaleString("en-BD", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                    <td className="px-4 py-3 text-xs text-gray-500">{new Date(a.startAt.replace(" ", "T")).toLocaleString(getActiveIntlLocale(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{currency(Number(a.price))}</td>
                     <td className="px-4 py-3"><span className={`rounded-full border px-2 py-0.5 text-xs ${STATUS_BADGES[a.status] ?? ""}`}>{a.status}</span></td>
                     <td className="px-4 py-3">
@@ -526,13 +527,13 @@ export default function SalonPage() {
             <CustomInput label="Duration (min)" type="number" min={5} value={serviceForm.durationMin} onChange={(e) => setServiceForm({ ...serviceForm, durationMin: e.target.value })} />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <CustomInput label="Price (৳)" type="number" min={1} value={serviceForm.price} onChange={(e) => setServiceForm({ ...serviceForm, price: e.target.value })} />
-            <CustomInput label="Cost price (৳)" type="number" min={0} value={serviceForm.costPrice} onChange={(e) => setServiceForm({ ...serviceForm, costPrice: e.target.value })} />
+            <CustomInput label={`Price (${getCurrencySymbol()})`} type="number" min={1} value={serviceForm.price} onChange={(e) => setServiceForm({ ...serviceForm, price: e.target.value })} />
+            <CustomInput label={`Cost price (${getCurrencySymbol()})`} type="number" min={0} value={serviceForm.costPrice} onChange={(e) => setServiceForm({ ...serviceForm, costPrice: e.target.value })} />
           </div>
           <CustomInput label="Description" value={serviceForm.description} onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
             <CustomSelect label="Staff commission" value={serviceForm.commissionType} onChange={(e) => setServiceForm({ ...serviceForm, commissionType: e.target.value })}
-              options={[{ label: "None", value: "NONE" }, { label: "Percentage (%)", value: "PERCENTAGE" }, { label: "Fixed (৳)", value: "FIXED" }]} />
+              options={[{ label: "None", value: "NONE" }, { label: "Percentage (%)", value: "PERCENTAGE" }, { label: `Fixed (${getCurrencySymbol()})`, value: "FIXED" }]} />
             <CustomInput label="Commission value" type="number" min={0} value={serviceForm.commissionValue} onChange={(e) => setServiceForm({ ...serviceForm, commissionValue: e.target.value })} />
           </div>
           <div className="flex justify-end gap-2">
@@ -569,7 +570,7 @@ export default function SalonPage() {
               </div>
             )}
           </div>
-          <CustomInput label="Package price (৳ — leave blank to default to regular total)" type="number" min={0} value={pkgForm.price} onChange={(e) => setPkgForm({ ...pkgForm, price: e.target.value })} />
+          <CustomInput label={`Package price (${getCurrencySymbol()} — leave blank to default to regular total)`} type="number" min={0} value={pkgForm.price} onChange={(e) => setPkgForm({ ...pkgForm, price: e.target.value })} />
           <div className="flex justify-end gap-2">
             <CustomButton variant="outline" onClick={() => setShowPackage(false)}>Cancel</CustomButton>
             <CustomButton loading={saving} onClick={createPackage} disabled={!pkgForm.name || pkgForm.serviceIds.length === 0}>Create Package</CustomButton>

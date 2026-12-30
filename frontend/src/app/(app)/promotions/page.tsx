@@ -42,7 +42,7 @@ import {
   CustomStatCard,
   ConfirmModal,
 } from "@/components/custom";
-import { money } from "@/lib/format";
+import { money , getCurrencySymbol } from "@/lib/format";
 
 interface Promotion {
   id: string;
@@ -67,7 +67,7 @@ interface Promotion {
 
 const PROMO_TYPES = [
   { value: "PERCENTAGE", label: "Percentage Discount (%)", icon: Percent, desc: "Deduct a percentage from order or items" },
-  { value: "FIXED", label: "Fixed Amount Off (৳)", icon: DollarSign, desc: "Deduct a specific fixed currency amount" },
+  { value: "FIXED", label: `Fixed Amount Off (${getCurrencySymbol()})`, icon: DollarSign, desc: "Deduct a specific fixed currency amount" },
   { value: "BUY_X_GET_Y", label: "Buy X Get Y (BOGO)", icon: Gift, desc: "Reward bulk purchase with free or discounted items" },
   { value: "HAPPY_HOUR", label: "Happy Hour Timing", icon: Clock, desc: "Time-windowed recurring or special event discount" },
   { value: "BUNDLE", label: "Product Bundle Deal", icon: Layers, desc: "Special pricing for packaged product combinations" },
@@ -78,7 +78,7 @@ const PROMO_TYPES = [
 
 const PRESET_PROMOTIONS = [
   { name: "Summer Flash Sale 20%", type: "PERCENTAGE", value: "20", desc: "Limited time 20% discount on entire cart", priority: "10", minAmount: "500", maxDiscount: "1000" },
-  { name: "Flat ৳500 Off", type: "FIXED", value: "500", desc: "Flat ৳500 rebate on orders above ৳3,000", priority: "5", minAmount: "3000", maxDiscount: "" },
+  { name: `Flat ${getCurrencySymbol()}500 Off`, type: "FIXED", value: "500", desc: `Flat ${getCurrencySymbol()}500 rebate on orders above ${getCurrencySymbol()}3,000`, priority: "5", minAmount: "3000", maxDiscount: "" },
   { name: "Weekend Happy Hour 15%", type: "HAPPY_HOUR", value: "15", desc: "15% off during peak afternoon/evening hours", priority: "8", minAmount: "", maxDiscount: "500" },
   { name: "Buy 2 Get 1 Free", type: "BUY_X_GET_Y", value: "100", desc: "Buy 2 items and get 1 free (100% off 3rd item)", priority: "12", minAmount: "", maxDiscount: "" },
   { name: "Clearance Special 30%", type: "PERCENTAGE", value: "30", desc: "Stock clearance discount for eligible items", priority: "15", minAmount: "1000", maxDiscount: "2500" },
@@ -459,7 +459,7 @@ export default function PromotionsPage() {
                           <span className="font-bold text-brand-dark text-xs">
                             {p.type.includes("PERCENTAGE") || p.type === "HAPPY_HOUR"
                               ? `${p.value}% OFF`
-                              : `৳${p.value} OFF`}
+                              : `${getCurrencySymbol()}${p.value} OFF`}
                           </span>
                         </div>
                         {p.minAmount ? (
@@ -833,7 +833,7 @@ function PromotionFormModal({
                   placeholder="20"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {form.type.includes("PERCENTAGE") || form.type === "HAPPY_HOUR" ? "%" : "৳"}
+                  {form.type.includes("PERCENTAGE") || form.type === "HAPPY_HOUR" ? "%" : `${getCurrencySymbol()}`}
                 </span>
               </div>
             </div>
@@ -843,7 +843,7 @@ function PromotionFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                Minimum Spend (৳)
+                Minimum Spend ({getCurrencySymbol()})
               </label>
               <input
                 type="number"
@@ -858,7 +858,7 @@ function PromotionFormModal({
 
             <div>
               <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                Max Discount Cap (৳)
+                Max Discount Cap ({getCurrencySymbol()})
               </label>
               <input
                 type="number"
@@ -1042,7 +1042,7 @@ function PromotionSimulator({ promos }: { promos: Promotion[] }) {
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-              Simulated Cart Subtotal (৳)
+              Simulated Cart Subtotal ({getCurrencySymbol()})
             </label>
             <div className="relative">
               <input
@@ -1071,7 +1071,7 @@ function PromotionSimulator({ promos }: { promos: Promotion[] }) {
             >
               {promos.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.type} - {p.value}{p.type.includes("PERCENTAGE") ? "%" : "৳"})
+                  {p.name} ({p.type} - {p.value}{p.type.includes("PERCENTAGE") ? "%" : `${getCurrencySymbol()}`})
                 </option>
               ))}
             </select>

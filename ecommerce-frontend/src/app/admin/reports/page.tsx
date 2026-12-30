@@ -22,6 +22,7 @@ import { useStoreConfig } from "@/context/StoreConfigContext";
 import { useTheme } from "@/context/ThemeContext";
 import { storeAssetUrl } from "@/lib/assets";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type ReportTab = "sales" | "orders" | "products" | "customers";
 
@@ -115,7 +116,7 @@ function ReportsContent() {
       header: "Net Revenue",
       align: "right",
       className: "font-bold text-orange-600 tabular-nums",
-      render: (r) => `৳${Number(r.revenue || 0).toLocaleString()}`,
+      render: (r) => `${getCurrencySymbol()}${Number(r.revenue || 0).toLocaleString()}`,
     },
   ];
 
@@ -135,7 +136,7 @@ function ReportsContent() {
       header: "Total Value",
       align: "right",
       className: "font-bold text-orange-600 tabular-nums",
-      render: (r) => `৳${Number(r.total || 0).toLocaleString()}`,
+      render: (r) => `${getCurrencySymbol()}${Number(r.total || 0).toLocaleString()}`,
     },
   ];
 
@@ -147,7 +148,7 @@ function ReportsContent() {
       header: "Total Revenue",
       align: "right",
       className: "font-bold text-orange-600 tabular-nums",
-      render: (r) => `৳${Number(r.revenue || 0).toLocaleString()}`,
+      render: (r) => `${getCurrencySymbol()}${Number(r.revenue || 0).toLocaleString()}`,
     },
   ];
 
@@ -161,7 +162,7 @@ function ReportsContent() {
       header: "Total Spent",
       align: "right",
       className: "font-bold text-orange-600 tabular-nums",
-      render: (r) => `৳${Number(r.totalSpent || 0).toLocaleString()}`,
+      render: (r) => `${getCurrencySymbol()}${Number(r.totalSpent || 0).toLocaleString()}`,
     },
   ];
 
@@ -205,7 +206,7 @@ function ReportsContent() {
       bodyHtml = filteredDailySales
         .map(
           (r) =>
-            `<tr><td>${esc(r.date)}</td><td style="text-align:center;">${r.orders}</td><td style="text-align:center;">${r.cancelled}</td><td style="text-align:right;font-weight:700;">৳${Number(r.revenue || 0).toLocaleString()}</td></tr>`
+            `<tr><td>${esc(r.date)}</td><td style="text-align:center;">${r.orders}</td><td style="text-align:center;">${r.cancelled}</td><td style="text-align:right;font-weight:700;">${getCurrencySymbol()}${Number(r.revenue || 0).toLocaleString()}</td></tr>`
         )
         .join("");
     } else if (activeTab === "orders") {
@@ -213,7 +214,7 @@ function ReportsContent() {
       bodyHtml = filteredStatus
         .map(
           (r) =>
-            `<tr><td style="font-weight:700;">${esc(r.status)}</td><td style="text-align:center;">${r.count}</td><td style="text-align:right;font-weight:700;">৳${Number(r.total || 0).toLocaleString()}</td></tr>`
+            `<tr><td style="font-weight:700;">${esc(r.status)}</td><td style="text-align:center;">${r.count}</td><td style="text-align:right;font-weight:700;">${getCurrencySymbol()}${Number(r.total || 0).toLocaleString()}</td></tr>`
         )
         .join("");
     } else if (activeTab === "products") {
@@ -221,7 +222,7 @@ function ReportsContent() {
       bodyHtml = filteredProducts
         .map(
           (r) =>
-            `<tr><td style="font-weight:600;">${esc(r.productName)}</td><td style="text-align:center;">${r.unitsSold}</td><td style="text-align:right;font-weight:700;">৳${Number(r.revenue || 0).toLocaleString()}</td></tr>`
+            `<tr><td style="font-weight:600;">${esc(r.productName)}</td><td style="text-align:center;">${r.unitsSold}</td><td style="text-align:right;font-weight:700;">${getCurrencySymbol()}${Number(r.revenue || 0).toLocaleString()}</td></tr>`
         )
         .join("");
     } else {
@@ -229,7 +230,7 @@ function ReportsContent() {
       bodyHtml = filteredCustomers
         .map(
           (r) =>
-            `<tr><td style="font-weight:600;">${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.email)}</td><td style="text-align:center;">${r.ordersCount}</td><td style="text-align:right;font-weight:700;">৳${Number(r.totalSpent || 0).toLocaleString()}</td></tr>`
+            `<tr><td style="font-weight:600;">${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.email)}</td><td style="text-align:center;">${r.ordersCount}</td><td style="text-align:right;font-weight:700;">${getCurrencySymbol()}${Number(r.totalSpent || 0).toLocaleString()}</td></tr>`
         )
         .join("");
     }
@@ -264,7 +265,7 @@ function ReportsContent() {
     <div class="report-meta">
       <div class="report-title">${esc(reportTitle)}</div>
       <div>Period: <strong>${esc(dateRangeLabel)}</strong></div>
-      <div>Printed: ${esc(new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}</div>
+      <div>Printed: ${esc(new Date().toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric", year: "numeric" }))}</div>
     </div>
   </div>
   <table>
@@ -392,7 +393,7 @@ function ReportsContent() {
             <div>
               <p className="text-[11px] font-semibold !text-stone-500">Net Revenue</p>
               <p className="text-lg sm:text-xl font-bold text-orange-600 tabular-nums">
-                ৳{summary.totalRevenue.toLocaleString()}
+                {getCurrencySymbol()}{summary.totalRevenue.toLocaleString()}
               </p>
             </div>
           </div>
@@ -419,7 +420,7 @@ function ReportsContent() {
             <div>
               <p className="text-[11px] font-semibold !text-stone-500">Avg. Order Value</p>
               <p className="text-lg sm:text-xl font-bold !text-stone-900 tabular-nums">
-                ৳{Math.round(summary.avgOrderValue).toLocaleString()}
+                {getCurrencySymbol()}{Math.round(summary.avgOrderValue).toLocaleString()}
               </p>
             </div>
           </div>

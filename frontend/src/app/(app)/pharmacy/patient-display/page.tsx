@@ -27,10 +27,11 @@ import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
 import { assetUrl } from "@/lib/assets";
 import { LanguageToggle } from "@/lib/i18n";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ── Currency Formatter ──
 function fmt(n: number): string {
-  return `৳${Number(n || 0).toLocaleString("en-BD", {
+  return `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -147,7 +148,7 @@ function LiveClockCapsule() {
   const mm = String(t.getMinutes()).padStart(2, "0");
   const ss = String(t.getSeconds()).padStart(2, "0");
   const ap = t.getHours() >= 12 ? "pm" : "am";
-  const day = t.toLocaleDateString("en-BD", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+  const day = t.toLocaleDateString(getActiveIntlLocale(), { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
   return (
     <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-sm border bg-brand-50/70 border-brand-border text-gray-600">
       <div className="flex h-7 w-7 items-center justify-center rounded-sm text-sm bg-brand-50 text-brand-primary">
@@ -508,7 +509,7 @@ export default function PatientDisplayPage() {
                 <div className="rounded-sm p-5 text-white shadow-md my-2" style={{ backgroundColor: "#0d9488" }}>
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-black uppercase tracking-widest" style={{ color: "#99f6e4" }}>GRAND TOTAL</span>
-                    <span className="text-xs font-bold" style={{ color: "#99f6e4" }}>BDT (৳)</span>
+                    <span className="text-xs font-bold" style={{ color: "#99f6e4" }}>BDT ({getCurrencySymbol()})</span>
                   </div>
                   <div className="text-5xl font-black text-white tracking-tight leading-none mt-2">{fmt(total)}</div>
                 </div>

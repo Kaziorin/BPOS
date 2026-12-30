@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export interface SslPaymentSuccessData {
   transactionId: string;
@@ -174,7 +175,7 @@ export function SslPaymentModal({
           <div className="text-right">
             <p className="text-[10px] uppercase font-bold text-slate-500">Amount to Pay</p>
             <p className="text-xl font-extrabold text-[#e92929] tabular-nums">
-              ৳ {amount.toLocaleString("en-BD", { minimumFractionDigits: 2 })}
+              {getCurrencySymbol()} {amount.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}
             </p>
           </div>
         </div>
@@ -449,7 +450,7 @@ export function SslPaymentModal({
                     </>
                   ) : (
                     <>
-                      <span>Pay ৳ {amount.toLocaleString()}</span>
+                      <span>Pay {getCurrencySymbol()} {amount.toLocaleString()}</span>
                       <ArrowRight size={14} />
                     </>
                   )}

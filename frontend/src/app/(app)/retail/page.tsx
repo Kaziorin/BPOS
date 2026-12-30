@@ -14,6 +14,7 @@ import {
 import { api } from '@/lib/api';
 import { CustomBreadcrumb } from '@/components/custom/CustomBreadcrumb';
 import { SaleReceiptViewModal, type ReceiptViewData } from '@/components/pos/SaleReceiptViewModal';
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 function RetailContent() {
   return (
@@ -49,7 +50,7 @@ function RetailHubView() {
   }, [loadData]);
 
   const fmt = (n: number) =>
-    `৳${Number(n || 0).toLocaleString('en-BD', {
+    `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;

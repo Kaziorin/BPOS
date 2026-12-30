@@ -278,7 +278,7 @@ class _GroceryKpis extends StatelessWidget {
       _KpiData(
         title: AppStrings.phrase('Completed Invoices', locale),
         value: NumberUtils.formatNumber(148, locale),
-        subtext: AppStrings.phrase('Avg basket ৳235', locale),
+        subtext: AppStrings.phrase('Avg basket ${AppStrings.currency}235', locale),
         isPositive: true,
         icon: Icons.receipt_long_rounded,
         accentColor: const Color(0xFF0EA5E9),
@@ -431,10 +431,10 @@ class _CategoryShareCard extends StatelessWidget {
     final textSecondary = GroceryColors.textSecondary(isDark);
 
     final categories = [
-      {'name': AppStrings.phrase('Fruits & Vegetables', locale), 'share': 0.42, 'color': const Color(0xFF22C55E), 'amt': '৳ 14,637'},
-      {'name': AppStrings.phrase('Grocery & Staples', locale), 'share': 0.31, 'color': const Color(0xFFEAB308), 'amt': '৳ 10,803'},
-      {'name': AppStrings.phrase('Dairy & Eggs', locale), 'share': 0.16, 'color': const Color(0xFF0EA5E9), 'amt': '৳ 5,576'},
-      {'name': AppStrings.phrase('Snacks & Beverages', locale), 'share': 0.11, 'color': const Color(0xFFA855F7), 'amt': '৳ 3,834'},
+      {'name': AppStrings.phrase('Fruits & Vegetables', locale), 'share': 0.42, 'color': const Color(0xFF22C55E), 'amt': '${AppStrings.currency} 14,637'},
+      {'name': AppStrings.phrase('Grocery & Staples', locale), 'share': 0.31, 'color': const Color(0xFFEAB308), 'amt': '${AppStrings.currency} 10,803'},
+      {'name': AppStrings.phrase('Dairy & Eggs', locale), 'share': 0.16, 'color': const Color(0xFF0EA5E9), 'amt': '${AppStrings.currency} 5,576'},
+      {'name': AppStrings.phrase('Snacks & Beverages', locale), 'share': 0.11, 'color': const Color(0xFFA855F7), 'amt': '${AppStrings.currency} 3,834'},
     ];
 
     return Container(

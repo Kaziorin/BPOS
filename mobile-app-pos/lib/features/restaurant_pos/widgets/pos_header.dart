@@ -591,7 +591,7 @@ class _RightIcons extends StatelessWidget {
               posProvider.clearCart();
             } else if (val == 'shift') {
               final msg =
-                  '${AppStrings.get('shift_sales_total', locale)}: ৳${NumberUtils.toLocalized('248.50', locale)} | ${AppStrings.get('cash_drawer', locale)}: ৳${NumberUtils.toLocalized('500.00', locale)}';
+                  '${AppStrings.get('shift_sales_total', locale)}: ${AppStrings.currency}${NumberUtils.toLocalized('248.50', locale)} | ${AppStrings.get('cash_drawer', locale)}: ${AppStrings.currency}${NumberUtils.toLocalized('500.00', locale)}';
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(msg),

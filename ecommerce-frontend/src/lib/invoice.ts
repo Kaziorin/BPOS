@@ -1,3 +1,4 @@
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 export interface InvoiceOrder {
   orderNo: string;
   status?: string;
@@ -55,7 +56,7 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
       : { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" };
 
   const dateStr = order.createdAt
-    ? new Date(order.createdAt).toLocaleString("en-US", {
+    ? new Date(order.createdAt).toLocaleString(getActiveIntlLocale(), {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -74,8 +75,8 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
           <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;color:#78716c;font-weight:600;">${String(idx + 1).padStart(2, "0")}</td>
           <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;font-weight:600;color:#1c1917;">${escapeHtml(it.productName || "Item")}</td>
           <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:center;color:#44403c;">${qty}</td>
-          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;color:#57534e;">৳${unit.toLocaleString()}</td>
-          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;font-weight:700;color:#1c1917;">৳${(qty * unit).toLocaleString()}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;color:#57534e;">${getCurrencySymbol()}${unit.toLocaleString()}</td>
+          <td style="padding:12px 14px;border-bottom:1px solid #f5ebe0;text-align:right;font-weight:700;color:#1c1917;">${getCurrencySymbol()}${(qty * unit).toLocaleString()}</td>
         </tr>
       `;
     })
@@ -182,21 +183,21 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
         <div class="totals-box">
           <div class="totals-row">
             <span>Items Subtotal</span>
-            <span>৳${itemsSubtotal.toLocaleString()}</span>
+            <span>${getCurrencySymbol()}${itemsSubtotal.toLocaleString()}</span>
           </div>
           ${
             shippingCost > 0
-              ? `<div class="totals-row"><span>Delivery Fee</span><span>৳${shippingCost.toLocaleString()}</span></div>`
+              ? `<div class="totals-row"><span>Delivery Fee</span><span>${getCurrencySymbol()}${shippingCost.toLocaleString()}</span></div>`
               : ""
           }
           ${
             discountTotal > 0
-              ? `<div class="totals-row"><span>Discount</span><span>-৳${discountTotal.toLocaleString()}</span></div>`
+              ? `<div class="totals-row"><span>Discount</span><span>-${getCurrencySymbol()}${discountTotal.toLocaleString()}</span></div>`
               : ""
           }
           <div class="totals-row totals-grand">
             <span>Grand Total</span>
-            <span>৳${grandTotal.toLocaleString()}</span>
+            <span>${getCurrencySymbol()}${grandTotal.toLocaleString()}</span>
           </div>
         </div>
       </div>
@@ -204,7 +205,7 @@ export function downloadOrderInvoice(order: InvoiceOrder, storeName = "Online St
 
     <div class="footer">
       <span>${escapeHtml(storeName)} &bull; E-Commerce Invoice</span>
-      <span>Generated on ${escapeHtml(new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}</span>
+      <span>Generated on ${escapeHtml(new Date().toLocaleDateString(getActiveIntlLocale(), { month: "short", day: "numeric", year: "numeric" }))}</span>
     </div>
   </div>
 </body>

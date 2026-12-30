@@ -433,7 +433,7 @@ class _SettingsDialog extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Text('৳', style: TextStyle(fontSize: 22, color: Color(0xFF006400), fontWeight: FontWeight.w900)),
+                    Text(AppStrings.currency, style: const TextStyle(fontSize: 22, color: Color(0xFF006400), fontWeight: FontWeight.w900)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

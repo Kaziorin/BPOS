@@ -1093,7 +1093,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${i.product.price.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${i.product.price.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1108,7 +1108,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${i.lineTotal.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${i.lineTotal.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1142,7 +1142,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${subtotal.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${subtotal.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1166,7 +1166,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '-৳${discount.toStringAsFixed(2)}',
+                          '-${AppStrings.currency}${discount.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1190,7 +1190,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${vat.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${vat.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1224,7 +1224,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${total.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${total.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w900,
@@ -1280,7 +1280,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${tendered.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${tendered.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1304,7 +1304,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${change.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${change.toStringAsFixed(2)}',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,

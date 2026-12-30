@@ -27,7 +27,7 @@ import {
   CustomTable,
   CustomStatCard,
 } from "@/components/custom";
-import { money, dateTime } from "@/lib/format";
+import { money, dateTime , getCurrencySymbol } from "@/lib/format";
 
 interface Fund {
   id: string;
@@ -437,7 +437,7 @@ export default function PettyCashPage() {
             <form onSubmit={handleFundOrReimburse} className="mt-4 space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                  Amount (৳) *
+                  Amount ({getCurrencySymbol()}) *
                 </label>
                 <input
                   type="number"

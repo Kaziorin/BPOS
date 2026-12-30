@@ -6,6 +6,7 @@ import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Truck } from "lucide-r
 import { useCart } from "@/context/CartContext";
 import { useI18n } from "@/context/I18nContext";
 import { storeAssetUrl } from "@/lib/assets";
+import { getCurrencySymbol } from "@/lib/format";
 
 export default function CartDrawer() {
   const { cart, cartCount, cartSubtotal, isDrawerOpen, setIsDrawerOpen, updateQty, removeFromCart } = useCart();
@@ -52,7 +53,7 @@ export default function CartDrawer() {
                 <span className="text-emerald-700 font-bold">🎉 Congratulations! You have Free Delivery!</span>
               ) : (
                 <span>
-                  Add <strong className="text-sky-700">৳{(freeDeliveryThreshold - cartSubtotal).toLocaleString()}</strong> more for FREE Delivery!
+                  Add <strong className="text-sky-700">{getCurrencySymbol()}{(freeDeliveryThreshold - cartSubtotal).toLocaleString()}</strong> more for FREE Delivery!
                 </span>
               )}
             </div>
@@ -133,7 +134,7 @@ export default function CartDrawer() {
                       </div>
 
                       <span className="text-xs font-bold text-slate-900">
-                        ৳{(item.price * item.qty).toLocaleString()}
+                        {getCurrencySymbol()}{(item.price * item.qty).toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -148,17 +149,17 @@ export default function CartDrawer() {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs text-slate-500">
                   <span>{t("cart.subtotal")}</span>
-                  <span className="font-semibold text-slate-700">৳{cartSubtotal.toLocaleString()}</span>
+                  <span className="font-semibold text-slate-700">{getCurrencySymbol()}{cartSubtotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-xs text-slate-500">
                   <span>Estimated Delivery</span>
                   <span className="font-semibold text-slate-700">
-                    {cartSubtotal >= freeDeliveryThreshold ? "FREE" : "৳60"}
+                    {cartSubtotal >= freeDeliveryThreshold ? "FREE" : `${getCurrencySymbol()}60`}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-200">
                   <span>Estimated Total</span>
-                  <span>৳{(cartSubtotal + (cartSubtotal >= freeDeliveryThreshold ? 0 : 60)).toLocaleString()}</span>
+                  <span>{getCurrencySymbol()}{(cartSubtotal + (cartSubtotal >= freeDeliveryThreshold ? 0 : 60)).toLocaleString()}</span>
                 </div>
               </div>
 

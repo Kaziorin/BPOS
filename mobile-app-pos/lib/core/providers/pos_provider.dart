@@ -6,6 +6,7 @@ import '../models/auth_user.dart';
 import '../models/menu_item.dart';
 import '../services/api_service.dart';
 
+import '../localization/app_strings.dart';
 enum PosScanResultType { productAdded, tableSelected, couponApplied, notFound }
 
 class PosScanResult {
@@ -285,14 +286,14 @@ class POSProvider extends ChangeNotifier {
       description: 'Get 10% OFF on all menu items',
       discountPercentage: 10.0,
     ),
-    const CouponModel(
+    CouponModel(
       code: 'FEAST20',
-      description: 'Get 20% OFF on orders over ৳25',
+      description: 'Get 20% OFF on orders over ${AppStrings.currency}25',
       discountPercentage: 20.0,
     ),
-    const CouponModel(
+    CouponModel(
       code: 'WELCOME5',
-      description: '৳5.00 Flat Discount',
+      description: '${AppStrings.currency}5.00 Flat Discount',
       fixedDiscountAmount: 5.0,
     ),
   ];
@@ -910,7 +911,7 @@ class POSProvider extends ChangeNotifier {
     } else if (amount != null) {
       _discountAmount = amount;
       _discountPercent = 0.0;
-      _appliedCoupon = 'Custom ৳${amount.toStringAsFixed(2)}';
+      _appliedCoupon = 'Custom ${AppStrings.currency}${amount.toStringAsFixed(2)}';
     }
     notifyListeners();
   }

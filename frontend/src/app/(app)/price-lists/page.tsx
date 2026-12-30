@@ -15,6 +15,7 @@ import {
   type ModalType,
   SearchableSelect,
 } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface PriceList {
   id: string;
@@ -209,7 +210,7 @@ export default function PriceListsPage() {
 
   const productOptions = products.map((p) => ({
     value: p.id,
-    label: `${p.name} (${p.sku}) — Standard ৳${p.sellingPrice}`,
+    label: `${p.name} (${p.sku}) — Standard ${getCurrencySymbol()}${p.sellingPrice}`,
   }));
 
   return (
@@ -336,7 +337,7 @@ export default function PriceListsPage() {
               value={newCurrency}
               onChange={(val) => setNewCurrency(val)}
               options={[
-                { value: "BDT", label: "BDT (৳ - Bangladeshi Taka)" },
+                { value: "BDT", label: `BDT (${getCurrencySymbol()} - Bangladeshi Taka)` },
                 { value: "USD", label: "USD ($ - US Dollar)" },
               ]}
             />
@@ -386,7 +387,7 @@ export default function PriceListsPage() {
                 </div>
                 <div className="sm:col-span-3">
                   <CustomInput
-                    label="Custom Rate (৳)"
+                    label={`Custom Rate (${getCurrencySymbol()})`}
                     type="number"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(e.target.value)}
@@ -429,7 +430,7 @@ export default function PriceListsPage() {
                     header: "Standard Price",
                     align: "right",
                     render: (r: PriceListItem) => (
-                      <span className="text-slate-400 line-through">৳{r.defaultSellingPrice?.toLocaleString()}</span>
+                      <span className="text-slate-400 line-through">{getCurrencySymbol()}{r.defaultSellingPrice?.toLocaleString()}</span>
                     ),
                   },
                   {
@@ -438,7 +439,7 @@ export default function PriceListsPage() {
                     align: "right",
                     render: (r: PriceListItem) => (
                       <span className="font-bold text-brand-dark bg-brand-50 px-2 py-0.5 rounded-sm">
-                        ৳{r.price?.toLocaleString()}
+                        {getCurrencySymbol()}{r.price?.toLocaleString()}
                       </span>
                     ),
                   },

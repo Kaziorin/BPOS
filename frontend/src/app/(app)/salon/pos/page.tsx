@@ -62,6 +62,7 @@ import { fetchAllProducts } from "@/lib/catalog";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { LanguageToggle } from "@/lib/i18n";
+import { getCurrencySymbol } from "@/lib/format";
 
 // --- Types ---
 interface SalonItem {
@@ -865,7 +866,7 @@ export default function SalonPOSPage() {
                         <div className="flex items-center justify-between mt-6 pt-5 border-t border-rose-50/50">
                           <div>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Fee</p>
-                            <p className="text-2xl font-black text-rose-600 tracking-tight">৳{s.price.toLocaleString()}</p>
+                            <p className="text-2xl font-black text-rose-600 tracking-tight">{getCurrencySymbol()}{s.price.toLocaleString()}</p>
                           </div>
                           <div className="w-12 h-12 rounded-sm bg-rose-600 text-white flex items-center justify-center shadow-xl shadow-rose-100 group-hover:scale-110 group-hover:rotate-[360deg] transition-all duration-700">
                             <Plus size={24} strokeWidth={3.5} />
@@ -909,7 +910,7 @@ export default function SalonPOSPage() {
                         <span className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.3em] mb-1.5">SKU: {p.id.toUpperCase()}</span>
                         <h3 className="font-black text-xs text-rose-950 line-clamp-1 mb-4 uppercase tracking-wider leading-tight">{p.name}</h3>
                         <div className="mt-auto flex items-center justify-between pt-4 border-t border-slate-50 w-full">
-                          <p className="font-black text-lg text-rose-600 tabular-nums">৳{p.price.toLocaleString()}</p>
+                          <p className="font-black text-lg text-rose-600 tabular-nums">{getCurrencySymbol()}{p.price.toLocaleString()}</p>
                           <div className="w-9 h-9 rounded-sm bg-pink-50 text-pink-600 flex items-center justify-center group-hover:bg-pink-600 group-hover:text-white transition-all duration-500 shadow-sm active:scale-90">
                             <Plus size={18} strokeWidth={3.5} />
                           </div>
@@ -1045,7 +1046,7 @@ export default function SalonPOSPage() {
                       </div>
 
                       <div className="text-right min-w-[70px]">
-                        <p className="text-sm font-black text-rose-900 tabular-nums">৳{(item.price * item.qty).toLocaleString()}</p>
+                        <p className="text-sm font-black text-rose-900 tabular-nums">{getCurrencySymbol()}{(item.price * item.qty).toLocaleString()}</p>
                       </div>
 
                       <button onClick={() => removeFromCart(item.id)} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-200 hover:text-rose-500 transition-all hover:bg-rose-50 active:scale-75 bg-white shadow-xs border border-slate-50">
@@ -1100,7 +1101,7 @@ export default function SalonPOSPage() {
                         <p className="text-[11px] font-black text-gray-600 truncate uppercase tracking-tight">{ao.name}</p>
                         <p className="text-[8px] font-black text-slate-300 uppercase tracking-widest">{ao.duration}</p>
                       </div>
-                      <span className="text-[12px] font-black text-rose-600 tabular-nums">+৳{ao.price}</span>
+                      <span className="text-[12px] font-black text-rose-600 tabular-nums">+{getCurrencySymbol()}{ao.price}</span>
                     </div>
                   );
                 }))}
@@ -1138,17 +1139,17 @@ export default function SalonPOSPage() {
               <div className="space-y-2 px-0.5">
                 <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
                   <span>Subtotal</span>
-                  <span className="text-rose-950 tabular-nums">৳{baseSubtotal.toLocaleString()}</span>
+                  <span className="text-rose-950 tabular-nums">{getCurrencySymbol()}{baseSubtotal.toLocaleString()}</span>
                 </div>
                 {selectedAddOnIds.length > 0 && (
                   <div className="flex justify-between text-[10px] font-black text-emerald-500 uppercase tracking-widest">
                     <span>Add-ons</span>
-                    <span className="tabular-nums">+৳{addonsTotal.toLocaleString()}</span>
+                    <span className="tabular-nums">+{getCurrencySymbol()}{addonsTotal.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
                   <span>V.A.Tax (15%)</span>
-                  <span className="text-rose-950 tabular-nums">৳{tax.toFixed(0)}</span>
+                  <span className="text-rose-950 tabular-nums">{getCurrencySymbol()}{tax.toFixed(0)}</span>
                 </div>
               </div>
 
@@ -1171,7 +1172,7 @@ export default function SalonPOSPage() {
                     <div className="flex items-center justify-between px-1">
                         <span className="text-[9px] font-black text-rose-300 uppercase tracking-widest">Discount</span>
                         <div className="flex items-center gap-1.5">
-                           <button onClick={() => setDiscountType("flat")} className={cn("text-[8px] font-black", discountType === "flat" ? "text-rose-600" : "text-slate-300")}>৳</button>
+                           <button onClick={() => setDiscountType("flat")} className={cn("text-[8px] font-black", discountType === "flat" ? "text-rose-600" : "text-slate-300")}>{getCurrencySymbol()}</button>
                            <button onClick={() => setDiscountType("percent")} className={cn("text-[8px] font-black", discountType === "percent" ? "text-rose-600" : "text-slate-300")}>%</button>
                         </div>
                     </div>
@@ -1191,7 +1192,7 @@ export default function SalonPOSPage() {
 
             <div className="flex justify-between items-center py-2 border-y border-dashed border-rose-100">
               <span className="text-sm font-black text-rose-950 uppercase tracking-widest">Total Amount</span>
-              <span className="text-[34px] font-black text-rose-600 tabular-nums leading-none tracking-tighter drop-shadow-lg">৳{total.toFixed(0)}</span>
+              <span className="text-[34px] font-black text-rose-600 tabular-nums leading-none tracking-tighter drop-shadow-lg">{getCurrencySymbol()}{total.toFixed(0)}</span>
             </div>
 
             <button
@@ -1399,28 +1400,28 @@ export default function SalonPOSPage() {
             <div>
               <p className="text-[9px] font-black uppercase tracking-[0.2em] text-rose-400 mb-1">Total Due</p>
               <p className="text-[38px] font-black tabular-nums text-rose-600 leading-none tracking-tighter">
-                ৳{total.toFixed(0)}
+                {getCurrencySymbol()}{total.toFixed(0)}
               </p>
             </div>
             <div className="text-[10px] font-black space-y-1 text-right shrink-0 text-slate-400 uppercase tracking-widest">
               <div className="flex justify-between gap-6">
                 <span>Subtotal</span>
-                <span className="text-slate-600">৳{subtotal.toFixed(0)}</span>
+                <span className="text-slate-600">{getCurrencySymbol()}{subtotal.toFixed(0)}</span>
               </div>
               {(discountValue + loyaltyValue) > 0 && (
                 <div className="flex justify-between gap-6">
                   <span>Benefit</span>
-                  <span className="text-emerald-500">−৳{(discountValue + loyaltyValue).toFixed(0)}</span>
+                  <span className="text-emerald-500">−{getCurrencySymbol()}{(discountValue + loyaltyValue).toFixed(0)}</span>
                 </div>
               )}
               <div className="flex justify-between gap-6">
                 <span>VAT (15%)</span>
-                <span className="text-slate-600">৳{tax.toFixed(0)}</span>
+                <span className="text-slate-600">{getCurrencySymbol()}{tax.toFixed(0)}</span>
               </div>
               {tipValue > 0 && (
                 <div className="flex justify-between gap-6">
                   <span>Tip</span>
-                  <span className="text-rose-500">+৳{tipValue.toFixed(0)}</span>
+                  <span className="text-rose-500">+{getCurrencySymbol()}{tipValue.toFixed(0)}</span>
                 </div>
               )}
             </div>
@@ -1468,7 +1469,7 @@ export default function SalonPOSPage() {
                 </div>
 
                 <div className="relative group">
-                  <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xl font-black text-rose-200">৳</span>
+                  <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xl font-black text-rose-200">{getCurrencySymbol()}</span>
                   <input
                     autoFocus
                     type="number"
@@ -1490,7 +1491,7 @@ export default function SalonPOSPage() {
                       }}
                       className="rounded-sm border-2 border-slate-50 py-2.5 text-[11px] font-black text-slate-600 hover:border-rose-200 hover:bg-rose-50/50 hover:text-rose-600 transition-all duration-300"
                     >
-                      +৳{d >= 1000 ? `${d / 1000}k` : d}
+                      +{getCurrencySymbol()}{d >= 1000 ? `${d / 1000}k` : d}
                     </button>
                   ))}
                 </div>
@@ -1499,7 +1500,7 @@ export default function SalonPOSPage() {
                 {(parseFloat(cashTenderedInput) || 0) > total && (
                   <div className="flex items-center justify-between p-5 rounded-sm bg-emerald-50 border-2 border-emerald-100 animate-bounce-in">
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600">Change</span>
-                    <span className="text-2xl font-black text-emerald-600 tabular-nums">৳{(parseFloat(cashTenderedInput) - total).toFixed(0)}</span>
+                    <span className="text-2xl font-black text-emerald-600 tabular-nums">{getCurrencySymbol()}{(parseFloat(cashTenderedInput) - total).toFixed(0)}</span>
                   </div>
                 )}
               </div>
@@ -1572,7 +1573,7 @@ export default function SalonPOSPage() {
                    </div>
                 </div>
                 <div className="flex items-center gap-6">
-                  <span className="text-lg font-black text-rose-600 tabular-nums">৳{held.total.toFixed(0)}</span>
+                  <span className="text-lg font-black text-rose-600 tabular-nums">{getCurrencySymbol()}{held.total.toFixed(0)}</span>
                   <button onClick={() => recallOrder(held)} className="px-6 py-3 rounded-sm bg-rose-600 text-white text-[11px] font-black uppercase tracking-[0.2em] hover:bg-rose-700 transition-all shadow-xl shadow-rose-100 active:scale-90">Recall</button>
                 </div>
               </div>
@@ -1613,7 +1614,7 @@ export default function SalonPOSPage() {
                       <td className="px-5 py-4 font-mono font-black text-rose-600 tracking-[0.1em]">{invNo}</td>
                       <td className="px-5 py-4 font-black uppercase tracking-tight text-gray-600">{custName}</td>
                       <td className="px-5 py-4 font-bold uppercase tracking-tight text-slate-600">{cashierName}</td>
-                      <td className="px-5 py-4 text-right font-black text-rose-600 tabular-nums text-sm">৳{amount.toFixed(0)}</td>
+                      <td className="px-5 py-4 text-right font-black text-rose-600 tabular-nums text-sm">{getCurrencySymbol()}{amount.toFixed(0)}</td>
                       <td className="px-5 py-4 text-center">
                         <button 
                           onClick={() => {

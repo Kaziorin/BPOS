@@ -58,6 +58,7 @@ import {
   CustomModal,
 } from "@/components/custom";
 import { SslPaymentModal, type SslPaymentSuccessData } from "@/components/payment/SslPaymentModal";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type TabType =
   | "overview"
@@ -101,11 +102,11 @@ const FIELD_TYPES = [
   { value: "DROPDOWN", label: "Single Selection Dropdown" },
   { value: "MULTI_SELECT", label: "Multiple Choice Tags" },
   { value: "FILE", label: "Document / Image Attachment" },
-  { value: "CURRENCY", label: "Currency Amount (BDT ৳)" },
+  { value: "CURRENCY", label: `Currency Amount (BDT ${getCurrencySymbol()})` },
 ];
 
 const currency = (v: number) =>
-  `৳${(v || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+  `${getCurrencySymbol()}${(v || 0).toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 function SaaSContent() {
   const searchParams = useSearchParams();
@@ -325,7 +326,7 @@ function SaaSContent() {
         setSubscription(updatedSub);
       }
       setSelectedUpgradePlan(null);
-      showToast(`Payment of ৳${data.amount} successful! Subscription activated.`);
+      showToast(`Payment of ${getCurrencySymbol()}${data.amount} successful! Subscription activated.`);
       if (typeof window !== "undefined") {
         setTimeout(() => window.location.reload(), 600);
       } else {
@@ -1224,7 +1225,7 @@ function SaaSContent() {
                               >
                                 {isCurrentPlan
                                   ? "Current Active Plan"
-                                  : `Upgrade / Subscribe — ৳${Number(p.monthlyPrice || 0).toLocaleString()}/mo`}
+                                  : `Upgrade / Subscribe — ${getCurrencySymbol()}${Number(p.monthlyPrice || 0).toLocaleString()}/mo`}
                               </CustomButton>
                             );
                           })()}
@@ -1333,7 +1334,7 @@ function SaaSContent() {
                       className="px-5 py-2.5 rounded-lg bg-[#e92929] hover:bg-[#d42020] text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer transition"
                     >
                       <CreditCard size={14} />
-                      <span>Activate Plan via SSLCommerz (৳2,999)</span>
+                      <span>Activate Plan via SSLCommerz ({getCurrencySymbol()}2,999)</span>
                     </button>
                   </div>
                 )}
@@ -1937,14 +1938,14 @@ function SaaSContent() {
             </div>
 
             <CustomInput
-              label="Monthly Subscription Price (BDT ৳)"
+              label={`Monthly Subscription Price (BDT ${getCurrencySymbol()})`}
               type="number"
               value={planForm.monthlyPrice.toString()}
               onChange={(e) => setPlanForm({ ...planForm, monthlyPrice: parseFloat(e.target.value) || 0 })}
               required
             />
             <CustomInput
-              label="Yearly Subscription Price (BDT ৳)"
+              label={`Yearly Subscription Price (BDT ${getCurrencySymbol()})`}
               type="number"
               value={planForm.yearlyPrice.toString()}
               onChange={(e) => setPlanForm({ ...planForm, yearlyPrice: parseFloat(e.target.value) || 0 })}

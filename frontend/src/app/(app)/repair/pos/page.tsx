@@ -53,6 +53,7 @@ import { toast } from "react-toastify";
 import { CustomModal, CustomInput, CustomButton } from "@/components/custom";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -413,7 +414,7 @@ export default function RepairPOSPage() {
   // ── Handlers ──────────────────────────────────────────────────────────
 
   const fmt = (n: number) =>
-    `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
   const cartQtyByPartId = useMemo(() => {
     const map = new Map<string, number>();
@@ -1323,7 +1324,7 @@ export default function RepairPOSPage() {
                       />
                     </div>
                     <div className="col-span-6 xl:col-span-3">
-                      <label className="field-label">Service Charge (৳)</label>
+                      <label className="field-label">Service Charge ({getCurrencySymbol()})</label>
                       <input
                         type="number"
                         className="field-input"

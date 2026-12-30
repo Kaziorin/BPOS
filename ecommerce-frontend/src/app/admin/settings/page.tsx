@@ -13,6 +13,7 @@ import {
 } from "@/lib/adminApi";
 import { useTheme } from "@/context/ThemeContext";
 import toast from "react-hot-toast";
+import { getCurrencySymbol } from "@/lib/format";
 
 type SettingsTab = "store" | "delivery" | "cancellation";
 
@@ -223,7 +224,7 @@ export default function AdminSettingsPage() {
                 </div>
                 <div className="sm:col-span-3">
                   <FormInput
-                    label="Price (৳) *"
+                    label={`Price (${getCurrencySymbol()}) *`}
                     type="number"
                     min={0}
                     required

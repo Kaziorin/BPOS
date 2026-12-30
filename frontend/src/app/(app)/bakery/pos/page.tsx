@@ -23,6 +23,7 @@ import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import type { SaleResult, PaymentLine } from "../../retail-pos/pos-types";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ─── DATA TYPES & SCHEMAS ──────────────────────────────────────────────────
 export interface Product {
@@ -769,9 +770,9 @@ export default function BakeryTerminalPage() {
   const vatAmt     = (subtotal - discAmt) * 0.05;
   const grandTotal = subtotal - discAmt + vatAmt;
 
-  const fmt     = (n: number) => `৳ ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const timeStr = time.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const dateStr = time.toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" });
+  const fmt     = (n: number) => `${getCurrencySymbol()} ${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const timeStr = time.toLocaleTimeString(getActiveIntlLocale(), { hour: "2-digit", minute: "2-digit", hour12: true });
+  const dateStr = time.toLocaleDateString(getActiveIntlLocale(), { day: "2-digit", month: "long", year: "numeric" });
 
   const activeCustomerObj = customers.find(c => c.id === selectedCust);
 
@@ -1306,7 +1307,7 @@ export default function BakeryTerminalPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs font-extrabold text-slate-800 tabular-nums">৳ {p.price.toFixed(2)}</span>
+                        <span className="text-xs font-extrabold text-slate-800 tabular-nums">{getCurrencySymbol()} {p.price.toFixed(2)}</span>
                         <button
                           type="button"
                           disabled={outOfStock}
@@ -1506,7 +1507,7 @@ export default function BakeryTerminalPage() {
                     </div>
                   </div>
                   <div className="col-span-2 text-right text-[11px] font-medium text-slate-600 tabular-nums">
-                    ৳{item.price.toFixed(0)}
+                    {getCurrencySymbol()}{item.price.toFixed(0)}
                   </div>
                   <div className="col-span-3 flex items-center justify-center gap-1">
                     <button onClick={() => updQty(item.id, -1)}
@@ -1520,7 +1521,7 @@ export default function BakeryTerminalPage() {
                     </button>
                   </div>
                   <div className="col-span-2 flex items-center justify-end gap-1">
-                    <span className="text-xs font-bold text-slate-900 tabular-nums">৳{total.toFixed(0)}</span>
+                    <span className="text-xs font-bold text-slate-900 tabular-nums">{getCurrencySymbol()}{total.toFixed(0)}</span>
                     <button onClick={() => remItem(item.id)}
                       className="text-slate-300 hover:text-rose-600 opacity-0 group-hover:opacity-100 cursor-pointer">
                       <X size={11} />
@@ -1994,7 +1995,7 @@ export default function BakeryTerminalPage() {
             <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Cash Tendered (৳)
+                  Cash Tendered ({getCurrencySymbol()})
                 </label>
                 <button
                   type="button"
@@ -2010,7 +2011,7 @@ export default function BakeryTerminalPage() {
               </div>
 
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="0"
@@ -2051,7 +2052,7 @@ export default function BakeryTerminalPage() {
                     }}
                     className="rounded-sm border border-slate-200 bg-white py-1.5 text-xs font-bold text-gray-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition cursor-pointer"
                   >
-                    +৳{denom >= 1000 ? `${denom / 1000}k` : denom}
+                    +{getCurrencySymbol()}{denom >= 1000 ? `${denom / 1000}k` : denom}
                   </button>
                 ))}
               </div>
@@ -2169,14 +2170,14 @@ export default function BakeryTerminalPage() {
             <div className="rounded-sm border border-amber-200 bg-amber-50/60 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
-                  Paid Now / Advance (৳)
+                  Paid Now / Advance ({getCurrencySymbol()})
                 </label>
                 <span className="text-[11px] font-semibold text-amber-700">
                   Customer: {activeCustomerObj?.name || "Walk-in Customer"}
                 </span>
               </div>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="0"

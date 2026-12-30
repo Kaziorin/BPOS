@@ -8,6 +8,7 @@ import '../../../../core/models/sales_order_model.dart';
 import '../../../../core/widgets/live_sales_history_dialog.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
 
+import '../../../../core/localization/app_strings.dart';
 // ── Dialog Helper Functions ──────────────────────────────────────────────────
 
 void showRetailRecentOrdersDialog(
@@ -209,7 +210,7 @@ class _RetailOrderDiscountAndNoteModalState
                 children: [
                   // Label 1
                   Text(
-                    'Order Discount Amount (৳)',
+                    'Order Discount Amount (${AppStrings.currency})',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -596,7 +597,7 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
                             (o) => DropdownMenuItem(
                               value: o.id,
                               child: Text(
-                                '${o.orderNo} • ${o.customerName} (৳${o.total.toStringAsFixed(0)})',
+                                '${o.orderNo} • ${o.customerName} (${AppStrings.currency}${o.total.toStringAsFixed(0)})',
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -895,7 +896,7 @@ class _RetailPriceAndStockCheckModalState
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                '৳${_foundProduct!.price.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${_foundProduct!.price.toStringAsFixed(2)}',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
@@ -1021,7 +1022,7 @@ class RetailHeldSalesModal extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'No Ref • ৳0.00',
+                                'No Ref • ${AppStrings.currency}0.00',
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
@@ -1095,7 +1096,7 @@ class RetailHeldSalesModal extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '$ref • ৳${total.toStringAsFixed(2)}',
+                                    '$ref • ${AppStrings.currency}${total.toStringAsFixed(2)}',
                                     style: TextStyle(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
@@ -1192,9 +1193,9 @@ class RetailRecentOrdersModal extends StatelessWidget {
     for (final sale in retailProvider.recentSales) {
       orderList.add({
         'time': _formatTime(sale.createdAt),
-        'total': '৳${sale.total.toStringAsFixed(2)}',
+        'total': '${AppStrings.currency}${sale.total.toStringAsFixed(2)}',
         'paid':
-            '৳${sale.paidAmount > 0 ? sale.paidAmount.toStringAsFixed(2) : sale.total.toStringAsFixed(2)}',
+            '${AppStrings.currency}${sale.paidAmount > 0 ? sale.paidAmount.toStringAsFixed(2) : sale.total.toStringAsFixed(2)}',
         'status': 'CONFIRMED',
       });
     }
@@ -1204,50 +1205,50 @@ class RetailRecentOrdersModal extends StatelessWidget {
       orderList.addAll([
         {
           'time': '5:29:34 PM',
-          'total': '৳255.00',
-          'paid': '৳500.00',
+          'total': '${AppStrings.currency}255.00',
+          'paid': '${AppStrings.currency}500.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '1:05:59 PM',
-          'total': '৳140.00',
-          'paid': '৳200.00',
+          'total': '${AppStrings.currency}140.00',
+          'paid': '${AppStrings.currency}200.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '12:36:23 PM',
-          'total': '৳500.00',
-          'paid': '৳500.00',
+          'total': '${AppStrings.currency}500.00',
+          'paid': '${AppStrings.currency}500.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '11:38:33 AM',
-          'total': '৳200.00',
-          'paid': '৳200.00',
+          'total': '${AppStrings.currency}200.00',
+          'paid': '${AppStrings.currency}200.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '6:33:05 PM',
-          'total': '৳200.00',
-          'paid': '৳200.00',
+          'total': '${AppStrings.currency}200.00',
+          'paid': '${AppStrings.currency}200.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '6:31:58 PM',
-          'total': '৳300.00',
-          'paid': '৳300.00',
+          'total': '${AppStrings.currency}300.00',
+          'paid': '${AppStrings.currency}300.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '6:30:05 PM',
-          'total': '৳100.00',
-          'paid': '৳100.00',
+          'total': '${AppStrings.currency}100.00',
+          'paid': '${AppStrings.currency}100.00',
           'status': 'CONFIRMED',
         },
         {
           'time': '4:58:51 PM',
-          'total': '৳225.00',
-          'paid': '৳225.00',
+          'total': '${AppStrings.currency}225.00',
+          'paid': '${AppStrings.currency}225.00',
           'status': 'CONFIRMED',
         },
       ]);

@@ -30,6 +30,7 @@ import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
 import DynamicProductCard, { resolveProductImage } from "@/components/products/DynamicProductCard";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 const RECENT_STORAGE_KEY = "salepay_recently_viewed_v1";
 
@@ -117,7 +118,7 @@ export default function ProductDetailsPage() {
             author: r.name || "Verified Customer",
             rating: Number(r.rating) || 5,
             date: r.createdAt
-              ? new Date(r.createdAt).toLocaleDateString("en-US", {
+              ? new Date(r.createdAt).toLocaleDateString(getActiveIntlLocale(), {
                   month: "short",
                   day: "numeric",
                   year: "numeric",
@@ -442,7 +443,7 @@ export default function ProductDetailsPage() {
               <div className="p-4 md:p-5">
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <strong className="text-2xl md:text-3xl font-extrabold text-orange-600 tracking-tight tabular-nums">
-                    ৳{product.sellingPrice?.toLocaleString()}
+                    {getCurrencySymbol()}{product.sellingPrice?.toLocaleString()}
                     <span className="text-sm font-bold !text-stone-500 ml-1">
                       / {product.unitName || "Pc"}
                     </span>

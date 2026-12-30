@@ -1,6 +1,9 @@
+import { DEFAULT_LOCALE, getLocaleMeta, isSupportedLocale } from "@/lib/i18n";
+
 export const CURRENCY_DECIMALS: Record<string, number> = {
   JPY: 0,
   KRW: 0,
+  VND: 0,
   KWD: 3,
   BHD: 3,
   OMR: 3,
@@ -9,19 +12,20 @@ export const CURRENCY_DECIMALS: Record<string, number> = {
 };
 
 export const CURRENCY_SYMBOLS: Record<string, string> = {
-  BDT: "Tk",
+  BDT: "৳",
   USD: "$",
   EUR: "€",
   GBP: "£",
   INR: "₹",
-  SAR: "SAR",
-  AED: "AED",
+  SAR: "﷼",
+  AED: "د.إ",
   QAR: "QAR",
   KWD: "KWD",
   BHD: "BHD",
   OMR: "OMR",
   JPY: "¥",
   CNY: "¥",
+  KRW: "₩",
   CAD: "C$",
   AUD: "A$",
 };
@@ -44,7 +48,7 @@ export function getActiveCurrency(): string {
   if (typeof window !== "undefined") {
     try {
       const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (saved) return saved.toUpperCase();
+      if (saved && saved.trim()) return saved.trim().toUpperCase();
     } catch {}
   }
   return "BDT";
@@ -54,7 +58,7 @@ export function getActiveTimezone(): string {
   if (typeof window !== "undefined") {
     try {
       const saved = localStorage.getItem(TIMEZONE_STORAGE_KEY);
-      if (saved) return saved;
+      if (saved && saved.trim()) return saved.trim();
     } catch {}
   }
   return "Asia/Dhaka";
@@ -63,14 +67,13 @@ export function getActiveTimezone(): string {
 export function getActiveIntlLocale(): string {
   if (typeof window !== "undefined") {
     try {
-      const loc = localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (loc === "ar") return "ar-SA";
-      if (loc === "es") return "es-ES";
-      if (loc === "fr") return "fr-FR";
-      if (loc === "bn") return "bn-BD";
+      const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (isSupportedLocale(saved)) {
+        return getLocaleMeta(saved).intlLocale;
+      }
     } catch {}
   }
-  return "en-US";
+  return getLocaleMeta(DEFAULT_LOCALE).intlLocale;
 }
 
 export function setActiveLocalizationPreferences(prefs: {
@@ -79,13 +82,24 @@ export function setActiveLocalizationPreferences(prefs: {
 }) {
   if (typeof window === "undefined") return;
   try {
-    if (prefs.currencyCode) {
-      localStorage.setItem(CURRENCY_STORAGE_KEY, prefs.currencyCode.toUpperCase());
+    if (prefs.currencyCode && prefs.currencyCode.trim()) {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, prefs.currencyCode.trim().toUpperCase());
     }
-    if (prefs.timeZone) {
-      localStorage.setItem(TIMEZONE_STORAGE_KEY, prefs.timeZone);
+    if (prefs.timeZone && prefs.timeZone.trim()) {
+      localStorage.setItem(TIMEZONE_STORAGE_KEY, prefs.timeZone.trim());
     }
+    window.dispatchEvent(new Event("salepay:localization-changed"));
   } catch {}
+}
+
+export function formatNumber(
+  value?: string | number | null,
+  options?: Intl.NumberFormatOptions,
+  intlLocale?: string
+): string {
+  const n = typeof value === "string" ? Number(value) : Number(value ?? 0);
+  if (isNaN(n)) return "0";
+  return n.toLocaleString(intlLocale || getActiveIntlLocale(), options);
 }
 
 export function money(
@@ -96,7 +110,7 @@ export function money(
   const code = (currencyCode || getActiveCurrency()).toUpperCase();
   const decimals = getCurrencyDecimals(code);
   const symbol = getCurrencySymbol(code);
-  const loc = intlLocale || (code === "BDT" ? "en-BD" : getActiveIntlLocale());
+  const loc = intlLocale || getActiveIntlLocale();
 
   const zeroStr = decimals === 0 ? "0" : `0.${"0".repeat(decimals)}`;
   if (value === undefined || value === null || value === "") {
@@ -116,11 +130,11 @@ export function money(
 function parseUtcDate(value: string | Date): Date {
   if (value instanceof Date) return value;
   const trimmed = String(value).trim();
-  // Ensure bare ISO timestamps from DB (without Z or offset) are interpreted as UTC
   const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed);
-  const isoCandidate = trimmed.includes(" ") && !trimmed.includes("T")
-    ? trimmed.replace(" ", "T")
-    : trimmed;
+  const isoCandidate =
+    trimmed.includes(" ") && !trimmed.includes("T")
+      ? trimmed.replace(" ", "T")
+      : trimmed;
   return new Date(hasZone ? isoCandidate : `${isoCandidate}Z`);
 }
 

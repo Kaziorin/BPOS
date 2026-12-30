@@ -21,6 +21,7 @@ import { ReceiptModal } from "../../retail-pos/ReceiptModal";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
 import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { LanguageToggle } from "@/lib/i18n";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ─── DATA TYPES & SCHEMAS ──────────────────────────────────────────────────
 export interface Product {
@@ -925,9 +926,9 @@ export default function ManufacturingPOSPage() {
     }
   }
 
-  const fmt     = (n: number) => `৳ ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const timeStr = time.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-  const dateStr = time.toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" });
+  const fmt     = (n: number) => `${getCurrencySymbol()} ${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const timeStr = time.toLocaleTimeString(getActiveIntlLocale(), { hour: "2-digit", minute: "2-digit", hour12: true });
+  const dateStr = time.toLocaleDateString(getActiveIntlLocale(), { day: "2-digit", month: "long", year: "numeric" });
 
   const activeCustomerObj = customers.find(c => c.id === selectedCust);
 
@@ -1316,7 +1317,7 @@ export default function ManufacturingPOSPage() {
                       {viewMode === "grid" ? (
                         <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100">
                           <div className="bg-amber-50 border border-amber-200 text-amber-900 px-2 py-0.5 rounded-sm text-[13px] font-bold shadow-2xs">
-                            ৳ {p.price.toFixed(2)}
+                            {getCurrencySymbol()} {p.price.toFixed(2)}
                           </div>
                           <button onClick={(e) => { e.stopPropagation(); addToCart(p); }}
                             title="Add to Cart"
@@ -1326,7 +1327,7 @@ export default function ManufacturingPOSPage() {
                         </div>
                       ) : (
                         <div className="flex items-center gap-3 mt-1">
-                          <span className="bg-amber-50 border border-amber-200 text-amber-900 px-2 py-0.5 rounded-sm text-[13px] font-bold shadow-2xs">৳ {p.price.toFixed(2)}</span>
+                          <span className="bg-amber-50 border border-amber-200 text-amber-900 px-2 py-0.5 rounded-sm text-[13px] font-bold shadow-2xs">{getCurrencySymbol()} {p.price.toFixed(2)}</span>
                           <button onClick={(e) => { e.stopPropagation(); addToCart(p); }}
                             title="Add to Cart"
                             className="ml-auto w-7 h-7 rounded-sm bg-amber-700 hover:bg-amber-800 active:scale-95 text-white flex items-center justify-center transition-all shadow-2xs flex-none">
@@ -1645,7 +1646,7 @@ export default function ManufacturingPOSPage() {
                     </button>
                   </div>
                   {/* Price */}
-                  <div className="text-right text-[10.5px] font-semibold text-slate-600">৳ {item.price.toFixed(2)}</div>
+                  <div className="text-right text-[10.5px] font-semibold text-slate-600">{getCurrencySymbol()} {item.price.toFixed(2)}</div>
                   {/* Discount */}
                   <div className="text-right">
                     {item.discount > 0
@@ -1653,7 +1654,7 @@ export default function ManufacturingPOSPage() {
                       : <span className="text-[10px] text-slate-300">—</span>}
                   </div>
                   {/* Total */}
-                  <div className="text-right text-[11px] font-bold text-gray-600">৳ {total.toFixed(2)}</div>
+                  <div className="text-right text-[11px] font-bold text-gray-600">{getCurrencySymbol()} {total.toFixed(2)}</div>
                   {/* Remove */}
                   <button onClick={() => remItem(item.id)}
                     className="w-5 h-5 flex items-center justify-center text-slate-300 hover:text-rose-600 hover:bg-rose-50 rounded-sm transition-all opacity-0 group-hover:opacity-100">
@@ -1693,7 +1694,7 @@ export default function ManufacturingPOSPage() {
             <div className="flex justify-between items-center pt-2 mt-2 border-t border-dashed border-amber-200 bg-amber-50/80 -mx-3.5 px-3.5 py-2">
               <span className="text-[14.5px] font-bold text-amber-950">Grand Total</span>
               <span className="text-[22px] font-bold text-amber-800 tracking-tight">
-                ৳ {grandTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {getCurrencySymbol()} {grandTotal.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
           </div>
@@ -1767,7 +1768,7 @@ export default function ManufacturingPOSPage() {
                 </div>
               </div>
               <div className="flex items-center gap-1.5 relative z-10">
-                <span className="text-[14px] font-bold tabular-nums">৳{grandTotal.toFixed(2)}</span>
+                <span className="text-[14px] font-bold tabular-nums">{getCurrencySymbol()}{grandTotal.toFixed(2)}</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </div>
             </button>
@@ -1833,7 +1834,7 @@ export default function ManufacturingPOSPage() {
                           {h.items.length} Items ({h.items.reduce((s, i) => s + i.qty, 0)} pcs) • Saved at {h.time}
                         </div>
                         <div className="text-xs font-bold text-amber-900">
-                          ৳{Number(h.total || 0).toFixed(2)}
+                          {getCurrencySymbol()}{Number(h.total || 0).toFixed(2)}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

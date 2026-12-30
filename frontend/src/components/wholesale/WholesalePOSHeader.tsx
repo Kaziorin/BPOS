@@ -34,9 +34,10 @@ import { PosBrandLogo } from "@/components/pos/PosBrandLogo";
 import { LanguageToggle } from "@/lib/i18n";
 import type { StatTone } from "@/components/custom/CustomStatCard";
 import type { WsCustomerProfile, WsStats } from "./wholesale-pos-types";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 function fmt(n: number) {
-  return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 interface WholesalePOSHeaderProps {
@@ -87,12 +88,12 @@ export function WholesalePOSHeader({
     return () => clearInterval(t);
   }, []);
 
-  const timeStr = now.toLocaleTimeString("en-US", {
+  const timeStr = now.toLocaleTimeString(getActiveIntlLocale(), {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
   });
-  const dateStr = now.toLocaleDateString("en-US", {
+  const dateStr = now.toLocaleDateString(getActiveIntlLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",

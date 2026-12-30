@@ -6,6 +6,7 @@ import '../theme/wholesaler_colors.dart';
 import '../../../core/services/api_service.dart';
 import '../../../core/widgets/stock_feedback.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // WHOLESALE SALE DATA HOLDER
 // ─────────────────────────────────────────────────────────────────────────────
@@ -479,7 +480,7 @@ class _WholesalerCheckoutPaymentModalState
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '৳${fmt.format(total)}',
+                                  '${AppStrings.currency}${fmt.format(total)}',
                                   style: const TextStyle(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w900,
@@ -502,7 +503,7 @@ class _WholesalerCheckoutPaymentModalState
                                       ),
                                     ),
                                     Text(
-                                      '৳${fmt.format(subtotal)}',
+                                      '${AppStrings.currency}${fmt.format(subtotal)}',
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
@@ -525,7 +526,7 @@ class _WholesalerCheckoutPaymentModalState
                                         ),
                                       ),
                                       Text(
-                                        '-৳${fmt.format(discount)}',
+                                        '-${AppStrings.currency}${fmt.format(discount)}',
                                         style: const TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.bold,
@@ -546,7 +547,7 @@ class _WholesalerCheckoutPaymentModalState
                                       ),
                                     ),
                                     Text(
-                                      '৳${fmt.format(tax)}',
+                                      '${AppStrings.currency}${fmt.format(tax)}',
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
@@ -568,7 +569,7 @@ class _WholesalerCheckoutPaymentModalState
                                       ),
                                     ),
                                     Text(
-                                      '৳${fmt.format(shipping)}',
+                                      '${AppStrings.currency}${fmt.format(shipping)}',
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
@@ -812,7 +813,7 @@ class _WholesalerCheckoutPaymentModalState
                 ),
                 child: Center(
                   child: Text(
-                    '৳',
+                    AppStrings.currency,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -881,7 +882,7 @@ class _WholesalerCheckoutPaymentModalState
                       border: Border.all(color: borderColor),
                     ),
                     child: Text(
-                      '+৳${amt.toInt()}',
+                      '+${AppStrings.currency}${amt.toInt()}',
                       style: TextStyle(
                         fontSize: amt >= 1000 ? 10.5 : 11,
                         fontWeight: FontWeight.w700,
@@ -940,7 +941,7 @@ class _WholesalerCheckoutPaymentModalState
                 ],
               ),
               Text(
-                '৳${fmt.format(change)}',
+                '${AppStrings.currency}${fmt.format(change)}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -1197,7 +1198,7 @@ class _WholesalerCheckoutPaymentModalState
                     ),
                   ),
                   Text(
-                    '৳${fmt.format(c.creditLimit)}',
+                    '${AppStrings.currency}${fmt.format(c.creditLimit)}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -1218,7 +1219,7 @@ class _WholesalerCheckoutPaymentModalState
                     ),
                   ),
                   Text(
-                    '৳${fmt.format(c.availableCredit)}',
+                    '${AppStrings.currency}${fmt.format(c.availableCredit)}',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -1239,7 +1240,7 @@ class _WholesalerCheckoutPaymentModalState
                     ),
                   ),
                   Text(
-                    '৳${fmt.format(c.outstanding)}',
+                    '${AppStrings.currency}${fmt.format(c.outstanding)}',
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1355,7 +1356,7 @@ class _WholesalerCheckoutPaymentModalState
             Text(
               !isValidCash && isCash && _tenderedAmount <= 0
                   ? 'ENTER CASH TENDERED TO PAY'
-                  : 'CONFIRM & PRINT RECEIPT (৳${fmt.format(total)})',
+                  : 'CONFIRM & PRINT RECEIPT (${AppStrings.currency}${fmt.format(total)})',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -1772,7 +1773,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${fmt.format(item.unitPrice)}',
+                                '${AppStrings.currency}${fmt.format(item.unitPrice)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1787,7 +1788,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${fmt.format(item.lineTotal)}',
+                                '${AppStrings.currency}${fmt.format(item.lineTotal)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1821,7 +1822,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(sale.subtotal)}',
+                        '${AppStrings.currency}${fmt.format(sale.subtotal)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1845,7 +1846,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '-৳${fmt.format(sale.discount)}',
+                          '-${AppStrings.currency}${fmt.format(sale.discount)}',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1869,7 +1870,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(sale.tax)}',
+                        '${AppStrings.currency}${fmt.format(sale.tax)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1892,7 +1893,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(sale.shipping)}',
+                        '${AppStrings.currency}${fmt.format(sale.shipping)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1926,7 +1927,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(sale.total)}',
+                        '${AppStrings.currency}${fmt.format(sale.total)}',
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w900,
@@ -1983,7 +1984,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '৳${fmt.format(sale.tenderedAmount)}',
+                          '${AppStrings.currency}${fmt.format(sale.tenderedAmount)}',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -2007,7 +2008,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '৳${fmt.format(sale.paidAmount)}',
+                        '${AppStrings.currency}${fmt.format(sale.paidAmount)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -2033,7 +2034,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '৳${fmt.format(sale.changeAmount > 0 ? sale.changeAmount : (sale.tenderedAmount - sale.total))}',
+                          '${AppStrings.currency}${fmt.format(sale.changeAmount > 0 ? sale.changeAmount : (sale.tenderedAmount - sale.total))}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,

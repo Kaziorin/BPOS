@@ -910,19 +910,19 @@ class _CustomerBox extends StatelessWidget {
               _vDivider(isDark),
               _MetricCol(
                 label: 'Credit Limit',
-                value: '৳${_fmt(w.customer.creditLimit)}',
+                value: '${AppStrings.currency}${_fmt(w.customer.creditLimit)}',
                 color: isDark ? Colors.white70 : const Color(0xFF10213D),
               ),
               _vDivider(isDark),
               _MetricCol(
                 label: 'Available Credit',
-                value: '৳${_fmt(w.customer.availableCredit)}',
+                value: '${AppStrings.currency}${_fmt(w.customer.availableCredit)}',
                 color: const Color(0xFF059669),
               ),
               _vDivider(isDark),
               _MetricCol(
                 label: 'Outstanding',
-                value: '৳${_fmt(w.customer.outstanding)}',
+                value: '${AppStrings.currency}${_fmt(w.customer.outstanding)}',
                 color: const Color(0xFFE11D48),
               ),
             ],
@@ -1170,7 +1170,7 @@ class WholesalerStatsBar extends StatelessWidget {
         _MobileStat(
           Icons.trending_up_rounded,
           "Today's Sales",
-          '৳${NumberFormat('#,##0.00').format(w.todaysSales)}',
+          '${AppStrings.currency}${NumberFormat('#,##0.00').format(w.todaysSales)}',
           const Color(0xFF00B67A),
           const Color(0xFFE6F9F0),
           isGreenValue: true,
@@ -1206,7 +1206,7 @@ class WholesalerStatsBar extends StatelessWidget {
         _MobileStat(
           Icons.account_balance_wallet_rounded,
           'Due / Rec.',
-          '৳${NumberFormat('#,##0.00').format(w.totalReceivables)}',
+          '${AppStrings.currency}${NumberFormat('#,##0.00').format(w.totalReceivables)}',
           const Color(0xFFF59E0B),
           const Color(0xFFFEF3E6),
         ),
@@ -1240,7 +1240,7 @@ class WholesalerStatsBar extends StatelessWidget {
     final stats = [
       _StatCardDef(
         label: "TODAY'S SALES",
-        value: '৳${NumberFormat('#,##0.00').format(w.todaysSales)}',
+        value: '${AppStrings.currency}${NumberFormat('#,##0.00').format(w.todaysSales)}',
         icon: Icons.trending_up_rounded,
       ),
       _StatCardDef(

@@ -30,9 +30,10 @@ import {
   ConfirmModal,
 } from "@/components/custom";
 import type { HeldSale, CartItem } from "../pos-types";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 function formatMoney(amount: number): string {
-  return `৳${amount.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${amount.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function timeAgo(dateString: string): string {

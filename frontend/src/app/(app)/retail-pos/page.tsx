@@ -41,6 +41,7 @@ import {
 import type { CachedProduct, CachedCustomer, CachedShift } from "@/lib/offline/types";
 import { fetchAllProducts, fetchBatches, applyBatchStock, toRegisterProduct } from "@/lib/catalog";
 import { useBarcodeScanner, playScanErrorBeep } from "@/lib/useBarcodeScanner";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 // ── Interfaces ──────────────────────────────────────────────────────
 interface TenantInfo {
@@ -79,7 +80,7 @@ function makeOfflineResult(invoiceNo: string, cart: CartItem[], total: number, p
 
 // ── Currency Formatter ─────────────────────────────────────────────
 function fmt(n: number): string {
-  return `৳${Number(n || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 // ── Category List ──────────────────────────────────────────────────
@@ -1732,10 +1733,10 @@ export default function PosPage() {
             </div>
             <div className="flex flex-col leading-none gap-0.5">
               <span className="font-extrabold text-slate-900 text-[12.5px] tabular-nums tracking-tight">
-                {currentTime.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
+                {currentTime.toLocaleTimeString(getActiveIntlLocale(), { hour: "numeric", minute: "2-digit", hour12: true })}
               </span>
               <span className="text-[10px] font-semibold text-slate-500 tabular-nums">
-                {currentTime.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                {currentTime.toLocaleDateString(getActiveIntlLocale(), { weekday: "short", month: "short", day: "numeric" })}
               </span>
             </div>
           </div>
@@ -2352,7 +2353,7 @@ export default function PosPage() {
                     <span>{taxLabel}</span>
                     {isMixedTax && (
                       <span
-                        title={taxBreakdown.map(b => `${b.rate}% on ৳${b.taxableBase.toFixed(2)} = ৳${b.taxAmount.toFixed(2)}`).join(" | ")}
+                        title={taxBreakdown.map(b => `${b.rate}% on ${getCurrencySymbol()}${b.taxableBase.toFixed(2)} = ${getCurrencySymbol()}${b.taxAmount.toFixed(2)}`).join(" | ")}
                         className="cursor-help text-[10px] text-brand-primary bg-brand-50 px-1 py-0.2 rounded font-semibold border border-brand-border"
                       >
                         ℹ
@@ -2975,7 +2976,7 @@ export default function PosPage() {
       <CustomModal open={showExtras} onClose={() => setShowExtras(false)} title="Order Discount & Note">
         <div className="space-y-3">
           <div>
-            <label className="text-[11px] font-bold text-slate-600 block mb-1">Order Discount Amount (৳)</label>
+            <label className="text-[11px] font-bold text-slate-600 block mb-1">Order Discount Amount ({getCurrencySymbol()})</label>
             <input
               type="number"
               min={0}
@@ -3132,7 +3133,7 @@ export default function PosPage() {
             <div className="rounded-sm border border-slate-200 bg-slate-50/70 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-                  Cash Tendered (৳)
+                  Cash Tendered ({getCurrencySymbol()})
                 </label>
                 <button
                   type="button"
@@ -3144,7 +3145,7 @@ export default function PosPage() {
               </div>
 
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">৳</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-black text-slate-400">{getCurrencySymbol()}</span>
                 <input
                   type="number"
                   min="0"
@@ -3178,7 +3179,7 @@ export default function PosPage() {
                     }}
                     className="rounded-sm border border-slate-200 bg-white py-1.5 text-xs font-bold text-gray-600 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-600 transition cursor-pointer"
                   >
-                    +৳{denom >= 1000 ? `${denom / 1000}k` : denom}
+                    +{getCurrencySymbol()}{denom >= 1000 ? `${denom / 1000}k` : denom}
                   </button>
                 ))}
               </div>

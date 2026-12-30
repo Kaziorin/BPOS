@@ -654,7 +654,7 @@ class HeldOrdersDialog extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              '৳${NumberUtils.toLocalized(held.total.toStringAsFixed(2), locale)}',
+                              '${AppStrings.currency}${NumberUtils.toLocalized(held.total.toStringAsFixed(2), locale)}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 15,
@@ -815,7 +815,7 @@ class _SplitBillDialogState extends State<SplitBillDialog> {
                     ),
                   ),
                   Text(
-                    '৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 20,
@@ -879,7 +879,7 @@ class _SplitBillDialogState extends State<SplitBillDialog> {
                     ),
                   ),
                   Text(
-                    '৳${NumberUtils.toLocalized(perPerson.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(perPerson.toStringAsFixed(2), locale)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 20,
@@ -1119,7 +1119,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                       ),
                     ),
                     Text(
-                      '৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
+                      '${AppStrings.currency}${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 26,
@@ -1210,7 +1210,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                     });
                   },
                   decoration: InputDecoration(
-                    prefixText: '৳ ',
+                    prefixText: '${AppStrings.currency} ',
                     prefixStyle: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
@@ -1260,7 +1260,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                               ),
                             ),
                             child: Text(
-                              '+৳${NumberUtils.toLocalized(amt, locale)}',
+                              '+${AppStrings.currency}${NumberUtils.toLocalized(amt, locale)}',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 11,
@@ -1305,7 +1305,7 @@ class _CheckoutPaymentDialogState extends State<CheckoutPaymentDialog> {
                         ),
                       ),
                       Text(
-                        '৳${NumberUtils.toLocalized(change.toStringAsFixed(2), locale)}',
+                        '${AppStrings.currency}${NumberUtils.toLocalized(change.toStringAsFixed(2), locale)}',
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 22,
@@ -1886,7 +1886,7 @@ class CustomItemDialog extends StatelessWidget {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: AppStrings.get('price', locale),
-              prefixText: '৳ ',
+              prefixText: '${AppStrings.currency} ',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -2103,7 +2103,7 @@ class BillPrintDialog extends StatelessWidget {
                           ),
                           const SizedBox(width: 20),
                           Text(
-                            '৳${NumberUtils.toLocalized(item.totalPrice.toStringAsFixed(2), locale)}',
+                            '${AppStrings.currency}${NumberUtils.toLocalized(item.totalPrice.toStringAsFixed(2), locale)}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -2122,17 +2122,17 @@ class BillPrintDialog extends StatelessWidget {
 
                   _receiptPriceRow(
                     AppStrings.get('subtotal', locale),
-                    '৳${NumberUtils.toLocalized(provider.subtotal.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(provider.subtotal.toStringAsFixed(2), locale)}',
                     false,
                   ),
                   _receiptPriceRow(
                     AppStrings.get('tax', locale),
-                    '৳${NumberUtils.toLocalized(provider.tax.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(provider.tax.toStringAsFixed(2), locale)}',
                     false,
                   ),
                   _receiptPriceRow(
                     AppStrings.get('total_payable', locale),
-                    '৳${NumberUtils.toLocalized(provider.totalPayable.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(provider.totalPayable.toStringAsFixed(2), locale)}',
                     true,
                   ),
 
@@ -2492,7 +2492,7 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    '৳${NumberUtils.toLocalized(widget.item.price.toStringAsFixed(2), locale)}',
+                                    '${AppStrings.currency}${NumberUtils.toLocalized(widget.item.price.toStringAsFixed(2), locale)}',
                                     style: TextStyle(
                                       color: isDark
                                           ? accentAmber
@@ -2643,7 +2643,7 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                                             ),
                                             if (opt.extraPrice > 0)
                                               Text(
-                                                '+৳${NumberUtils.toLocalized(opt.extraPrice.toStringAsFixed(2), locale)}',
+                                                '+${AppStrings.currency}${NumberUtils.toLocalized(opt.extraPrice.toStringAsFixed(2), locale)}',
                                                 style: TextStyle(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w800,
@@ -2821,7 +2821,7 @@ class _ItemCustomizationDialogState extends State<ItemCustomizationDialog> {
                         ),
                       ),
                       child: Text(
-                        '${AppStrings.get('add_to_cart', locale)} • ৳${NumberUtils.toLocalized(grandTotal.toStringAsFixed(2), locale)}',
+                        '${AppStrings.get('add_to_cart', locale)} • ${AppStrings.currency}${NumberUtils.toLocalized(grandTotal.toStringAsFixed(2), locale)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

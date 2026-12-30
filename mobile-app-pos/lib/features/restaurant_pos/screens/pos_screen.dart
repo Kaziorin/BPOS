@@ -180,7 +180,7 @@ class _POSScreenState extends State<POSScreen> {
                 backgroundColor: const Color(0xFFFF6D00),
                 icon: const Icon(Icons.shopping_cart, color: Colors.white),
                 label: Text(
-                  '${provider.totalItemCount} ${AppStrings.get('items', locale).toLowerCase()} • ৳${provider.totalPayable.toStringAsFixed(2)}',
+                  '${provider.totalItemCount} ${AppStrings.get('items', locale).toLowerCase()} • ${AppStrings.currency}${provider.totalPayable.toStringAsFixed(2)}',
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),

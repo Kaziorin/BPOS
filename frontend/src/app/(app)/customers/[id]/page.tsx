@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { CustomBreadcrumb, CustomButton, CustomStatCard } from "@/components/custom";
 import { CollectDueModal } from "@/components/customers/CollectDueModal";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -206,7 +207,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                 className="border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold shadow-2xs"
               >
                 <DollarSign size={14} className="text-rose-600" />
-                Collect Due (৳{currDue.toLocaleString()})
+                Collect Due ({getCurrencySymbol()}{currDue.toLocaleString()})
               </CustomButton>
             )}
 
@@ -297,7 +298,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <CustomStatCard
           label="Total Spent"
-          value={`৳${Number(customer.purchaseHistory?.totalSpent || 0).toLocaleString()}`}
+          value={`${getCurrencySymbol()}${Number(customer.purchaseHistory?.totalSpent || 0).toLocaleString()}`}
           subtitle="Lifetime customer volume"
           icon={ShoppingBag}
           tone="primary"
@@ -313,7 +314,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
 
         <CustomStatCard
           label="Current Due"
-          value={`৳${currDue.toLocaleString()}`}
+          value={`${getCurrencySymbol()}${currDue.toLocaleString()}`}
           subtitle={currDue > 0 ? "Outstanding balance pending" : "All dues cleared"}
           icon={DollarSign}
           tone={currDue > 0 ? "red" : "green"}
@@ -577,7 +578,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className={labelClass}>Credit Limit (৳)</label>
+                    <label className={labelClass}>Credit Limit ({getCurrencySymbol()})</label>
                     {editing ? (
                       <input
                         type="number"
@@ -588,7 +589,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                     ) : (
                       <div className="flex items-center gap-2 rounded-sm border border-brand-border bg-slate-50 px-3.5 py-2 text-xs shadow-2xs min-h-[38px]">
                         <CreditCard size={14} className="text-brand-primary shrink-0" />
-                        <span className="font-black text-gray-600 tabular-nums">৳{Number(customer.creditLimit || 0).toLocaleString()}</span>
+                        <span className="font-black text-gray-600 tabular-nums">{getCurrencySymbol()}{Number(customer.creditLimit || 0).toLocaleString()}</span>
                       </div>
                     )}
                   </div>
@@ -677,7 +678,7 @@ export default function CustomerDetailPage({ params }: PageProps) {
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <p className="font-black text-gray-600 text-sm tabular-nums">৳{Number(sale.total).toLocaleString()}</p>
+                        <p className="font-black text-gray-600 text-sm tabular-nums">{getCurrencySymbol()}{Number(sale.total).toLocaleString()}</p>
                         <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-300">
                           {sale.status}
                         </span>

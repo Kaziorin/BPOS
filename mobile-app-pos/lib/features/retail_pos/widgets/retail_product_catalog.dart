@@ -6,6 +6,7 @@ import '../models/retail_cart_item.dart';
 import '../models/retail_product.dart';
 import '../providers/retail_provider.dart';
 
+import '../../../core/localization/app_strings.dart';
 class RetailProductCatalog extends StatelessWidget {
   final bool isGridView;
   final int? currentPage;
@@ -146,7 +147,7 @@ class RetailProductCatalog extends StatelessWidget {
                 ),
               ),
               Text(
-                '৳${p.price.toStringAsFixed(2)}',
+                '${AppStrings.currency}${p.price.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -420,7 +421,7 @@ class RetailProductCatalog extends StatelessWidget {
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerLeft,
                                         child: Text(
-                                          '৳${p.price.toStringAsFixed(2)}',
+                                          '${AppStrings.currency}${p.price.toStringAsFixed(2)}',
                                           style: TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w900,

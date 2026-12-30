@@ -24,9 +24,10 @@ import {
   Users,
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 const currency = (v: number) =>
-  `৳${(v || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+  `${getCurrencySymbol()}${(v || 0).toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 const WIDGET_TYPES = [
   { type: "KPI_CARD", label: "KPI Metric Card", icon: DollarSign },
@@ -158,9 +159,9 @@ function WidgetCard({
             {widget.widgetType === "TABLE" && (
               <div className="space-y-2 w-full text-xs">
                 {[
-                  { name: "Retail Store POS", val: "৳14,200" },
-                  { name: "Wholesale Order #410", val: "৳38,500" },
-                  { name: "Online Checkout", val: "৳9,800" },
+                  { name: "Retail Store POS", val: `${getCurrencySymbol()}14,200` },
+                  { name: "Wholesale Order #410", val: `${getCurrencySymbol()}38,500` },
+                  { name: "Online Checkout", val: `${getCurrencySymbol()}9,800` },
                 ].map((row, i) => (
                   <div
                     key={i}

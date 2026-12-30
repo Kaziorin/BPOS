@@ -35,7 +35,7 @@ import {
   CustomStatCard,
   ConfirmModal,
 } from "@/components/custom";
-import { money } from "@/lib/format";
+import { money , getCurrencySymbol } from "@/lib/format";
 
 interface Coupon {
   id: string;
@@ -56,10 +56,10 @@ interface Coupon {
 
 const COUPON_PRESETS = [
   { code: "WELCOME10", type: "PERCENTAGE", value: "10", desc: "10% off for first-time shoppers", minAmount: "500", maxDiscount: "500" },
-  { code: "FLAT200", type: "FIXED", value: "200", desc: "Flat ৳200 discount on orders above ৳1,500", minAmount: "1500", maxDiscount: "" },
+  { code: "FLAT200", type: "FIXED", value: "200", desc: `Flat ${getCurrencySymbol()}200 discount on orders above ${getCurrencySymbol()}1,500`, minAmount: "1500", maxDiscount: "" },
   { code: "VIP50", type: "PERCENTAGE", value: "50", desc: "Exclusive 50% discount for VIP loyalty members", minAmount: "2000", maxDiscount: "2000" },
   { code: "MEGA15", type: "PERCENTAGE", value: "15", desc: "15% off cart-wide promotion", minAmount: "1000", maxDiscount: "1000" },
-  { code: "FREESHIP", type: "FIXED", value: "100", desc: "Delivery fee rebate (৳100 off)", minAmount: "800", maxDiscount: "" },
+  { code: "FREESHIP", type: "FIXED", value: "100", desc: `Delivery fee rebate (${getCurrencySymbol()}100 off)`, minAmount: "800", maxDiscount: "" },
 ];
 
 export default function CouponsPage() {
@@ -344,7 +344,7 @@ export default function CouponsPage() {
               >
                 <option value="ALL">All Discount Types</option>
                 <option value="PERCENTAGE">Percentage (%)</option>
-                <option value="FIXED">Fixed Amount (৳)</option>
+                <option value="FIXED">Fixed Amount ({getCurrencySymbol()})</option>
               </select>
             </div>
           </div>
@@ -651,7 +651,7 @@ function CouponFormModal({
                   onClick={() => applyPreset(p)}
                   className="rounded-sm bg-white px-2 py-0.5 text-xs font-semibold text-brand-dark border border-brand-border shadow-2xs hover:bg-brand-50 transition font-mono"
                 >
-                  {p.code} ({p.value}{p.type === "PERCENTAGE" ? "%" : "৳"})
+                  {p.code} ({p.value}{p.type === "PERCENTAGE" ? "%" : `${getCurrencySymbol()}`})
                 </button>
               ))}
             </div>
@@ -700,7 +700,7 @@ function CouponFormModal({
                 className="w-full rounded-sm border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition"
               >
                 <option value="PERCENTAGE">Percentage (%)</option>
-                <option value="FIXED">Fixed Amount (৳)</option>
+                <option value="FIXED">Fixed Amount ({getCurrencySymbol()})</option>
               </select>
             </div>
 
@@ -720,7 +720,7 @@ function CouponFormModal({
                   placeholder="10"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {form.discountType === "PERCENTAGE" ? "%" : "৳"}
+                  {form.discountType === "PERCENTAGE" ? "%" : `${getCurrencySymbol()}`}
                 </span>
               </div>
             </div>
@@ -729,7 +729,7 @@ function CouponFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                Min. Order Spend (৳)
+                Min. Order Spend ({getCurrencySymbol()})
               </label>
               <input
                 type="number"
@@ -744,7 +744,7 @@ function CouponFormModal({
 
             <div>
               <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-                Max Discount Cap (৳)
+                Max Discount Cap ({getCurrencySymbol()})
               </label>
               <input
                 type="number"
@@ -914,7 +914,7 @@ function CouponValidatorTester({ onApplied }: { onApplied?: () => void }) {
 
           <div>
             <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-              Simulated Cart Subtotal (৳)
+              Simulated Cart Subtotal ({getCurrencySymbol()})
             </label>
             <input
               type="number"
@@ -1122,7 +1122,7 @@ function BatchCouponGenerator({ onCreated }: { onCreated: () => void }) {
               className="w-full rounded-sm border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 focus:bg-white focus:border-brand-primary focus:outline-none transition"
             >
               <option value="PERCENTAGE">Percentage (%)</option>
-              <option value="FIXED">Fixed Amount (৳)</option>
+              <option value="FIXED">Fixed Amount ({getCurrencySymbol()})</option>
             </select>
           </div>
 
@@ -1144,7 +1144,7 @@ function BatchCouponGenerator({ onCreated }: { onCreated: () => void }) {
 
         <div>
           <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">
-            Min. Order Spend (৳)
+            Min. Order Spend ({getCurrencySymbol()})
           </label>
           <input
             type="number"

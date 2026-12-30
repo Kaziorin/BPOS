@@ -492,12 +492,12 @@ class _PeakHourTrafficCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hours = [
-      {'time': '10 AM', 'pct': 0.25, 'sales': '৳ 4.2k'},
-      {'time': '12 PM', 'pct': 0.55, 'sales': '৳ 8.5k'},
-      {'time': '2 PM', 'pct': 0.40, 'sales': '৳ 6.1k'},
-      {'time': '4 PM', 'pct': 0.70, 'sales': '৳ 11.2k'},
-      {'time': '6 PM', 'pct': 1.0, 'sales': '৳ 16.8k'}, // Peak rush
-      {'time': '8 PM', 'pct': 0.85, 'sales': '৳ 13.4k'},
+      {'time': '10 AM', 'pct': 0.25, 'sales': '${AppStrings.currency} 4.2k'},
+      {'time': '12 PM', 'pct': 0.55, 'sales': '${AppStrings.currency} 8.5k'},
+      {'time': '2 PM', 'pct': 0.40, 'sales': '${AppStrings.currency} 6.1k'},
+      {'time': '4 PM', 'pct': 0.70, 'sales': '${AppStrings.currency} 11.2k'},
+      {'time': '6 PM', 'pct': 1.0, 'sales': '${AppStrings.currency} 16.8k'}, // Peak rush
+      {'time': '8 PM', 'pct': 0.85, 'sales': '${AppStrings.currency} 13.4k'},
     ];
 
     return Container(
@@ -614,10 +614,10 @@ class _FastMovingSkusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skus = [
-      {'name': 'Coca-Cola 500ml', 'sku': 'BEV-001', 'sold': 58, 'rev': '৳ 2,610', 'stock': 85},
-      {'name': 'All Time Bread 350g', 'sku': 'BAK-001', 'sold': 44, 'rev': '৳ 2,860', 'stock': 24},
-      {'name': 'Lays Classic Chips 50g', 'sku': 'SNK-001', 'sold': 39, 'rev': '৳ 1,950', 'stock': 60},
-      {'name': 'Wheel Washing Powder 1kg', 'sku': 'HOU-001', 'sold': 28, 'rev': '৳ 3,920', 'stock': 50},
+      {'name': 'Coca-Cola 500ml', 'sku': 'BEV-001', 'sold': 58, 'rev': '${AppStrings.currency} 2,610', 'stock': 85},
+      {'name': 'All Time Bread 350g', 'sku': 'BAK-001', 'sold': 44, 'rev': '${AppStrings.currency} 2,860', 'stock': 24},
+      {'name': 'Lays Classic Chips 50g', 'sku': 'SNK-001', 'sold': 39, 'rev': '${AppStrings.currency} 1,950', 'stock': 60},
+      {'name': 'Wheel Washing Powder 1kg', 'sku': 'HOU-001', 'sold': 28, 'rev': '${AppStrings.currency} 3,920', 'stock': 50},
     ];
 
     return Container(
@@ -767,10 +767,10 @@ class _CashDrawerReconciliationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _drawerRow(AppStrings.phrase('Opening Cash Float', locale), '৳ 5,000', false),
-          _drawerRow(AppStrings.phrase('Today Cash Sales', locale), '+ ৳ 38,400', true),
-          _drawerRow(AppStrings.phrase('Card / MFS Sales', locale), '৳ 13,790', false),
-          _drawerRow(AppStrings.phrase('Cash Drop / Expense', locale), '- ৳ 2,200', false, isExpense: true),
+          _drawerRow(AppStrings.phrase('Opening Cash Float', locale), '${AppStrings.currency} 5,000', false),
+          _drawerRow(AppStrings.phrase('Today Cash Sales', locale), '+ ${AppStrings.currency} 38,400', true),
+          _drawerRow(AppStrings.phrase('Card / MFS Sales', locale), '${AppStrings.currency} 13,790', false),
+          _drawerRow(AppStrings.phrase('Cash Drop / Expense', locale), '- ${AppStrings.currency} 2,200', false, isExpense: true),
           Divider(color: borderColor, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -784,7 +784,7 @@ class _CashDrawerReconciliationCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '৳ 41,200',
+                '${AppStrings.currency} 41,200',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,

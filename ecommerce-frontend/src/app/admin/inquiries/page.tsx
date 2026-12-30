@@ -8,6 +8,7 @@ import FormInput from "@/components/ui/FormInput";
 import FormSelect from "@/components/ui/FormSelect";
 import { fetchAdminInquiries, deleteAdminInquiry } from "@/lib/adminApi";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale } from "@/lib/format";
 
 const PAGE_LIMIT = 10;
 
@@ -102,7 +103,7 @@ export default function AdminInquiriesPage() {
       className: "!text-stone-500 whitespace-nowrap",
       render: (inq) =>
         inq.createdAt
-          ? new Date(inq.createdAt).toLocaleDateString("en-US", {
+          ? new Date(inq.createdAt).toLocaleDateString(getActiveIntlLocale(), {
               month: "short",
               day: "numeric",
               year: "numeric",

@@ -6,6 +6,7 @@ import { Check, AlertCircle, Eye, ShoppingCart } from "lucide-react";
 import { ProductItem } from "@/lib/api";
 import { storeAssetUrl } from "@/lib/assets";
 import { useCart } from "@/context/CartContext";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface ProductCardProps {
   product: ProductItem;
@@ -111,7 +112,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div>
             <div className="flex items-baseline gap-1">
               <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums font-mono">
-                ৳{Number(product.sellingPrice || 0).toLocaleString()}
+                {getCurrencySymbol()}{Number(product.sellingPrice || 0).toLocaleString()}
               </span>
               {product.unitName && (
                 <span className="text-[10px] text-slate-400">/{product.unitName}</span>

@@ -13,6 +13,7 @@ import {
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface QuotationItem {
   id?: string;
@@ -325,7 +326,7 @@ export default function QuotationsPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-emerald-600">
-              ৳{Math.round(acceptedVolume).toLocaleString()}
+              {getCurrencySymbol()}{Math.round(acceptedVolume).toLocaleString()}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-gray-400">
@@ -591,7 +592,7 @@ export default function QuotationsPage() {
                       {/* Total */}
                       <td className="px-3 py-3 text-right">
                         <span className="font-bold text-gray-600 text-xs">
-                          ৳{Number(q.total || 0).toLocaleString()}
+                          {getCurrencySymbol()}{Number(q.total || 0).toLocaleString()}
                         </span>
                       </td>
 
@@ -697,7 +698,7 @@ export default function QuotationsPage() {
                   <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-gray-100">
                     <div className="rounded-sm bg-gray-50 p-2 text-center">
                       <span className="text-[10px] text-gray-400 font-medium block">Total Value</span>
-                      <span className="text-xs font-bold text-gray-600">৳{Number(q.total || 0).toLocaleString()}</span>
+                      <span className="text-xs font-bold text-gray-600">{getCurrencySymbol()}{Number(q.total || 0).toLocaleString()}</span>
                     </div>
                     <div className="rounded-sm bg-gray-50 p-2 text-center">
                       <span className="text-[10px] text-gray-400 font-medium block">Validity</span>
@@ -872,7 +873,7 @@ export default function QuotationsPage() {
                         </div>
 
                         <div className="col-span-2">
-                          <label className="block text-[10px] font-medium text-gray-500 mb-0.5">Unit Price (৳)</label>
+                          <label className="block text-[10px] font-medium text-gray-500 mb-0.5">Unit Price ({getCurrencySymbol()})</label>
                           <input
                             type="number"
                             min="0"
@@ -885,7 +886,7 @@ export default function QuotationsPage() {
 
                         <div className="col-span-2">
                           <label className="block text-[10px] font-medium text-gray-500 mb-0.5">Total</label>
-                          <span className="block font-bold text-gray-600 py-1">৳{lineTotal.toLocaleString()}</span>
+                          <span className="block font-bold text-gray-600 py-1">{getCurrencySymbol()}{lineTotal.toLocaleString()}</span>
                         </div>
 
                         <div className="col-span-1 text-right pt-4">
@@ -920,11 +921,11 @@ export default function QuotationsPage() {
                 <div className="w-full sm:w-56 text-right space-y-1 text-xs">
                   <div className="flex justify-between text-gray-600">
                     <span>Subtotal:</span>
-                    <span className="font-semibold text-gray-600">৳{formSubtotal.toLocaleString()}</span>
+                    <span className="font-semibold text-gray-600">{getCurrencySymbol()}{formSubtotal.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-gray-600 font-bold text-sm pt-1 border-t border-gray-200">
                     <span>Grand Total:</span>
-                    <span className="text-primary-600">৳{formGrandTotal.toLocaleString()}</span>
+                    <span className="text-primary-600">{getCurrencySymbol()}{formGrandTotal.toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -991,7 +992,7 @@ export default function QuotationsPage() {
                   </span>
 
                   <span className="text-xs font-bold text-gray-600">
-                    Grand Total: ৳{Number(selectedQuoteForDrawer.total || 0).toLocaleString()}
+                    Grand Total: {getCurrencySymbol()}{Number(selectedQuoteForDrawer.total || 0).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -1021,11 +1022,11 @@ export default function QuotationsPage() {
                         <div>
                           <p className="font-semibold text-gray-600">{it.name || `Item #${idx + 1}`}</p>
                           <p className="text-[11px] text-gray-400">
-                            {it.qty} &times; ৳{Number(it.unitPrice || 0).toLocaleString()}
+                            {it.qty} &times; {getCurrencySymbol()}{Number(it.unitPrice || 0).toLocaleString()}
                           </p>
                         </div>
                         <span className="font-bold text-gray-600">
-                          ৳{Number(it.lineTotal || (it.qty * it.unitPrice)).toLocaleString()}
+                          {getCurrencySymbol()}{Number(it.lineTotal || (it.qty * it.unitPrice)).toLocaleString()}
                         </span>
                       </div>
                     ))}

@@ -42,6 +42,7 @@ import {
   CustomInput,
   CustomDatePicker,
 } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Payment {
   id: string;
@@ -330,7 +331,7 @@ export default function PaymentsPage() {
         note: recordForm.note || undefined,
       });
 
-      toast.success(`Payment of ৳${numAmount.toLocaleString()} recorded successfully!`);
+      toast.success(`Payment of ${getCurrencySymbol()}${numAmount.toLocaleString()} recorded successfully!`);
       setShowRecordModal(false);
       setRecordForm({
         customerId: "",
@@ -491,7 +492,7 @@ export default function PaymentsPage() {
         allocations: activeAllocations,
       });
       toast.success(
-        `Successfully settled ৳${totalAllocated.toLocaleString()} across ${activeAllocations.length} invoices!`
+        `Successfully settled ${getCurrencySymbol()}${totalAllocated.toLocaleString()} across ${activeAllocations.length} invoices!`
       );
       setShowAllocateModal(false);
       loadPayments();
@@ -598,7 +599,7 @@ export default function PaymentsPage() {
       const effectiveDue = Math.max(Number(c.currentDue || 0), invDue);
       return {
         label: `${c.name}${c.phone ? ` (${c.phone})` : ""}${
-          effectiveDue > 0 ? ` [Due: ৳${effectiveDue.toLocaleString()}]` : ""
+          effectiveDue > 0 ? ` [Due: ${getCurrencySymbol()}${effectiveDue.toLocaleString()}]` : ""
         }`,
         value: c.id,
       };
@@ -617,7 +618,7 @@ export default function PaymentsPage() {
     return [
       { label: "-- Standalone / General Credit --", value: "" },
       ...list.map((inv) => ({
-        label: `${inv.invoiceNo} [Due: ৳${Math.max(0, Number(inv.total) - Number(inv.paidTotal)).toLocaleString()}]`,
+        label: `${inv.invoiceNo} [Due: ${getCurrencySymbol()}${Math.max(0, Number(inv.total) - Number(inv.paidTotal)).toLocaleString()}]`,
         value: inv.id,
       })),
     ];
@@ -753,11 +754,11 @@ export default function PaymentsPage() {
             <span className="font-mono font-bold text-gray-700">{p.invoice.invoiceNo}</span>
             <div className="flex items-center gap-1.5 text-[10px] flex-wrap mt-0.5">
               <span className="text-gray-500 font-medium">
-                Total: ৳{Number(p.invoice.total || 0).toLocaleString()}
+                Total: {getCurrencySymbol()}{Number(p.invoice.total || 0).toLocaleString()}
               </span>
               {hasDue ? (
                 <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                  Due Left: ৳{invoiceDue.toLocaleString()}
+                  Due Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()}
                 </span>
               ) : isDueCollection ? (
                 <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
@@ -773,7 +774,7 @@ export default function PaymentsPage() {
     },
     {
       key: "amount",
-      header: "Amount (৳)",
+      header: `Amount (${getCurrencySymbol()})`,
       align: "right",
       render: (p) => {
         const isRefunded = p.status === "REFUNDED";
@@ -791,7 +792,7 @@ export default function PaymentsPage() {
                 isRefunded ? "text-rose-600 line-through" : isDueCollection ? "text-indigo-700 font-black" : "text-emerald-700"
               }`}
             >
-              ৳{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {getCurrencySymbol()}{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             {isDueCollection ? (
               <span className="text-[10px] font-bold text-indigo-600 font-sans">
@@ -799,7 +800,7 @@ export default function PaymentsPage() {
               </span>
             ) : hasTenderChange ? (
               <span className="text-[10px] text-slate-500 font-mono font-medium">
-                Tendered: ৳{Number(p.tenderedAmount).toLocaleString()} • Change: ৳{Number(p.changeAmount || 0).toLocaleString()}
+                Tendered: {getCurrencySymbol()}{Number(p.tenderedAmount).toLocaleString()} • Change: {getCurrencySymbol()}{Number(p.changeAmount || 0).toLocaleString()}
               </span>
             ) : null}
           </div>
@@ -846,7 +847,7 @@ export default function PaymentsPage() {
                 Partial Due Paid
               </span>
               <span className="text-[10px] font-bold text-amber-600">
-                Due Left: ৳{invoiceDue.toLocaleString()}
+                Due Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()}
               </span>
             </div>
           );
@@ -867,7 +868,7 @@ export default function PaymentsPage() {
       header: "Date & Time",
       render: (p) => (
         <span className="text-gray-500 font-medium text-xs">
-          {new Date(p.createdAt).toLocaleDateString("en-US", {
+          {new Date(p.createdAt).toLocaleDateString(getActiveIntlLocale(), {
             month: "short",
             day: "numeric",
             year: "numeric",
@@ -964,37 +965,37 @@ export default function PaymentsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <CustomStatCard
           label="Total Collected"
-          value={statsLoading ? "—" : `৳${Number(stats?.totalAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.totalAmount || 0).toLocaleString()}`}
           icon={CheckCircle2}
           tone="green"
         />
         <CustomStatCard
           label="Today's Inflow"
-          value={statsLoading ? "—" : `৳${Number(stats?.todayAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.todayAmount || 0).toLocaleString()}`}
           icon={Clock}
           tone="primary"
         />
         <CustomStatCard
           label="Cash Drawer"
-          value={statsLoading ? "—" : `৳${Number(stats?.cashAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.cashAmount || 0).toLocaleString()}`}
           icon={Banknote}
           tone="blue"
         />
         <CustomStatCard
           label="Mobile MFS"
-          value={statsLoading ? "—" : `৳${Number(stats?.mfsAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.mfsAmount || 0).toLocaleString()}`}
           icon={Wallet}
           tone="violet"
         />
         <CustomStatCard
           label="Cards / POS"
-          value={statsLoading ? "—" : `৳${Number(stats?.cardAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.cardAmount || 0).toLocaleString()}`}
           icon={CreditCard}
           tone="primary"
         />
         <CustomStatCard
           label="Refunds"
-          value={statsLoading ? "—" : `৳${Number(stats?.refundAmount || 0).toLocaleString()}`}
+          value={statsLoading ? "—" : `${getCurrencySymbol()}${Number(stats?.refundAmount || 0).toLocaleString()}`}
           icon={RotateCcw}
           tone="red"
         />
@@ -1024,7 +1025,7 @@ export default function PaymentsPage() {
                     <Icon size={14} className={cfg.text} />
                     <div className="flex items-baseline gap-1.5">
                       <span className={`text-xs font-bold ${cfg.text}`}>{cfg.label}:</span>
-                      <span className="font-black text-gray-600 text-xs">৳{bm.totalAmount.toLocaleString()}</span>
+                      <span className="font-black text-gray-600 text-xs">{getCurrencySymbol()}{bm.totalAmount.toLocaleString()}</span>
                       <span className="text-[10px] font-bold text-gray-500">({pct}%)</span>
                     </div>
                   </div>
@@ -1272,7 +1273,7 @@ export default function PaymentsPage() {
                     <th className="px-3 py-3.5">Customer</th>
                     <th className="px-3 py-3.5">Payment Method</th>
                     <th className="px-3 py-3.5">Linked Invoice</th>
-                    <th className="px-3 py-3.5 text-right">Amount (৳)</th>
+                    <th className="px-3 py-3.5 text-right">Amount ({getCurrencySymbol()})</th>
                     <th className="px-3 py-3.5 text-center">Status</th>
                     <th className="px-3 py-3.5">Date & Time</th>
                     <th className="py-3.5 pl-3 pr-4 text-right">Actions</th>
@@ -1383,11 +1384,11 @@ export default function PaymentsPage() {
                               <span className="font-mono font-bold text-gray-700">{p.invoice.invoiceNo}</span>
                               <div className="flex items-center gap-1.5 text-[10px] flex-wrap mt-0.5">
                                 <span className="text-gray-500 font-medium">
-                                  Total: ৳{Number(p.invoice.total || 0).toLocaleString()}
+                                  Total: {getCurrencySymbol()}{Number(p.invoice.total || 0).toLocaleString()}
                                 </span>
                                 {hasDue ? (
                                   <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
-                                    Due Left: ৳{invoiceDue.toLocaleString()}
+                                    Due Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()}
                                   </span>
                                 ) : isDueCollection ? (
                                   <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
@@ -1409,7 +1410,7 @@ export default function PaymentsPage() {
                                 isRefunded ? "text-rose-600 line-through" : isDueCollection ? "text-indigo-700 font-black" : "text-emerald-700"
                               }`}
                             >
-                              ৳{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              {getCurrencySymbol()}{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
                             {isDueCollection ? (
                               <span className="text-[10px] font-bold text-indigo-600 font-sans">
@@ -1417,7 +1418,7 @@ export default function PaymentsPage() {
                               </span>
                             ) : hasTenderChange ? (
                               <span className="text-[10px] text-slate-500 font-mono font-medium">
-                                Tendered: ৳{Number(p.tenderedAmount).toLocaleString()} • Change: ৳{Number(p.changeAmount || 0).toLocaleString()}
+                                Tendered: {getCurrencySymbol()}{Number(p.tenderedAmount).toLocaleString()} • Change: {getCurrencySymbol()}{Number(p.changeAmount || 0).toLocaleString()}
                               </span>
                             ) : null}
                           </div>
@@ -1442,7 +1443,7 @@ export default function PaymentsPage() {
                                 Partial Due Paid
                               </span>
                               <span className="text-[10px] font-bold text-amber-600">
-                                Due Left: ৳{invoiceDue.toLocaleString()}
+                                Due Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()}
                               </span>
                             </div>
                           ) : (
@@ -1457,7 +1458,7 @@ export default function PaymentsPage() {
 
                         {/* Date & Time */}
                         <td className="px-3 py-3.5 text-gray-600 font-medium text-xs">
-                          {new Date(p.createdAt).toLocaleDateString("en-US", {
+                          {new Date(p.createdAt).toLocaleDateString(getActiveIntlLocale(), {
                             month: "short",
                             day: "numeric",
                             year: "numeric",
@@ -1583,7 +1584,7 @@ export default function PaymentsPage() {
                         ) : hasDue ? (
                           <span className="inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10px] font-bold bg-amber-50 border-amber-300 text-amber-700">
                             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            Partial Due (Left: ৳{invoiceDue.toLocaleString()})
+                            Partial Due (Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()})
                           </span>
                         ) : (
                           <span
@@ -1610,10 +1611,10 @@ export default function PaymentsPage() {
                             <span className="font-mono font-bold text-gray-700">{p.invoice.invoiceNo}</span>
                           </div>
                           <div className="text-right">
-                            <span className="text-[10px] text-gray-500 block">Total: ৳{Number(p.invoice.total || 0).toLocaleString()}</span>
+                            <span className="text-[10px] text-gray-500 block">Total: {getCurrencySymbol()}{Number(p.invoice.total || 0).toLocaleString()}</span>
                             {hasDue ? (
                               <span className="text-[10px] font-bold text-amber-600">
-                                Due Left: ৳{invoiceDue.toLocaleString()}
+                                Due Left: {getCurrencySymbol()}{invoiceDue.toLocaleString()}
                               </span>
                             ) : isDueCollection ? (
                               <span className="text-[10px] font-bold text-emerald-600">
@@ -1636,7 +1637,7 @@ export default function PaymentsPage() {
                             </span>
                           ) : hasTenderChange ? (
                             <span className="text-[10px] text-slate-400 font-mono">
-                              Tender: ৳{Number(p.tenderedAmount).toLocaleString()}
+                              Tender: {getCurrencySymbol()}{Number(p.tenderedAmount).toLocaleString()}
                             </span>
                           ) : null}
                         </div>
@@ -1645,7 +1646,7 @@ export default function PaymentsPage() {
                             isRefunded ? "text-rose-600 line-through" : isDueCollection ? "text-indigo-700 font-black" : "text-emerald-700"
                           }`}
                         >
-                          ৳{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          {getCurrencySymbol()}{Number(p.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                       </div>
                     </div>
@@ -1786,7 +1787,7 @@ export default function PaymentsPage() {
                     Customer Current Outstanding
                   </span>
                   <p className="font-black text-amber-900 text-sm mt-0.5">
-                    ৳{totalDue.toLocaleString()}
+                    {getCurrencySymbol()}{totalDue.toLocaleString()}
                     {custInvoices.length > 0 && (
                       <span className="text-xs font-normal text-amber-700 ml-2">
                         ({custInvoices.length} unpaid invoice{custInvoices.length > 1 ? "s" : ""})
@@ -1809,11 +1810,11 @@ export default function PaymentsPage() {
           {/* Payment Amount */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block font-bold text-gray-600">Payment Amount (৳) *</label>
+              <label className="block font-bold text-gray-600">Payment Amount ({getCurrencySymbol()}) *</label>
               {selectedInvObj && selectedInvDue > 0 && (
                 <div className="flex items-center gap-1 text-[11px]">
                   <span className="text-gray-500">Invoice Due:</span>
-                  <span className="font-bold text-amber-700">৳{selectedInvDue.toLocaleString()}</span>
+                  <span className="font-bold text-amber-700">{getCurrencySymbol()}{selectedInvDue.toLocaleString()}</span>
                   <button
                     type="button"
                     onClick={() => setRecordForm((p) => ({ ...p, amount: String(selectedInvDue) }))}
@@ -1976,13 +1977,13 @@ export default function PaymentsPage() {
               <div className="flex justify-between">
                 <span className="text-gray-500 font-medium">Refund Amount:</span>
                 <span className="font-black text-rose-600 text-sm">
-                  ৳{Number(selectedPaymentForRefund.amount).toLocaleString()}
+                  {getCurrencySymbol()}{Number(selectedPaymentForRefund.amount).toLocaleString()}
                 </span>
               </div>
             </div>
 
             <p className="text-[11px] text-gray-500">
-              This action will mark the receipt as <span className="font-bold text-rose-600">REFUNDED</span> and re-add ৳
+              This action will mark the receipt as <span className="font-bold text-rose-600">REFUNDED</span> and re-add {getCurrencySymbol()}
               {Number(selectedPaymentForRefund.amount).toLocaleString()} to the customer's open due balance.
             </p>
 
@@ -2032,7 +2033,7 @@ export default function PaymentsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block font-bold text-gray-600">Total Settlement Amount (৳) *</label>
+              <label className="mb-1 block font-bold text-gray-600">Total Settlement Amount ({getCurrencySymbol()}) *</label>
               <input
                 type="number"
                 min={0}
@@ -2073,7 +2074,7 @@ export default function PaymentsPage() {
                 <div>
                   <span className="text-gray-500 font-medium">Total Customer Due:</span>{" "}
                   <span className="font-bold text-rose-600">
-                    ৳{allocRows.reduce((s, r) => s + r.due, 0).toLocaleString()}
+                    {getCurrencySymbol()}{allocRows.reduce((s, r) => s + r.due, 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="h-3 w-px bg-slate-200" />
@@ -2089,7 +2090,7 @@ export default function PaymentsPage() {
                   className="inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold bg-brand-primary text-white hover:bg-brand-primary/90 transition shadow-2xs cursor-pointer"
                 >
                   <Zap size={11} />
-                  Settle Full Due (৳{allocRows.reduce((s, r) => s + r.due, 0).toLocaleString()})
+                  Settle Full Due ({getCurrencySymbol()}{allocRows.reduce((s, r) => s + r.due, 0).toLocaleString()})
                 </button>
                 <button
                   type="button"
@@ -2117,7 +2118,7 @@ export default function PaymentsPage() {
               <span className="font-bold text-brand-dark">Unpaid Invoices for Allocation</span>
               {allocRows.length > 0 && (
                 <span className="text-[11px] text-gray-500">
-                  Allocated: <b>৳{allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0).toLocaleString()}</b>
+                  Allocated: <b>{getCurrencySymbol()}{allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0).toLocaleString()}</b>
                 </span>
               )}
             </div>
@@ -2135,7 +2136,7 @@ export default function PaymentsPage() {
                       <th className="py-2 text-right">Total</th>
                       <th className="py-2 text-right">Paid</th>
                       <th className="py-2 text-right">Due</th>
-                      <th className="py-2 pr-3 text-right w-36">Allocate (৳)</th>
+                      <th className="py-2 pr-3 text-right w-36">Allocate ({getCurrencySymbol()})</th>
                       <th className="py-2 pr-3 text-center w-28">Status</th>
                     </tr>
                   </thead>
@@ -2143,9 +2144,9 @@ export default function PaymentsPage() {
                     {allocRows.map((r, idx) => (
                       <tr key={r.invoiceId} className="bg-white hover:bg-brand-50/30 transition">
                         <td className="py-2 pl-3 font-mono font-bold text-gray-600">{r.invoiceNo}</td>
-                        <td className="py-2 text-right text-gray-600">৳{r.total.toLocaleString()}</td>
-                        <td className="py-2 text-right text-emerald-600">৳{r.paidTotal.toLocaleString()}</td>
-                        <td className="py-2 text-right font-bold text-rose-600">৳{r.due.toLocaleString()}</td>
+                        <td className="py-2 text-right text-gray-600">{getCurrencySymbol()}{r.total.toLocaleString()}</td>
+                        <td className="py-2 text-right text-emerald-600">{getCurrencySymbol()}{r.paidTotal.toLocaleString()}</td>
+                        <td className="py-2 text-right font-bold text-rose-600">{getCurrencySymbol()}{r.due.toLocaleString()}</td>
                         <td className="py-2 pr-3 text-right">
                           <div className="flex items-center justify-end gap-1">
                             <input
@@ -2194,12 +2195,12 @@ export default function PaymentsPage() {
             <div className="flex items-center gap-2 rounded-sm border border-brand-border bg-white px-3 py-1.5 shadow-2xs">
               <span className="text-xs font-bold capitalize text-gray-600">Total Allocated:</span>
               <span className="text-xs font-black text-brand-dark">
-                ৳{allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0).toLocaleString()}
+                {getCurrencySymbol()}{allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0).toLocaleString()}
               </span>
               <span className="text-gray-300 font-bold">/</span>
               <span className="text-xs font-bold capitalize text-gray-600">Target:</span>
               <span className="text-xs font-bold text-gray-600">
-                ৳{Number(allocAmount || 0).toLocaleString()}
+                {getCurrencySymbol()}{Number(allocAmount || 0).toLocaleString()}
               </span>
               {Math.abs(allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0) - Number(allocAmount || 0)) < 0.01 && allocRows.reduce((s, r) => s + (Number(r.allocated) || 0), 0) > 0 && (
                 <span className="ml-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-600">
@@ -2269,11 +2270,11 @@ export default function PaymentsPage() {
                     )}
                   </div>
                   <div className={`mt-1 text-3xl font-black ${isDueCol ? "text-indigo-800" : "text-brand-dark"}`}>
-                    ৳{Number(selectedPaymentForDrawer.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {getCurrencySymbol()}{Number(selectedPaymentForDrawer.amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                   {selectedPaymentForDrawer.tenderedAmount && Number(selectedPaymentForDrawer.tenderedAmount) > Number(selectedPaymentForDrawer.amount) && (
                     <div className="mt-1 text-xs text-gray-500 font-mono">
-                      Tendered: ৳{Number(selectedPaymentForDrawer.tenderedAmount).toLocaleString()} • Change: ৳{Number(selectedPaymentForDrawer.changeAmount || 0).toLocaleString()}
+                      Tendered: {getCurrencySymbol()}{Number(selectedPaymentForDrawer.tenderedAmount).toLocaleString()} • Change: {getCurrencySymbol()}{Number(selectedPaymentForDrawer.changeAmount || 0).toLocaleString()}
                     </div>
                   )}
                   <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
@@ -2302,7 +2303,7 @@ export default function PaymentsPage() {
                         return (
                           <span className="inline-flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-[10px] font-bold bg-amber-50 border-amber-300 text-amber-700">
                             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            Partial Due (Left: ৳{invDue.toLocaleString()})
+                            Partial Due (Left: {getCurrencySymbol()}{invDue.toLocaleString()})
                           </span>
                         );
                       }
@@ -2365,7 +2366,7 @@ export default function PaymentsPage() {
                     <span className="font-bold text-brand-dark uppercase text-[10px] tracking-wider">Target Invoice</span>
                     {invDue > 0.01 ? (
                       <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        Partially Paid (Remaining Due: ৳{invDue.toLocaleString()})
+                        Partially Paid (Remaining Due: {getCurrencySymbol()}{invDue.toLocaleString()})
                       </span>
                     ) : isDueCol ? (
                       <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -2383,11 +2384,11 @@ export default function PaymentsPage() {
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-brand-primary">
-                        Total: ৳{invTotal.toLocaleString()}
+                        Total: {getCurrencySymbol()}{invTotal.toLocaleString()}
                       </span>
                       {invDue > 0.01 && (
                         <span className="font-bold text-rose-600">
-                          Due: ৳{invDue.toLocaleString()}
+                          Due: {getCurrencySymbol()}{invDue.toLocaleString()}
                         </span>
                       )}
                     </div>

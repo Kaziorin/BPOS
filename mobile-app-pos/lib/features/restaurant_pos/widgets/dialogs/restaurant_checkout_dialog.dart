@@ -324,7 +324,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
+                          '${AppStrings.currency}${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)}',
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
@@ -341,7 +341,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                           children: [
                             Text('${AppStrings.get('order.subtotal', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
-                              '৳${NumberUtils.toLocalized(subtotal.toStringAsFixed(2), locale)}',
+                              '${AppStrings.currency}${NumberUtils.toLocalized(subtotal.toStringAsFixed(2), locale)}',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -356,7 +356,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                             children: [
                               Text('${AppStrings.get('order.discount_label', locale)}:  ', style: const TextStyle(fontSize: 11, color: Colors.green)),
                               Text(
-                                '-৳${NumberUtils.toLocalized(discount.toStringAsFixed(2), locale)}',
+                                '-${AppStrings.currency}${NumberUtils.toLocalized(discount.toStringAsFixed(2), locale)}',
                                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.green),
                               ),
                             ],
@@ -367,7 +367,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                           children: [
                             Text('${AppStrings.phrase('VAT (8%)', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
-                              '৳${NumberUtils.toLocalized(tax.toStringAsFixed(2), locale)}',
+                              '${AppStrings.currency}${NumberUtils.toLocalized(tax.toStringAsFixed(2), locale)}',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -381,7 +381,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                           children: [
                             Text('${AppStrings.phrase('Service', locale)}:  ', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                             Text(
-                              '৳${NumberUtils.toLocalized(serviceCharge.toStringAsFixed(2), locale)}',
+                              '${AppStrings.currency}${NumberUtils.toLocalized(serviceCharge.toStringAsFixed(2), locale)}',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
@@ -568,7 +568,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                 ),
                 child: Center(
                   child: Text(
-                    '৳',
+                    AppStrings.currency,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
@@ -629,7 +629,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                       border: Border.all(color: borderColor),
                     ),
                     child: Text(
-                      '+৳${NumberUtils.toLocalized(amt.toInt().toString(), locale)}',
+                      '+${AppStrings.currency}${NumberUtils.toLocalized(amt.toInt().toString(), locale)}',
                       style: TextStyle(
                         fontSize: amt >= 1000 ? 10.5 : 11,
                         fontWeight: FontWeight.w700,
@@ -682,7 +682,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
                 ],
               ),
               Text(
-                '৳${NumberUtils.toLocalized(change.toStringAsFixed(2), locale)}',
+                '${AppStrings.currency}${NumberUtils.toLocalized(change.toStringAsFixed(2), locale)}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -1068,7 +1068,7 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
             Text(
               !isValidCash && isCash && _tenderedAmount <= 0
                   ? AppStrings.phrase('ENTER CASH TENDERED', locale)
-                  : '${AppStrings.phrase('CONFIRM & PRINT RECEIPT', locale)} (৳${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)})',
+                  : '${AppStrings.phrase('CONFIRM & PRINT RECEIPT', locale)} (${AppStrings.currency}${NumberUtils.toLocalized(total.toStringAsFixed(2), locale)})',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -1432,7 +1432,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${item.unitPrice.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${item.unitPrice.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1447,7 +1447,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(top: 2),
                               child: Text(
-                                '৳${item.totalPrice.toStringAsFixed(2)}',
+                                '${AppStrings.currency}${item.totalPrice.toStringAsFixed(2)}',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(
                                   fontSize: 11,
@@ -1477,7 +1477,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.subtotal.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.subtotal.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1492,7 +1492,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                           style: const TextStyle(fontSize: 11, color: Colors.green, fontFamily: 'monospace'),
                         ),
                         Text(
-                          '-৳${order.discount.toStringAsFixed(2)}',
+                          '-${AppStrings.currency}${order.discount.toStringAsFixed(2)}',
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green, fontFamily: 'monospace'),
                         ),
                       ],
@@ -1507,7 +1507,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.tax.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.tax.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1521,7 +1521,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.serviceCharge.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.serviceCharge.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1541,7 +1541,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: textDark, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.total.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.total.toStringAsFixed(2)}',
                         style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: Color(0xFFFF6D00), fontFamily: 'monospace'),
                       ),
                     ],
@@ -1575,7 +1575,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.paidAmount.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.paidAmount.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1589,7 +1589,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF059669), fontFamily: 'monospace'),
                       ),
                       Text(
-                        '৳${order.changeAmount.toStringAsFixed(2)}',
+                        '${AppStrings.currency}${order.changeAmount.toStringAsFixed(2)}',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFF059669), fontFamily: 'monospace'),
                       ),
                     ],

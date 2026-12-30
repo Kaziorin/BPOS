@@ -35,6 +35,7 @@ import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 export interface TmplLevel {
   level: number;
@@ -81,7 +82,7 @@ export const ROLES = [
 
 const PRESETS = [
   {
-    name: "High Value Purchase Order (> ৳500,000)",
+    name: `High Value Purchase Order (> ${getCurrencySymbol()}500,000)`,
     entityType: "PURCHASE_ORDER",
     conditionField: "amount",
     conditionOperator: ">",
@@ -104,7 +105,7 @@ const PRESETS = [
     desc: "Requires store manager authorization before cashier can apply heavy discount.",
   },
   {
-    name: "Substantial Stock Adjustment (> ৳50,000)",
+    name: `Substantial Stock Adjustment (> ${getCurrencySymbol()}50,000)`,
     entityType: "STOCK_ADJUST",
     conditionField: "amount",
     conditionOperator: ">",
@@ -114,10 +115,10 @@ const PRESETS = [
       { level: 1, role: "SUPERVISOR" },
       { level: 2, role: "FINANCE" },
     ],
-    desc: "Warehouse write-offs and quantity adjustments above ৳50k require finance approval.",
+    desc: `Warehouse write-offs and quantity adjustments above ${getCurrencySymbol()}50k require finance approval.`,
   },
   {
-    name: "Elevated Customer Credit Limit (> ৳100,000)",
+    name: `Elevated Customer Credit Limit (> ${getCurrencySymbol()}100,000)`,
     entityType: "CREDIT_LIMIT",
     conditionField: "amount",
     conditionOperator: ">",
@@ -130,7 +131,7 @@ const PRESETS = [
     desc: "B2B client credit expansion requires financial solvency review.",
   },
   {
-    name: "Branch Expense Outflow (> ৳25,000)",
+    name: `Branch Expense Outflow (> ${getCurrencySymbol()}25,000)`,
     entityType: "EXPENSE",
     conditionField: "amount",
     conditionOperator: ">",
@@ -140,12 +141,12 @@ const PRESETS = [
       { level: 1, role: "MANAGER" },
       { level: 2, role: "FINANCE" },
     ],
-    desc: "Petty cash and operational payouts over ৳25,000 route to HQ finance.",
+    desc: `Petty cash and operational payouts over ${getCurrencySymbol()}25,000 route to HQ finance.`,
   },
 ];
 
 export const taka = (v: any) =>
-  `৳${(Number(v) || 0).toLocaleString("en-BD", { maximumFractionDigits: 0 })}`;
+  `${getCurrencySymbol()}${(Number(v) || 0).toLocaleString(getActiveIntlLocale(), { maximumFractionDigits: 0 })}`;
 
 export default function WorkflowRules({ autoCreate = false }: { autoCreate?: boolean }) {
   const [rows, setRows] = useState<WorkflowTemplate[]>([]);
@@ -645,7 +646,7 @@ export default function WorkflowRules({ autoCreate = false }: { autoCreate?: boo
             label="Rule Name *"
             value={form.name}
             onChange={(e: any) => setForm({ ...form, name: e.target.value })}
-            placeholder="e.g. Purchase Order Above ৳500,000"
+            placeholder={`e.g. Purchase Order Above ${getCurrencySymbol()}500,000`}
           />
 
           <CustomSelect
@@ -672,7 +673,7 @@ export default function WorkflowRules({ autoCreate = false }: { autoCreate?: boo
                 value={form.conditionField}
                 onChange={(e: any) => setForm({ ...form, conditionField: e.target.value })}
                 options={[
-                  { value: "amount", label: "Value Amount (৳)" },
+                  { value: "amount", label: `Value Amount (${getCurrencySymbol()})` },
                   { value: "discountPct", label: "Discount %" },
                   { value: "qty", label: "Item Quantity" },
                 ]}

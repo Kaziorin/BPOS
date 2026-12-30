@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomButton, CustomBreadcrumb } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface GrnItem {
   id: string;
@@ -264,7 +265,7 @@ export default function GrnsPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const inputCls = "mt-1 block w-full rounded-sm border border-slate-200 px-3.5 py-2.5 text-sm bg-white text-gray-600 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition";
 
   // KPIs
@@ -509,7 +510,7 @@ export default function GrnsPage() {
                   <th className="py-3.5 px-4">Receiving Warehouse</th>
                   <th className="py-3.5 px-4">Origin Reference</th>
                   <th className="py-3.5 px-4">Received Items & Batches</th>
-                  <th className="py-3.5 px-4 text-right">Total Cost (৳)</th>
+                  <th className="py-3.5 px-4 text-right">Total Cost ({getCurrencySymbol()})</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -774,7 +775,7 @@ export default function GrnsPage() {
                         <th className="py-2.5 px-4 w-12 text-center">#</th>
                         <th className="py-2.5 px-4">Product Item *</th>
                         <th className="py-2.5 px-4 text-center w-24">Qty *</th>
-                        <th className="py-2.5 px-4 text-right w-32">Unit Cost (৳) *</th>
+                        <th className="py-2.5 px-4 text-right w-32">Unit Cost ({getCurrencySymbol()}) *</th>
                         <th className="py-2.5 px-4 w-32">Batch #</th>
                         <th className="py-2.5 px-4 w-32">Expiry Date</th>
                         <th className="py-2.5 px-4 text-right w-32">Total Cost</th>
@@ -921,7 +922,7 @@ export default function GrnsPage() {
                   )}
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  Received & Inwarded on <strong>{new Date(viewGrn.receivedDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</strong>
+                  Received & Inwarded on <strong>{new Date(viewGrn.receivedDate).toLocaleDateString(getActiveIntlLocale(), { year: "numeric", month: "short", day: "numeric" })}</strong>
                 </p>
               </div>
 

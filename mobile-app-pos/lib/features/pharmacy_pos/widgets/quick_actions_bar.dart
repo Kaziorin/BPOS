@@ -6,6 +6,7 @@ import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
+import '../../../core/localization/app_strings.dart';
 class QuickActionsBar extends StatelessWidget {
   const QuickActionsBar({super.key});
 
@@ -174,7 +175,7 @@ class QuickActionsBar extends StatelessWidget {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               Text(
-                                                '${order.customerName} • ৳${order.total.toStringAsFixed(0)}',
+                                                '${order.customerName} • ${AppStrings.currency}${order.total.toStringAsFixed(0)}',
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   color: ctx.textSecondary,

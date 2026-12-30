@@ -7,6 +7,7 @@ import { CustomInput } from "@/components/custom/CustomInput";
 import { CustomSelect } from "@/components/custom/CustomSelect";
 import { PAYMENT_METHODS, type PaymentLine } from "./pos-types";
 import { cn } from "@/lib/cn";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Props {
   total: number;
@@ -96,7 +97,7 @@ export function PaymentPanel({ total, payments, onChange }: Props) {
           onClick={setCashExact}
           className="rounded-sm bg-emerald-50 border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
         >
-          Exact ৳{total.toFixed(0)}
+          Exact {getCurrencySymbol()}{total.toFixed(0)}
         </CustomButton>
         {QUICK_AMOUNTS.map((amt) => (
           <CustomButton
@@ -106,7 +107,7 @@ export function PaymentPanel({ total, payments, onChange }: Props) {
             onClick={() => addCashAmount(amt)}
             className="rounded-sm bg-brand-50 border-brand-border text-xs font-semibold text-gray-600 hover:bg-brand-50 tabular-nums"
           >
-            ৳{amt}
+            {getCurrencySymbol()}{amt}
           </CustomButton>
         ))}
       </div>
@@ -128,7 +129,7 @@ export function PaymentPanel({ total, payments, onChange }: Props) {
               step="0.01"
               value={p.amount}
               onChange={(e) => updateLine(idx, "amount", e.target.value)}
-              leftIcon={<span className="text-xs font-semibold text-gray-400">৳</span>}
+              leftIcon={<span className="text-xs font-semibold text-gray-400">{getCurrencySymbol()}</span>}
             />
             {payments.length > 1 && (
               <CustomButton
@@ -160,22 +161,22 @@ export function PaymentPanel({ total, payments, onChange }: Props) {
       <div className="rounded-sm border border-slate-200 bg-brand-50 p-3 space-y-1.5 text-xs">
         <div className="flex justify-between text-gray-600 font-medium">
           <span>Net Payable:</span>
-          <span className="tabular-nums font-bold text-gray-600 text-sm">৳{total.toFixed(2)}</span>
+          <span className="tabular-nums font-bold text-gray-600 text-sm">{getCurrencySymbol()}{total.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-gray-600">
           <span>Tendered / Paid:</span>
-          <span className="tabular-nums font-semibold text-gray-600">৳{paid.toFixed(2)}</span>
+          <span className="tabular-nums font-semibold text-gray-600">{getCurrencySymbol()}{paid.toFixed(2)}</span>
         </div>
         {remaining > 0 && (
           <div className="flex justify-between font-bold text-amber-700 bg-amber-50/80 p-1.5 rounded-sm border border-amber-200">
             <span>Remaining Due:</span>
-            <span className="tabular-nums">৳{remaining.toFixed(2)}</span>
+            <span className="tabular-nums">{getCurrencySymbol()}{remaining.toFixed(2)}</span>
           </div>
         )}
         {change > 0 && (
           <div className="flex justify-between font-bold text-emerald-700 bg-emerald-50/80 p-1.5 rounded-sm border border-emerald-200">
             <span>Change Return:</span>
-            <span className="tabular-nums text-sm">৳{change.toFixed(2)}</span>
+            <span className="tabular-nums text-sm">{getCurrencySymbol()}{change.toFixed(2)}</span>
           </div>
         )}
       </div>

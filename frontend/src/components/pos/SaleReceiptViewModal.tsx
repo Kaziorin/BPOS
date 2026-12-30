@@ -9,6 +9,7 @@ import {
   saveInvoiceSettings,
   type InvoiceSettings,
 } from "@/lib/invoiceSettings";
+import { getCurrencySymbol } from "@/lib/format";
 
 export interface ReceiptViewItem {
   id?: string;
@@ -661,10 +662,10 @@ export function SaleReceiptViewModal({ open, data, onClose }: Props) {
                         </div>
                         <div className="col-span-1 text-center font-bold text-black font-mono">{item.qty}</div>
                         <div className="col-span-2 text-right text-gray-800 font-mono">
-                          {settings.showUnitPrice ? `৳${Number(item.unitPrice).toFixed(2)}` : "—"}
+                          {settings.showUnitPrice ? `${getCurrencySymbol()}${Number(item.unitPrice).toFixed(2)}` : "—"}
                         </div>
                         <div className="col-span-3 text-right font-bold text-black font-mono">
-                          ৳{lineTotal.toFixed(2)}
+                          {getCurrencySymbol()}{lineTotal.toFixed(2)}
                         </div>
                       </div>
                     );
@@ -680,40 +681,40 @@ export function SaleReceiptViewModal({ open, data, onClose }: Props) {
               {settings.showSubtotal && (
                 <div className="flex justify-between items-baseline">
                   <span className="text-gray-600">Subtotal:</span>
-                  <span className="font-mono font-bold text-black">৳{subtotal.toFixed(2)}</span>
+                  <span className="font-mono font-bold text-black">{getCurrencySymbol()}{subtotal.toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showDiscount && discountTotal > 0 && (
                 <div className="flex justify-between items-baseline text-emerald-800 font-medium">
                   <span>Discount:</span>
-                  <span className="font-mono">-৳{discountTotal.toFixed(2)}</span>
+                  <span className="font-mono">-{getCurrencySymbol()}{discountTotal.toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showVatBreakdown && (vatAmount > 0 || (serviceCharge === 0 && discountTotal === 0)) && (
                 <div className="flex justify-between items-baseline text-gray-700">
                   <span>VAT (Mushak 6.3{vatRateLabel ? ` - ${vatRateLabel}` : ""}):</span>
-                  <span className="font-mono text-black">৳{vatAmount.toFixed(2)}</span>
+                  <span className="font-mono text-black">{getCurrencySymbol()}{vatAmount.toFixed(2)}</span>
                 </div>
               )}
 
               <div className="flex justify-between items-baseline text-gray-700">
                 <span>Shipping & Handling:</span>
-                <span className="font-mono text-black">৳{shippingAmount.toFixed(2)}</span>
+                <span className="font-mono text-black">{getCurrencySymbol()}{shippingAmount.toFixed(2)}</span>
               </div>
 
               {settings.showServiceCharge && serviceCharge > 0 && (
                 <div className="flex justify-between items-baseline text-gray-700">
                   <span>Service Charge{scRateLabel}:</span>
-                  <span className="font-mono text-black">৳{serviceCharge.toFixed(2)}</span>
+                  <span className="font-mono text-black">{getCurrencySymbol()}{serviceCharge.toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showNetPayable && (
                 <div className="flex justify-between items-baseline font-black text-sm text-black border-t-2 border-b-2 border-black py-1.5 my-1.5">
                   <span className="uppercase tracking-wider">NET PAYABLE:</span>
-                  <span className="font-mono text-base tracking-tight">৳{netPayable.toFixed(2)}</span>
+                  <span className="font-mono text-base tracking-tight">{getCurrencySymbol()}{netPayable.toFixed(2)}</span>
                 </div>
               )}
 
@@ -727,28 +728,28 @@ export function SaleReceiptViewModal({ open, data, onClose }: Props) {
               {tenderedAmount > 0 && (
                 <div className="flex justify-between items-baseline">
                   <span className="text-gray-600">Tendered / Received:</span>
-                  <span className="font-bold text-black font-mono">৳{tenderedAmount.toFixed(2)}</span>
+                  <span className="font-bold text-black font-mono">{getCurrencySymbol()}{tenderedAmount.toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showPaidAmount && (
                 <div className="flex justify-between items-baseline">
                   <span className="text-gray-600">Paid Amount:</span>
-                  <span className="font-bold text-black font-mono">৳{paidTotal.toFixed(2)}</span>
+                  <span className="font-bold text-black font-mono">{getCurrencySymbol()}{paidTotal.toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showChangeReturn && Number(data.dueTotal || 0) > 0 && (
                 <div className="flex justify-between items-baseline font-bold text-amber-900">
                   <span>Remaining Due:</span>
-                  <span className="font-mono">৳{Number(data.dueTotal).toFixed(2)}</span>
+                  <span className="font-mono">{getCurrencySymbol()}{Number(data.dueTotal).toFixed(2)}</span>
                 </div>
               )}
 
               {settings.showChangeReturn && (
                 <div className="flex justify-between items-baseline font-bold text-emerald-900">
                   <span>Change / Return:</span>
-                  <span className="font-mono">৳{changeReturn.toFixed(2)}</span>
+                  <span className="font-mono">{getCurrencySymbol()}{changeReturn.toFixed(2)}</span>
                 </div>
               )}
             </div>

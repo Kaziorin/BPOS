@@ -4,6 +4,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
+import '../../../core/localization/app_strings.dart';
 class RetailMetricsBar extends StatelessWidget {
   const RetailMetricsBar({super.key});
 
@@ -31,7 +32,7 @@ class RetailMetricsBar extends StatelessWidget {
 
           final card1 = RetailMetricCard(
             title: 'SALES TODAY',
-            value: '৳147.00',
+            value: '${AppStrings.currency}147.00',
             badge: '+12.5%',
             icon: Icons.show_chart_rounded,
             color: const Color(0xFF8B5CF6),
@@ -49,7 +50,7 @@ class RetailMetricsBar extends StatelessWidget {
 
           final card3 = RetailMetricCard(
             title: 'AVG. SALE',
-            value: '৳147.00',
+            value: '${AppStrings.currency}147.00',
             badge: '+5.2%',
             icon: Icons.local_offer_outlined,
             color: const Color(0xFFF59E0B),

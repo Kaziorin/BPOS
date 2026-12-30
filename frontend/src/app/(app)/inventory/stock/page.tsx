@@ -27,6 +27,7 @@ import {
   CustomModal,
   type CustomTableColumn,
 } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Warehouse {
   id: string;
@@ -288,7 +289,7 @@ export default function StockPage() {
       render: (r) => (
         <span className="font-mono font-bold tabular-nums text-xs text-gray-600">
           {r.avgCost
-            ? `৳${Number(r.avgCost).toLocaleString(undefined, {
+            ? `${getCurrencySymbol()}${Number(r.avgCost).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}`

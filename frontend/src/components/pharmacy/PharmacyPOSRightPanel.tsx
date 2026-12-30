@@ -34,6 +34,7 @@ import {
   CustomCheckbox,
   CustomSwitch,
 } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 function CashRegisterIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -396,7 +397,7 @@ export function PharmacyPOSRightPanel({
                 </div>
 
                 <div className={cn("col-span-2 text-right text-xs font-semibold tabular-nums", darkMode ? "text-slate-300" : "text-slate-600")}>
-                  ৳{item.unitPrice.toFixed(0)}
+                  {getCurrencySymbol()}{item.unitPrice.toFixed(0)}
                 </div>
 
                 <div className="col-span-3 flex items-center justify-center gap-1.5">
@@ -427,7 +428,7 @@ export function PharmacyPOSRightPanel({
 
                 <div className="col-span-2 text-right flex items-center justify-end gap-1.5">
                   <span className={cn("text-xs font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-900")}>
-                    ৳{item.lineTotal.toFixed(0)}
+                    {getCurrencySymbol()}{item.lineTotal.toFixed(0)}
                   </span>
                   <button
                     type="button"
@@ -548,15 +549,15 @@ export function PharmacyPOSRightPanel({
           <div className="space-y-1 flex flex-col justify-center text-[11px]">
             <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
               <span>Subtotal</span>
-              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>৳{subtotal.toFixed(2)}</span>
+              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>{getCurrencySymbol()}{subtotal.toFixed(2)}</span>
             </div>
             <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
               <span>Discount</span>
-              <span className="font-bold tabular-nums text-emerald-600">-৳{totalDiscount.toFixed(2)}</span>
+              <span className="font-bold tabular-nums text-emerald-600">-{getCurrencySymbol()}{totalDiscount.toFixed(2)}</span>
             </div>
             <div className={cn("flex justify-between font-medium", darkMode ? "text-slate-400" : "text-slate-500")}>
               <span>VAT (15%)</span>
-              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>৳{vatAmount.toFixed(2)}</span>
+              <span className={cn("font-bold tabular-nums", darkMode ? "text-slate-100" : "text-slate-800")}>{getCurrencySymbol()}{vatAmount.toFixed(2)}</span>
             </div>
           </div>
 
@@ -570,7 +571,7 @@ export function PharmacyPOSRightPanel({
               Total payable
             </span>
             <span className="text-[21px] font-black leading-tight tracking-tight tabular-nums text-[#00796b] dark:text-teal-400 mt-0.5">
-              ৳{total.toFixed(2)}
+              {getCurrencySymbol()}{total.toFixed(2)}
             </span>
           </div>
         </div>
@@ -645,7 +646,7 @@ export function PharmacyPOSRightPanel({
 
             <div className="flex items-center gap-1.5 text-white">
               <span className="text-sm font-extrabold tabular-nums">
-                ৳{total.toFixed(2)}
+                {getCurrencySymbol()}{total.toFixed(2)}
               </span>
               <ArrowRight size={15} strokeWidth={2.5} className="shrink-0" />
             </div>

@@ -31,6 +31,7 @@ import {
   deleteAdminOrder,
 } from "@/lib/adminApi";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 const PAGE_LIMIT = 10;
 
@@ -314,7 +315,7 @@ export default function AdminOrdersPage() {
       header: "Total",
       align: "center",
       className: "font-bold text-orange-600 tabular-nums whitespace-nowrap text-sm",
-      render: (ord) => `৳${(ord.total || 0).toLocaleString()}`,
+      render: (ord) => `${getCurrencySymbol()}${(ord.total || 0).toLocaleString()}`,
     },
     {
       key: "action",
@@ -606,7 +607,7 @@ export default function AdminOrdersPage() {
                           }
                           options={products.map((p) => ({
                             value: p.id,
-                            label: `${p.name} — ৳${Number(p.sellingPrice || 0).toLocaleString()}`,
+                            label: `${p.name} — ${getCurrencySymbol()}${Number(p.sellingPrice || 0).toLocaleString()}`,
                           }))}
                         />
                       </div>
@@ -649,7 +650,7 @@ export default function AdminOrdersPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 items-end">
                 <FormInput
                   id="mShipping"
-                  label="Delivery Fee (৳)"
+                  label={`Delivery Fee (${getCurrencySymbol()})`}
                   type="number"
                   min={0}
                   value={shippingCost}
@@ -667,11 +668,11 @@ export default function AdminOrdersPage() {
 
               <div className="p-4 rounded-xl bg-[#FAF5EE] border border-orange-200/70 flex items-center justify-between text-xs sm:text-sm">
                 <span className="!text-stone-600">
-                  Subtotal: <strong>৳{manualSubtotal.toLocaleString()}</strong> + Delivery:{" "}
-                  <strong>৳{deliveryFee.toLocaleString()}</strong>
+                  Subtotal: <strong>{getCurrencySymbol()}{manualSubtotal.toLocaleString()}</strong> + Delivery:{" "}
+                  <strong>{getCurrencySymbol()}{deliveryFee.toLocaleString()}</strong>
                 </span>
                 <span className="text-base font-bold text-orange-600 tabular-nums">
-                  Total: ৳{manualGrandTotal.toLocaleString()}
+                  Total: {getCurrencySymbol()}{manualGrandTotal.toLocaleString()}
                 </span>
               </div>
 
@@ -704,7 +705,7 @@ export default function AdminOrdersPage() {
                 </h3>
                 <p className="text-xs !text-stone-500 mt-0.5">
                   {selectedOrder.createdAt
-                    ? new Date(selectedOrder.createdAt).toLocaleString("en-US", {
+                    ? new Date(selectedOrder.createdAt).toLocaleString(getActiveIntlLocale(), {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
@@ -785,10 +786,10 @@ export default function AdminOrdersPage() {
                           {qty}
                         </td>
                         <td className="py-2.5 px-3 text-right tabular-nums !text-stone-600">
-                          ৳{unit.toLocaleString()}
+                          {getCurrencySymbol()}{unit.toLocaleString()}
                         </td>
                         <td className="py-2.5 px-4 text-right font-bold tabular-nums !text-stone-900">
-                          ৳{(qty * unit).toLocaleString()}
+                          {getCurrencySymbol()}{(qty * unit).toLocaleString()}
                         </td>
                       </tr>
                     );
@@ -820,7 +821,7 @@ export default function AdminOrdersPage() {
               <div className="text-right">
                 <span className="text-xs !text-stone-500 mr-2">Grand Total:</span>
                 <span className="text-lg font-bold text-orange-600 tabular-nums">
-                  ৳{Number(selectedOrder.total || 0).toLocaleString()}
+                  {getCurrencySymbol()}{Number(selectedOrder.total || 0).toLocaleString()}
                 </span>
               </div>
             </div>

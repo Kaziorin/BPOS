@@ -337,7 +337,7 @@ class _OrderItemRow extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.center,
                   child: Text(
-                    '৳${NumberUtils.toLocalized(item.unitPrice.toStringAsFixed(2), locale)}',
+                    '${AppStrings.currency}${NumberUtils.toLocalized(item.unitPrice.toStringAsFixed(2), locale)}',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: context.textPrimary),
                   ),
@@ -379,7 +379,7 @@ class _OrderItemRow extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          '৳${NumberUtils.toLocalized(item.totalPrice.toStringAsFixed(2), locale)}',
+                          '${AppStrings.currency}${NumberUtils.toLocalized(item.totalPrice.toStringAsFixed(2), locale)}',
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: context.textPrimary),
                         ),
                       ),
@@ -575,7 +575,7 @@ class _PriceBreakdown extends StatelessWidget {
               // 1. Base Price
               _PriceRow(
                 label: 'Base Price',
-                value: '৳${_fmt(provider.subtotal)}',
+                value: '${AppStrings.currency}${_fmt(provider.subtotal)}',
                 labelColor: const Color(0xFF64748B),
                 valueColor: isDark ? Colors.white : const Color(0xFF334155),
               ),
@@ -584,7 +584,7 @@ class _PriceBreakdown extends StatelessWidget {
                 const SizedBox(height: 6),
                 _PriceRow(
                   label: 'Discount (${provider.discountPercent.toInt()}%)',
-                  value: '−৳${_fmt(provider.discountValue)}',
+                  value: '−${AppStrings.currency}${_fmt(provider.discountValue)}',
                   labelColor: const Color(0xFF059669),
                   valueColor: const Color(0xFF059669),
                 ),
@@ -593,7 +593,7 @@ class _PriceBreakdown extends StatelessWidget {
               // 2. + VAT / Tax
               _PriceRow(
                 label: '+ VAT / Tax (${provider.taxRatePct.toInt()}%)',
-                value: '+৳${_fmt(provider.tax)}',
+                value: '+${AppStrings.currency}${_fmt(provider.tax)}',
                 labelColor: const Color(0xFF64748B),
                 valueColor: isDark ? Colors.white70 : const Color(0xFF334155),
               ),
@@ -621,7 +621,7 @@ class _PriceBreakdown extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '+৳${_fmt(provider.serviceCharge)}',
+                    '+${AppStrings.currency}${_fmt(provider.serviceCharge)}',
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark ? Colors.white70 : const Color(0xFF334155),
@@ -648,7 +648,7 @@ class _PriceBreakdown extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '৳${_fmt(provider.totalPayable)}',
+                    '${AppStrings.currency}${_fmt(provider.totalPayable)}',
                     style: const TextStyle(
                       fontSize: 27,
                       fontWeight: FontWeight.w900,
@@ -895,7 +895,7 @@ class _PlaceOrderButton extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text(
-                                  '৳${_fmt(provider.totalPayable)}',
+                                  '${AppStrings.currency}${_fmt(provider.totalPayable)}',
                                   style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
                                 ),
                                 const SizedBox(width: 4),

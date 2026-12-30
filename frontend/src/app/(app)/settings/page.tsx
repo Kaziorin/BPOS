@@ -69,6 +69,7 @@ import {
   CustomTextarea,
 } from "@/components/custom";
 import { InvoicePrintSettingsManager } from "@/components/invoices/InvoicePrintSettingsManager";
+import { getCurrencySymbol } from "@/lib/format";
 
 // ───────────────────────────────────────────────────────────────────────
 // SETTINGS CATEGORIES & TABS DEFINITION
@@ -180,7 +181,7 @@ const SETTINGS_TABS: SettingsTabDef[] = [
     label: "Currency & FX Rates",
     category: "finance",
     icon: Coins,
-    badge: "BDT (৳)",
+    badge: `BDT (${getCurrencySymbol()})`,
     badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
     description: "Base currency, multi-currency conversion, and locale dictionary",
   },
@@ -548,7 +549,7 @@ function SettingsContent() {
               </div>
               <div>
                 <span className="text-[11px] font-semibold text-gray-500 block leading-tight">Base Currency</span>
-                <div className="text-sm font-bold text-gray-600 mt-0.5 leading-tight">BDT (৳)</div>
+                <div className="text-sm font-bold text-gray-600 mt-0.5 leading-tight">BDT ({getCurrencySymbol()})</div>
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" /> Asia/Dhaka
                 </span>
@@ -1006,7 +1007,7 @@ function CompanySettingsTab({
           value={currency}
           onChange={(e) => setCurrency(e.target.value)}
           options={[
-            { value: "BDT", label: "BDT (৳ - Bangladeshi Taka)" },
+            { value: "BDT", label: `BDT (${getCurrencySymbol()} - Bangladeshi Taka)` },
             { value: "USD", label: "USD ($ - US Dollar)" },
             { value: "EUR", label: "EUR (€ - Euro)" },
             { value: "GBP", label: "GBP (£ - British Pound)" },
@@ -1498,7 +1499,7 @@ function POSSettingsTab({
             <CustomCheckbox
               checked={quickCashTender}
               onChange={(e) => setQuickCashTender(e.target.checked)}
-              label={<span className="font-bold text-gray-700">Quick Taka Bill Buttons (৳50, ৳100, ৳500, ৳1000)</span>}
+              label={<span className="font-bold text-gray-700">Quick Taka Bill Buttons ({getCurrencySymbol()}50, {getCurrencySymbol()}100, {getCurrencySymbol()}500, {getCurrencySymbol()}1000)</span>}
               description="Renders fast currency denomination presets in POS payment drawer for rapid change computation"
               containerClassName="w-full"
             />
@@ -1717,7 +1718,7 @@ function TaxSettingsTab({
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
           <div>
             <CustomInput
-              label="Sample Item Price (৳)"
+              label={`Sample Item Price (${getCurrencySymbol()})`}
               type="number"
               value={samplePrice}
               onChange={(e) => setSamplePrice(e.target.value)}
@@ -1726,15 +1727,15 @@ function TaxSettingsTab({
           </div>
           <div className="p-2.5 rounded-sm bg-white border border-slate-200">
             <span className="text-[10px] text-slate-400 block">Taxable Base</span>
-            <span className="font-mono font-bold text-gray-600">৳{calcBase.toFixed(2)}</span>
+            <span className="font-mono font-bold text-gray-600">{getCurrencySymbol()}{calcBase.toFixed(2)}</span>
           </div>
           <div className="p-2.5 rounded-sm bg-white border border-slate-200">
             <span className="text-[10px] text-slate-400 block">VAT ({defaultVatRate}%)</span>
-            <span className="font-mono font-bold text-amber-700">+৳{calcVat.toFixed(2)}</span>
+            <span className="font-mono font-bold text-amber-700">+{getCurrencySymbol()}{calcVat.toFixed(2)}</span>
           </div>
           <div className="p-2.5 rounded-sm bg-primary-50 border border-primary-200">
             <span className="text-[10px] text-primary-600 block">Final Tender Bill</span>
-            <span className="font-mono font-bold text-primary-900">৳{calcTotal.toFixed(2)}</span>
+            <span className="font-mono font-bold text-primary-900">{getCurrencySymbol()}{calcTotal.toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -1926,7 +1927,7 @@ function CurrencySettingsTab({
           value={baseCurrency}
           onChange={(e) => setBaseCurrency(e.target.value)}
           options={[
-            { value: "BDT", label: "BDT (৳ - Bangladeshi Taka)" },
+            { value: "BDT", label: `BDT (${getCurrencySymbol()} - Bangladeshi Taka)` },
             { value: "USD", label: "USD ($ - US Dollar)" },
             { value: "EUR", label: "EUR (€ - Euro)" },
             { value: "GBP", label: "GBP (£ - British Pound)" },
@@ -1943,7 +1944,7 @@ function CurrencySettingsTab({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { code: "BDT", name: "Bangladeshi Taka", symbol: "৳", rate: "1.0000", isBase: true },
+            { code: "BDT", name: "Bangladeshi Taka", symbol: `${getCurrencySymbol()}`, rate: "1.0000", isBase: true },
             { code: "USD", name: "US Dollar", symbol: "$", rate: "122.50", isBase: false },
             { code: "EUR", name: "Euro", symbol: "€", rate: "132.80", isBase: false },
             { code: "SAR", name: "Saudi Riyal", symbol: "﷼", rate: "32.65", isBase: false },
@@ -1954,7 +1955,7 @@ function CurrencySettingsTab({
                 {c.isBase && <span className="text-[9px] font-bold bg-primary-100 text-primary-800 px-1.5 py-0.5 rounded-sm">BASE</span>}
               </div>
               <p className="text-[10px] text-slate-400">{c.name}</p>
-              <p className="text-xs font-mono font-bold text-gray-600">1 {c.code} = ৳{c.rate}</p>
+              <p className="text-xs font-mono font-bold text-gray-600">1 {c.code} = {getCurrencySymbol()}{c.rate}</p>
             </div>
           ))}
         </div>

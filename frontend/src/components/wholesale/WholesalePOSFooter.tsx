@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/cn";
 import { assetUrl } from "@/lib/assets";
 import type { WsStats } from "./wholesale-pos-types";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 const MODULE_CARDS = [
   { id: "sales", label: "Sales Orders", sub: "B2B Orders", href: "/sales/orders", Icon: ClipboardList, cardCls: "border-sky-200 bg-sky-50/70", iconCls: "bg-sky-500 text-white" },
@@ -50,7 +51,7 @@ interface WholesalePOSFooterProps {
 }
 
 function fmt(n: number) {
-  return `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function WholesalePOSFooter({

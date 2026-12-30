@@ -30,6 +30,7 @@ import {
   updateAdminCustomerStatus,
 } from "@/lib/adminApi";
 import toast from "react-hot-toast";
+import { getActiveIntlLocale } from "@/lib/format";
 
 const PAGE_LIMIT = 20;
 
@@ -215,7 +216,7 @@ export default function AdminUsersPage() {
       className: "!text-stone-500 whitespace-nowrap",
       render: (u) =>
         u.createdAt
-          ? new Date(u.createdAt).toLocaleDateString("en-US", {
+          ? new Date(u.createdAt).toLocaleDateString(getActiveIntlLocale(), {
               month: "short",
               day: "numeric",
               year: "numeric",

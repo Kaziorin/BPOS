@@ -21,6 +21,7 @@ import { api } from "@/lib/api";
 import { assetUrl } from "@/lib/assets";
 import { CustomBreadcrumb, CustomButton, CustomInput } from "@/components/custom";
 import { toast } from "react-toastify";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface MatrixProduct {
   id: string;
@@ -382,7 +383,7 @@ export default function RestaurantSlotsMatrixPage() {
 
                       {/* Price */}
                       <td className="py-3 px-3 text-right font-bold text-gray-600 tabular-nums">
-                        ৳{prod.sellingPrice.toLocaleString()}
+                        {getCurrencySymbol()}{prod.sellingPrice.toLocaleString()}
                       </td>
 
                       {/* All Shifts 24/7 Checkbox Cell */}

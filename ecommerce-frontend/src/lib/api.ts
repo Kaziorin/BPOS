@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getBackendOrigin, getStorefrontApiBaseUrl } from "@/lib/assets";
+import { getCurrencySymbol } from "@/lib/format";
 
 export const API_BASE_URL = getStorefrontApiBaseUrl();
 export const MEDIA_BASE_URL = getBackendOrigin();
@@ -342,7 +343,7 @@ export const StorefrontAPI = {
         return { valid: false, discount: 0, message: "Invalid or expired coupon code" };
       }
       if (match.minOrderAmount && cartTotal < match.minOrderAmount) {
-        return { valid: false, discount: 0, message: `Minimum order amount for this coupon is ৳${match.minOrderAmount}` };
+        return { valid: false, discount: 0, message: `Minimum order amount for this coupon is ${getCurrencySymbol()}${match.minOrderAmount}` };
       }
       let discount = 0;
       if (match.discountType === "PERCENTAGE") {

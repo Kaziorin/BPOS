@@ -2,6 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { StorefrontAPI, StoreConfig, getTenantSlug } from "@/lib/api";
+import {
+  formatMoney,
+  getCurrencySymbol,
+  setActiveLocalizationPreferences,
+} from "@/lib/format";
 
 interface StoreConfigContextType {
   config: StoreConfig | null;
@@ -10,6 +15,7 @@ interface StoreConfigContextType {
   businessType: string;
   storeName: string;
   currency: string;
+  currencySymbol: string;
   formatPrice: (amount: number) => string;
   refreshConfig: () => Promise<void>;
 }
@@ -28,6 +34,14 @@ export function StoreConfigProvider({ children }: { children: React.ReactNode })
       setTenantSlug(slug);
       const res = await StorefrontAPI.getConfig();
       setConfig(res);
+      const tenantCurr = res?.tenant?.currency;
+      const tenantTz = (res?.tenant as any)?.timezone;
+      if (tenantCurr || tenantTz) {
+        setActiveLocalizationPreferences({
+          currencyCode: tenantCurr,
+          timeZone: tenantTz,
+        });
+      }
     } catch (err) {
       console.error("Failed to load store config:", err);
     } finally {
@@ -42,14 +56,9 @@ export function StoreConfigProvider({ children }: { children: React.ReactNode })
   const businessType = config?.businessType || config?.tenant?.businessType || "RETAIL";
   const storeName = config?.tenant?.name || "Store";
   const currency = config?.tenant?.currency || "BDT";
+  const currencySymbol = getCurrencySymbol(currency);
 
-  const formatPrice = (amount: number) => {
-    const sym = currency === "BDT" ? "৳" : currency === "USD" ? "$" : currency;
-    return `${sym}${Number(amount || 0).toLocaleString("en-US", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })}`;
-  };
+  const formatPrice = (amount: number) => formatMoney(amount, currency);
 
   return (
     <StoreConfigContext.Provider
@@ -60,6 +69,7 @@ export function StoreConfigProvider({ children }: { children: React.ReactNode })
         businessType,
         storeName,
         currency,
+        currencySymbol,
         formatPrice,
         refreshConfig: loadConfig,
       }}

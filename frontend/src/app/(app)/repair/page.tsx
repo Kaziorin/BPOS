@@ -11,6 +11,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface RepairTicket {
   id: string;
@@ -56,7 +57,7 @@ interface CustomerOption { id: string; name: string; phone: string | null; }
 interface ProductOption { id: string; name: string; sku: string; sellingPrice: number; }
 interface StaffOption { id: string; name: string; }
 
-const currency = (v: number) => `৳${v.toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${v.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}`;
 
 const FLOW: Record<string, { next: string; label: string; color: string }> = {
   RECEIVED: { next: "INSPECTION", label: "Start inspection", color: "hover:bg-blue-50 hover:text-blue-600" },
@@ -423,7 +424,7 @@ export default function RepairPage() {
                 <div className="rounded-sm border border-amber-100 bg-amber-50 p-3">
                   <p className="mb-2 text-xs font-semibold text-amber-700">Move to ESTIMATE — set the estimated cost & diagnosis:</p>
                   <div className="grid grid-cols-2 gap-3">
-                    <CustomInput label="Estimated cost (৳)" type="number" min={0} value={estimateAmount} onChange={(e) => setEstimateAmount(e.target.value)} />
+                    <CustomInput label={`Estimated cost (${getCurrencySymbol()})`} type="number" min={0} value={estimateAmount} onChange={(e) => setEstimateAmount(e.target.value)} />
                     <CustomInput label="Diagnosis" value={diagText} onChange={(e) => setDiagText(e.target.value)} placeholder="Findings…" />
                   </div>
                 </div>
@@ -525,7 +526,7 @@ export default function RepairPage() {
           )}
           <div className="grid grid-cols-2 gap-3">
             <CustomInput label="Qty" type="number" min={0} value={itemForm.qty} onChange={(e) => setItemForm({ ...itemForm, qty: e.target.value })} />
-            <CustomInput label="Unit price (৳)" type="number" min={0} value={itemForm.unitPrice} onChange={(e) => setItemForm({ ...itemForm, unitPrice: e.target.value })} />
+            <CustomInput label={`Unit price (${getCurrencySymbol()})`} type="number" min={0} value={itemForm.unitPrice} onChange={(e) => setItemForm({ ...itemForm, unitPrice: e.target.value })} />
           </div>
           <div className="flex justify-end gap-2">
             <CustomButton variant="outline" onClick={() => setShowAddItem(false)}>Cancel</CustomButton>

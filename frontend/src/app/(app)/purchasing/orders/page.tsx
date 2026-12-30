@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomButton, CustomBreadcrumb, CustomTable, type CustomTableColumn } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface PoItem {
   id: string;
@@ -68,7 +69,7 @@ const STATUS: Record<string, { label: string; cls: string; dot: string }> = {
 };
 
 function PurchaseOrderSlipDocument({ po, warehouses }: { po: PO; warehouses: WarehouseOption[] }) {
-  const fmt = (n: number) => `৳${n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${n.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return (
     <div className="p-8 sm:p-10 space-y-6 flex-1 text-slate-800 print:p-0 print:space-y-4">
       {/* 1. Official Corporate Invoice / PO Header */}
@@ -558,7 +559,7 @@ export default function PurchaseOrdersPage() {
       });
 
       setPayPo(null);
-      notify(true, `Supplier payment of ৳${payAmount} recorded successfully!`);
+      notify(true, `Supplier payment of ${getCurrencySymbol()}${payAmount} recorded successfully!`);
       await load();
     } catch (err: any) {
       setPayError(err.response?.data?.error || err.message);
@@ -597,7 +598,7 @@ export default function PurchaseOrdersPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const inputCls = "mt-1 block w-full rounded-sm border border-slate-200 px-3.5 py-2.5 text-sm bg-white text-gray-600 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition";
 
   // KPIs
@@ -718,7 +719,7 @@ export default function PurchaseOrdersPage() {
     },
     {
       key: "total",
-      header: "Amount (৳)",
+      header: `Amount (${getCurrencySymbol()})`,
       align: "right",
       sortable: true,
       getSortValue: (po) => Number(po.total || 0),
@@ -1343,8 +1344,8 @@ export default function PurchaseOrdersPage() {
                         <th className="py-2.5 px-4 w-12 text-center">#</th>
                         <th className="py-2.5 px-4">Product Item *</th>
                         <th className="py-2.5 px-4 text-center w-28">Order Qty *</th>
-                        <th className="py-2.5 px-4 text-right w-36">Unit Cost (৳) *</th>
-                        <th className="py-2.5 px-4 text-right w-36">Line Total (৳)</th>
+                        <th className="py-2.5 px-4 text-right w-36">Unit Cost ({getCurrencySymbol()}) *</th>
+                        <th className="py-2.5 px-4 text-right w-36">Line Total ({getCurrencySymbol()})</th>
                         <th className="py-2.5 px-4 text-center w-14"></th>
                       </tr>
                     </thead>
@@ -1655,7 +1656,7 @@ export default function PurchaseOrdersPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-gray-700">Payment Amount (৳) *</label>
+                  <label className="text-xs font-semibold text-gray-700">Payment Amount ({getCurrencySymbol()}) *</label>
                   <input
                     type="number"
                     min="1"

@@ -35,6 +35,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { getCurrencySymbol } from "@/lib/format";
 
 /**
  * Single switch to show/hide all VAT & Mushak sections and nav links on public pages.
@@ -848,7 +849,7 @@ export const HARDWARE_MACHINES: HardwareMachineSpec[] = [
       {
         title: "Split-Tender Checkout Engine",
         detail:
-          "Cashiers can split one invoice across Card + Cash + bKash/Nagad (e.g. ৳2,000 Card + ৳500 Cash) with automatic exact balance tracking.",
+          `Cashiers can split one invoice across Card + Cash + bKash/Nagad (e.g. ${getCurrencySymbol()}2,000 Card + ${getCurrencySymbol()}500 Cash) with automatic exact balance tracking.`,
       },
       {
         title: "Approval & RRN Reference Logging",
@@ -958,7 +959,7 @@ export const HARDWARE_MACHINES: HardwareMachineSpec[] = [
       {
         title: "Auto-Formatted Product & Batch Info",
         detail:
-          "Prints Store Name, Product Title, Code128/EAN Barcode, Selling MRP (৳), Size/Variant, and Expiry Date cleanly fitted to your sticker size.",
+          `Prints Store Name, Product Title, Code128/EAN Barcode, Selling MRP (${getCurrencySymbol()}), Size/Variant, and Expiry Date cleanly fitted to your sticker size.`,
       },
       {
         title: "Zero Ink Direct Thermal Printing",
@@ -1073,7 +1074,7 @@ export const HARDWARE_MACHINES: HardwareMachineSpec[] = [
       {
         title: "3-Position Lock & BDT Note Clips",
         detail:
-          "Durable steel chassis with 3-position key lock (Locked, Manual, Auto-Kick) and 5 heavy spring clips sized cleanly for Bangladesh Taka (৳) denominations.",
+          `Durable steel chassis with 3-position key lock (Locked, Manual, Auto-Kick) and 5 heavy spring clips sized cleanly for Bangladesh Taka (${getCurrencySymbol()}) denominations.`,
       },
     ],
     specs: ["5-Bill Steel Note Clips", "RJ11 Auto-Kick Pulse", "Shift Close & Audit Log"],
@@ -1170,9 +1171,9 @@ export const QUICK_VAT_CARDS = [
     tone: "emerald" as const,
     summaryTag: "Invoice #INV-1A10A7B3AFB",
     ledgerRows: [
-      { label: "Taxable Base", account: "4000 Sales", value: "৳135.00", side: "CR" as const },
-      { label: "Output VAT (15%)", account: "2100 VAT", value: "৳20.25", side: "CR" as const },
-      { label: "Cash Received", account: "1010 Cash", value: "৳155.25", side: "DR" as const },
+      { label: "Taxable Base", account: "4000 Sales", value: `${getCurrencySymbol()}135.00`, side: "CR" as const },
+      { label: "Output VAT (15%)", account: "2100 VAT", value: `${getCurrencySymbol()}20.25`, side: "CR" as const },
+      { label: "Cash Received", account: "1010 Cash", value: `${getCurrencySymbol()}155.25`, side: "DR" as const },
       { label: "Mushak-6.3 Slip", account: "BIN Verified", value: "Printed", side: "OK" as const },
     ],
   },
@@ -1185,9 +1186,9 @@ export const QUICK_VAT_CARDS = [
     tone: "sky" as const,
     summaryTag: "Purchase GRN Register",
     ledgerRows: [
-      { label: "Inventory Stock", account: "1200 Stock", value: "৳18,500", side: "DR" as const },
-      { label: "Input VAT Credit", account: "1420 VAT In", value: "৳2,775", side: "DR" as const },
-      { label: "Vendor Payable", account: "2010 AP", value: "৳21,275", side: "CR" as const },
+      { label: "Inventory Stock", account: "1200 Stock", value: `${getCurrencySymbol()}18,500`, side: "DR" as const },
+      { label: "Input VAT Credit", account: "1420 VAT In", value: `${getCurrencySymbol()}2,775`, side: "DR" as const },
+      { label: "Vendor Payable", account: "2010 AP", value: `${getCurrencySymbol()}21,275`, side: "CR" as const },
       { label: "Mushak-6.1 Log", account: "Batch Cost", value: "Synced", side: "OK" as const },
     ],
   },

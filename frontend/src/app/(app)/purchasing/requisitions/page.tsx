@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomButton, CustomBreadcrumb } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface ReqItem {
   id?: string;
@@ -382,7 +383,7 @@ export default function RequisitionsPage() {
     }
   }
 
-  const fmt = (n: number) => `৳${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmt = (n: number) => `${getCurrencySymbol()}${Number(n || 0).toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const inputCls = "mt-1 block w-full rounded-sm border border-slate-200 px-3.5 py-2.5 text-sm bg-white text-gray-600 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition";
 
   // KPIs
@@ -1033,7 +1034,7 @@ export default function RequisitionsPage() {
                       <option value="" disabled>+ Choose product from catalog…</option>
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} ({p.sku}) — ৳{Number(p.costPrice || 0).toLocaleString()}
+                          {p.name} ({p.sku}) — {getCurrencySymbol()}{Number(p.costPrice || 0).toLocaleString()}
                         </option>
                       ))}
                     </select>
@@ -1049,8 +1050,8 @@ export default function RequisitionsPage() {
                       <th className="py-3 pl-4 pr-2 w-10">#</th>
                       <th className="py-3 px-4">Product Name & SKU</th>
                       <th className="py-3 px-4 w-44 text-center">Requisition Qty</th>
-                      <th className="py-3 px-4 w-40 text-right">Est. Unit Cost (৳)</th>
-                      <th className="py-3 px-4 w-44 text-right">Line Total (৳)</th>
+                      <th className="py-3 px-4 w-40 text-right">Est. Unit Cost ({getCurrencySymbol()})</th>
+                      <th className="py-3 px-4 w-44 text-right">Line Total ({getCurrencySymbol()})</th>
                       <th className="py-3 pl-2 pr-4 w-12 text-center">Action</th>
                     </tr>
                   </thead>
@@ -1259,8 +1260,8 @@ export default function RequisitionsPage() {
                     <tr>
                       <th className="py-3 px-4">Product Name</th>
                       <th className="py-3 px-4 w-36 text-center">Confirmed Qty</th>
-                      <th className="py-3 px-4 w-40 text-right">Negotiated Unit Price (৳)</th>
-                      <th className="py-3 px-4 w-40 text-right">Line Total (৳)</th>
+                      <th className="py-3 px-4 w-40 text-right">Negotiated Unit Price ({getCurrencySymbol()})</th>
+                      <th className="py-3 px-4 w-40 text-right">Line Total ({getCurrencySymbol()})</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -1368,8 +1369,8 @@ export default function RequisitionsPage() {
                   )}
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  Created on <strong>{new Date(viewReq.requestDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</strong>
-                  {viewReq.expectedDate && ` · Expected by ${new Date(viewReq.expectedDate).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`}
+                  Created on <strong>{new Date(viewReq.requestDate).toLocaleDateString(getActiveIntlLocale(), { year: "numeric", month: "short", day: "numeric" })}</strong>
+                  {viewReq.expectedDate && ` · Expected by ${new Date(viewReq.expectedDate).toLocaleDateString(getActiveIntlLocale(), { year: "numeric", month: "short", day: "numeric" })}`}
                 </p>
               </div>
 

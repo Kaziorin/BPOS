@@ -19,6 +19,7 @@ import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomTable, type CustomTableColumn } from "@/components/custom/CustomTable";
 import { StatusBadge } from "@/components/custom/CustomBadge";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Supplier {
   id: string;
@@ -334,7 +335,7 @@ export default function SuppliersPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-rose-600">
-              ৳{statsLoading ? "—" : Math.round(stats?.totalPayableDue || 0).toLocaleString()}
+              {getCurrencySymbol()}{statsLoading ? "—" : Math.round(stats?.totalPayableDue || 0).toLocaleString()}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-rose-600/80 font-medium">
@@ -352,7 +353,7 @@ export default function SuppliersPage() {
           </div>
           <div className="mt-2.5 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-gray-600">
-              ৳{statsLoading ? "—" : Math.round(stats?.totalPurchaseValue || 0).toLocaleString()}
+              {getCurrencySymbol()}{statsLoading ? "—" : Math.round(stats?.totalPurchaseValue || 0).toLocaleString()}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-gray-400">
@@ -633,7 +634,7 @@ export default function SuppliersPage() {
               getSortValue: (s) => Number(s.totalPurchased || 0),
               render: (s) => (
                 <div className="text-gray-600">
-                  <span className="font-bold text-xs">৳{Number(s.totalPurchased || 0).toLocaleString()}</span>
+                  <span className="font-bold text-xs">{getCurrencySymbol()}{Number(s.totalPurchased || 0).toLocaleString()}</span>
                   <p className="text-[11px] text-gray-400">
                     {s._count?.purchaseOrders || 0} POs &bull; {s._count?.products || 0} products
                   </p>
@@ -648,7 +649,7 @@ export default function SuppliersPage() {
               render: (s) => (
                 <div>
                   <span className="font-semibold text-gray-600">
-                    ৳{Number(s.creditLimit || 0).toLocaleString()}
+                    {getCurrencySymbol()}{Number(s.creditLimit || 0).toLocaleString()}
                   </span>
                   <p className="text-[11px] text-gray-400">
                     {s.paymentTermsDays ? `${s.paymentTermsDays} days net` : "Immediate"}
@@ -668,7 +669,7 @@ export default function SuppliersPage() {
                 return (
                   <div className="inline-flex flex-col items-end">
                     <span className={`font-semibold ${isDue ? "text-rose-600 font-bold" : "text-gray-600"}`}>
-                      ৳{due.toLocaleString()}
+                      {getCurrencySymbol()}{due.toLocaleString()}
                     </span>
                     {isDue && (
                       <button
@@ -770,7 +771,7 @@ export default function SuppliersPage() {
                     <div className="rounded-sm bg-slate-50 p-1.5">
                       <p className="text-[10px] text-gray-400 font-medium">Payable Due</p>
                       <p className={`text-xs font-bold ${isDue ? "text-rose-600" : "text-gray-600"}`}>
-                        ৳{due.toLocaleString()}
+                        {getCurrencySymbol()}{due.toLocaleString()}
                       </p>
                     </div>
                     <div className="rounded-sm bg-slate-50 p-1.5">
@@ -782,7 +783,7 @@ export default function SuppliersPage() {
                     <div className="rounded-sm bg-slate-50 p-1.5">
                       <p className="text-[10px] text-gray-400 font-medium">Purchased</p>
                       <p className="text-xs font-bold text-emerald-700 truncate">
-                        ৳{totalPurchased > 1000 ? `${(totalPurchased/1000).toFixed(1)}k` : totalPurchased}
+                        {getCurrencySymbol()}{totalPurchased > 1000 ? `${(totalPurchased/1000).toFixed(1)}k` : totalPurchased}
                       </p>
                     </div>
                   </div>

@@ -23,6 +23,7 @@ import {
   CustomInput,
   CustomDatePicker,
 } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface CollectionEntry {
   id: string;
@@ -343,7 +344,7 @@ export default function CollectionPage() {
     const list = [{ label: "Walk-in Customer / Direct", value: "" }];
     customers.forEach((c: any) => {
       const due = Number(c.currentDue || 0);
-      const dueStr = due > 0 ? ` [Due: ৳${due.toLocaleString()}]` : "";
+      const dueStr = due > 0 ? ` [Due: ${getCurrencySymbol()}${due.toLocaleString()}]` : "";
       const phoneStr = c.phone ? ` • ${c.phone}` : "";
       list.push({
         label: `${c.name || "Customer"}${phoneStr}${dueStr}`,
@@ -378,7 +379,7 @@ export default function CollectionPage() {
       const paid = Number(inv.paidTotal || 0);
       const due = Math.max(0, total - paid);
       list.push({
-        label: `${inv.invoiceNo || "INV"} • Total: ৳${total.toLocaleString()} • Due: ৳${due.toLocaleString()} [${inv.status || "UNPAID"}]`,
+        label: `${inv.invoiceNo || "INV"} • Total: ${getCurrencySymbol()}${total.toLocaleString()} • Due: ${getCurrencySymbol()}${due.toLocaleString()} [${inv.status || "UNPAID"}]`,
         value: inv.id,
       });
     });
@@ -395,7 +396,7 @@ export default function CollectionPage() {
       const paid = Number(inv.paidTotal || 0);
       const due = Math.max(0, total - paid);
       list.push({
-        label: `${inv.invoiceNo || "INV"} • Due: ৳${due.toLocaleString()} (Total: ৳${total.toLocaleString()})`,
+        label: `${inv.invoiceNo || "INV"} • Due: ${getCurrencySymbol()}${due.toLocaleString()} (Total: ${getCurrencySymbol()}${total.toLocaleString()})`,
         value: inv.id,
       });
     });
@@ -456,11 +457,11 @@ export default function CollectionPage() {
     },
     {
       key: "amount",
-      header: "Amount (৳)",
+      header: `Amount (${getCurrencySymbol()})`,
       align: "right",
       render: (e) => (
         <span className="font-black text-emerald-700 text-xs sm:text-sm tabular-nums">
-          ৳{Number(e.amount || 0).toLocaleString()}
+          {getCurrencySymbol()}{Number(e.amount || 0).toLocaleString()}
         </span>
       ),
     },
@@ -476,7 +477,7 @@ export default function CollectionPage() {
       header: "Date & Time",
       render: (e) => (
         <span className="text-gray-600 text-xs font-semibold">
-          {new Date(e.collectedAt).toLocaleString("en-US", {
+          {new Date(e.collectedAt).toLocaleString(getActiveIntlLocale(), {
             month: "short",
             day: "numeric",
             year: "numeric",
@@ -535,7 +536,7 @@ export default function CollectionPage() {
       header: "Scheduled Date & Time",
       render: (s) => (
         <span className="text-gray-600 text-xs font-semibold">
-          {new Date(s.scheduledAt).toLocaleString("en-US", {
+          {new Date(s.scheduledAt).toLocaleString(getActiveIntlLocale(), {
             month: "short",
             day: "numeric",
             year: "numeric",
@@ -547,21 +548,21 @@ export default function CollectionPage() {
     },
     {
       key: "expectedAmount",
-      header: "Expected (৳)",
+      header: `Expected (${getCurrencySymbol()})`,
       align: "right",
       render: (s) => (
         <span className="font-bold text-gray-600 text-xs tabular-nums">
-          ৳{Number(s.expectedAmount || 0).toLocaleString()}
+          {getCurrencySymbol()}{Number(s.expectedAmount || 0).toLocaleString()}
         </span>
       ),
     },
     {
       key: "collectedAmount",
-      header: "Collected (৳)",
+      header: `Collected (${getCurrencySymbol()})`,
       align: "right",
       render: (s) => (
         <span className="font-black text-emerald-700 text-xs tabular-nums">
-          ৳{Number(s.collectedAmount || 0).toLocaleString()}
+          {getCurrencySymbol()}{Number(s.collectedAmount || 0).toLocaleString()}
         </span>
       ),
     },
@@ -682,7 +683,7 @@ export default function CollectionPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <CustomStatCard
           label="Total Collected"
-          value={`৳${Math.round(totalCollected).toLocaleString()}`}
+          value={`${getCurrencySymbol()}${Math.round(totalCollected).toLocaleString()}`}
           icon={DollarSign}
           tone="green"
         />
@@ -856,7 +857,7 @@ export default function CollectionPage() {
                       <div className="flex justify-between text-xs font-semibold">
                         <span className="text-gray-600">{p.collectorName || p.collectorId}</span>
                         <span className="text-emerald-700 font-bold">
-                          ৳{Number(p.collectedAmount).toLocaleString()} / ৳{Number(p.targetAmount).toLocaleString()} ({p.achievementPct || Math.round((p.collectedAmount/p.targetAmount)*100)}%)
+                          {getCurrencySymbol()}{Number(p.collectedAmount).toLocaleString()} / {getCurrencySymbol()}{Number(p.targetAmount).toLocaleString()} ({p.achievementPct || Math.round((p.collectedAmount/p.targetAmount)*100)}%)
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -967,7 +968,7 @@ export default function CollectionPage() {
 
             <div>
               <CustomInput
-                label="Collection Amount (৳)"
+                label={`Collection Amount (${getCurrencySymbol()})`}
                 type="number"
                 min="1"
                 step="any"
@@ -1156,7 +1157,7 @@ export default function CollectionPage() {
             </div>
 
             <CustomInput
-              label="Expected Recovery Amount (৳)"
+              label={`Expected Recovery Amount (${getCurrencySymbol()})`}
               type="number"
               min="0"
               placeholder="0.00"
@@ -1236,7 +1237,7 @@ export default function CollectionPage() {
               />
 
               <CustomInput
-                label="Target Recovery Goal (৳)"
+                label={`Target Recovery Goal (${getCurrencySymbol()})`}
                 type="number"
                 min="1"
                 required

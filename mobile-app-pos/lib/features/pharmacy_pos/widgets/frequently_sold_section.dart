@@ -6,6 +6,7 @@ import '../../../core/widgets/stock_feedback.dart';
 import '../providers/pharmacy_provider.dart';
 import '../models/medicine_model.dart';
 
+import '../../../core/localization/app_strings.dart';
 class FrequentlySoldSection extends StatelessWidget {
   const FrequentlySoldSection({super.key});
 
@@ -145,7 +146,7 @@ class _MedicineCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '৳ ${medicine.price.toStringAsFixed(2)}',
+                '${AppStrings.currency} ${medicine.price.toStringAsFixed(2)}',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

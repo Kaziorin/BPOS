@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ERP_MODULE_SUITES } from "@/components/marketing/marketing-data";
+import { getCurrencySymbol } from "@/lib/format";
 
 type SyncStage = 0 | 1 | 2;
 
@@ -67,9 +68,9 @@ const SYNC_STAGES: {
 ];
 
 const CUSTOMER_LINES: { name: string; qty: string; price: string; icon: LucideIcon }[] = [
-  { name: "Smoked Chicken Platter", qty: "2×", price: "৳2,140", icon: UtensilsCrossed },
-  { name: "Beef Tehari Royal", qty: "1×", price: "৳550", icon: ChefHat },
-  { name: "Iced Caramel Latte", qty: "2×", price: "৳680", icon: Coffee },
+  { name: "Smoked Chicken Platter", qty: "2×", price: `${getCurrencySymbol()}2,140`, icon: UtensilsCrossed },
+  { name: "Beef Tehari Royal", qty: "1×", price: `${getCurrencySymbol()}550`, icon: ChefHat },
+  { name: "Iced Caramel Latte", qty: "2×", price: `${getCurrencySymbol()}680`, icon: Coffee },
 ];
 
 interface MobilePosSpec {
@@ -205,7 +206,7 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     branch: "Dhaka Flagship",
     statusTag: "Shift #04 Active",
     kpis: [
-      { label: "Today's Counter Sales", value: "৳1,02,790", note: "+18.4% vs yesterday", positive: true },
+      { label: "Today's Counter Sales", value: `${getCurrencySymbol()}1,02,790`, note: "+18.4% vs yesterday", positive: true },
       { label: "Completed Bills", value: "144", note: "Avg checkout 14s" },
       { label: "Offline Queue", value: "0 Pending", note: "IndexedDB synced", positive: true },
     ],
@@ -215,7 +216,7 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     branch: "3 Locations",
     statusTag: "FEFO Active",
     kpis: [
-      { label: "Stock Valuation", value: "৳48,60,000", note: "Weighted avg cost" },
+      { label: "Stock Valuation", value: `${getCurrencySymbol()}48,60,000`, note: "Weighted avg cost" },
       { label: "Active SKUs", value: "8,420", note: "Across 3 depots" },
       { label: "Reorder Alerts", value: "14 Items", note: "Auto-PO ready" },
     ],
@@ -226,7 +227,7 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     statusTag: "GRN #412 Posted",
     kpis: [
       { label: "Open Purchase Orders", value: "12 POs", note: "4 arriving today" },
-      { label: "Monthly GRN Intake", value: "৳18,40,000", note: "99.2% matched", positive: true },
+      { label: "Monthly GRN Intake", value: `${getCurrencySymbol()}18,40,000`, note: "99.2% matched", positive: true },
       { label: "Landed Cost Variance", value: "+6.0%", note: "Freight & duty split" },
     ],
   },
@@ -235,7 +236,7 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     branch: "Wholesale Division",
     statusTag: "Limits Enforced",
     kpis: [
-      { label: "Active Receivables", value: "৳14,20,000", note: "42 dealer accounts" },
+      { label: "Active Receivables", value: `${getCurrencySymbol()}14,20,000`, note: "42 dealer accounts" },
       { label: "EMI Collection Rate", value: "96.4%", note: "Auto-reminders on", positive: true },
       { label: "Loyalty Members", value: "6,280", note: "Gold & Silver tiers" },
     ],
@@ -245,8 +246,8 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     branch: "Fiscal Year 2026",
     statusTag: "Books Balanced",
     kpis: [
-      { label: "Daily Net Revenue", value: "৳4,82,900", note: "POS + B2B combined" },
-      { label: "COGS Deducted", value: "৳2,94,100", note: "Auto-posted per bill" },
+      { label: "Daily Net Revenue", value: `${getCurrencySymbol()}4,82,900`, note: "POS + B2B combined" },
+      { label: "COGS Deducted", value: `${getCurrencySymbol()}2,94,100`, note: "Auto-posted per bill" },
       { label: "Gross Margin", value: "+39.1%", note: "Mushak VAT separated", positive: true },
     ],
   },
@@ -255,8 +256,8 @@ const SUITE_WORKSPACE_META: Record<string, SuiteWorkspaceMeta> = {
     branch: "All 8 Branches",
     statusTag: "Live Telemetry",
     kpis: [
-      { label: "7-Day Net Revenue", value: "৳34,80,000", note: "+24.8% week-on-week", positive: true },
-      { label: "Avg Basket Value", value: "৳1,420", note: "+৳115 vs last week", positive: true },
+      { label: "7-Day Net Revenue", value: `${getCurrencySymbol()}34,80,000`, note: "+24.8% week-on-week", positive: true },
+      { label: "Avg Basket Value", value: `${getCurrencySymbol()}1,420`, note: `+${getCurrencySymbol()}115 vs last week`, positive: true },
       { label: "Connected Apps", value: "5 Native", note: "Flutter iOS & Android" },
     ],
   },
@@ -323,9 +324,9 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
                     {[
-                      { code: "POS-01", vertical: "Restaurant Floor", staff: "Tariqul H.", bills: "64 bills", total: "৳48,250", online: true },
-                      { code: "POS-02", vertical: "Retail Checkout", staff: "Nusrat J.", bills: "42 bills", total: "৳31,900", online: true },
-                      { code: "POS-03", vertical: "Pharmacy Rx Desk", staff: "Mahmud R.", bills: "38 bills", total: "৳22,640", online: false },
+                      { code: "POS-01", vertical: "Restaurant Floor", staff: "Tariqul H.", bills: "64 bills", total: `${getCurrencySymbol()}48,250`, online: true },
+                      { code: "POS-02", vertical: "Retail Checkout", staff: "Nusrat J.", bills: "42 bills", total: `${getCurrencySymbol()}31,900`, online: true },
+                      { code: "POS-03", vertical: "Pharmacy Rx Desk", staff: "Mahmud R.", bills: "38 bills", total: `${getCurrencySymbol()}22,640`, online: false },
                     ].map((row) => (
                       <tr key={row.code} className="hover:bg-slate-50/70 transition-colors">
                         <td className="px-3.5 py-2.5">
@@ -491,7 +492,7 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                 {[
                   { step: "Step 01", title: "PO-2026-84", meta: "Approved · 480 units" },
                   { step: "Step 02", title: "GRN #412", meta: "Verified at dock" },
-                  { step: "Step 03", title: "Cost Allocated", meta: "+৳30.00 / unit" },
+                  { step: "Step 03", title: "Cost Allocated", meta: `+${getCurrencySymbol()}30.00 / unit` },
                 ].map((s) => (
                   <div
                     key={s.step}
@@ -521,10 +522,10 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                         Supplier Base Invoice (Apex Distributors)
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono text-slate-600 whitespace-nowrap">
-                        ৳500.00
+                        {getCurrencySymbol()}500.00
                       </td>
                       <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">
-                        ৳2,40,000
+                        {getCurrencySymbol()}2,40,000
                       </td>
                     </tr>
                     <tr>
@@ -532,10 +533,10 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                         Freight, Port Clearing &amp; Handling
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono text-slate-600 whitespace-nowrap">
-                        +৳30.00
+                        +{getCurrencySymbol()}30.00
                       </td>
                       <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">
-                        +৳14,400
+                        +{getCurrencySymbol()}14,400
                       </td>
                     </tr>
                     <tr>
@@ -546,13 +547,13 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                         15% Rebate
                       </td>
                       <td className="px-3.5 py-2.5 text-right font-mono font-semibold text-emerald-700 whitespace-nowrap">
-                        ৳36,000
+                        {getCurrencySymbol()}36,000
                       </td>
                     </tr>
                     <tr className="bg-slate-50/90 font-bold text-slate-950">
                       <td className="px-3.5 py-2.5">Updated Weighted Stock Cost</td>
-                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap">৳530.00</td>
-                      <td className="px-3.5 py-2.5 text-right font-mono whitespace-nowrap">৳2,54,400</td>
+                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap">{getCurrencySymbol()}530.00</td>
+                      <td className="px-3.5 py-2.5 text-right font-mono whitespace-nowrap">{getCurrencySymbol()}2,54,400</td>
                     </tr>
                   </tbody>
                 </table>
@@ -573,9 +574,9 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {[
-                      { name: "Karim Distributors Ltd", cap: "Limit ৳5.0L", pct: 37, used: "৳1.85L", warn: false },
-                      { name: "Padma Enterprise BD", cap: "Limit ৳3.5L", pct: 84, used: "৳2.94L", warn: true },
-                      { name: "Sylhet Retail Mart", cap: "Limit ৳2.0L", pct: 22, used: "৳0.44L", warn: false },
+                      { name: "Karim Distributors Ltd", cap: `Limit ${getCurrencySymbol()}5.0L`, pct: 37, used: `${getCurrencySymbol()}1.85L`, warn: false },
+                      { name: "Padma Enterprise BD", cap: `Limit ${getCurrencySymbol()}3.5L`, pct: 84, used: `${getCurrencySymbol()}2.94L`, warn: true },
+                      { name: "Sylhet Retail Mart", cap: `Limit ${getCurrencySymbol()}2.0L`, pct: 22, used: `${getCurrencySymbol()}0.44L`, warn: false },
                     ].map((dealer) => (
                       <tr key={dealer.name}>
                         <td className="px-3.5 py-2.5">
@@ -617,7 +618,7 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                 <div className="rounded-lg border border-slate-200/80 bg-slate-50/60 p-3.5">
                   <p className="text-[11px] font-medium text-slate-500">EMI Installment #409</p>
                   <p className="font-mono text-sm font-bold text-slate-950 mt-0.5">
-                    ৳32,500 · Due 15 May
+                    {getCurrencySymbol()}32,500 · Due 15 May
                   </p>
                   <p className="text-[11px] text-emerald-700 mt-0.5">4 of 12 paid on schedule</p>
                 </div>
@@ -646,17 +647,17 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                 <thead>
                   <tr className="border-b border-slate-200/70 bg-slate-50/50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     <th className="px-3.5 py-1.5 font-semibold">Ledger Account</th>
-                    <th className="px-3 py-1.5 font-semibold text-right">Debit (৳)</th>
-                    <th className="px-3.5 py-1.5 font-semibold text-right">Credit (৳)</th>
+                    <th className="px-3 py-1.5 font-semibold text-right">Debit ({getCurrencySymbol()})</th>
+                    <th className="px-3.5 py-1.5 font-semibold text-right">Credit ({getCurrencySymbol()})</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {[
-                    { acc: "1010 · Cash & Bank Settlement", dr: "৳4,82,900", cr: "—" },
-                    { acc: "4000 · Retail & B2B Sales Revenue", dr: "—", cr: "৳4,20,000" },
-                    { acc: "2100 · Mushak Output VAT Payable", dr: "—", cr: "৳62,900" },
-                    { acc: "5010 · Cost of Goods Sold (COGS)", dr: "৳2,94,100", cr: "—" },
-                    { acc: "1200 · Merchandise Inventory Asset", dr: "—", cr: "৳2,94,100" },
+                    { acc: "1010 · Cash & Bank Settlement", dr: `${getCurrencySymbol()}4,82,900`, cr: "—" },
+                    { acc: "4000 · Retail & B2B Sales Revenue", dr: "—", cr: `${getCurrencySymbol()}4,20,000` },
+                    { acc: "2100 · Mushak Output VAT Payable", dr: "—", cr: `${getCurrencySymbol()}62,900` },
+                    { acc: "5010 · Cost of Goods Sold (COGS)", dr: `${getCurrencySymbol()}2,94,100`, cr: "—" },
+                    { acc: "1200 · Merchandise Inventory Asset", dr: "—", cr: `${getCurrencySymbol()}2,94,100` },
                   ].map((line) => (
                     <tr key={line.acc}>
                       <td className="px-3.5 py-2.5 font-medium text-slate-800">{line.acc}</td>
@@ -671,10 +672,10 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                   <tr className="bg-slate-50/90 font-bold text-slate-950">
                     <td className="px-3.5 py-2.5">Balanced Trial Entry</td>
                     <td className="px-3 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
-                      ৳7,77,000
+                      {getCurrencySymbol()}7,77,000
                     </td>
                     <td className="px-3.5 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
-                      ৳7,77,000
+                      {getCurrencySymbol()}7,77,000
                     </td>
                   </tr>
                 </tbody>
@@ -691,7 +692,7 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                     7-Day Consolidated Branch Revenue
                   </span>
                   <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                    Peak: Fri · ৳6.4L
+                    Peak: Fri · {getCurrencySymbol()}6.4L
                   </span>
                 </div>
                 <div className="grid grid-cols-7 gap-2.5 items-end h-32 pt-3 border-t border-slate-200/70">
@@ -733,7 +734,7 @@ function SuiteLivePreviewWidget({ suiteId }: { suiteId: string }) {
                 <div className="rounded-lg border border-slate-200/80 bg-white p-3.5">
                   <p className="font-semibold text-slate-900">Staff Shifts &amp; Commissions</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    24 clocked in · ৳18,400 commission accrued
+                    24 clocked in · {getCurrencySymbol()}18,400 commission accrued
                   </p>
                 </div>
               </div>
@@ -1223,7 +1224,7 @@ export function EcosystemVFXShowcase({
                         className="mx-auto text-emerald-600"
                       />
                       <p className="text-base font-bold text-emerald-950 tabular-nums">
-                        Payment Confirmed • ৳3,538
+                        Payment Confirmed • {getCurrencySymbol()}3,538
                       </p>
                       <p className="text-xs text-emerald-800 font-medium">
                         {stage.customerSubtitle} • Token #408
@@ -1243,7 +1244,7 @@ export function EcosystemVFXShowcase({
                           Dynamic Pay QR
                         </p>
                         <p className="text-2xl font-bold text-slate-900 tabular-nums">
-                          ৳3,538
+                          {getCurrencySymbol()}3,538
                         </p>
                         <p className="text-[11px] text-slate-500">
                           {stage.customerSubtitle}

@@ -37,6 +37,7 @@ import {
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
 import { LanguageToggle } from "@/lib/i18n";
+import { getCurrencySymbol } from "@/lib/format";
 
 const RETAIL_EMOJIS = ["📦", "🛍️", "🧴", "🥤", "🍫", "🧃", "🧹", "💊", "🪥", "📱", "👕", "🔌"];
 
@@ -383,14 +384,14 @@ export default function RetailCustomerDisplayPage() {
                             )}
                             {line.discountAmount > 0 && (
                               <span className="text-[10px] px-2 py-0.5 rounded-sm bg-emerald-50 text-emerald-700 font-semibold border border-emerald-100 flex items-center gap-0.5">
-                                <Tag size={8} /> -৳{line.discountAmount.toFixed(2)} off
+                                <Tag size={8} /> -{getCurrencySymbol()}{line.discountAmount.toFixed(2)} off
                               </span>
                             )}
                           </div>
                         </div>
 
                         <div className="hidden sm:block w-16 text-center shrink-0">
-                          <p className="text-xs font-bold text-gray-600 tabular-nums">৳{line.unitPrice.toFixed(2)}</p>
+                          <p className="text-xs font-bold text-gray-600 tabular-nums">{getCurrencySymbol()}{line.unitPrice.toFixed(2)}</p>
                           <p className="text-[9px] text-gray-400">each</p>
                         </div>
 
@@ -456,7 +457,7 @@ export default function RetailCustomerDisplayPage() {
                 <div className="rounded-sm p-3.5 sm:p-4 text-white shadow-md my-1.5 bg-brand-gradient">
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-black uppercase tracking-widest text-white/90">TOTAL PAYABLE</span>
-                    <span className="text-xs font-bold text-white/90">BDT (৳)</span>
+                    <span className="text-xs font-bold text-white/90">BDT ({getCurrencySymbol()})</span>
                   </div>
                   <div className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-none mt-1.5 tabular-nums">
                     {fmtDisplayMoney(total)}

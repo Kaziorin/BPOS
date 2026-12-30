@@ -10,6 +10,7 @@ import '../widgets/wholesaler_order_panel.dart';
 import '../widgets/wholesaler_product_grid.dart';
 import '../widgets/wholesaler_search_bar.dart';
 
+import '../../../core/localization/app_strings.dart';
 // ─────────────────────────────────────────────────────────────────
 // MAIN SCREEN
 // ─────────────────────────────────────────────────────────────────
@@ -361,7 +362,7 @@ class _MobileCartFabState extends State<_MobileCartFab>
               ),
               const SizedBox(width: 8),
               Text(
-                'View Order  •  ৳${w.grandTotal.toStringAsFixed(2)}',
+                'View Order  •  ${AppStrings.currency}${w.grandTotal.toStringAsFixed(2)}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,

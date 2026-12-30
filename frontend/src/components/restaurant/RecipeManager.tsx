@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Layers,
 } from "lucide-react";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface Product {
   id: string;
@@ -241,7 +242,7 @@ export default function RecipeManager() {
               options={products.map((p) => ({
                 value: p.id,
                 label: p.name,
-                sublabel: `৳${p.sellingPrice} per ${getUnitName(p.unit)}`,
+                sublabel: `${getCurrencySymbol()}${p.sellingPrice} per ${getUnitName(p.unit)}`,
               }))}
               value={selectedProductId}
               onChange={(val) => setSelectedProductId(val)}
@@ -302,7 +303,7 @@ export default function RecipeManager() {
                       options={products.map((p) => ({
                         value: p.id,
                         label: p.name,
-                        sublabel: `${getUnitName(p.unit)} (Cost: ৳${p.costPrice})`,
+                        sublabel: `${getUnitName(p.unit)} (Cost: ${getCurrencySymbol()}${p.costPrice})`,
                       }))}
                       value={ing.ingredientProductId}
                       onChange={(val) =>
@@ -347,7 +348,7 @@ export default function RecipeManager() {
 
                   <div className="w-24">
                     <label className="text-[10px] text-gray-500 uppercase font-bold block mb-1">
-                      Unit Cost (৳)
+                      Unit Cost ({getCurrencySymbol()})
                     </label>
                     <input
                       id={`input-ing-cost-${idx}`}
@@ -391,17 +392,17 @@ export default function RecipeManager() {
             <div className="space-y-3.5 w-full">
               <div className="bg-slate-50 p-3.5 rounded-sm border border-slate-200 flex items-center justify-between">
                 <span className="text-xs text-gray-600 font-bold">Dish Selling Price</span>
-                <span className="text-base font-bold text-gray-600">৳{livePrice.toFixed(2)}</span>
+                <span className="text-base font-bold text-gray-600">{getCurrencySymbol()}{livePrice.toFixed(2)}</span>
               </div>
 
               <div className="bg-slate-50 p-3.5 rounded-sm border border-slate-200 flex items-center justify-between">
                 <span className="text-xs text-gray-600 font-bold">Est. Total Food Cost</span>
-                <span className="text-base font-bold text-rose-600">৳{liveTotalCost.toFixed(2)}</span>
+                <span className="text-base font-bold text-rose-600">{getCurrencySymbol()}{liveTotalCost.toFixed(2)}</span>
               </div>
 
               <div className="bg-slate-50 p-3.5 rounded-sm border border-slate-200 flex items-center justify-between">
-                <span className="text-xs text-gray-600 font-bold">Gross Margin (৳)</span>
-                <span className="text-base font-bold text-emerald-600">৳{liveMargin.toFixed(2)}</span>
+                <span className="text-xs text-gray-600 font-bold">Gross Margin ({getCurrencySymbol()})</span>
+                <span className="text-base font-bold text-emerald-600">{getCurrencySymbol()}{liveMargin.toFixed(2)}</span>
               </div>
 
               <div className="bg-slate-50 p-3.5 rounded-sm border border-slate-200 flex items-center justify-between">

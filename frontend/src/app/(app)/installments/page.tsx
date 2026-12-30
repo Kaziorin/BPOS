@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb, CustomButton } from "@/components/custom";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 interface Schedule {
   id: string;
@@ -262,7 +263,7 @@ export default function InstallmentsPage() {
   }, [plans, sortBy, sortDir]);
 
   const fmt = (n: number) =>
-    `৳${(Number(n) || 0).toLocaleString("en-BD", {
+    `${getCurrencySymbol()}${(Number(n) || 0).toLocaleString(getActiveIntlLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     })}`;
@@ -352,7 +353,7 @@ export default function InstallmentsPage() {
         referenceNo: payRef,
         note: payNote,
       });
-      showToast(`EMI payment of ৳${amt.toLocaleString()} recorded successfully!`);
+      showToast(`EMI payment of ${getCurrencySymbol()}${amt.toLocaleString()} recorded successfully!`);
       setShowPayModal(false);
       setSelectedPlan(null);
       setSelectedSchedule(null);
@@ -420,7 +421,7 @@ export default function InstallmentsPage() {
     const name = selectedPlan.customer?.name || "Customer";
     const nextSched = selectedPlan.schedules.find((s) => s.status !== "PAID");
     const emiAmt = fmt(nextSched ? nextSched.amount : selectedPlan.installmentAmount);
-    const dueDate = nextSched ? new Date(nextSched.dueDate).toLocaleDateString("en-BD") : "soon";
+    const dueDate = nextSched ? new Date(nextSched.dueDate).toLocaleDateString(getActiveIntlLocale()) : "soon";
 
     if (reminderTone === "urgent" || selectedPlan.hasOverdueSchedules) {
       return `URGENT NOTICE: Dear ${name}, your EMI installment of ${emiAmt} for Plan ${selectedPlan.planNo} is overdue (Due date: ${dueDate}). Please make your payment immediately to keep your account active and avoid penalty fees. Thank you.`;
@@ -779,7 +780,7 @@ export default function InstallmentsPage() {
                   <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-[11px] font-bold uppercase tracking-wider">
                     <th className="py-3.5 px-4">Plan # & Contract</th>
                     <th className="py-3.5 px-4">Customer & Contact</th>
-                    <th className="py-3.5 px-3 text-right">Financed (৳)</th>
+                    <th className="py-3.5 px-3 text-right">Financed ({getCurrencySymbol()})</th>
                     <th className="py-3.5 px-3 text-right">EMI Amount</th>
                     <th className="py-3.5 px-3 text-center">Tenure / Frequency</th>
                     <th className="py-3.5 px-3 text-right text-emerald-700">Paid Total</th>
@@ -825,7 +826,7 @@ export default function InstallmentsPage() {
                               {p.planNo}
                             </button>
                             <div className="text-[11px] text-slate-400">
-                              {p.createdAt ? new Date(p.createdAt).toLocaleDateString("en-BD") : "—"}
+                              {p.createdAt ? new Date(p.createdAt).toLocaleDateString(getActiveIntlLocale()) : "—"}
                             </div>
                           </td>
 
@@ -1089,7 +1090,7 @@ export default function InstallmentsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Total Sale Value (৳) *
+                    Total Sale Value ({getCurrencySymbol()}) *
                   </label>
                   <input
                     type="number"
@@ -1103,7 +1104,7 @@ export default function InstallmentsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Down Payment (৳)
+                    Down Payment ({getCurrencySymbol()})
                   </label>
                   <input
                     type="number"
@@ -1243,7 +1244,7 @@ export default function InstallmentsPage() {
                 <div>
                   <span className="text-slate-400">Scheduled Due Date</span>
                   <div className="font-bold text-gray-600 mt-0.5">
-                    {new Date(selectedSchedule.dueDate).toLocaleDateString("en-BD")}
+                    {new Date(selectedSchedule.dueDate).toLocaleDateString(getActiveIntlLocale())}
                   </div>
                 </div>
                 <div className="text-right">
@@ -1256,7 +1257,7 @@ export default function InstallmentsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Payment Amount (৳) *
+                  Payment Amount ({getCurrencySymbol()}) *
                 </label>
                 <input
                   type="number"
@@ -1347,7 +1348,7 @@ export default function InstallmentsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Early Settlement Discount / Waiver (৳)
+                  Early Settlement Discount / Waiver ({getCurrencySymbol()})
                 </label>
                 <input
                   type="number"
@@ -1539,7 +1540,7 @@ export default function InstallmentsPage() {
                       <tr key={sc.id} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3 font-bold text-gray-600">#{sc.sequenceNo}</td>
                         <td className="py-2.5 px-3 text-slate-600">
-                          {new Date(sc.dueDate).toLocaleDateString("en-BD")}
+                          {new Date(sc.dueDate).toLocaleDateString(getActiveIntlLocale())}
                         </td>
                         <td className="py-2.5 px-3 text-right font-semibold text-gray-600">
                           {fmt(sc.amount)}

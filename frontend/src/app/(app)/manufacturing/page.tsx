@@ -11,6 +11,7 @@ import { CustomSelect } from "@/components/custom/CustomSelect";
 import { CustomButton } from "@/components/custom/CustomButton";
 import { CustomModal } from "@/components/custom/CustomModal";
 import CustomBreadcrumb from "@/components/custom/CustomBreadcrumb";
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
 
 type Tab = "orders" | "bom" | "costing";
 
@@ -69,7 +70,7 @@ interface BomRow {
   currentIngredientCost: number | null;
 }
 
-const currency = (v: number) => `৳${v.toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
+const currency = (v: number) => `${getCurrencySymbol()}${v.toLocaleString(getActiveIntlLocale(), { minimumFractionDigits: 2 })}`;
 
 const STATUS_BADGES: Record<string, string> = {
   DRAFT: "bg-slate-100 text-slate-700 border-slate-200",
@@ -437,9 +438,9 @@ export default function ManufacturingPage() {
             <CustomInput label="Batch no" value={orderForm.batchNo} onChange={(e) => setOrderForm({ ...orderForm, batchNo: e.target.value })} />
             <CustomInput label="Production date" type="date" value={orderForm.productionDate} onChange={(e) => setOrderForm({ ...orderForm, productionDate: e.target.value })} />
             <CustomInput label="Due date" type="date" value={orderForm.dueDate} onChange={(e) => setOrderForm({ ...orderForm, dueDate: e.target.value })} />
-            <CustomInput label="Labor cost (৳)" type="number" min={0} value={orderForm.laborCost} onChange={(e) => setOrderForm({ ...orderForm, laborCost: e.target.value })} />
+            <CustomInput label={`Labor cost (${getCurrencySymbol()})`} type="number" min={0} value={orderForm.laborCost} onChange={(e) => setOrderForm({ ...orderForm, laborCost: e.target.value })} />
           </div>
-          <CustomInput label="Overhead cost (৳)" type="number" min={0} value={orderForm.overheadCost} onChange={(e) => setOrderForm({ ...orderForm, overheadCost: e.target.value })} />
+          <CustomInput label={`Overhead cost (${getCurrencySymbol()})`} type="number" min={0} value={orderForm.overheadCost} onChange={(e) => setOrderForm({ ...orderForm, overheadCost: e.target.value })} />
           <CustomInput label="Note" value={orderForm.note} onChange={(e) => setOrderForm({ ...orderForm, note: e.target.value })} />
           <div className="rounded-sm bg-amber-50 p-3 text-xs text-amber-700">
             Completion consumes each BOM ingredient from stock (PRODUCTION_OUT) and books the finished quantity in (PRODUCTION_IN) with yield applied — all in one atomic transaction.

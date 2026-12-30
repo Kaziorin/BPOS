@@ -8,6 +8,7 @@ import {
   CheckCircle2, ChevronRight, AlertCircle 
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface CustomerDrawerProps {
   customerId: string | null;
@@ -165,7 +166,7 @@ export function CustomerDrawer({ customerId, isOpen, onClose, onEdit, onCollectD
               <div className="rounded-sm border border-slate-200 bg-white p-2.5 text-center shadow-xs">
                 <p className="text-xs font-semibold text-slate-500">Current Due</p>
                 <p className={`text-sm font-bold mt-0.5 ${due > 0 ? "text-rose-600" : "text-gray-600"}`}>
-                  ৳{due.toLocaleString()}
+                  {getCurrencySymbol()}{due.toLocaleString()}
                 </p>
               </div>
 
@@ -262,7 +263,7 @@ export function CustomerDrawer({ customerId, isOpen, onClose, onEdit, onCollectD
                       <div className="grid grid-cols-2 gap-2 text-gray-600">
                         <div>
                           <p className="text-[10px] text-gray-400">Credit Limit</p>
-                          <p className="font-medium text-gray-600">৳{Number(customer.creditLimit || 0).toLocaleString()}</p>
+                          <p className="font-medium text-gray-600">{getCurrencySymbol()}{Number(customer.creditLimit || 0).toLocaleString()}</p>
                         </div>
                         <div>
                           <p className="text-[10px] text-gray-400">Credit Period</p>
@@ -270,7 +271,7 @@ export function CustomerDrawer({ customerId, isOpen, onClose, onEdit, onCollectD
                         </div>
                         <div>
                           <p className="text-[10px] text-gray-400">Total Spent</p>
-                          <p className="font-medium text-gray-600">৳{Number(customer.purchaseHistory?.totalSpent || 0).toLocaleString()}</p>
+                          <p className="font-medium text-gray-600">{getCurrencySymbol()}{Number(customer.purchaseHistory?.totalSpent || 0).toLocaleString()}</p>
                         </div>
                         <div>
                           <p className="text-[10px] text-gray-400">Status</p>
@@ -305,7 +306,7 @@ export function CustomerDrawer({ customerId, isOpen, onClose, onEdit, onCollectD
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-gray-600">৳{Number(sale.total).toLocaleString()}</p>
+                            <p className="font-bold text-gray-600">{getCurrencySymbol()}{Number(sale.total).toLocaleString()}</p>
                             <span className="text-[10px] text-emerald-700 font-medium">
                               {sale.status}
                             </span>

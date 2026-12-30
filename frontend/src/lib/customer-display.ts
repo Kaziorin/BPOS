@@ -1,5 +1,7 @@
 "use client";
 
+import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
+
 /**
  * Customer-facing display bridge (§27).
  *
@@ -233,7 +235,7 @@ export function subscribeRestaurantCart(cb: (cart: DisplayCart) => void): () => 
 
 export function fmtDisplayMoney(n: number): string {
   const value = Number.isFinite(Number(n)) ? Number(n) : 0;
-  return `৳${value.toLocaleString("en-BD", {
+  return `${getCurrencySymbol()}${value.toLocaleString(getActiveIntlLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -336,7 +338,7 @@ export function formatDisplayClock(t: Date): { hh: string; mm: string; ss: strin
   const ss = String(t.getSeconds()).padStart(2, "0");
   const ap = t.getHours() >= 12 ? "pm" : "am";
   const day = t
-    .toLocaleDateString("en-BD", {
+    .toLocaleDateString(getActiveIntlLocale(), {
       weekday: "short",
       day: "2-digit",
       month: "short",

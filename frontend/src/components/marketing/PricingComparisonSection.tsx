@@ -6,6 +6,7 @@ import { ArrowRight, Check, Layers, Minus } from "lucide-react";
 import { formatPlanQuota } from "@/lib/subscription-catalog";
 import { useMarketingModal } from "./MarketingShell";
 import { COMPARISON_ROWS } from "./marketing-data";
+import { getCurrencySymbol } from "@/lib/format";
 
 export function PricingComparisonSection({
   id = "pricing",
@@ -128,7 +129,7 @@ export function PricingComparisonSection({
                           isPopular ? "text-white" : "text-slate-900"
                         }`}
                       >
-                        ৳{monthlyEquivalent.toLocaleString()}
+                        {getCurrencySymbol()}{monthlyEquivalent.toLocaleString()}
                       </span>
                       <span
                         className={`text-sm ${
@@ -144,7 +145,7 @@ export function PricingComparisonSection({
                       }`}
                     >
                       {billingCycle === "YEARLY"
-                        ? `Billed ৳${activePrice.toLocaleString()} annually`
+                        ? `Billed ${getCurrencySymbol()}${activePrice.toLocaleString()} annually`
                         : "Flexible month-to-month billing via SSLCommerz or invoice"}
                     </p>
                   </div>
@@ -336,7 +337,7 @@ export function PricingComparisonSection({
                     </div>
                     <div className="flex items-center justify-between border-t border-slate-200 pt-3">
                       <span className="text-sm font-bold text-slate-900 tabular-nums">
-                        +৳{price.toLocaleString()}/mo
+                        +{getCurrencySymbol()}{price.toLocaleString()}/mo
                       </span>
                       <button
                         type="button"

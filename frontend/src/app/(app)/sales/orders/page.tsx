@@ -53,6 +53,7 @@ import {
   type CustomTableColumn,
   type TabItem,
 } from "@/components/custom";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface OrderItem {
   id?: string;
@@ -373,7 +374,7 @@ export default function SalesOrdersPage() {
       sortable: true,
       render: (o) => (
         <span className="font-bold text-gray-600 text-xs tabular-nums">
-          ৳{Number(o.total || 0).toLocaleString()}
+          {getCurrencySymbol()}{Number(o.total || 0).toLocaleString()}
         </span>
       ),
     },
@@ -387,11 +388,11 @@ export default function SalesOrdersPage() {
         return (
           <div className="text-right">
             <span className="font-semibold text-emerald-600 text-xs tabular-nums block">
-              ৳{paid.toLocaleString()}
+              {getCurrencySymbol()}{paid.toLocaleString()}
             </span>
             {due > 0 && (
               <span className="text-[10px] text-rose-600 font-bold tabular-nums block">
-                Due: ৳{due.toLocaleString()}
+                Due: {getCurrencySymbol()}{due.toLocaleString()}
               </span>
             )}
           </div>
@@ -480,7 +481,7 @@ export default function SalesOrdersPage() {
         />
         <CustomStatCard
           label="Order Volume"
-          value={`৳${Math.round(totalOrderValue).toLocaleString()}`}
+          value={`${getCurrencySymbol()}${Math.round(totalOrderValue).toLocaleString()}`}
           icon={DollarSign}
           tone="green"
           subtitle="Cumulative sales value"
@@ -693,11 +694,11 @@ export default function SalesOrdersPage() {
                         <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100 text-center">
                           <div className="rounded-sm bg-slate-50 p-2">
                             <span className="text-[10px] text-slate-400 font-medium block">Total Value</span>
-                            <span className="text-xs font-bold text-gray-600 tabular-nums">৳{totalAmt.toLocaleString()}</span>
+                            <span className="text-xs font-bold text-gray-600 tabular-nums">{getCurrencySymbol()}{totalAmt.toLocaleString()}</span>
                           </div>
                           <div className="rounded-sm bg-slate-50 p-2">
                             <span className="text-[10px] text-slate-400 font-medium block">Paid</span>
-                            <span className="text-xs font-bold text-emerald-600 tabular-nums">৳{paid.toLocaleString()}</span>
+                            <span className="text-xs font-bold text-emerald-600 tabular-nums">{getCurrencySymbol()}{paid.toLocaleString()}</span>
                           </div>
                         </div>
                       </div>
@@ -806,7 +807,7 @@ export default function SalesOrdersPage() {
                   </span>
 
                   <span className="text-xs font-bold text-gray-600">
-                    ৳{Number(selectedOrderForDrawer.total || 0).toLocaleString()}
+                    {getCurrencySymbol()}{Number(selectedOrderForDrawer.total || 0).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -846,11 +847,11 @@ export default function SalesOrdersPage() {
                         <div>
                           <p className="font-semibold text-gray-600">{it.name || `Item #${idx + 1}`}</p>
                           <p className="text-[11px] text-gray-400">
-                            Ordered: {it.qtyOrdered || 1} &times; ৳{Number(it.unitPrice || 0).toLocaleString()}
+                            Ordered: {it.qtyOrdered || 1} &times; {getCurrencySymbol()}{Number(it.unitPrice || 0).toLocaleString()}
                           </p>
                         </div>
                         <span className="font-bold text-gray-600">
-                          ৳{Number(it.lineTotal || ((it.qtyOrdered || 1) * (it.unitPrice || 0))).toLocaleString()}
+                          {getCurrencySymbol()}{Number(it.lineTotal || ((it.qtyOrdered || 1) * (it.unitPrice || 0))).toLocaleString()}
                         </span>
                       </div>
                     ))}
@@ -862,16 +863,16 @@ export default function SalesOrdersPage() {
                   <span className="text-[11px] font-bold text-gray-500 block mb-1">Financial Settlement</span>
                   <div className="flex justify-between text-gray-600">
                     <span>Order Total:</span>
-                    <span className="font-bold text-gray-600">৳{Number(selectedOrderForDrawer.total || 0).toLocaleString()}</span>
+                    <span className="font-bold text-gray-600">{getCurrencySymbol()}{Number(selectedOrderForDrawer.total || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-emerald-600">
                     <span>Paid Amount:</span>
-                    <span className="font-bold">৳{Number(selectedOrderForDrawer.paidTotal || 0).toLocaleString()}</span>
+                    <span className="font-bold">{getCurrencySymbol()}{Number(selectedOrderForDrawer.paidTotal || 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-brand-primary">
                     <span>Return Amount:</span>
                     <span className="font-bold">
-                      ৳{Number(
+                      {getCurrencySymbol()}{Number(
                         selectedOrderForDrawer.changeReturn ??
                         selectedOrderForDrawer.change ??
                         (Number(selectedOrderForDrawer.paidTotal || 0) > Number(selectedOrderForDrawer.total || 0)
@@ -882,7 +883,7 @@ export default function SalesOrdersPage() {
                   </div>
                   <div className="flex justify-between text-rose-600 pt-1 border-t border-gray-200">
                     <span>Remaining Due:</span>
-                    <span className="font-bold">৳{Number(selectedOrderForDrawer.dueTotal || 0).toLocaleString()}</span>
+                    <span className="font-bold">{getCurrencySymbol()}{Number(selectedOrderForDrawer.dueTotal || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>

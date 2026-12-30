@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { CustomBreadcrumb } from "@/components/custom/CustomBreadcrumb";
+import { getCurrencySymbol } from "@/lib/format";
 
 // ─── Interfaces ──────────────────────────────────────────────────────────────
 interface Permission {
@@ -1145,7 +1146,7 @@ export default function RBACPage() {
             <div className="space-y-3">
               {[
                 { title: "POS Cashier vs Ledger Journals", desc: "Prevents cashiers from posting unverified general journal entries directly into accounting.", status: "ENFORCED" },
-                { title: "Stock Manager vs Inventory Adjustment Approval", desc: "Requires a senior store manager approval for inventory write-offs exceeding ৳5,000.", status: "ENFORCED" },
+                { title: "Stock Manager vs Inventory Adjustment Approval", desc: `Requires a senior store manager approval for inventory write-offs exceeding ${getCurrencySymbol()}5,000.`, status: "ENFORCED" },
                 { title: "Invoice Creator vs Refund Processor", desc: "Ensures staff members cannot process full cash refunds on invoices they issued without manager pin.", status: "ENFORCED" },
               ].map((policy, i) => (
                 <div key={i} className="flex items-start justify-between gap-3 p-3.5 rounded-sm border border-slate-100 bg-slate-50">

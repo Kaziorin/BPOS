@@ -35,6 +35,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { LanguageToggle, useI18n } from "@/context/I18nContext";
 import { StorefrontAPI, CategoryItem } from "@/lib/api";
 import { resolveProductImage } from "@/components/products/DynamicProductCard";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface NavbarProps {
   isDarkMode?: boolean;
@@ -329,7 +330,7 @@ export default function Navbar({ isDarkMode }: NavbarProps) {
                           </div>
 
                           <span className={`text-xs font-bold shrink-0 ml-2 tabular-nums font-mono ${isDark ? "text-white" : "text-stone-900"}`}>
-                            ৳{Number(item.sellingPrice || item.price || 0).toLocaleString()}
+                            {getCurrencySymbol()}{Number(item.sellingPrice || item.price || 0).toLocaleString()}
                           </span>
                         </Link>
                       ))}

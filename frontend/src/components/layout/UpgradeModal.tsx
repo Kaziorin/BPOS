@@ -13,6 +13,7 @@ import {
   PhoneCall,
   ShieldCheck,
 } from "lucide-react";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -72,7 +73,7 @@ export function UpgradeModal({
               </span>
               <div>
                 <p className="text-xs font-black uppercase text-sky-950">{t("upgradeModal.advancePlan")}</p>
-                <p className="text-lg font-black text-slate-800 mt-0.5">৳2,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
+                <p className="text-lg font-black text-slate-800 mt-0.5">{getCurrencySymbol()}2,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
                 <ul className="mt-3 space-y-1.5 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />
@@ -107,7 +108,7 @@ export function UpgradeModal({
             <div className="p-4 rounded-lg border border-slate-200 bg-white hover:border-slate-300 transition flex flex-col justify-between">
               <div>
                 <p className="text-xs font-black uppercase text-slate-700">{t("upgradeModal.enterprisePlan")}</p>
-                <p className="text-lg font-black text-slate-800 mt-0.5">৳9,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
+                <p className="text-lg font-black text-slate-800 mt-0.5">{getCurrencySymbol()}9,990 <span className="text-[10px] font-semibold text-slate-500">{t("upgradeModal.perMonth")}</span></p>
                 <ul className="mt-3 space-y-1.5 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />

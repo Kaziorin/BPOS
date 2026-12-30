@@ -63,6 +63,7 @@ import {
   type NotificationItem,
   type CheckoutPayMethod,
 } from "@/components/pharmacy/PharmacyPOSModals";
+import { getCurrencySymbol } from "@/lib/format";
 
 // ─── Toast type ──────────────────────────────────────────────────────────────
 interface ToastState {
@@ -718,7 +719,7 @@ export default function PharmacyPOSPage() {
     const discountAmt = Math.min((subtotal * val) / 100, subtotal);
     setDiscountTotal(discountAmt);
     setDiscountApplied(true);
-    showToast(`${val}% discount applied — ৳${discountAmt.toFixed(2)} off`, "success");
+    showToast(`${val}% discount applied — ${getCurrencySymbol()}${discountAmt.toFixed(2)} off`, "success");
   }
 
   useEffect(() => {
@@ -971,7 +972,7 @@ export default function PharmacyPOSPage() {
         .filter(Boolean) as RxCartItem[],
     );
     const totalRefund = returns.reduce((s, r) => s + r.qty * r.unitPrice, 0);
-    showToast(`Return processed — ৳${totalRefund.toFixed(2)} refund`, "success");
+    showToast(`Return processed — ${getCurrencySymbol()}${totalRefund.toFixed(2)} refund`, "success");
   }
 
   // ─── Add Customer ─────────────────────────────────────────────────────────
@@ -1008,7 +1009,7 @@ export default function PharmacyPOSPage() {
     const discountAmt = points * 0.5;
     setDiscountTotal((prev) => prev + discountAmt);
     setDiscountApplied(true);
-    showToast(`${points} loyalty points redeemed — ৳${discountAmt.toFixed(2)} off`, "success");
+    showToast(`${points} loyalty points redeemed — ${getCurrencySymbol()}${discountAmt.toFixed(2)} off`, "success");
   }
 
   // ─── Misc ─────────────────────────────────────────────────────────────────

@@ -8,6 +8,7 @@ import {
   CheckCircle2, ChevronRight, AlertCircle, Truck, Building2, Package, ShieldCheck
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { getCurrencySymbol } from "@/lib/format";
 
 interface SupplierDrawerProps {
   supplierId: string | null;
@@ -176,13 +177,13 @@ export function SupplierDrawer({ supplierId, isOpen, onClose, onEdit, onPayDue }
               <div className="px-2">
                 <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Payable Due</span>
                 <p className={`text-sm font-bold mt-0.5 ${due > 0 ? "text-rose-600" : "text-gray-600"}`}>
-                  ৳{due.toLocaleString()}
+                  {getCurrencySymbol()}{due.toLocaleString()}
                 </p>
               </div>
               <div className="px-2">
                 <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Total Purchases</span>
                 <p className="text-sm font-bold text-gray-600 mt-0.5">
-                  ৳{totalPurchased.toLocaleString()}
+                  {getCurrencySymbol()}{totalPurchased.toLocaleString()}
                 </p>
               </div>
               <div className="px-2">
@@ -285,7 +286,7 @@ export function SupplierDrawer({ supplierId, isOpen, onClose, onEdit, onPayDue }
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
                       <span className="text-[11px] text-gray-400 block font-medium">Credit Limit</span>
-                      <span className="font-semibold text-gray-600">৳{Number(supplier.creditLimit || 0).toLocaleString()}</span>
+                      <span className="font-semibold text-gray-600">{getCurrencySymbol()}{Number(supplier.creditLimit || 0).toLocaleString()}</span>
                     </div>
 
                     <div>
@@ -316,7 +317,7 @@ export function SupplierDrawer({ supplierId, isOpen, onClose, onEdit, onPayDue }
                       onClick={() => onPayDue(supplier)}
                       className="rounded-sm bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 shadow-2xs transition cursor-pointer"
                     >
-                      Pay ৳{due.toLocaleString()}
+                      Pay {getCurrencySymbol()}{due.toLocaleString()}
                     </button>
                   </div>
                 )}
@@ -344,7 +345,7 @@ export function SupplierDrawer({ supplierId, isOpen, onClose, onEdit, onPayDue }
                         </p>
                       </div>
                       <div className="text-right">
-                        <span className="text-xs font-bold text-gray-600">৳{Number(po.total || 0).toLocaleString()}</span>
+                        <span className="text-xs font-bold text-gray-600">{getCurrencySymbol()}{Number(po.total || 0).toLocaleString()}</span>
                       </div>
                     </div>
                   ))

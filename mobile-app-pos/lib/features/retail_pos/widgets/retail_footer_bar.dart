@@ -4,6 +4,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
+import '../../../core/localization/app_strings.dart';
 class RetailFooterBar extends StatelessWidget {
   final double screenWidth;
 
@@ -27,7 +28,7 @@ class RetailFooterBar extends StatelessWidget {
     final moduleCards = [
       _buildFooterModuleCard('Multi-Branch', '1 Branches', 'Sync Enabled', Icons.domain_rounded, const [Color(0xFFA78BFA), Color(0xFF818CF8)], isDark),
       _buildFooterModuleCard('Central Warehouse', 'Main Warehouse', 'Stock: 86%', Icons.inventory_2_rounded, const [Color(0xFF3B82F6), Color(0xFF2563EB)], isDark),
-      _buildFooterModuleCard('Accounting', 'Today\'s Collection', '৳0.00', Icons.account_balance_wallet_rounded, const [Color(0xFF10B981), Color(0xFF059669)], isDark),
+      _buildFooterModuleCard('Accounting', 'Today\'s Collection', '${AppStrings.currency}0.00', Icons.account_balance_wallet_rounded, const [Color(0xFF10B981), Color(0xFF059669)], isDark),
       _buildFooterModuleCard('HR', 'Total Employees', '1', Icons.people_alt_rounded, const [Color(0xFFF59E0B), Color(0xFFD97706)], isDark),
       _buildFooterModuleCard('BI Dashboard', 'Sales vs Target', 'Analyzing...', Icons.pie_chart_rounded, const [Color(0xFF06B6D4), Color(0xFF0891B2)], isDark),
       _buildFooterModuleCard('AI Assistant', 'Smart Suggestion', 'Active', Icons.smart_toy_rounded, const [Color(0xFFF43F5E), Color(0xFFE11D48)], isDark, onTap: () => showRetailAiInsightsDialog(context, isDark)),
@@ -115,11 +116,11 @@ class RetailFooterBar extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildSummaryItem('Sales', '৳147.00', isDark),
+                            _buildSummaryItem('Sales', '${AppStrings.currency}147.00', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
                             _buildSummaryItem('Transactions', '1', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Avg. sale', '৳147.00', isDark),
+                            _buildSummaryItem('Avg. sale', '${AppStrings.currency}147.00', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
                             _buildSummaryItem('Items Sold', '0', isDark),
                           ],
@@ -305,11 +306,11 @@ class RetailFooterBar extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildSummaryItem('Sales', '৳147.00', isDark),
+                            _buildSummaryItem('Sales', '${AppStrings.currency}147.00', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
                             _buildSummaryItem('Transactions', '1', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Avg. sale', '৳147.00', isDark),
+                            _buildSummaryItem('Avg. sale', '${AppStrings.currency}147.00', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
                             _buildSummaryItem('Items Sold', '0', isDark),
                           ],

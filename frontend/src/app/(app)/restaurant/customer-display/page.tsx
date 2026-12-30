@@ -32,6 +32,7 @@ import {
 import { isOnline } from "@/lib/offline/db";
 import { cn } from "@/lib/cn";
 import { LanguageToggle } from "@/lib/i18n";
+import { getCurrencySymbol } from "@/lib/format";
 
 const FOOD_EMOJIS = ["🍛", "🍜", "🥘", "🍗", "🥩", "🍱", "🥗", "🍲", "🍔", "🍕", "🧆", "🥙", "🍣", "🥞"];
 
@@ -471,7 +472,7 @@ export default function RestaurantCustomerDisplayPage() {
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-bold text-orange-100">BDT (৳)</span>
+                    <span className="text-xs font-bold text-orange-100">BDT ({getCurrencySymbol()})</span>
                   </div>
                   <div className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-none mt-1.5 tabular-nums">
                     {fmtDisplayMoney(total)}
