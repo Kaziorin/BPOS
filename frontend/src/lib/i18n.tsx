@@ -7,27 +7,53 @@ import bn from "@/locales/bn.json";
 
 export type Locale = "en" | "bn";
 
-export const RTL_LOCALES: ReadonlySet<Locale> = new Set();
+export const DEFAULT_LOCALE: Locale = "en";
 
-export const SUPPORTED_LOCALES: ReadonlyArray<{
+export interface SupportedLocaleMeta {
   code: Locale;
+  intlLocale: string;
   shortLabel: string;
   nativeName: string;
   rtl: boolean;
-}> = [
-  { code: "en", shortLabel: "EN", nativeName: "English", rtl: false },
-  { code: "bn", shortLabel: "বাংলা", nativeName: "বাংলা", rtl: false },
+}
+
+/**
+ * Single source of truth for supported Web POS languages.
+ *
+ * To add a new language (e.g. Japanese "ja", Arabic "ar"):
+ * 1. Copy `src/locales/en.json` -> `src/locales/<code>.json` and translate its values.
+ * 2. Import the JSON above, add the code to `Locale`, add it to `DICTIONARIES`, and add 1 entry here.
+ * 3. Run `npm run check:i18n` to verify 100% key and placeholder parity.
+ */
+export const SUPPORTED_LOCALES: ReadonlyArray<SupportedLocaleMeta> = [
+  { code: "en", intlLocale: "en-US", shortLabel: "EN", nativeName: "English", rtl: false },
+  { code: "bn", intlLocale: "bn-BD", shortLabel: "বাংলা", nativeName: "বাংলা", rtl: false },
+  // Future international languages — add src/locales/<code>.json and register here:
+  // { code: "ja", intlLocale: "ja-JP", shortLabel: "日本語", nativeName: "日本語", rtl: false },
+  // { code: "ar", intlLocale: "ar-SA", shortLabel: "العربية", nativeName: "العربية", rtl: true },
 ];
+
+export const RTL_LOCALES: ReadonlySet<Locale> = new Set(
+  SUPPORTED_LOCALES.filter((l) => l.rtl).map((l) => l.code)
+);
+
+const SUPPORTED_LOCALE_CODES: ReadonlySet<string> = new Set(
+  SUPPORTED_LOCALES.map((l) => l.code)
+);
 
 const DICTIONARIES: Record<Locale, Record<string, any>> = { en, bn };
 const STORAGE_KEY = "salepay_locale";
 
-function isSupportedLocale(val: string | null): val is Locale {
-  return val === "en" || val === "bn";
+export function isSupportedLocale(val: string | null | undefined): val is Locale {
+  return typeof val === "string" && SUPPORTED_LOCALE_CODES.has(val);
 }
 
-function lookupKey(dict: Record<string, any>, key: string): string | undefined {
-  if (!key) return undefined;
+export function getLocaleMeta(code: Locale): SupportedLocaleMeta {
+  return SUPPORTED_LOCALES.find((l) => l.code === code) ?? SUPPORTED_LOCALES[0];
+}
+
+function lookupKey(dict: Record<string, any> | undefined, key: string): string | undefined {
+  if (!dict || !key) return undefined;
   const parts = key.split(".");
   let cur: any = dict;
   for (const part of parts) {
@@ -45,30 +71,54 @@ function interpolate(text: string, params?: Record<string, string | number>): st
   return text.replace(/\{(\w+)\}/g, (_, k) => (k in params ? String(params[k]) : `{${k}}`));
 }
 
-function buildPhraseMap(dict: Record<string, any>): Map<string, string> {
+function normalizePhrase(raw: string): string {
+  return raw.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function buildPhraseMap(dict: Record<string, any> | undefined): Map<string, string> {
   const map = new Map<string, string>();
   const addObj = (obj: Record<string, any> | undefined) => {
     if (!obj || typeof obj !== "object") return;
     for (const [k, v] of Object.entries(obj)) {
       if (typeof v === "string" && k.trim() && v.trim()) {
-        map.set(k.trim().toLowerCase().replace(/\s+/g, " "), v);
+        map.set(normalizePhrase(k), v);
       }
     }
   };
-  addObj(dict.nav);
-  addObj(dict.phrases);
+  addObj(dict?.nav);
+  addObj(dict?.phrases);
   return map;
 }
 
-const PHRASE_MAPS: Record<Locale, Map<string, string>> = {
-  en: new Map(),
-  bn: buildPhraseMap(bn),
-};
+const PHRASE_MAPS: Record<Locale, Map<string, string>> = Object.fromEntries(
+  SUPPORTED_LOCALES.map((item) => [
+    item.code,
+    item.code === DEFAULT_LOCALE ? new Map<string, string>() : buildPhraseMap(DICTIONARIES[item.code]),
+  ])
+) as Record<Locale, Map<string, string>>;
 
 const originalTextMap = new WeakMap<Text, string>();
+const lastAppliedTextMap = new WeakMap<Text, string>();
 const originalAttrMap = new WeakMap<Element, Record<string, string>>();
+const lastAppliedAttrMap = new WeakMap<Element, Record<string, string>>();
+
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "PRE", "SVG", "NOSCRIPT"]);
 const ATTRS = ["placeholder", "title", "aria-label"] as const;
+const PREFIX_SYMBOL_RE = /^([^\p{L}\p{N}]+)\s*(.+)$/u;
+const SUFFIX_PUNCT_RE = /^(.+?)(\s*[:*…]|\.{3})$/;
+
+function lookupCorePhrase(text: string, phraseMap: Map<string, string>): string | null {
+  const directHit = phraseMap.get(normalizePhrase(text));
+  if (directHit) return directHit;
+
+  const suffixMatch = text.match(SUFFIX_PUNCT_RE);
+  if (suffixMatch) {
+    const [, core, suffix] = suffixMatch;
+    const coreHit = phraseMap.get(normalizePhrase(core));
+    if (coreHit) return `${coreHit}${suffix}`;
+  }
+  return null;
+}
 
 function translateString(raw: string, phraseMap: Map<string, string>): string | null {
   const trimmed = raw.trim();
@@ -76,17 +126,15 @@ function translateString(raw: string, phraseMap: Map<string, string>): string | 
   const lead = raw.match(/^\s*/)?.[0] || "";
   const trail = raw.match(/\s*$/)?.[0] || "";
 
-  const directNorm = trimmed.toLowerCase().replace(/\s+/g, " ");
-  const directHit = phraseMap.get(directNorm);
-  if (directHit) {
-    return `${lead}${directHit}${trail}`;
+  const direct = lookupCorePhrase(trimmed, phraseMap);
+  if (direct) {
+    return `${lead}${direct}${trail}`;
   }
 
-  const prefixMatch = trimmed.match(/^([^\w\u0600-\u06FF\u0980-\u09FF]+)\s*(.+)$/);
+  const prefixMatch = trimmed.match(PREFIX_SYMBOL_RE);
   if (prefixMatch) {
     const [, prefix, rest] = prefixMatch;
-    const restNorm = rest.trim().toLowerCase().replace(/\s+/g, " ");
-    const restHit = phraseMap.get(restNorm);
+    const restHit = lookupCorePhrase(rest.trim(), phraseMap);
     if (restHit) {
       return `${lead}${prefix.trim()} ${restHit}${trail}`;
     }
@@ -94,35 +142,124 @@ function translateString(raw: string, phraseMap: Map<string, string>): string | 
   return null;
 }
 
-function applyDomTranslation(locale: Locale, root?: Node) {
-  if (typeof document === "undefined" || !document.body) return;
-  const targetRoot = root ?? document.body;
-  const phraseMap = PHRASE_MAPS[locale];
+function applyTextNode(tNode: Text, locale: Locale, phraseMap: Map<string, string>) {
+  const parent = tNode.parentElement;
+  if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest("[data-no-translate]")) return;
 
-  const handleTextNode = (tNode: Text) => {
-    const parent = tNode.parentElement;
-    if (!parent || SKIP_TAGS.has(parent.tagName) || parent.closest("[data-no-translate]")) return;
+  const current = tNode.nodeValue ?? "";
+  const lastApplied = lastAppliedTextMap.get(tNode);
 
-    if (locale !== "en") {
-      const current = tNode.nodeValue || "";
-      const orig = originalTextMap.get(tNode) ?? current;
-      if (!/[A-Za-z]{2,}/.test(orig)) return;
-      const translated = translateString(orig, phraseMap);
-      if (translated) {
-        if (!originalTextMap.has(tNode)) originalTextMap.set(tNode, orig);
-        if (current !== translated) tNode.nodeValue = translated;
-      } else if (originalTextMap.has(tNode) && current !== orig) {
+  if (locale !== DEFAULT_LOCALE) {
+    // If React mutated this text node after our last write, treat `current` as the fresh source string.
+    const reactUpdated = lastApplied !== undefined && current !== lastApplied;
+    const orig = reactUpdated ? current : (originalTextMap.get(tNode) ?? current);
+
+    if (!/[A-Za-z]{2,}/.test(orig)) {
+      if (reactUpdated) {
+        originalTextMap.delete(tNode);
+        lastAppliedTextMap.delete(tNode);
+      }
+      return;
+    }
+
+    const translated = translateString(orig, phraseMap);
+    if (translated) {
+      originalTextMap.set(tNode, orig);
+      lastAppliedTextMap.set(tNode, translated);
+      if (current !== translated) tNode.nodeValue = translated;
+    } else if (originalTextMap.has(tNode)) {
+      if (!reactUpdated && current !== orig) {
         tNode.nodeValue = orig;
       }
-    } else if (originalTextMap.has(tNode)) {
-      const orig = originalTextMap.get(tNode)!;
       originalTextMap.delete(tNode);
-      if (tNode.nodeValue !== orig) tNode.nodeValue = orig;
+      lastAppliedTextMap.delete(tNode);
     }
-  };
+  } else if (originalTextMap.has(tNode)) {
+    const orig = originalTextMap.get(tNode)!;
+    // Only restore if React did not replace this node's text in the meantime.
+    if (lastApplied === undefined || current === lastApplied) {
+      if (current !== orig) tNode.nodeValue = orig;
+    }
+    originalTextMap.delete(tNode);
+    lastAppliedTextMap.delete(tNode);
+  }
+}
+
+function applyElementAttrs(el: Element, locale: Locale, phraseMap: Map<string, string>) {
+  if (SKIP_TAGS.has(el.tagName) || el.closest("[data-no-translate]")) return;
+
+  let saved = originalAttrMap.get(el);
+  let lastSaved = lastAppliedAttrMap.get(el);
+
+  if (locale !== DEFAULT_LOCALE) {
+    for (const attr of ATTRS) {
+      const current = el.getAttribute(attr);
+      if (current === null) {
+        if (saved) delete saved[attr];
+        if (lastSaved) delete lastSaved[attr];
+        continue;
+      }
+
+      const lastVal = lastSaved?.[attr];
+      const reactUpdated = lastVal !== undefined && current !== lastVal;
+      const orig = reactUpdated ? current : (saved?.[attr] ?? current);
+
+      if (!/[A-Za-z]{2,}/.test(orig)) {
+        if (reactUpdated) {
+          if (saved) delete saved[attr];
+          if (lastSaved) delete lastSaved[attr];
+        }
+        continue;
+      }
+
+      const translated = translateString(orig, phraseMap);
+      if (translated) {
+        if (!saved) {
+          saved = {};
+          originalAttrMap.set(el, saved);
+        }
+        if (!lastSaved) {
+          lastSaved = {};
+          lastAppliedAttrMap.set(el, lastSaved);
+        }
+        saved[attr] = orig;
+        lastSaved[attr] = translated;
+        if (current !== translated) el.setAttribute(attr, translated);
+      } else if (saved && attr in saved) {
+        if (!reactUpdated && current !== saved[attr]) {
+          el.setAttribute(attr, saved[attr]);
+        }
+        delete saved[attr];
+        if (lastSaved) delete lastSaved[attr];
+      }
+    }
+  } else if (saved) {
+    for (const attr of ATTRS) {
+      if (attr in saved) {
+        const current = el.getAttribute(attr);
+        const lastVal = lastSaved?.[attr];
+        if (current !== null && (lastVal === undefined || current === lastVal) && current !== saved[attr]) {
+          el.setAttribute(attr, saved[attr]);
+        }
+      }
+    }
+    originalAttrMap.delete(el);
+    lastAppliedAttrMap.delete(el);
+  }
+}
+
+function applyDomTranslation(locale: Locale, root?: Node, attrsOnly = false) {
+  if (typeof document === "undefined" || !document.body) return;
+  const targetRoot = root ?? document.body;
+  const phraseMap = PHRASE_MAPS[locale] ?? new Map<string, string>();
 
   if (targetRoot.nodeType === Node.TEXT_NODE) {
-    handleTextNode(targetRoot as Text);
+    applyTextNode(targetRoot as Text, locale, phraseMap);
+    return;
+  }
+
+  if (attrsOnly && targetRoot instanceof Element) {
+    applyElementAttrs(targetRoot, locale, phraseMap);
     return;
   }
 
@@ -144,55 +281,27 @@ function applyDomTranslation(locale: Locale, root?: Node) {
   );
   let node = walker.nextNode() as Text | null;
   while (node) {
-    handleTextNode(node);
+    applyTextNode(node, locale, phraseMap);
     node = walker.nextNode() as Text | null;
   }
 
   if (targetRoot instanceof Element) {
-    const attrNodes: Element[] = [];
     if (
       targetRoot.hasAttribute("placeholder") ||
       targetRoot.hasAttribute("title") ||
       targetRoot.hasAttribute("aria-label")
     ) {
-      attrNodes.push(targetRoot);
+      applyElementAttrs(targetRoot, locale, phraseMap);
     }
-    targetRoot.querySelectorAll("[placeholder], [title], [aria-label]").forEach((el) => attrNodes.push(el));
-    for (const el of attrNodes) {
-      if (el.closest("[data-no-translate]")) continue;
-      let saved = originalAttrMap.get(el);
-      if (locale !== "en") {
-        for (const attr of ATTRS) {
-          const current = el.getAttribute(attr);
-          if (current === null) continue;
-          const orig = saved?.[attr] ?? current;
-          if (!/[A-Za-z]{2,}/.test(orig)) continue;
-          const translated = translateString(orig, phraseMap);
-          if (translated) {
-            if (!saved) {
-              saved = {};
-              originalAttrMap.set(el, saved);
-            }
-            if (!(attr in saved)) saved[attr] = orig;
-            if (current !== translated) el.setAttribute(attr, translated);
-          } else if (saved && attr in saved && current !== saved[attr]) {
-            el.setAttribute(attr, saved[attr]);
-          }
-        }
-      } else if (saved) {
-        for (const attr of ATTRS) {
-          if (attr in saved && el.getAttribute(attr) !== saved[attr]) {
-            el.setAttribute(attr, saved[attr]);
-          }
-        }
-        originalAttrMap.delete(el);
-      }
-    }
+    targetRoot.querySelectorAll("[placeholder], [title], [aria-label]").forEach((el) => {
+      applyElementAttrs(el, locale, phraseMap);
+    });
   }
 }
 
 interface I18nContextValue {
   locale: Locale;
+  intlLocale: string;
   isRtl: boolean;
   setLocale: (next: Locale) => void;
   toggleLocale: () => void;
@@ -213,7 +322,7 @@ function syncDocumentDirection(loc: Locale) {
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
   const hasTranslatedRef = useRef(false);
 
   useEffect(() => {
@@ -223,7 +332,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         setLocaleState(saved);
         syncDocumentDirection(saved);
       } else {
-        syncDocumentDirection("en");
+        syncDocumentDirection(DEFAULT_LOCALE);
       }
     } catch {}
   }, []);
@@ -234,19 +343,31 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     let applying = false;
     let rafId = 0;
     const pendingNodes = new Set<Node>();
+    const pendingAttrEls = new Set<Element>();
+    let observer: MutationObserver | null = null;
 
     const flush = () => {
-      if (applying || pendingNodes.size === 0) return;
+      if (applying || (pendingNodes.size === 0 && pendingAttrEls.size === 0)) return;
       applying = true;
       try {
         const nodes = Array.from(pendingNodes);
+        const attrEls = Array.from(pendingAttrEls);
         pendingNodes.clear();
+        pendingAttrEls.clear();
+
         for (const n of nodes) {
           if (document.body.contains(n)) {
             applyDomTranslation(locale, n);
           }
         }
+        for (const el of attrEls) {
+          if (!pendingNodes.has(el) && document.body.contains(el)) {
+            applyDomTranslation(locale, el, true);
+          }
+        }
       } finally {
+        // Drain mutations caused by our own DOM updates before re-enabling observer handling.
+        observer?.takeRecords();
         applying = false;
       }
     };
@@ -257,20 +378,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       try {
         applyDomTranslation(locale, document.body);
       } finally {
+        observer?.takeRecords();
         applying = false;
       }
     };
 
-    if (locale !== "en") {
+    if (locale !== DEFAULT_LOCALE) {
       hasTranslatedRef.current = true;
       runFull();
     } else if (hasTranslatedRef.current) {
       runFull();
     }
 
-    if (locale === "en") return;
+    if (locale === DEFAULT_LOCALE) return;
 
-    const observer = new MutationObserver((mutations) => {
+    observer = new MutationObserver((mutations) => {
       if (applying) return;
       for (const m of mutations) {
         if (m.type === "childList") {
@@ -279,9 +401,13 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
               pendingNodes.add(n);
             }
           });
+        } else if (m.type === "characterData" && m.target.nodeType === Node.TEXT_NODE) {
+          pendingNodes.add(m.target);
+        } else if (m.type === "attributes" && m.target instanceof Element) {
+          pendingAttrEls.add(m.target);
         }
       }
-      if (pendingNodes.size > 0) {
+      if (pendingNodes.size > 0 || pendingAttrEls.size > 0) {
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(flush);
       }
@@ -289,15 +415,19 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     observer.observe(document.body, {
       childList: true,
       subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: [...ATTRS],
     });
 
     return () => {
       cancelAnimationFrame(rafId);
-      observer.disconnect();
+      observer?.disconnect();
     };
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
+    if (!isSupportedLocale(next)) return;
     setLocaleState(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
@@ -306,7 +436,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocale(locale === "en" ? "bn" : "en");
+    const idx = SUPPORTED_LOCALES.findIndex((l) => l.code === locale);
+    const next = SUPPORTED_LOCALES[(idx + 1) % SUPPORTED_LOCALES.length]?.code ?? DEFAULT_LOCALE;
+    setLocale(next);
   }, [locale, setLocale]);
 
   const t = useCallback(
@@ -320,7 +452,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
       const localized =
         lookupKey(DICTIONARIES[locale], key) ??
-        lookupKey(DICTIONARIES.en, key) ??
+        lookupKey(DICTIONARIES[DEFAULT_LOCALE], key) ??
         fallback ??
         key;
 
@@ -335,19 +467,29 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       if (dictNav && typeof dictNav[label] === "string") {
         return dictNav[label];
       }
-      const enNav = DICTIONARIES.en?.nav;
-      if (enNav && typeof enNav[label] === "string") {
-        return enNav[label];
+      const defaultNav = DICTIONARIES[DEFAULT_LOCALE]?.nav;
+      if (defaultNav && typeof defaultNav[label] === "string") {
+        return defaultNav[label];
       }
       return label;
     },
     [locale]
   );
 
-  const isRtl = RTL_LOCALES.has(locale);
+  const meta = getLocaleMeta(locale);
 
   return (
-    <I18nContext.Provider value={{ locale, isRtl, setLocale, toggleLocale, t, tNav }}>
+    <I18nContext.Provider
+      value={{
+        locale,
+        intlLocale: meta.intlLocale,
+        isRtl: meta.rtl,
+        setLocale,
+        toggleLocale,
+        t,
+        tNav,
+      }}
+    >
       {children}
     </I18nContext.Provider>
   );
@@ -384,7 +526,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
     };
   }, [open]);
 
-  const current = SUPPORTED_LOCALES.find((l) => l.code === locale) || SUPPORTED_LOCALES[0];
+  const current = getLocaleMeta(locale);
 
   return (
     <div
