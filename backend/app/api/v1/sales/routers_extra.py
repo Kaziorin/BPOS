@@ -1989,13 +1989,15 @@ async def create_promotion(body: dict, user: AuthUser = Depends(require_auth),
                            tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db)):
     name, ptype = body.get("name"), body.get("type")
     if not name or not ptype: return err("Name and type are required", 400)
+    is_active = 1 if body.get("isActive", True) else 0
     await db.execute(text(
-        "INSERT INTO promotions (id, tenantId, name, description, type, value, min_qty, minAmount, maxDiscount, "
-        "validFrom, validTo, priority, isActive, createdBy) "
-        "VALUES (UUID(), :t, :n, :d, :ty, :v, :mq, :ma, :md, :vf, :vt, :pr, 1, :u)"),
+        "INSERT INTO promotions (id, tenantId, name, description, type, value, minQty, minAmount, maxDiscount, "
+        "usageLimit, validFrom, validTo, priority, isActive, createdBy) "
+        "VALUES (UUID(), :t, :n, :d, :ty, :v, :mq, :ma, :md, :ul, :vf, :vt, :pr, :ia, :u)"),
         {"t": tenantId, "n": name, "d": body.get("description"), "ty": ptype, "v": body.get("value", 0),
-         "mq": body.get("minQty"), "ma": body.get("minAmount"), "md": body.get("maxDiscount"),
-         "vf": body.get("validFrom"), "vt": body.get("validTo"), "pr": body.get("priority", 0), "u": user.id})
+         "mq": body.get("minQty", body.get("min_qty")), "ma": body.get("minAmount"), "md": body.get("maxDiscount"),
+         "ul": body.get("usageLimit"), "vf": body.get("validFrom") or None, "vt": body.get("validTo") or None,
+         "pr": body.get("priority", 0), "ia": is_active, "u": user.id})
     await db.commit()
     return ok({"created": True}, 201)
 
@@ -2016,16 +2018,16 @@ async def update_promotion(id: str, body: dict, user: AuthUser = Depends(require
                                {"id": id, "t": tenantId})).first()
     if not exists: return err("Promotion not found", 404)
 
-    allowed = ["name", "description", "type", "value", "min_qty", "minAmount", "maxDiscount",
-               "validFrom", "validTo", "priority", "isActive"]
+    allowed = ["name", "description", "type", "value", "minQty", "minAmount", "maxDiscount",
+               "usageLimit", "validFrom", "validTo", "priority", "isActive"]
     sets, params = [], {"id": id, "t": tenantId}
     for k in allowed:
         if k in body:
             sets.append(f"{k} = :{k}")
             params[k] = body[k]
-        elif k == "min_qty" and "minQty" in body:
-            sets.append("min_qty = :min_qty")
-            params["min_qty"] = body["minQty"]
+        elif k == "minQty" and "min_qty" in body:
+            sets.append("minQty = :minQty")
+            params["minQty"] = body["min_qty"]
 
     if not sets: return err("No fields to update", 400)
     sets.append("updatedAt = NOW()")
