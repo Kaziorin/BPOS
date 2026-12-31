@@ -2580,10 +2580,41 @@ async def cancel_transfer(transfer_id: str, user: AuthUser = Depends(require_aut
 async def list_counts(user: AuthUser = Depends(require_auth), tenantId: str = Depends(resolve_tenant),
                       db: AsyncSession = Depends(get_db)):
     rows = rows_to_dicts((await db.execute(text(
-        "SELECT sc.*, w.name AS warehouseName FROM stock_counts sc JOIN warehouses w ON w.id=sc.warehouseId "
+        "SELECT sc.*, w.name AS warehouseName, w.code AS warehouseCode FROM stock_counts sc "
+        "JOIN warehouses w ON w.id=sc.warehouseId "
         "WHERE sc.tenantId=:t ORDER BY sc.createdAt DESC"), {"t": tenantId})).fetchall())
-    for r in rows: r["warehouse"] = {"id": r.pop("warehouseId"), "name": r.pop("warehouseName")}
+    for r in rows:
+        r["warehouse"] = {"id": r.pop("warehouseId"), "name": r.pop("warehouseName"), "code": r.pop("warehouseCode", "")}
     return ok(rows)
+
+
+@router.get("/api/v1/inventory/counts/{countId}")
+async def get_count_detail(countId: str, user: AuthUser = Depends(require_auth),
+                           tenantId: str = Depends(resolve_tenant), db: AsyncSession = Depends(get_db)):
+    row = (await db.execute(text(
+        "SELECT sc.*, w.name AS warehouseName, w.code AS warehouseCode FROM stock_counts sc "
+        "JOIN warehouses w ON w.id=sc.warehouseId "
+        "WHERE sc.id=:id AND sc.tenantId=:t"), {"id": countId, "t": tenantId})).first()
+    if not row:
+        return err("Stock count not found", 404)
+    detail = rows_to_dicts([row])[0]
+    detail["warehouse"] = {
+        "id": detail.pop("warehouseId"),
+        "name": detail.pop("warehouseName"),
+        "code": detail.pop("warehouseCode", ""),
+    }
+    item_rows = rows_to_dicts((await db.execute(text(
+        "SELECT sci.*, p.name AS productName, p.sku AS productSku FROM stock_count_items sci "
+        "LEFT JOIN products p ON p.id=sci.productId "
+        "WHERE sci.countId=:c AND sci.tenantId=:t ORDER BY p.name ASC"),
+        {"c": countId, "t": tenantId})).fetchall())
+    for it in item_rows:
+        it["product"] = {
+            "name": it.pop("productName", None) or "Unknown Product",
+            "sku": it.pop("productSku", None) or "",
+        }
+    detail["items"] = item_rows
+    return ok(detail)
 
 
 @router.post("/api/v1/inventory/counts")

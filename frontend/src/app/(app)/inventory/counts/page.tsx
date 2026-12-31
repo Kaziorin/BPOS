@@ -41,8 +41,8 @@ export default function StockCountsPage() {
 
   function load() {
     setLoading(true);
-    api.get<StockCount[]>("/api/v1/inventory/counts")
-      .then(setCounts)
+    api.get<any>("/api/v1/inventory/counts")
+      .then((res) => setCounts(Array.isArray(res) ? res : (res?.data ?? [])))
       .catch(() => {})
       .finally(() => setLoading(false));
   }
@@ -53,11 +53,16 @@ export default function StockCountsPage() {
   }, []);
 
   async function openCount(count: StockCount) {
-    const detail = await api.get<StockCount>(`/api/v1/inventory/counts/${count.id}`);
-    setSelected(detail);
-    const vals: Record<string, number> = {};
-    detail.items?.forEach((i) => { vals[i.id] = Number(i.countedQty); });
-    setCountedValues(vals);
+    try {
+      const res = await api.get<any>(`/api/v1/inventory/counts/${count.id}`);
+      const detail: StockCount = res?.data ?? res;
+      setSelected(detail);
+      const vals: Record<string, number> = {};
+      detail.items?.forEach((i) => { vals[i.id] = Number(i.countedQty); });
+      setCountedValues(vals);
+    } catch (e: any) {
+      alert(e?.message || "Failed to load stock count details");
+    }
   }
 
   async function createCount() {
