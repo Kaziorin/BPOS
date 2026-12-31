@@ -6581,6 +6581,25 @@
     "Groups": "Groups",
     "accounts pending": "accounts pending",
     "volume": "volume",
-    "Top CRM tier": "Top CRM tier"
+    "Top CRM tier": "Top CRM tier",
+    "Customer Groups & Discount Tiers": "Customer Groups & Discount Tiers",
+    "Segment customers into groups with dedicated discount rules and pricing": "Segment customers into groups with dedicated discount rules and pricing",
+    "Add New Customer Group": "Add New Customer Group",
+    "Group Name": "Group Name",
+    "e.g. VIP Club, Wholesale Tier 1, Loyal Retail": "e.g. VIP Club, Wholesale Tier 1, Loyal Retail",
+    "Default Discount (%)": "Default Discount (%)",
+    "e.g. Minimum monthly spend Tk 50,000, 10% instant discount on checkout": "e.g. Minimum monthly spend Tk 50,000, 10% instant discount on checkout",
+    "Create Group": "Create Group",
+    "Existing Groups": "Existing Groups",
+    "Existing Groups (": "Existing Groups (",
+    "Automatic discounts applied at POS": "Automatic discounts applied at POS",
+    "Create New Customer": "Create New Customer",
+    "Add customer contact details, credit terms, and classification": "Add customer contact details, credit terms, and classification",
+    "e.g. 017xxxxxxxx": "e.g. 017xxxxxxxx",
+    "City / Region": "City / Region",
+    "e.g. Dhaka, Chittagong": "e.g. Dhaka, Chittagong",
+    "Credit Limit (": "Credit Limit (",
+    "Opening Due Balance (": "Opening Due Balance (",
+    "Opening Due Balance": "Opening Due Balance"
   }
 }

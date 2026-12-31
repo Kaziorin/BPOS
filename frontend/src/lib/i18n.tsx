@@ -107,8 +107,8 @@ const ATTRS = ["placeholder", "title", "aria-label"] as const;
 const PREFIX_SYMBOL_RE = /^([^\p{L}\p{N}]+)\s*(.+)$/u;
 const SUFFIX_PUNCT_RE = /^(.+?)(\s*[:*…]|\.{3})$/;
 const SUFFIX_COUNT_RE = /^(.+?)(\s*\(\d[\d,.\s]*\))$/;
-const PREFIX_COUNT_RE = /^([৳$€£¥₹]?\d[\d,.\s]*\s+)(.+)$/;
-const PAREN_PREFIX_COUNT_RE = /^\(([৳$€£¥₹]?\d[\d,.\s]*\s+)(.+)\)$/;
+const PREFIX_COUNT_RE = /^([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)$/;
+const PAREN_PREFIX_COUNT_RE = /^\(([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)\)$/;
 const MIDDLE_DOT_SPLIT_RE = /(\s*[·•]\s*)/;
 
 function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): string | null {
@@ -234,7 +234,7 @@ function applyTextNode(tNode: Text, locale: Locale, phraseMap: Map<string, strin
 }
 
 function applyElementAttrs(el: Element, locale: Locale, phraseMap: Map<string, string>) {
-  if (SKIP_TAGS.has(el.tagName) || el.closest("[data-no-translate]")) return;
+  if ((SKIP_TAGS.has(el.tagName) && el.tagName !== "TEXTAREA") || el.closest("[data-no-translate]")) return;
 
   let saved = originalAttrMap.get(el);
   let lastSaved = lastAppliedAttrMap.get(el);
