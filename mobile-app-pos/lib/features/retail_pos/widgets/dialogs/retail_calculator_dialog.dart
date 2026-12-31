@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/app_i18n.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/app_provider.dart';
 
 void showRetailCalculatorDialog(BuildContext context, bool isDark) {
   showDialog(
@@ -114,6 +117,7 @@ class _RetailCalculatorModalState extends State<RetailCalculatorModal> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE2E8F0);
@@ -151,8 +155,8 @@ class _RetailCalculatorModalState extends State<RetailCalculatorModal> {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Calculator',
+                  Text(
+                    AppI18n.instance.tPhrase('Calculator'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,

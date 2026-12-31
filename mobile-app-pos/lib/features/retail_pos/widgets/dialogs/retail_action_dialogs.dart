@@ -9,6 +9,7 @@ import '../../../../core/widgets/live_sales_history_dialog.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/app_i18n.dart';
 // ── Dialog Helper Functions ──────────────────────────────────────────────────
 
 void showRetailRecentOrdersDialog(
@@ -135,6 +136,7 @@ class _RetailOrderDiscountAndNoteModalState
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
@@ -173,8 +175,8 @@ class _RetailOrderDiscountAndNoteModalState
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Order Discount & Note',
+                  Text(
+                    AppI18n.instance.tPhrase('Order Discount & Note'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -254,7 +256,7 @@ class _RetailOrderDiscountAndNoteModalState
 
                   // Label 2
                   Text(
-                    'Order Note',
+                    AppI18n.instance.tPhrase('Order Note'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -277,14 +279,14 @@ class _RetailOrderDiscountAndNoteModalState
                         fontSize: 13,
                         color: isDark ? Colors.white : const Color(0xFF1E293B),
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 10,
                         ),
-                        hintText: 'Add a note to this order...',
+                        hintText: AppI18n.instance.tPhrase('Add a note to this order...'),
                         hintStyle: TextStyle(
                           fontSize: 13,
                           color: Color(0xFF94A3B8),
@@ -314,7 +316,7 @@ class _RetailOrderDiscountAndNoteModalState
                             border: Border.all(color: fieldBorder),
                           ),
                           child: Text(
-                            'Cancel',
+                            AppI18n.instance.tPhrase('Cancel'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -338,8 +340,8 @@ class _RetailOrderDiscountAndNoteModalState
                             color: const Color(0xFF7065F0),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
-                            'Apply',
+                          child: Text(
+                            AppI18n.instance.tPhrase('Apply'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -411,8 +413,8 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
     final saleId = _saleIdCtrl.text.trim();
     if (saleId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select or enter a Sale ID'),
+        SnackBar(
+          content: Text(AppI18n.instance.tPhrase('Please select or enter a Sale ID')),
           backgroundColor: Colors.orange,
         ),
       );
@@ -422,7 +424,7 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
     final res = await ApiService.instance.createReturn(
       saleId: saleId,
       returnReason: _reasonCtrl.text.trim().isEmpty
-          ? 'Retail POS Return'
+          ? AppI18n.instance.tPhrase('Retail POS Return')
           : _reasonCtrl.text.trim(),
       businessType: 'retail',
     );
@@ -433,8 +435,8 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
       SnackBar(
         content: Text(
           res != null
-              ? 'Return processed & synced with database'
-              : 'Could not process return (check Sale ID / status)',
+              ? AppI18n.instance.tPhrase('Return processed & synced with database')
+              : AppI18n.instance.tPhrase('Could not process return (check Sale ID / status)'),
         ),
         backgroundColor: res != null ? const Color(0xFF10B981) : Colors.red,
       ),
@@ -443,6 +445,7 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
@@ -533,8 +536,8 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Process Return / Refund',
+                  Text(
+                    AppI18n.instance.tPhrase('Process Return / Refund'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -570,7 +573,7 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
                 children: [
                   if (_recentOrders.isNotEmpty) ...[
                     Text(
-                      'Select Recent Invoice',
+                      AppI18n.instance.tPhrase('Select Recent Invoice'),
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -663,8 +666,8 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Process Return',
+                          : Text(
+                              AppI18n.instance.tPhrase('Process Return'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -733,6 +736,7 @@ class _RetailPriceAndStockCheckModalState
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
@@ -770,8 +774,8 @@ class _RetailPriceAndStockCheckModalState
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Price & Stock Check',
+                  Text(
+                    AppI18n.instance.tPhrase('Price & Stock Check'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -821,14 +825,14 @@ class _RetailPriceAndStockCheckModalState
                         fontSize: 13,
                         color: isDark ? Colors.white : const Color(0xFF1E293B),
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 12,
                         ),
-                        hintText: 'Scan barcode or type name...',
+                        hintText: AppI18n.instance.tPhrase('Scan barcode or type name...'),
                         hintStyle: TextStyle(
                           fontSize: 13,
                           color: Color(0xFF94A3B8),
@@ -851,9 +855,9 @@ class _RetailPriceAndStockCheckModalState
                       border: Border.all(color: fieldBorder),
                     ),
                     child: _searchCtrl.text.trim().isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'Waiting for input...',
+                              AppI18n.instance.tPhrase('Waiting for input...'),
                               style: TextStyle(
                                 fontSize: 14,
                                 color: Color(0xFF94A3B8),
@@ -861,9 +865,9 @@ class _RetailPriceAndStockCheckModalState
                             ),
                           )
                         : _foundProduct == null
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'No matching product found',
+                              AppI18n.instance.tPhrase('No matching product found'),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: Color(0xFF94A3B8),
@@ -888,7 +892,7 @@ class _RetailPriceAndStockCheckModalState
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'SKU: ${_foundProduct!.sku} • Stock: ${_foundProduct!.stock} units',
+                                'SKU: ${_foundProduct!.sku} • ${AppI18n.instance.tPhrase('Stock')}: ${_foundProduct!.stock} ${AppI18n.instance.tPhrase('units')}',
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   color: Color(0xFF64748B),
@@ -939,6 +943,7 @@ class RetailHeldSalesModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
         ? const Color(0xFF2C2C2C)
@@ -973,8 +978,8 @@ class RetailHeldSalesModal extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Held Sales',
+                  Text(
+                    AppI18n.instance.tPhrase('Held Sales'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -1051,8 +1056,8 @@ class RetailHeldSalesModal extends StatelessWidget {
                               color: const Color(0xFF7065F0),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Resume',
+                            child: Text(
+                              AppI18n.instance.tPhrase('Resume'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -1068,7 +1073,7 @@ class RetailHeldSalesModal extends StatelessWidget {
                         final hold = holds[index];
                         final ref = hold.holdNo.isNotEmpty
                             ? hold.holdNo
-                            : 'No Ref';
+                            : AppI18n.instance.tPhrase('No Ref');
                         final total = hold.items.fold(
                           0.0,
                           (s, i) => s + i.lineTotal,
@@ -1131,8 +1136,8 @@ class RetailHeldSalesModal extends StatelessWidget {
                                     color: const Color(0xFF7065F0),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: const Text(
-                                    'Resume',
+                                  child: Text(
+                                    AppI18n.instance.tPhrase('Resume'),
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
@@ -1177,6 +1182,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
         ? const Color(0xFF2C2C2C)
@@ -1196,7 +1202,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
         'total': '${AppStrings.currency}${sale.total.toStringAsFixed(2)}',
         'paid':
             '${AppStrings.currency}${sale.paidAmount > 0 ? sale.paidAmount.toStringAsFixed(2) : sale.total.toStringAsFixed(2)}',
-        'status': 'CONFIRMED',
+        'status': AppI18n.instance.tPhrase('CONFIRMED'),
       });
     }
 
@@ -1207,49 +1213,49 @@ class RetailRecentOrdersModal extends StatelessWidget {
           'time': '5:29:34 PM',
           'total': '${AppStrings.currency}255.00',
           'paid': '${AppStrings.currency}500.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '1:05:59 PM',
           'total': '${AppStrings.currency}140.00',
           'paid': '${AppStrings.currency}200.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '12:36:23 PM',
           'total': '${AppStrings.currency}500.00',
           'paid': '${AppStrings.currency}500.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '11:38:33 AM',
           'total': '${AppStrings.currency}200.00',
           'paid': '${AppStrings.currency}200.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '6:33:05 PM',
           'total': '${AppStrings.currency}200.00',
           'paid': '${AppStrings.currency}200.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '6:31:58 PM',
           'total': '${AppStrings.currency}300.00',
           'paid': '${AppStrings.currency}300.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '6:30:05 PM',
           'total': '${AppStrings.currency}100.00',
           'paid': '${AppStrings.currency}100.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
         {
           'time': '4:58:51 PM',
           'total': '${AppStrings.currency}225.00',
           'paid': '${AppStrings.currency}225.00',
-          'status': 'CONFIRMED',
+          'status': AppI18n.instance.tPhrase('CONFIRMED'),
         },
       ]);
     }
@@ -1283,8 +1289,8 @@ class RetailRecentOrdersModal extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Recent Orders',
+                  Text(
+                    AppI18n.instance.tPhrase('Recent Orders'),
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -1333,7 +1339,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
                         Expanded(
                           flex: 3,
                           child: Text(
-                            'Time',
+                            AppI18n.instance.tPhrase('Time'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -1344,7 +1350,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Total',
+                            AppI18n.instance.tPhrase('Total'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -1355,7 +1361,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Paid',
+                            AppI18n.instance.tPhrase('Paid'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -1366,7 +1372,7 @@ class RetailRecentOrdersModal extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: Text(
-                            'Status',
+                            AppI18n.instance.tPhrase('Status'),
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,

@@ -9,6 +9,7 @@ import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/stock_feedback.dart';
 import 'dialogs/pos_dialogs.dart';
 import 'bottom_action_bar.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class OrderSummaryPanel extends StatelessWidget {
   final bool isBottomSheet;
@@ -16,6 +17,7 @@ class OrderSummaryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     if (isBottomSheet) {
       return Container(
         width: double.infinity,
@@ -78,6 +80,7 @@ class OrderSummaryPanel extends StatelessWidget {
 class _CartTableHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -86,12 +89,12 @@ class _CartTableHeader extends StatelessWidget {
           bottom: BorderSide(color: context.dividerColor),
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Expanded(
             flex: 7,
             child: Text(
-              'ITEM',
+              AppI18n.instance.tPhrase('ITEM'),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
@@ -103,7 +106,7 @@ class _CartTableHeader extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(
-              'PRICE',
+              AppI18n.instance.tPhrase('PRICE'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11,
@@ -116,7 +119,7 @@ class _CartTableHeader extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Text(
-              'QTY',
+              AppI18n.instance.tPhrase('QTY'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 11,
@@ -129,7 +132,7 @@ class _CartTableHeader extends StatelessWidget {
           Expanded(
             flex: 4,
             child: Text(
-              'TOTAL',
+              AppI18n.instance.tPhrase('TOTAL'),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 11,
@@ -412,6 +415,7 @@ class _QuantityControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       decoration: BoxDecoration(
         color: context.inputBg,
@@ -486,6 +490,7 @@ class _OrderNoteFieldState extends State<_OrderNoteField> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = context.isDark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -519,8 +524,8 @@ class _OrderNoteFieldState extends State<_OrderNoteField> {
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.white : const Color(0xFF334155),
                 ),
-                decoration: const InputDecoration(
-                  hintText: 'Add Order Note...',
+                decoration: InputDecoration(
+                  hintText: AppI18n.instance.tPhrase('Add Order Note...'),
                   hintStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
@@ -557,6 +562,7 @@ String _fmt(double val) {
 class _PriceBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = context.isDark;
 
     return Consumer<POSProvider>(
@@ -574,7 +580,7 @@ class _PriceBreakdown extends StatelessWidget {
             children: [
               // 1. Base Price
               _PriceRow(
-                label: 'Base Price',
+                label: AppI18n.instance.tPhrase('Base Price'),
                 value: '${AppStrings.currency}${_fmt(provider.subtotal)}',
                 labelColor: const Color(0xFF64748B),
                 valueColor: isDark ? Colors.white : const Color(0xFF334155),
@@ -640,7 +646,7 @@ class _PriceBreakdown extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    'Total Payable',
+                    AppI18n.instance.tPhrase('Total Payable'),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -676,19 +682,19 @@ void _showServiceChargeDialog(BuildContext context, POSProvider provider) {
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Enter Service Charge (%)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+      title: Text(AppI18n.instance.tPhrase('Enter Service Charge (%)'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
       content: TextField(
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         autofocus: true,
         decoration: InputDecoration(
-          hintText: 'Enter percentage (e.g. 3)',
+          hintText: AppI18n.instance.tPhrase('Enter percentage (e.g. 3)'),
           suffixText: '%',
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppI18n.instance.tPhrase('Cancel'))),
         ElevatedButton(
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF6D00), foregroundColor: Colors.white),
           onPressed: () {
@@ -698,7 +704,7 @@ void _showServiceChargeDialog(BuildContext context, POSProvider provider) {
             }
             Navigator.pop(ctx);
           },
-          child: const Text('Apply'),
+          child: Text(AppI18n.instance.tPhrase('Apply')),
         ),
       ],
     ),
@@ -714,6 +720,7 @@ class _PriceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -734,6 +741,7 @@ class _DashedDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final boxWidth = constraints.constrainWidth();
@@ -813,13 +821,13 @@ class _PlaceOrderButton extends StatelessWidget {
                       border: Border.all(color: const Color(0xFFFBBF24), width: 1.8),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.local_fire_department_outlined, color: Color(0xFFD97706), size: 18),
                         SizedBox(width: 6),
                         Text(
-                          'KOT to Kitchen',
+                          AppI18n.instance.tPhrase('KOT to Kitchen'),
                           style: TextStyle(
                             color: Color(0xFF92400E),
                             fontSize: 13,

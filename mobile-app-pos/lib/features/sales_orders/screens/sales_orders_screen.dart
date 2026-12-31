@@ -19,6 +19,7 @@ import '../../grocery_pos/screens/grocery_pos_screen.dart';
 import '../../wholesaler_pos/screens/wholesaler_pos_screen.dart';
 import '../../retail_pos/screens/retail_pos_screen.dart';
 import '../utils/sales_orders_export.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class BusinessSalesOrdersScreen extends StatefulWidget {
   final String businessType;
@@ -2036,7 +2037,7 @@ class _BusinessSalesOrdersScreenState extends State<BusinessSalesOrdersScreen> {
                   border: const OutlineInputBorder(),
                 ),
                 items: const ['CASH', 'CARD', 'BKASH', 'NAGAD', 'BANK_TRANSFER']
-                    .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                    .map((m) => DropdownMenuItem(value: m, child: Text(AppI18n.instance.tPhrase(m))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setDlgState(() => method = v);
@@ -2315,6 +2316,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final receiptBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final textDark = isDark ? Colors.white : const Color(0xFF0F172A);
     final textMuted = isDark ? Colors.grey.shade400 : const Color(0xFF475569);
@@ -2325,16 +2327,16 @@ class _SalesOrderReceiptModal extends StatelessWidget {
 
     final cleanBiz = businessType.toLowerCase().trim();
     final badgeText = cleanBiz == 'wholesale'
-        ? 'WHOLESALE ORDER COMPLETED & DISPATCHED'
+        ? AppI18n.instance.tPhrase('WHOLESALE ORDER COMPLETED & DISPATCHED')
         : (cleanBiz == 'pharmacy'
-              ? 'PHARMACY DISPENSE & ORDER COMPLETED'
+              ? AppI18n.instance.tPhrase('PHARMACY DISPENSE & ORDER COMPLETED')
               : (cleanBiz == 'grocery'
-                    ? 'GROCERY ORDER COMPLETED & VERIFIED'
-                    : 'SALE ORDER COMPLETED & DISPATCHED'));
+                    ? AppI18n.instance.tPhrase('GROCERY ORDER COMPLETED & VERIFIED')
+                    : AppI18n.instance.tPhrase('SALE ORDER COMPLETED & DISPATCHED')));
 
     final cust = order.customerName.isNotEmpty
         ? order.customerName
-        : 'Walk-in Customer';
+        : AppI18n.instance.tPhrase('Walk-in Customer');
     final custShort = cust.length > 22 ? '${cust.substring(0, 20)}...' : cust;
 
     return Dialog(
@@ -2603,7 +2605,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'SKU: ${item.sku.isNotEmpty ? item.sku : "SKU-001"} • ${order.branchName.isNotEmpty ? order.branchName : "Main WH"}',
+                                    'SKU: ${item.sku.isNotEmpty ? item.sku : "SKU-001"} • ${order.branchName.isNotEmpty ? order.branchName : AppI18n.instance.tPhrase("Main WH")}',
                                     style: const TextStyle(
                                       fontSize: 8.5,
                                       color: Color(0xFF94A3B8),
@@ -3039,13 +3041,13 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                           await showDialog(
                             context: context,
                             builder: (pCtx) => AlertDialog(
-                              title: const Text('Thermal Printer / Receipt'),
+                              title: Text(AppI18n.instance.tPhrase('Thermal Printer / Receipt')),
                               content: TextField(
                                 controller: ipCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'Wi-Fi / LAN Printer IP (Port 9100)',
+                                decoration: InputDecoration(
+                                  labelText: AppI18n.instance.tPhrase('Wi-Fi / LAN Printer IP (Port 9100)'),
                                   hintText: '192.168.1.200',
-                                  border: OutlineInputBorder(),
+                                  border: const OutlineInputBorder(),
                                 ),
                               ),
                               actions: [
@@ -3066,11 +3068,11 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                                     if (pCtx.mounted) Navigator.pop(pCtx);
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Receipt copied to clipboard')),
+                                        SnackBar(content: Text(AppI18n.instance.tPhrase('Receipt copied to clipboard'))),
                                       );
                                     }
                                   },
-                                  child: const Text('Copy Receipt'),
+                                  child: Text(AppI18n.instance.tPhrase('Copy Receipt')),
                                 ),
                                 ElevatedButton(
                                   onPressed: () async {
@@ -3091,7 +3093,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                                       );
                                     }
                                   },
-                                  child: const Text('Save & Print'),
+                                  child: Text(AppI18n.instance.tPhrase('Save & Print')),
                                 ),
                               ],
                             ),
@@ -3256,6 +3258,7 @@ class _OrdersKpiBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final items = [
       {
         'label': AppStrings.get('sales_history.total_orders', locale),
@@ -3482,6 +3485,7 @@ class _FilterSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final statuses = [
       'ALL',
       'CONFIRMED',
@@ -3645,6 +3649,7 @@ class _OrdersTableView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
@@ -4060,6 +4065,7 @@ class _OrdersCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -4366,6 +4372,7 @@ class _EmptyOrdersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(36),
       alignment: Alignment.center,
@@ -4475,6 +4482,7 @@ class _OrdersPaginationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final effectiveTotal = totalItems > 0 ? totalItems : visibleCount;
     final startIdx = visibleCount == 0 ? 0 : ((currentPage - 1) * pageSize) + 1;
     final endIdx = visibleCount == 0
@@ -4702,6 +4710,7 @@ class _PageNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final color = enabled ? accentColor : textSecondary.withValues(alpha: 0.45);
     return InkWell(
       onTap: enabled ? onTap : null,

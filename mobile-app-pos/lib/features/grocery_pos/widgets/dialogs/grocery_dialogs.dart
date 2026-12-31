@@ -11,6 +11,7 @@ import '../../models/grocery_product.dart';
 import '../../models/grocery_sale.dart';
 import '../../providers/grocery_provider.dart';
 import '../../theme/grocery_colors.dart';
+import '../../../../core/localization/app_i18n.dart';
 
 // ─────────────────────────────────────────────────────────────────
 // Helpers
@@ -810,7 +811,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -820,7 +821,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'SALE COMPLETED SUCCESSFULLY',
+                    AppI18n.instance.tPhrase('SALE COMPLETED SUCCESSFULLY'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -867,7 +868,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      'SALEPAY GROCERY',
+                      AppI18n.instance.tPhrase('SALEPAY GROCERY'),
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w900,
@@ -880,7 +881,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   const SizedBox(height: 4),
                   Center(
                     child: Text(
-                      'Dhaka Flagship Outlet • Counter #POS-01',
+                      AppI18n.instance.tPhrase('Dhaka Flagship Outlet • Counter #POS-01'),
                       style: TextStyle(
                         fontSize: 9.5,
                         color: textMuted,
@@ -891,7 +892,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   const SizedBox(height: 2),
                   Center(
                     child: Text(
-                      'BIN / VAT Reg No: 002938194-0101 • Mushak-6.3',
+                      AppI18n.instance.tPhrase('BIN / VAT Reg No: 002938194-0101 • Mushak-6.3'),
                       style: TextStyle(
                         fontSize: 9,
                         color: textMuted,
@@ -948,7 +949,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Cashier: Admin',
+                        AppI18n.instance.tPhrase('Cashier: Admin'),
                         style: TextStyle(
                           fontSize: 10,
                           color: textMuted,
@@ -989,7 +990,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       Expanded(
                         flex: 5,
                         child: Text(
-                          'ITEM / UNIT',
+                          AppI18n.instance.tPhrase('ITEM / UNIT'),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -1001,7 +1002,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Text(
-                          'QTY',
+                          AppI18n.instance.tPhrase('QTY'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1014,7 +1015,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'RATE',
+                          AppI18n.instance.tPhrase('RATE'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1027,7 +1028,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'TOTAL',
+                          AppI18n.instance.tPhrase('TOTAL'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1134,7 +1135,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Subtotal:',
+                        AppI18n.instance.tPhrase('Subtotal:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1158,7 +1159,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Discount:',
+                          AppI18n.instance.tPhrase('Discount:'),
                           style: const TextStyle(
                             fontSize: 11,
                             color: Color(0xFF059669),
@@ -1182,7 +1183,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'VAT (Mushak 6.3 - 5%):',
+                        AppI18n.instance.tPhrase('VAT (Mushak 6.3 - 5%):'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1215,7 +1216,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Net Payable:',
+                        AppI18n.instance.tPhrase('Net Payable:'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -1249,7 +1250,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Tender Method:',
+                        AppI18n.instance.tPhrase('Tender Method:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1272,7 +1273,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Paid Amount:',
+                        AppI18n.instance.tPhrase('Paid Amount:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1294,8 +1295,8 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Return Amount:',
+                      Text(
+                        AppI18n.instance.tPhrase('Return Amount:'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -1352,7 +1353,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      'Software By Blue Oceans Technologies Ltd',
+                      AppI18n.instance.tPhrase('Software By Blue Oceans Technologies Ltd'),
                       style: TextStyle(
                         fontSize: 8.5,
                         color: isDark
@@ -1412,7 +1413,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Print Thermal',
+                                  AppI18n.instance.tPhrase('Print Thermal'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -1462,7 +1463,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
@@ -1472,7 +1473,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'New Sale',
+                              AppI18n.instance.tPhrase('New Sale'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,
@@ -1630,6 +1631,7 @@ class GrocerySalesHistoryDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return const LiveSalesHistoryDialog(businessType: 'grocery');
   }
 }
@@ -1715,7 +1717,7 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
               _addingNew ? Icons.list_rounded : Icons.add_rounded,
               size: 18,
             ),
-            label: Text(_addingNew ? 'List' : 'New'),
+            label: Text(_addingNew ? 'List' : AppI18n.instance.tPhrase('New')),
           ),
         ],
       ),
@@ -1727,8 +1729,8 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
                 children: [
                   TextField(
                     controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Customer Name *',
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.tPhrase('Customer Name *'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1736,8 +1738,8 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
                   TextField(
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.tPhrase('Phone Number'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -1852,7 +1854,7 @@ class _GroceryCustomerDialogState extends State<GroceryCustomerDialog> {
                       color: Colors.white,
                     ),
                   )
-                : const Text('Save'),
+                : Text(AppI18n.instance.tPhrase('Save')),
           ),
       ],
     );

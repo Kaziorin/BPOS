@@ -8,6 +8,7 @@ import 'dialogs/retail_dialogs.dart';
 import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class RetailHeader extends StatefulWidget {
   final TextEditingController searchController;
@@ -93,7 +94,7 @@ class _RetailHeaderState extends State<RetailHeader> {
             ),
           ),
           Text(
-            'Retail',
+            AppI18n.instance.tPhrase('Retail'),
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -132,7 +133,7 @@ class _RetailHeaderState extends State<RetailHeader> {
             ),
             const SizedBox(width: 10),
             Text(
-              'Notifications',
+              AppI18n.instance.tPhrase('Notifications'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -163,7 +164,7 @@ class _RetailHeaderState extends State<RetailHeader> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildNotificationItem(
-                title: 'Low Stock Alert',
+                title: AppI18n.instance.tPhrase('Low Stock Alert'),
                 desc: 'Coca-Cola 500ml has only 4 units remaining in shelf.',
                 time: '10m ago',
                 icon: Icons.inventory_2_outlined,
@@ -172,7 +173,7 @@ class _RetailHeaderState extends State<RetailHeader> {
               ),
               const SizedBox(height: 8),
               _buildNotificationItem(
-                title: 'Data Sync Success',
+                title: AppI18n.instance.tPhrase('Data Sync Success'),
                 desc:
                     'All recent retail transactions synced with central cloud.',
                 time: '25m ago',
@@ -182,7 +183,7 @@ class _RetailHeaderState extends State<RetailHeader> {
               ),
               const SizedBox(height: 8),
               _buildNotificationItem(
-                title: 'Shift Opened',
+                title: AppI18n.instance.tPhrase('Shift Opened'),
                 desc: 'Terminal T-01 opened by Super Administrator.',
                 time: '1h ago',
                 icon: Icons.lock_open_rounded,
@@ -195,8 +196,8 @@ class _RetailHeaderState extends State<RetailHeader> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Close',
+            child: Text(
+              AppI18n.instance.tPhrase('Close'),
               style: TextStyle(
                 color: Color(0xFF8B5CF6),
                 fontWeight: FontWeight.bold,
@@ -345,7 +346,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                 // 2. Purple Icon Box (Logo) - click navigates to Home Screen
                 Tooltip(
-                  message: 'Go to Home',
+                  message: AppI18n.instance.tPhrase('Go to Home'),
                   child: InkWell(
                     onTap: () {
                       if (Navigator.of(context).canPop()) {
@@ -426,7 +427,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                               style: const TextStyle(fontSize: 12),
                               decoration: InputDecoration(
                                 hintText:
-                                    'Search product by name, SKU or barcode...',
+                                    AppI18n.instance.tPhrase('Search product by name, SKU or barcode...'),
                                 hintStyle: TextStyle(
                                   fontSize: 12,
                                   color: isDark
@@ -440,7 +441,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                             ),
                           ),
                           Tooltip(
-                            message: 'QR / Barcode Scanner',
+                            message: AppI18n.instance.tPhrase('QR / Barcode Scanner'),
                             child: InkWell(
                               onTap: () => showRetailBarcodeScanDialog(
                                 context,
@@ -481,8 +482,8 @@ class _RetailHeaderState extends State<RetailHeader> {
                             // Search Toggle Button
                             Tooltip(
                               message: _isSearchOpen
-                                  ? 'Close Search'
-                                  : 'Search Products',
+                                  ? AppI18n.instance.tPhrase('Close Search')
+                                  : AppI18n.instance.tPhrase('Search Products'),
                               child: InkWell(
                                 onTap: () {
                                   setState(() {
@@ -539,7 +540,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                             // Barcode / QR Scanner Button
                             Tooltip(
-                              message: 'QR / Barcode Scanner',
+                              message: AppI18n.instance.tPhrase('QR / Barcode Scanner'),
                               child: InkWell(
                                 onTap: () => showRetailBarcodeScanDialog(
                                   context,
@@ -584,7 +585,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                             // Notification Button
                             Tooltip(
-                              message: 'Notifications',
+                              message: AppI18n.instance.tPhrase('Notifications'),
                               child: InkWell(
                                 onTap: () =>
                                     _showNotificationsDialog(context, isDark),
@@ -643,7 +644,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                             // Mobile Sales History Button
                             Tooltip(
-                              message: 'Sales History (Live Orders)',
+                              message: AppI18n.instance.tPhrase('Sales History (Live Orders)'),
                               child: InkWell(
                                 onTap: () => showLiveSalesHistoryDialog(
                                   context,
@@ -678,7 +679,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                             // 3-Dot More Menu Button
                             Tooltip(
-                              message: 'More Options & POS Tools',
+                              message: AppI18n.instance.tPhrase('More Options & POS Tools'),
                               child: InkWell(
                                 onTap: () => showRetailMobileOptionsSheet(
                                   context,
@@ -730,7 +731,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                 if (!isMobile) ...[
                   // Desktop Notification Button
                   Tooltip(
-                    message: 'Notifications',
+                    message: AppI18n.instance.tPhrase('Notifications'),
                     child: InkWell(
                       onTap: () => _showNotificationsDialog(context, isDark),
                       borderRadius: BorderRadius.circular(4),
@@ -809,7 +810,7 @@ class _RetailHeaderState extends State<RetailHeader> {
 
                   // Desktop Sales History Button
                   Tooltip(
-                    message: 'Sales History (Live Database)',
+                    message: AppI18n.instance.tPhrase('Sales History (Live Database)'),
                     child: InkWell(
                       onTap: () => showLiveSalesHistoryDialog(
                         context,
@@ -876,7 +877,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -886,7 +887,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                             ),
                             SizedBox(width: 4),
                             Text(
-                              'Quick Actions',
+                              AppI18n.instance.tPhrase('Quick Actions'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -1001,7 +1002,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Cashier',
+                                AppI18n.instance.tPhrase('Cashier'),
                                 style: TextStyle(
                                   fontSize: 9,
                                   color: isDark
@@ -1010,7 +1011,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                                 ),
                               ),
                               Text(
-                                'Super Administrator',
+                                AppI18n.instance.tPhrase('Super Administrator'),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -1085,7 +1086,7 @@ class _RetailHeaderState extends State<RetailHeader> {
                               : const Color(0xFF1E293B),
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Search product by name, SKU or barcode...',
+                          hintText: AppI18n.instance.tPhrase('Search product by name, SKU or barcode...'),
                           hintStyle: TextStyle(
                             fontSize: 12,
                             color: isDark

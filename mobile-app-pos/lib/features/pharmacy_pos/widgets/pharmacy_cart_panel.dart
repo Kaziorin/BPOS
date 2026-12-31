@@ -6,6 +6,8 @@ import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 class PharmacyCartPanel extends StatefulWidget {
   final bool isMobile;
   const PharmacyCartPanel({super.key, this.isMobile = false});
@@ -27,6 +29,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       decoration: BoxDecoration(
         color: context.isDark ? context.cardBg : Colors.white,
@@ -80,7 +83,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
               provider.toggleRxMode();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(provider.isRxMode ? 'Rx Mode Activated: Prescriptions strictly enforced.' : 'Rx Mode Deactivated: Standard OTC mode.'),
+                  content: Text(provider.isRxMode ? 'Rx Mode Activated: Prescriptions strictly enforced.' : AppI18n.instance.tPhrase('Rx Mode Deactivated: Standard OTC mode.')),
                   duration: const Duration(seconds: 1),
                 ),
               );
@@ -96,7 +99,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                 children: [
                   const Icon(Icons.medical_services_outlined, color: Colors.white, size: 14),
                   const SizedBox(width: 5),
-                  const Text('Rx Mode', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                  Text(AppI18n.instance.tPhrase('Rx Mode'), style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                   const SizedBox(width: 6),
                   Container(
                     width: 22, height: 13,
@@ -123,7 +126,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
             IconButton(
               icon: const Icon(Icons.close_rounded),
               onPressed: () => Navigator.of(context).pop(),
-              tooltip: 'Close Cart',
+              tooltip: AppI18n.instance.tPhrase('Close Cart'),
             )
           else ...[
             // Notification Bell
@@ -154,10 +157,10 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
             InkWell(
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Logged in as: Pharmacist Ahmed R. (Terminal PC-01)'), duration: Duration(seconds: 1)),
+                  SnackBar(content: Text(AppI18n.instance.tPhrase('Logged in as: Pharmacist Ahmed R. (Terminal PC-01)')), duration: Duration(seconds: 1)),
                 );
               },
-              child: const Row(
+              child: Row(
                 children: [
                   CircleAvatar(
                     radius: 13,
@@ -170,11 +173,11 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Pharmacist',
+                        AppI18n.instance.tPhrase('Pharmacist'),
                         style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, height: 1.1),
                       ),
                       Text(
-                        'Shop-01',
+                        AppI18n.instance.tPhrase('Shop-01'),
                         style: TextStyle(fontSize: 9, color: Colors.grey, fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -191,7 +194,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
   Widget _buildCartHeader(BuildContext context) {
     final provider = context.watch<PharmacyProvider>();
     final customer = provider.selectedCustomer;
-    final customerName = customer?['name'] ?? 'Walk-in';
+    final customerName = customer?['name'] ?? AppI18n.instance.tPhrase('Walk-in');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -278,9 +281,9 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
               children: [
                 Icon(Icons.shopping_cart_outlined, size: 48, color: Colors.grey.shade300),
                 const SizedBox(height: 8),
-                Text('Cart is empty', style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold)),
+                Text(AppI18n.instance.tPhrase('Cart is empty'), style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text('Click + on medicines to add', style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
+                Text(AppI18n.instance.tPhrase('Click + on medicines to add'), style: TextStyle(color: Colors.grey.shade400, fontSize: 11)),
               ],
             ),
           );
@@ -335,7 +338,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                           ],
                         ),
                         Text(
-                          '${AppStrings.currency}${item.medicine.price.toStringAsFixed(2)} • Stock: ${item.medicine.stock}',
+                          '${AppStrings.currency}${item.medicine.price.toStringAsFixed(2)} • ${AppI18n.instance.tPhrase('Stock')}: ${item.medicine.stock}',
                           style: const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
                       ],
@@ -413,8 +416,8 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
             children: [
               const Icon(Icons.shield_outlined, color: Color(0xFF00695C), size: 16),
               const SizedBox(width: 6),
-              const Text(
-                'Pharmacy Safety & Drug Interactions',
+              Text(
+                AppI18n.instance.tPhrase('Pharmacy Safety & Drug Interactions'),
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF00695C)),
               ),
               const Spacer(),
@@ -422,7 +425,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(4)),
-                  child: const Text('Rx Verified', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                  child: Text(AppI18n.instance.tPhrase('Rx Verified'), style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
                 ),
             ],
           ),
@@ -474,7 +477,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Apply Discount', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.grey)),
+                Text(AppI18n.instance.tPhrase('Apply Discount'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.grey)),
                 const SizedBox(height: 4),
                 Row(
                   children: [
@@ -491,8 +494,8 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                           controller: _discountCtrl,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           style: const TextStyle(fontSize: 11),
-                          decoration: const InputDecoration(
-                            hintText: 'Discount %',
+                          decoration: InputDecoration(
+                            hintText: AppI18n.instance.tPhrase('Discount %'),
                             hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
                             border: InputBorder.none,
                             isDense: true,
@@ -516,15 +519,15 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                           color: Color(0xFF00695C),
                           borderRadius: BorderRadius.horizontal(right: Radius.circular(6)),
                         ),
-                        child: const Center(
-                          child: Text('Apply', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
+                        child: Center(
+                          child: Text(AppI18n.instance.tPhrase('Apply'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text('Sales Note', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.grey)),
+                Text(AppI18n.instance.tPhrase('Sales Note'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.grey)),
                 const SizedBox(height: 4),
                 Container(
                   height: 32,
@@ -538,8 +541,8 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                     controller: _noteCtrl,
                     onChanged: (val) => provider.setSalesNote(val),
                     style: const TextStyle(fontSize: 11),
-                    decoration: const InputDecoration(
-                      hintText: 'Add instructions...',
+                    decoration: InputDecoration(
+                      hintText: AppI18n.instance.tPhrase('Add instructions...'),
                       hintStyle: TextStyle(fontSize: 10, color: Colors.grey),
                       border: InputBorder.none,
                       isDense: true,
@@ -555,7 +558,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
           Expanded(
             child: Column(
               children: [
-                _totalRow('Sub Total', '${AppStrings.currency} ${provider.subTotal.toStringAsFixed(2)}'),
+                _totalRow(AppI18n.instance.tPhrase('Sub Total'), '${AppStrings.currency} ${provider.subTotal.toStringAsFixed(2)}'),
                 if (provider.globalDiscount > 0)
                   _totalRow('Discount (${provider.globalDiscount}%)', '- ${AppStrings.currency} ${provider.totalDiscount.toStringAsFixed(2)}', color: Colors.green),
                 _totalRow('VAT (${provider.taxRatePct}%)', '${AppStrings.currency} ${provider.vat.toStringAsFixed(2)}'),
@@ -563,7 +566,7 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                    Text(AppI18n.instance.tPhrase('Total'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
                     Text(
                       '${AppStrings.currency} ${provider.total.toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: Color(0xFF00695C)),
@@ -594,11 +597,11 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
   Widget _buildPaymentMethods(BuildContext context) {
     final provider = context.watch<PharmacyProvider>();
     final methods = [
-      {'name': 'Cash', 'icon': Icons.money},
-      {'name': 'Card', 'icon': Icons.credit_card},
-      {'name': 'Mobile', 'icon': Icons.phone_android},
-      {'name': 'Bank', 'icon': Icons.account_balance},
-      {'name': 'Credit', 'icon': Icons.credit_score},
+      {'name': AppI18n.instance.tPhrase('Cash'), 'icon': Icons.money},
+      {'name': AppI18n.instance.tPhrase('Card'), 'icon': Icons.credit_card},
+      {'name': AppI18n.instance.tPhrase('Mobile'), 'icon': Icons.phone_android},
+      {'name': AppI18n.instance.tPhrase('Bank'), 'icon': Icons.account_balance},
+      {'name': AppI18n.instance.tPhrase('Credit'), 'icon': Icons.credit_score},
     ];
 
     return Padding(
@@ -661,14 +664,14 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                 final held = provider.holdCurrentCart();
                 if (held) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Order placed on Hold!'), duration: Duration(seconds: 1)),
+                    SnackBar(content: Text(AppI18n.instance.tPhrase('Order placed on Hold!')), duration: Duration(seconds: 1)),
                   );
                 }
               } else if (heldCount > 0) {
                 showPharmacyHeldBillsDialog(context, provider);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Cart is empty to hold.'), duration: Duration(seconds: 1)),
+                  SnackBar(content: Text(AppI18n.instance.tPhrase('Cart is empty to hold.')), duration: Duration(seconds: 1)),
                 );
               }
             },
@@ -715,11 +718,11 @@ class _PharmacyCartPanelState extends State<PharmacyCartPanel> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18),
                         SizedBox(width: 8),
-                        Text('Pay', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                        Text(AppI18n.instance.tPhrase('Pay'), style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
                       ],
                     ),
                     Text(

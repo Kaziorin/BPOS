@@ -5,6 +5,7 @@ import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 class RetailMetricsBar extends StatelessWidget {
   const RetailMetricsBar({super.key});
 
@@ -31,7 +32,7 @@ class RetailMetricsBar extends StatelessWidget {
           final isWide = constraints.maxWidth >= 1440;
 
           final card1 = RetailMetricCard(
-            title: 'SALES TODAY',
+            title: AppI18n.instance.tPhrase('SALES TODAY'),
             value: '${AppStrings.currency}147.00',
             badge: '+12.5%',
             icon: Icons.show_chart_rounded,
@@ -40,7 +41,7 @@ class RetailMetricsBar extends StatelessWidget {
           );
 
           final card2 = RetailMetricCard(
-            title: 'TRANSACTIONS',
+            title: AppI18n.instance.tPhrase('TRANSACTIONS'),
             value: '1',
             badge: '+8.1%',
             icon: Icons.receipt_long_rounded,
@@ -49,7 +50,7 @@ class RetailMetricsBar extends StatelessWidget {
           );
 
           final card3 = RetailMetricCard(
-            title: 'AVG. SALE',
+            title: AppI18n.instance.tPhrase('AVG. SALE'),
             value: '${AppStrings.currency}147.00',
             badge: '+5.2%',
             icon: Icons.local_offer_outlined,
@@ -58,7 +59,7 @@ class RetailMetricsBar extends StatelessWidget {
           );
 
           final card4 = RetailMetricCard(
-            title: 'ITEMS SOLD',
+            title: AppI18n.instance.tPhrase('ITEMS SOLD'),
             value: '128',
             badge: '+10.1%',
             icon: Icons.inventory_2_outlined,
@@ -148,7 +149,7 @@ class RetailMetricsBar extends StatelessWidget {
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        'All products have healthy stock levels.',
+                        AppI18n.instance.tPhrase('All products have healthy stock levels.'),
                         style: TextStyle(color: isDark ? Colors.white70 : Colors.grey.shade700),
                       ),
                     )
@@ -194,7 +195,7 @@ class RetailMetricsBar extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
+                child: Text(AppI18n.instance.tPhrase('Close')),
               ),
             ],
           ),
@@ -227,8 +228,8 @@ class RetailMetricsBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'STOCK ALERTS',
+                  Text(
+                    AppI18n.instance.tPhrase('STOCK ALERTS'),
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
@@ -255,8 +256,8 @@ class RetailMetricsBar extends StatelessWidget {
                           color: const Color(0xFFE11D48).withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text(
-                          'View',
+                        child: Text(
+                          AppI18n.instance.tPhrase('View'),
                           style: TextStyle(
                             fontSize: 8.5,
                             fontWeight: FontWeight.bold,
@@ -312,8 +313,8 @@ class RetailMetricsBar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Text(
-                        'AI INSIGHTS',
+                      Text(
+                        AppI18n.instance.tPhrase('AI INSIGHTS'),
                         style: TextStyle(
                           fontSize: 8.5,
                           fontWeight: FontWeight.w800,
@@ -329,15 +330,15 @@ class RetailMetricsBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                           border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.3)),
                         ),
-                        child: const Text(
-                          'Interactive',
+                        child: Text(
+                          AppI18n.instance.tPhrase('Interactive'),
                           style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.bold, color: Color(0xFF7C3AED)),
                         ),
                       ),
                     ],
                   ),
                   Text(
-                    'High demand for Beverages',
+                    AppI18n.instance.tPhrase('High demand for Beverages'),
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
@@ -345,8 +346,8 @@ class RetailMetricsBar extends StatelessWidget {
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const Text(
-                    'Click to view smart suggestions',
+                  Text(
+                    AppI18n.instance.tPhrase('Click to view smart suggestions'),
                     style: TextStyle(fontSize: 8, color: Color(0xFF8B5CF6), fontWeight: FontWeight.w500),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -388,7 +389,7 @@ class RetailMetricsBar extends StatelessWidget {
             Flexible(
               child: Text(
                 retailProvider.selectedCustomer == 'Walk-in Customer'
-                    ? 'Add Customer'
+                    ? AppI18n.instance.tPhrase('Add Customer')
                     : retailProvider.selectedCustomer,
                 style: TextStyle(
                   fontSize: 11.5,
@@ -426,6 +427,7 @@ class RetailMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

@@ -73,12 +73,12 @@ class PharmacyHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'SalePay Pharmacy',
+                            AppI18n.instance.tPhrase('SalePay Pharmacy'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -87,7 +87,7 @@ class PharmacyHeader extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'POS SYSTEM',
+                            AppI18n.instance.tPhrase('POS SYSTEM'),
                             style: TextStyle(
                               fontSize: 9,
                               color: Colors.grey,
@@ -240,8 +240,8 @@ class PharmacyHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'SalePay Pharmacy',
+                    Text(
+                      AppI18n.instance.tPhrase('SalePay Pharmacy'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -250,7 +250,7 @@ class PharmacyHeader extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'POS SYSTEM',
+                      AppI18n.instance.tPhrase('POS SYSTEM'),
                       style: TextStyle(
                         fontSize: 10,
                         color: Colors.grey.shade600,
@@ -336,7 +336,7 @@ class PharmacyHeader extends StatelessWidget {
           // ── ACTION BUTTONS ──
           _HeaderActionButton(
             icon: Icons.camera_alt_outlined,
-            label: 'Scan Rx',
+            label: AppI18n.instance.tPhrase('Scan Rx'),
             color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyScanRxDialog(
@@ -347,7 +347,7 @@ class PharmacyHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _HeaderActionButton(
             icon: Icons.qr_code_scanner_rounded,
-            label: 'Scan Barcode',
+            label: AppI18n.instance.tPhrase('Scan Barcode'),
             color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyBarcodeScanDialog(
@@ -358,7 +358,7 @@ class PharmacyHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _HeaderActionButton(
             icon: Icons.refresh_rounded,
-            label: 'Quick Refill',
+            label: AppI18n.instance.tPhrase('Quick Refill'),
             color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyQuickRefillDialog(
@@ -369,7 +369,7 @@ class PharmacyHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _HeaderActionButton(
             icon: Icons.add_rounded,
-            label: 'Add Medicine',
+            label: AppI18n.instance.tPhrase('Add Medicine'),
             color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () => showPharmacyAddMedicineDialog(
@@ -380,7 +380,7 @@ class PharmacyHeader extends StatelessWidget {
           const SizedBox(width: 8),
           _HeaderActionButton(
             icon: Icons.receipt_long_rounded,
-            label: 'Sales History',
+            label: AppI18n.instance.tPhrase('Sales History'),
             color: _primaryTeal,
             bgColor: buttonBg,
             onTap: () =>
@@ -415,8 +415,8 @@ class PharmacyHeader extends StatelessWidget {
               size: 22,
             ),
             tooltip: appProvider.isDarkMode
-                ? 'Switch to Light Mode'
-                : 'Switch to Dark Mode',
+                ? AppI18n.instance.tPhrase('Switch to Light Mode')
+                : AppI18n.instance.tPhrase('Switch to Dark Mode'),
           ),
 
           _NotificationBellButton(
@@ -453,6 +453,7 @@ class _NotificationBellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
@@ -510,6 +511,7 @@ class _PharmacyMoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const primaryTeal = Color(0xFF009688);
     final textStyle = TextStyle(color: context.textPrimary);
 
@@ -741,6 +743,7 @@ class _HeaderActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),

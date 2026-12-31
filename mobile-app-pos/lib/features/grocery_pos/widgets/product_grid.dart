@@ -9,6 +9,7 @@ import '../models/grocery_product.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
 import 'dialogs/grocery_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class ProductGrid extends StatelessWidget {
   const ProductGrid({super.key});
@@ -92,7 +93,7 @@ class ProductGrid extends StatelessWidget {
                               Icon(Icons.inventory_2_outlined, size: 44, color: GroceryColors.textSecondary(isDark)),
                               const SizedBox(height: 8),
                               Text(
-                                'No products found',
+                                AppI18n.instance.tPhrase('No products found'),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: GroceryColors.textSecondary(isDark),
@@ -102,7 +103,7 @@ class ProductGrid extends StatelessWidget {
                               TextButton.icon(
                                 onPressed: () => context.read<GroceryProvider>().loadProducts(businessType: 'grocery'),
                                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                                label: const Text('Refresh'),
+                                label: Text(AppI18n.instance.tPhrase('Refresh')),
                               ),
                             ],
                           ),
@@ -199,6 +200,7 @@ class _ProductCardState extends State<_ProductCard>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final p = widget.product;
     final isDark = widget.isDark;
 

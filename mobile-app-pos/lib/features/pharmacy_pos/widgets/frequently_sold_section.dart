@@ -7,11 +7,14 @@ import '../providers/pharmacy_provider.dart';
 import '../models/medicine_model.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 class FrequentlySoldSection extends StatelessWidget {
   const FrequentlySoldSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -25,7 +28,7 @@ class FrequentlySoldSection extends StatelessWidget {
                   const Icon(Icons.local_fire_department_rounded, color: Colors.orange, size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Frequently Sold',
+                    AppI18n.instance.tPhrase('Frequently Sold'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -80,6 +83,7 @@ class _MedicineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       width: 130,
       padding: const EdgeInsets.all(12),

@@ -3,12 +3,15 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 
 class GenericAlternativeBox extends StatelessWidget {
   const GenericAlternativeBox({super.key});
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const tealColor = Color(0xFF00897B);
     final provider = context.watch<PharmacyProvider>();
     final focused = provider.focusedMedicine;
@@ -73,10 +76,10 @@ class GenericAlternativeBox extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('View Alternatives', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                Text(AppI18n.instance.tPhrase('View Alternatives'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 SizedBox(width: 6),
                 Icon(Icons.arrow_forward_rounded, size: 15),
               ],

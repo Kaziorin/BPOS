@@ -5,6 +5,7 @@ import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 class RetailFooterBar extends StatelessWidget {
   final double screenWidth;
 
@@ -26,24 +27,24 @@ class RetailFooterBar extends StatelessWidget {
     final recentCount = retailProvider.recentSales.length;
 
     final moduleCards = [
-      _buildFooterModuleCard('Multi-Branch', '1 Branches', 'Sync Enabled', Icons.domain_rounded, const [Color(0xFFA78BFA), Color(0xFF818CF8)], isDark),
-      _buildFooterModuleCard('Central Warehouse', 'Main Warehouse', 'Stock: 86%', Icons.inventory_2_rounded, const [Color(0xFF3B82F6), Color(0xFF2563EB)], isDark),
-      _buildFooterModuleCard('Accounting', 'Today\'s Collection', '${AppStrings.currency}0.00', Icons.account_balance_wallet_rounded, const [Color(0xFF10B981), Color(0xFF059669)], isDark),
-      _buildFooterModuleCard('HR', 'Total Employees', '1', Icons.people_alt_rounded, const [Color(0xFFF59E0B), Color(0xFFD97706)], isDark),
-      _buildFooterModuleCard('BI Dashboard', 'Sales vs Target', 'Analyzing...', Icons.pie_chart_rounded, const [Color(0xFF06B6D4), Color(0xFF0891B2)], isDark),
-      _buildFooterModuleCard('AI Assistant', 'Smart Suggestion', 'Active', Icons.smart_toy_rounded, const [Color(0xFFF43F5E), Color(0xFFE11D48)], isDark, onTap: () => showRetailAiInsightsDialog(context, isDark)),
-      _buildFooterModuleCard('Franchise', 'Active Outlets', 'Active', Icons.hub_rounded, const [Color(0xFF818CF8), Color(0xFF7C3AED)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('Multi-Branch'), AppI18n.instance.tPhrase('1 Branches'), AppI18n.instance.tPhrase('Sync Enabled'), Icons.domain_rounded, const [Color(0xFFA78BFA), Color(0xFF818CF8)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('Central Warehouse'), AppI18n.instance.tPhrase('Main Warehouse'), AppI18n.instance.tPhrase('Stock: 86%'), Icons.inventory_2_rounded, const [Color(0xFF3B82F6), Color(0xFF2563EB)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('Accounting'), AppI18n.instance.tPhrase('Today\'s Collection'), '${AppStrings.currency}0.00', Icons.account_balance_wallet_rounded, const [Color(0xFF10B981), Color(0xFF059669)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('HR'), AppI18n.instance.tPhrase('Total Employees'), '1', Icons.people_alt_rounded, const [Color(0xFFF59E0B), Color(0xFFD97706)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('BI Dashboard'), AppI18n.instance.tPhrase('Sales vs Target'), AppI18n.instance.tPhrase('Analyzing...'), Icons.pie_chart_rounded, const [Color(0xFF06B6D4), Color(0xFF0891B2)], isDark),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('AI Assistant'), AppI18n.instance.tPhrase('Smart Suggestion'), AppI18n.instance.tPhrase('Active'), Icons.smart_toy_rounded, const [Color(0xFFF43F5E), Color(0xFFE11D48)], isDark, onTap: () => showRetailAiInsightsDialog(context, isDark)),
+      _buildFooterModuleCard(AppI18n.instance.tPhrase('Franchise'), AppI18n.instance.tPhrase('Active Outlets'), AppI18n.instance.tPhrase('Active'), Icons.hub_rounded, const [Color(0xFF818CF8), Color(0xFF7C3AED)], isDark),
     ];
 
     final actionButtons = [
-      _buildFooterActionButton('Hold Orders', holdsCount > 0 ? '($holdsCount)' : '(1)', Icons.pause_circle_outline_rounded, () => showRetailHoldsDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Recent Orders', recentCount > 0 ? '($recentCount)' : '(1)', Icons.access_time_rounded, () => showRetailRecentOrdersDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Price Check', '', Icons.search_rounded, () => showRetailPriceCheckDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Stock Lookup', '', Icons.inventory_2_outlined, () => showRetailStockLookupDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Return', '', Icons.replay_rounded, () => showRetailReturnDialog(context, isDark), isDark),
-      _buildFooterActionButton('Discount', '', Icons.local_offer_outlined, () => showRetailDiscountDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Note', '', Icons.note_alt_outlined, () => showRetailNoteDialog(context, retailProvider, isDark), isDark),
-      _buildFooterActionButton('Calculator', '', Icons.calculate_outlined, () => showRetailCalculatorDialog(context, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Hold Orders'), holdsCount > 0 ? '($holdsCount)' : '(1)', Icons.pause_circle_outline_rounded, () => showRetailHoldsDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Recent Orders'), recentCount > 0 ? '($recentCount)' : '(1)', Icons.access_time_rounded, () => showRetailRecentOrdersDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Price Check'), '', Icons.search_rounded, () => showRetailPriceCheckDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Stock Lookup'), '', Icons.inventory_2_outlined, () => showRetailStockLookupDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Return'), '', Icons.replay_rounded, () => showRetailReturnDialog(context, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Discount'), '', Icons.local_offer_outlined, () => showRetailDiscountDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Note'), '', Icons.note_alt_outlined, () => showRetailNoteDialog(context, retailProvider, isDark), isDark),
+      _buildFooterActionButton(AppI18n.instance.tPhrase('Calculator'), '', Icons.calculate_outlined, () => showRetailCalculatorDialog(context, isDark), isDark),
     ];
 
     if (isMobile) {
@@ -116,13 +117,13 @@ class RetailFooterBar extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildSummaryItem('Sales', '${AppStrings.currency}147.00', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Sales'), '${AppStrings.currency}147.00', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Transactions', '1', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Transactions'), '1', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Avg. sale', '${AppStrings.currency}147.00', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Avg. sale'), '${AppStrings.currency}147.00', isDark),
                             Container(height: 16, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Items Sold', '0', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Items Sold'), '0', isDark),
                           ],
                         ),
                       ],
@@ -143,7 +144,7 @@ class RetailFooterBar extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SYSTEM STATUS',
+                          AppI18n.instance.tPhrase('SYSTEM STATUS'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -165,9 +166,9 @@ class RetailFooterBar extends StatelessWidget {
                             const SizedBox(width: 4),
                             const Icon(Icons.check_circle_outline_rounded, size: 13, color: Color(0xFF10B981)),
                             const SizedBox(width: 4),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'All systems normal',
+                                AppI18n.instance.tPhrase('All systems normal'),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -306,13 +307,13 @@ class RetailFooterBar extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildSummaryItem('Sales', '${AppStrings.currency}147.00', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Sales'), '${AppStrings.currency}147.00', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Transactions', '1', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Transactions'), '1', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Avg. sale', '${AppStrings.currency}147.00', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Avg. sale'), '${AppStrings.currency}147.00', isDark),
                             Container(height: 18, width: 1, color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFCBD5E1)),
-                            _buildSummaryItem('Items Sold', '0', isDark),
+                            _buildSummaryItem(AppI18n.instance.tPhrase('Items Sold'), '0', isDark),
                           ],
                         ),
                       ],
@@ -336,7 +337,7 @@ class RetailFooterBar extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'SYSTEM STATUS',
+                          AppI18n.instance.tPhrase('SYSTEM STATUS'),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
@@ -357,9 +358,9 @@ class RetailFooterBar extends StatelessWidget {
                             const SizedBox(width: 4),
                             const Icon(Icons.check_circle_outline_rounded, size: 13, color: Color(0xFF10B981)),
                             const SizedBox(width: 4),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'All systems normal',
+                                AppI18n.instance.tPhrase('All systems normal'),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,

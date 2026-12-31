@@ -5,6 +5,7 @@ import '../../../core/providers/app_provider.dart';
 import '../../../core/utils/number_utils.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class SummaryStatsBar extends StatelessWidget {
   const SummaryStatsBar({super.key});
@@ -20,7 +21,7 @@ class SummaryStatsBar extends StatelessWidget {
           NumberUtils.toLocalized(p.totalItems, locale), const Color(0xFF3B82F6)),
       _Stat(Icons.tag_rounded, 'total_qty',
           NumberUtils.toLocalized(p.totalQty, locale), const Color(0xFF8B5CF6)),
-      _Stat(Icons.receipt_outlined, 'subtotal',
+      _Stat(Icons.receipt_outlined, AppI18n.instance.tPhrase('subtotal'),
           '${AppStrings.currency} ${NumberUtils.toLocalized(p.subtotal.toStringAsFixed(2), locale)}',
           GroceryColors.primary),
       _Stat(Icons.percent_rounded, 'discount_label',
@@ -76,6 +77,7 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

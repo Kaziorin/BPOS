@@ -11,6 +11,7 @@ import '../widgets/wholesaler_product_grid.dart';
 import '../widgets/wholesaler_search_bar.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 // ─────────────────────────────────────────────────────────────────
 // MAIN SCREEN
 // ─────────────────────────────────────────────────────────────────
@@ -183,6 +184,7 @@ class _CatalogPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       decoration: BoxDecoration(
         color: WholesalerColors.cardBg(isDark),
@@ -241,7 +243,7 @@ class _MobileLayout extends StatelessWidget {
                   color: WholesalerColors.primary,
                 ),
                 Text(
-                  'Order Details',
+                  AppI18n.instance.tPhrase('Order Details'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -333,6 +335,7 @@ class _MobileCartFabState extends State<_MobileCartFab>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final w = context.watch<WholesalerProvider>();
 
     return GestureDetector(

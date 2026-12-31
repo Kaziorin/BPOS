@@ -7,6 +7,7 @@ import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 // ─────────────────────────────────────────────────────────────────
 // CUSTOMER DIALOG
 // ─────────────────────────────────────────────────────────────────
@@ -52,13 +53,13 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
     final phone = _phoneCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Customer name is required'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppI18n.instance.tPhrase('Customer name is required')), backgroundColor: Colors.red),
       );
       return;
     }
     if (phone.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mobile number is required'), backgroundColor: Colors.red),
+        SnackBar(content: Text(AppI18n.instance.tPhrase('Mobile number is required')), backgroundColor: Colors.red),
       );
       return;
     }
@@ -84,7 +85,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to register customer'), backgroundColor: Colors.red),
+            SnackBar(content: Text(AppI18n.instance.tPhrase('Failed to register customer')), backgroundColor: Colors.red),
           );
         }
       }
@@ -128,7 +129,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
               child: Row(
                 children: [
                   Text(
-                    'Customer Management',
+                    AppI18n.instance.tPhrase('Customer Management'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -169,7 +170,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                   children: [
                     Expanded(
                       child: _TabButton(
-                        label: 'View Customers',
+                        label: AppI18n.instance.tPhrase('View Customers'),
                         icon: Icons.people_outline_rounded,
                         isActive: _activeTab == 0,
                         isDark: isDark,
@@ -179,7 +180,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: _TabButton(
-                        label: 'Add Customer',
+                        label: AppI18n.instance.tPhrase('Add Customer'),
                         icon: Icons.person_add_alt_1_outlined,
                         isActive: _activeTab == 1,
                         isDark: isDark,
@@ -242,7 +243,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                       color: isDark ? Colors.white : const Color(0xFF1E293B),
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Search by name or phone number...',
+                      hintText: AppI18n.instance.tPhrase('Search by name or phone number...'),
                       hintStyle: TextStyle(
                         fontSize: 13,
                         color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
@@ -282,7 +283,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'NO CUSTOMERS FOUND',
+                              AppI18n.instance.tPhrase('NO CUSTOMERS FOUND'),
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -414,7 +415,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
         children: [
           // Customer Name
           _FormField(
-            label: 'Customer Name',
+            label: AppI18n.instance.tPhrase('Customer Name'),
             isRequired: true,
             hint: 'e.g. Acme Corp',
             icon: Icons.person_outline_rounded,
@@ -425,7 +426,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
 
           // Mobile Number
           _FormField(
-            label: 'Mobile Number',
+            label: AppI18n.instance.tPhrase('Mobile Number'),
             isRequired: true,
             hint: '01xxx-xxxxxx',
             icon: Icons.phone_outlined,
@@ -437,7 +438,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
 
           // Email Address
           _FormField(
-            label: 'Email Address',
+            label: AppI18n.instance.tPhrase('Email Address'),
             isRequired: false,
             hint: 'customer@example.com',
             icon: Icons.mail_outline_rounded,
@@ -449,9 +450,9 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
 
           // Full Address
           _FormField(
-            label: 'Full Address',
+            label: AppI18n.instance.tPhrase('Full Address'),
             isRequired: false,
-            hint: 'City, State, Zip',
+            hint: AppI18n.instance.tPhrase('City, State, Zip'),
             icon: Icons.location_on_outlined,
             controller: _addressCtrl,
             isDark: isDark,
@@ -469,7 +470,7 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 child: Text(
-                  'Cancel',
+                  AppI18n.instance.tPhrase('Cancel'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -492,8 +493,8 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
-                    : const Text(
-                        'REGISTER & SELECT',
+                    : Text(
+                        AppI18n.instance.tPhrase('REGISTER & SELECT'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
@@ -527,6 +528,7 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
@@ -595,6 +597,7 @@ class _FormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -708,14 +711,14 @@ class _WHoldOrderDialogState extends State<WHoldOrderDialog> {
                     color: WholesalerColors.accentOrange),
               ),
               const SizedBox(height: 14),
-              Text('Hold This Order?',
+              Text(AppI18n.instance.tPhrase('Hold This Order?'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: WholesalerColors.textPrimary(isDark),
                   )),
               const SizedBox(height: 6),
-              Text('The order will be saved and can be recalled later.',
+              Text(AppI18n.instance.tPhrase('The order will be saved and can be recalled later.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -726,7 +729,7 @@ class _WHoldOrderDialogState extends State<WHoldOrderDialog> {
                 controller: _noteCtrl,
                 style: TextStyle(fontSize: 13, color: WholesalerColors.textPrimary(isDark)),
                 decoration: InputDecoration(
-                  hintText: 'Add a note (optional)',
+                  hintText: AppI18n.instance.tPhrase('Add a note (optional)'),
                   hintStyle: TextStyle(color: WholesalerColors.textSecondary(isDark)),
                   filled: true,
                   fillColor: WholesalerColors.inputBg(isDark),
@@ -752,7 +755,7 @@ class _WHoldOrderDialogState extends State<WHoldOrderDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: Text('Cancel',
+                      child: Text(AppI18n.instance.tPhrase('Cancel'),
                           style: TextStyle(color: WholesalerColors.textPrimary(isDark))),
                     ),
                   ),
@@ -763,7 +766,7 @@ class _WHoldOrderDialogState extends State<WHoldOrderDialog> {
                         w.holdCurrentOrder(_noteCtrl.text);
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: const Text('✅ Order held successfully'),
+                          content: Text(AppI18n.instance.tPhrase('✅ Order held successfully')),
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: WholesalerColors.accentGreen,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -774,7 +777,7 @@ class _WHoldOrderDialogState extends State<WHoldOrderDialog> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text('Hold Order',
+                      child: Text(AppI18n.instance.tPhrase('Hold Order'),
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                     ),
                   ),
@@ -807,7 +810,7 @@ class WRecentOrdersDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 500),
         child: Column(
           children: [
-            _DialogHeader(title: 'Held Orders / Recent', icon: Icons.history_rounded, isDark: isDark),
+            _DialogHeader(title: AppI18n.instance.tPhrase('Held Orders / Recent'), icon: Icons.history_rounded, isDark: isDark),
             Expanded(
               child: w.heldOrders.isEmpty
                   ? Center(
@@ -817,7 +820,7 @@ class WRecentOrdersDialog extends StatelessWidget {
                           Icon(Icons.inbox_rounded, size: 40,
                               color: WholesalerColors.textSecondary(isDark)),
                           const SizedBox(height: 10),
-                          Text('No held orders',
+                          Text(AppI18n.instance.tPhrase('No held orders'),
                               style: TextStyle(
                                 color: WholesalerColors.textSecondary(isDark),
                                 fontWeight: FontWeight.w600,
@@ -853,7 +856,7 @@ class WRecentOrdersDialog extends StatelessWidget {
                                 color: WholesalerColors.textPrimary(isDark),
                               )),
                           subtitle: Text(
-                            '${o.items.length} items${o.note.isNotEmpty ? '  •  ${o.note}' : ''}',
+                            '${o.items.length} ${AppI18n.instance.tPhrase('items')}${o.note.isNotEmpty ? '  •  ${o.note}' : ''}',
                             style: TextStyle(fontSize: 11, color: WholesalerColors.textSecondary(isDark)),
                           ),
                           trailing: ElevatedButton(
@@ -866,7 +869,7 @@ class WRecentOrdersDialog extends StatelessWidget {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             ),
-                            child: const Text('Recall', style: TextStyle(color: Colors.white, fontSize: 11)),
+                            child: Text(AppI18n.instance.tPhrase('Recall'), style: TextStyle(color: Colors.white, fontSize: 11)),
                           ),
                         );
                       },
@@ -918,14 +921,14 @@ class WOrderConfirmDialog extends StatelessWidget {
                     size: 32, color: Colors.white),
               ),
               const SizedBox(height: 16),
-              Text('Confirm Order & Dispatch',
+              Text(AppI18n.instance.tPhrase('Confirm Order & Dispatch'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: WholesalerColors.textPrimary(isDark),
                   )),
               const SizedBox(height: 6),
-              Text('Order will be sent to delivery queue.',
+              Text(AppI18n.instance.tPhrase('Order will be sent to delivery queue.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: WholesalerColors.textSecondary(isDark))),
               const SizedBox(height: 16),
@@ -939,16 +942,16 @@ class WOrderConfirmDialog extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    _ConfirmRow('Customer', w.customer.name, isDark),
-                    _ConfirmRow('Items', '${w.totalItems} items', isDark),
-                    _ConfirmRow('Subtotal', '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark),
-                    _ConfirmRow('Discount', '-${AppStrings.currency}${fmt.format(w.discountFlat)}', isDark),
-                    _ConfirmRow('Tax', '${AppStrings.currency}${fmt.format(w.taxAmount)}', isDark),
-                    _ConfirmRow('Shipping', '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Customer'), w.customer.name, isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Items'), '${w.totalItems} items', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Subtotal'), '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Discount'), '-${AppStrings.currency}${fmt.format(w.discountFlat)}', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Tax'), '${AppStrings.currency}${fmt.format(w.taxAmount)}', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Shipping'), '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark),
                     const Divider(height: 12),
                     Row(
                       children: [
-                        Text('Total',
+                        Text(AppI18n.instance.tPhrase('Total'),
                             style: TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700,
                               color: WholesalerColors.textPrimary(isDark),
@@ -975,7 +978,7 @@ class WOrderConfirmDialog extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: Text('Cancel',
+                      child: Text(AppI18n.instance.tPhrase('Cancel'),
                           style: TextStyle(color: WholesalerColors.textPrimary(isDark))),
                     ),
                   ),
@@ -987,14 +990,14 @@ class WOrderConfirmDialog extends StatelessWidget {
                         w.clearOrder();
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: const Text('🚚 Order dispatched successfully!'),
+                          content: Text(AppI18n.instance.tPhrase('🚚 Order dispatched successfully!')),
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: WholesalerColors.accentGreen,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ));
                       },
                       icon: const Icon(Icons.local_shipping_rounded, size: 16, color: Colors.white),
-                      label: const Text('Dispatch Now',
+                      label: Text(AppI18n.instance.tPhrase('Dispatch Now'),
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: WholesalerColors.primary,
@@ -1021,6 +1024,7 @@ class _ConfirmRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -1095,6 +1099,7 @@ class _DialogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 10, 14),
       decoration: BoxDecoration(

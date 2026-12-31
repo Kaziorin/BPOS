@@ -4,6 +4,7 @@ import '../../../core/providers/app_provider.dart';
 import '../providers/wholesaler_provider.dart';
 import '../theme/wholesaler_colors.dart';
 import 'wholesaler_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 // ─────────────────────────────────────────────────────────────────
 // SEARCH + TABS + FILTER BAR
 // ─────────────────────────────────────────────────────────────────
@@ -55,6 +56,7 @@ class _SearchInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return Container(
@@ -85,7 +87,7 @@ class _SearchInput extends StatelessWidget {
                 color: WholesalerColors.textPrimary(isDark),
               ),
               decoration: InputDecoration(
-                hintText: 'Search by product name, SKU, barcode',
+                hintText: AppI18n.instance.tPhrase('Search by product name, SKU, barcode'),
                 hintStyle: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w400,
@@ -135,6 +137,7 @@ class _NavTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return SizedBox(
       height: 36,
       child: Row(
@@ -161,6 +164,7 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       height: 36,
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -239,7 +243,7 @@ class WholesalerFilterToolbar extends StatelessWidget {
                 Expanded(
                   flex: 30,
                   child: _DropBtn(
-                    label: 'Sort: Pop',
+                    label: AppI18n.instance.tPhrase('Sort: Pop'),
                     isDark: isDark,
                     compact: true,
                     onTap: () => _showSortPicker(context, isDark),
@@ -267,7 +271,7 @@ class WholesalerFilterToolbar extends StatelessWidget {
 
               // ── Right side: Sort by Popular, Filter & Grid/List ──
               _DropBtn(
-                label: 'Sort by: Popular',
+                label: AppI18n.instance.tPhrase('Sort by: Popular'),
                 isDark: isDark,
                 onTap: () => _showSortPicker(context, isDark),
               ),
@@ -296,7 +300,7 @@ class WholesalerFilterToolbar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Sort Products',
+              AppI18n.instance.tPhrase('Sort Products'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -304,7 +308,7 @@ class WholesalerFilterToolbar extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            ...['Popular', 'Price: Low to High', 'Price: High to Low', 'Name (A-Z)', 'Stock Level'].map(
+            ...[AppI18n.instance.tPhrase('Popular'), AppI18n.instance.tPhrase('Price: Low to High'), AppI18n.instance.tPhrase('Price: High to Low'), AppI18n.instance.tPhrase('Name (A-Z)'), AppI18n.instance.tPhrase('Stock Level')].map(
               (s) => ListTile(
                 leading: const Icon(Icons.sort_rounded, color: WholesalerColors.primary),
                 title: Text(
@@ -345,6 +349,7 @@ class _WarehousePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final w = context.watch<WholesalerProvider>();
     return Padding(
       padding: const EdgeInsets.all(20),
@@ -352,7 +357,7 @@ class _WarehousePicker extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Select Warehouse',
+          Text(AppI18n.instance.tPhrase('Select Warehouse'),
               style: TextStyle(
                 fontSize: 16, fontWeight: FontWeight.w800,
                 color: WholesalerColors.textPrimary(isDark),
@@ -384,6 +389,7 @@ class _FilterBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -398,7 +404,7 @@ class _FilterBtn extends StatelessWidget {
         children: [
           Icon(Icons.tune_rounded, size: 14, color: WholesalerColors.primary),
           const SizedBox(width: 5),
-          Text('Filters',
+          Text(AppI18n.instance.tPhrase('Filters'),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -424,6 +430,7 @@ class _DropBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -479,6 +486,7 @@ class _LowStockToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: () => context.read<WholesalerProvider>().toggleLowStock(),
       child: Container(
@@ -516,7 +524,7 @@ class _LowStockToggle extends StatelessWidget {
             ),
             SizedBox(width: compact ? 4 : 6),
             Text(
-              compact ? 'Low Stock' : 'Low Stock Only',
+              compact ? 'Low Stock' : AppI18n.instance.tPhrase('Low Stock Only'),
               style: TextStyle(
                 fontSize: compact ? 10 : 11,
                 fontWeight: FontWeight.w600,
@@ -537,6 +545,7 @@ class _ViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       decoration: BoxDecoration(
         color: WholesalerColors.cardBg(isDark),
@@ -575,6 +584,7 @@ class _ViewBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -603,9 +613,9 @@ class WholesalerCategoryChips extends StatelessWidget {
     final l = name.toLowerCase();
     if (l == 'all products' || l == 'all') return Icons.grid_view_rounded;
     if (l.contains('electr')) return Icons.headphones_outlined;
-    if (l.contains('mobile') || l.contains('phone')) return Icons.smartphone_rounded;
+    if (l.contains(AppI18n.instance.tPhrase('mobile')) || l.contains(AppI18n.instance.tPhrase('phone'))) return Icons.smartphone_rounded;
     if (l.contains('comput') || l.contains('laptop')) return Icons.laptop_rounded;
-    if (l.contains('home') || l.contains('applianc')) return Icons.home_outlined;
+    if (l.contains(AppI18n.instance.tPhrase('home')) || l.contains('applianc')) return Icons.home_outlined;
     if (l.contains('fashion') || l.contains('cloth') || l.contains('apparel')) return Icons.checkroom_rounded;
     if (l.contains('sport') || l.contains('fit')) return Icons.fitness_center_rounded;
     if (l.contains('food') || l.contains('beverag') || l.contains('grocer')) return Icons.local_grocery_store_rounded;
@@ -654,6 +664,7 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     return GestureDetector(

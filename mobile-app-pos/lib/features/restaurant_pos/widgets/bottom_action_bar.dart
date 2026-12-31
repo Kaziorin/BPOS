@@ -6,6 +6,7 @@ import '../../../core/models/menu_item.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/theme_extensions.dart';
 import 'dialogs/pos_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class BottomActionBar extends StatelessWidget {
   const BottomActionBar({super.key});
@@ -17,12 +18,12 @@ class BottomActionBar extends StatelessWidget {
     final locale = context.watch<AppProvider>().locale;
 
     final actions = [
-      {'label': AppStrings.get('coupon', locale), 'action': 'Coupon', 'icon': Icons.local_offer_outlined},
-      {'label': AppStrings.get('discount', locale), 'action': 'Discount', 'icon': Icons.percent},
-      {'label': AppStrings.get('promo', locale), 'action': 'Promo', 'icon': Icons.card_giftcard_outlined},
-      {'label': AppStrings.get('note', locale), 'action': 'Note', 'icon': Icons.note_alt_outlined},
-      {'label': AppStrings.get('kitchen_note', locale), 'action': 'Kitchen Note', 'icon': Icons.kitchen_outlined},
-      {'label': AppStrings.get('bill_print', locale), 'action': 'Bill Print', 'icon': Icons.print_outlined},
+      {'label': AppStrings.get('coupon', locale), 'action': AppI18n.instance.tPhrase('Coupon'), 'icon': Icons.local_offer_outlined},
+      {'label': AppStrings.get('discount', locale), 'action': AppI18n.instance.tPhrase('Discount'), 'icon': Icons.percent},
+      {'label': AppStrings.get('promo', locale), 'action': AppI18n.instance.tPhrase('Promo'), 'icon': Icons.card_giftcard_outlined},
+      {'label': AppStrings.get('note', locale), 'action': AppI18n.instance.tPhrase('Note'), 'icon': Icons.note_alt_outlined},
+      {'label': AppStrings.get('kitchen_note', locale), 'action': AppI18n.instance.tPhrase('Kitchen Note'), 'icon': Icons.kitchen_outlined},
+      {'label': AppStrings.get('bill_print', locale), 'action': AppI18n.instance.tPhrase('Bill Print'), 'icon': Icons.print_outlined},
     ];
 
     return Container(
@@ -163,6 +164,7 @@ class _BottomActionBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const primaryOrange = Color(0xFFFF6D00);
 
     return GestureDetector(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/retail_provider.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class RetailCategoryBar extends StatelessWidget {
   final bool isGridView;
@@ -108,7 +109,7 @@ class RetailCategoryBar extends StatelessWidget {
               children: [
                 // Grid Toggle Button
                 Tooltip(
-                  message: 'Grid View',
+                  message: AppI18n.instance.tPhrase('Grid View'),
                   child: InkWell(
                     onTap: () => onViewModeChanged(true),
                     borderRadius: BorderRadius.circular(4),
@@ -137,7 +138,7 @@ class RetailCategoryBar extends StatelessWidget {
                           if (!isMobile) ...[
                             const SizedBox(width: 3),
                             Text(
-                              'Grid',
+                              AppI18n.instance.tPhrase('Grid'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
@@ -152,7 +153,7 @@ class RetailCategoryBar extends StatelessWidget {
                 ),
                 // List Toggle Button
                 Tooltip(
-                  message: 'List View',
+                  message: AppI18n.instance.tPhrase('List View'),
                   child: InkWell(
                     onTap: () => onViewModeChanged(false),
                     borderRadius: BorderRadius.circular(4),
@@ -181,7 +182,7 @@ class RetailCategoryBar extends StatelessWidget {
                           if (!isMobile) ...[
                             const SizedBox(width: 3),
                             Text(
-                              'List',
+                              AppI18n.instance.tPhrase('List'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,

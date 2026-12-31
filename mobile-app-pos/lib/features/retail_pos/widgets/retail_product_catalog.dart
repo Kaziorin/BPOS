@@ -7,6 +7,7 @@ import '../models/retail_product.dart';
 import '../providers/retail_provider.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 class RetailProductCatalog extends StatelessWidget {
   final bool isGridView;
   final int? currentPage;
@@ -40,7 +41,7 @@ class RetailProductCatalog extends StatelessWidget {
                   Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey.shade400),
                   const SizedBox(height: 10),
                   Text(
-                    'No products found',
+                    AppI18n.instance.tPhrase('No products found'),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.grey.shade600),
                   ),
                 ],
@@ -175,7 +176,7 @@ class RetailProductCatalog extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    isOutOfStock ? 'Out' : '+ Add',
+                    isOutOfStock ? 'Out' : AppI18n.instance.tPhrase('+ Add'),
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ),
@@ -225,8 +226,8 @@ class RetailProductCatalog extends StatelessWidget {
             final isOutOfStock = p.trackInventory && p.stock <= 0;
             final isLowStock = p.trackInventory && p.stock > 0 && p.stock <= 5;
             final stockStatusLabel = isOutOfStock
-                ? 'Out of Stock'
-                : (isLowStock ? 'Low Stock' : 'In Stock');
+                ? AppI18n.instance.tPhrase('Out of Stock')
+                : (isLowStock ? 'Low Stock' : AppI18n.instance.tPhrase('In Stock'));
             final stockStatusColor = isOutOfStock
                 ? const Color(0xFFEF4444)
                 : (isLowStock ? const Color(0xFFF59E0B) : const Color(0xFF10B981));
@@ -283,14 +284,14 @@ class RetailProductCatalog extends StatelessWidget {
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, _, _) => Container(
                                         color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                                        child: const Center(
+                                        child: Center(
                                           child: Column(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
                                               Icon(Icons.inventory_2_outlined, size: 22, color: Color(0xFF94A3B8)),
                                               SizedBox(height: 2),
                                               Text(
-                                                'NO IMAGE',
+                                                AppI18n.instance.tPhrase('NO IMAGE'),
                                                 style: TextStyle(
                                                   fontSize: 8,
                                                   fontWeight: FontWeight.bold,
@@ -305,14 +306,14 @@ class RetailProductCatalog extends StatelessWidget {
                                     )
                                   : Container(
                                       color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                                      child: const Center(
+                                      child: Center(
                                         child: Column(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
                                             Icon(Icons.inventory_2_outlined, size: 22, color: Color(0xFF94A3B8)),
                                             SizedBox(height: 2),
                                             Text(
-                                              'NO IMAGE',
+                                              AppI18n.instance.tPhrase('NO IMAGE'),
                                               style: TextStyle(
                                                 fontSize: 8,
                                                 fontWeight: FontWeight.bold,

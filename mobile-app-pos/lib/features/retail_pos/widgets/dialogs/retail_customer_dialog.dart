@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/services/api_service.dart';
 import '../../providers/retail_provider.dart';
+import '../../../../core/localization/app_i18n.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/app_provider.dart';
 
 void showRetailCustomerDialog(
   BuildContext context,
@@ -68,7 +71,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
           _customers.clear();
           for (var c in list) {
             _customers.add({
-              'name': c['name']?.toString() ?? 'Customer',
+              'name': c['name']?.toString() ?? AppI18n.instance.tPhrase('Customer'),
               'phone': c['phone']?.toString() ?? 'N/A',
             });
           }
@@ -97,8 +100,8 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
     final phone = _phoneCtrl.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter customer name'),
+        SnackBar(
+          content: Text(AppI18n.instance.tPhrase('Please enter customer name')),
           backgroundColor: Color(0xFFEF4444),
           duration: Duration(seconds: 2),
         ),
@@ -113,7 +116,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
           if (phone.isNotEmpty) 'phone': phone,
           if (_emailCtrl.text.trim().isNotEmpty) 'email': _emailCtrl.text.trim(),
           if (_addressCtrl.text.trim().isNotEmpty) 'address': _addressCtrl.text.trim(),
-          'segmentation': 'RETAIL',
+          'segmentation': AppI18n.instance.tPhrase('RETAIL'),
         },
       );
       if (res != null && mounted) {
@@ -138,6 +141,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE2E8F0);
@@ -177,8 +181,8 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
               ),
               child: Row(
                 children: [
-                  const Text(
-                    'Select Customer',
+                  Text(
+                    AppI18n.instance.tPhrase('Select Customer'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -228,7 +232,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
-                            'View Customer',
+                            AppI18n.instance.tPhrase('View Customer'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: _activeTab == 0 ? FontWeight.w700 : FontWeight.w600,
@@ -255,7 +259,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
-                            'Add Customer',
+                            AppI18n.instance.tPhrase('Add Customer'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: _activeTab == 1 ? FontWeight.w700 : FontWeight.w600,
@@ -304,11 +308,11 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
               controller: _searchCtrl,
               onChanged: (_) => setState(() {}),
               style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF1E293B)),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                hintText: 'Search by name or phone...',
+                hintText: AppI18n.instance.tPhrase('Search by name or phone...'),
                 hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
               ),
             ),
@@ -320,7 +324,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: InkWell(
-            onTap: () => _selectCustomer('Walk-in Customer'),
+            onTap: () => _selectCustomer(AppI18n.instance.tPhrase('Walk-in Customer')),
             borderRadius: BorderRadius.circular(6),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -337,7 +341,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
                   Icon(Icons.person_outline_rounded, size: 18, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B)),
                   const SizedBox(width: 10),
                   Text(
-                    'Walk-in Customer',
+                    AppI18n.instance.tPhrase('Walk-in Customer'),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -356,7 +360,7 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
           child: filtered.isEmpty
               ? Center(
                   child: Text(
-                    'No customers found',
+                    AppI18n.instance.tPhrase('No customers found'),
                     style: TextStyle(fontSize: 12, color: isDark ? Colors.grey.shade500 : const Color(0xFF94A3B8)),
                   ),
                 )
@@ -493,12 +497,12 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 1. NAME *
-          buildFormField(label: 'NAME *', controller: _nameCtrl),
+          buildFormField(label: AppI18n.instance.tPhrase('NAME *'), controller: _nameCtrl),
           const SizedBox(height: 16),
 
           // 2. PHONE NUMBER
           buildFormField(
-            label: 'PHONE NUMBER',
+            label: AppI18n.instance.tPhrase('PHONE NUMBER'),
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
           ),
@@ -506,14 +510,14 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
 
           // 3. EMAIL
           buildFormField(
-            label: 'EMAIL',
+            label: AppI18n.instance.tPhrase('EMAIL'),
             controller: _emailCtrl,
             keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 16),
 
           // 4. ADDRESS
-          buildFormField(label: 'ADDRESS', controller: _addressCtrl),
+          buildFormField(label: AppI18n.instance.tPhrase('ADDRESS'), controller: _addressCtrl),
           const SizedBox(height: 22),
 
           // 5. Save Customer Button (Pixel-perfect matching screenshot)
@@ -527,8 +531,8 @@ class _RetailSelectCustomerModalState extends State<RetailSelectCustomerModal> {
                 color: const Color(0xFF7065F0),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Text(
-                'Save Customer',
+              child: Text(
+                AppI18n.instance.tPhrase('Save Customer'),
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,

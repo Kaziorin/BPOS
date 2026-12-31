@@ -7,6 +7,7 @@ import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
 import '../theme/wholesaler_colors.dart';
 import 'wholesaler_pos_screen.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class WholesalerDashboardScreen extends StatelessWidget {
   const WholesalerDashboardScreen({super.key});
@@ -52,7 +53,7 @@ class WholesalerDashboardScreen extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Back to Home',
+                    tooltip: AppI18n.instance.tPhrase('Back to Home'),
                   ),
                   const SizedBox(width: 4),
 
@@ -269,6 +270,7 @@ class _LaunchPOSBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18),
@@ -303,6 +305,7 @@ class _WholesalerKpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final kpis = [
       _WholesaleKpiData(
         title: AppStrings.phrase("Today's B2B Turnover", locale),
@@ -388,6 +391,7 @@ class _WholesaleKpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = WholesalerColors.cardBg(isDark);
     final borderColor = WholesalerColors.border(isDark);
     final textPrimary = WholesalerColors.textPrimary(isDark);
@@ -473,11 +477,12 @@ class _AccountsReceivableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final dealers = [
-      {'name': 'Metro Superstore Ltd', 'tier': 'Platinum', 'due': 145000.0, 'limit': 500000.0, 'status': 'Healthy', 'color': const Color(0xFF10B981)},
-      {'name': 'Apex Mega Mart', 'tier': 'Gold', 'due': 180000.0, 'limit': 200000.0, 'status': 'Due Soon', 'color': const Color(0xFFF59E0B)},
-      {'name': 'City Wholesale Syndicate', 'tier': 'Silver', 'due': 88000.0, 'limit': 100000.0, 'status': 'Limit Exceeded', 'color': const Color(0xFFEF4444)},
-      {'name': 'Green Valley Traders', 'tier': 'Platinum', 'due': 42000.0, 'limit': 400000.0, 'status': 'Healthy', 'color': const Color(0xFF10B981)},
+      {'name': 'Metro Superstore Ltd', 'tier': AppI18n.instance.tPhrase('Platinum'), 'due': 145000.0, 'limit': 500000.0, 'status': AppI18n.instance.tPhrase('Healthy'), 'color': const Color(0xFF10B981)},
+      {'name': 'Apex Mega Mart', 'tier': AppI18n.instance.tPhrase('Gold'), 'due': 180000.0, 'limit': 200000.0, 'status': AppI18n.instance.tPhrase('Due Soon'), 'color': const Color(0xFFF59E0B)},
+      {'name': 'City Wholesale Syndicate', 'tier': AppI18n.instance.tPhrase('Silver'), 'due': 88000.0, 'limit': 100000.0, 'status': AppI18n.instance.tPhrase('Limit Exceeded'), 'color': const Color(0xFFEF4444)},
+      {'name': 'Green Valley Traders', 'tier': AppI18n.instance.tPhrase('Platinum'), 'due': 42000.0, 'limit': 400000.0, 'status': AppI18n.instance.tPhrase('Healthy'), 'color': const Color(0xFF10B981)},
     ];
 
     return Container(
@@ -626,6 +631,7 @@ class _WarehouseCapacityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final hubs = [
       {'name': 'Central Hub (Dhaka Tejgaon)', 'util': 0.88, 'cartons': 2450, 'color': const Color(0xFF4F46E5)},
       {'name': 'Chittagong Port Depot', 'util': 0.64, 'cartons': 1120, 'color': const Color(0xFF10B981)},
@@ -729,10 +735,11 @@ class _DispatchManifestsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final dispatches = [
-      {'id': 'DSP-8801', 'client': 'Apex Mega Mart', 'boxes': 120, 'status': 'On Route', 'vehicle': 'DM-CHA-11-2032'},
-      {'id': 'DSP-8802', 'client': 'Metro Superstore', 'boxes': 340, 'status': 'Loaded', 'vehicle': 'DM-DHA-14-9912'},
-      {'id': 'DSP-8803', 'client': 'Green Valley Traders', 'boxes': 85, 'status': 'Delivered', 'vehicle': 'DM-CHA-12-4011'},
+      {'id': 'DSP-8801', 'client': 'Apex Mega Mart', 'boxes': 120, 'status': AppI18n.instance.tPhrase('On Route'), 'vehicle': 'DM-CHA-11-2032'},
+      {'id': 'DSP-8802', 'client': 'Metro Superstore', 'boxes': 340, 'status': AppI18n.instance.tPhrase('Loaded'), 'vehicle': 'DM-DHA-14-9912'},
+      {'id': 'DSP-8803', 'client': 'Green Valley Traders', 'boxes': 85, 'status': AppI18n.instance.tPhrase('Delivered'), 'vehicle': 'DM-CHA-12-4011'},
     ];
 
     return Container(
@@ -841,6 +848,7 @@ class _BulkOrderCtaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(

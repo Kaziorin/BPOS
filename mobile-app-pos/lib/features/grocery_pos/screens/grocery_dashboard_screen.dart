@@ -8,6 +8,7 @@ import '../../../core/widgets/language_toggle.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
 import 'grocery_pos_screen.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class GroceryDashboardScreen extends StatelessWidget {
   const GroceryDashboardScreen({super.key});
@@ -66,7 +67,7 @@ class _GroceryDashboardContent extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Back to Home',
+                    tooltip: AppI18n.instance.tPhrase('Back to Home'),
                   ),
                   const SizedBox(width: 4),
 
@@ -232,6 +233,7 @@ class _LaunchPOSBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18),
@@ -266,6 +268,7 @@ class _GroceryKpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final kpis = [
       _KpiData(
         title: AppStrings.phrase("Today's Revenue", locale),
@@ -351,6 +354,7 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = GroceryColors.cardBg(isDark);
     final borderColor = GroceryColors.border(isDark);
     final textPrimary = GroceryColors.textPrimary(isDark);
@@ -425,6 +429,7 @@ class _CategoryShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = GroceryColors.cardBg(isDark);
     final borderColor = GroceryColors.border(isDark);
     final textPrimary = GroceryColors.textPrimary(isDark);
@@ -522,6 +527,7 @@ class _QuickLaunchCategories extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = GroceryColors.cardBg(isDark);
     final borderColor = GroceryColors.border(isDark);
     final textPrimary = GroceryColors.textPrimary(isDark);
@@ -611,6 +617,7 @@ class _LowStockAlertsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = GroceryColors.cardBg(isDark);
     final borderColor = GroceryColors.border(isDark);
     final textPrimary = GroceryColors.textPrimary(isDark);
@@ -736,16 +743,17 @@ class _RecentGrocerySalesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = GroceryColors.cardBg(isDark);
     final borderColor = GroceryColors.border(isDark);
     final textPrimary = GroceryColors.textPrimary(isDark);
     final textSecondary = GroceryColors.textSecondary(isDark);
 
     final recentTransactions = [
-      {'inv': 'INV-2041', 'time': '12:04 PM', 'items': 6, 'payment': 'bKash', 'total': 840.0},
-      {'inv': 'INV-2040', 'time': '11:58 AM', 'items': 3, 'payment': 'Cash', 'total': 315.0},
-      {'inv': 'INV-2039', 'time': '11:45 AM', 'items': 12, 'payment': 'Card', 'total': 2140.0},
-      {'inv': 'INV-2038', 'time': '11:32 AM', 'items': 4, 'payment': 'Cash', 'total': 490.0},
+      {'inv': 'INV-2041', 'time': '12:04 PM', 'items': 6, 'payment': AppI18n.instance.tPhrase('bKash'), 'total': 840.0},
+      {'inv': 'INV-2040', 'time': '11:58 AM', 'items': 3, 'payment': AppI18n.instance.tPhrase('Cash'), 'total': 315.0},
+      {'inv': 'INV-2039', 'time': '11:45 AM', 'items': 12, 'payment': AppI18n.instance.tPhrase('Card'), 'total': 2140.0},
+      {'inv': 'INV-2038', 'time': '11:32 AM', 'items': 4, 'payment': AppI18n.instance.tPhrase('Cash'), 'total': 490.0},
     ];
 
     return Container(

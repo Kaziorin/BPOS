@@ -9,6 +9,7 @@ import '../models/grocery_cart_item.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
 import 'dialogs/grocery_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class GroceryCartPanel extends StatelessWidget {
   const GroceryCartPanel({super.key});
@@ -118,22 +119,22 @@ class _CartColumnHeaders extends StatelessWidget {
           // Item column
           Expanded(
             flex: 7,
-            child: Text(t('ITEM'), style: style()),
+            child: Text(t(AppI18n.instance.tPhrase('ITEM')), style: style()),
           ),
           // Price column
           Expanded(
             flex: 3,
-            child: Text(t('PRICE'), textAlign: TextAlign.center, style: style()),
+            child: Text(t(AppI18n.instance.tPhrase('PRICE')), textAlign: TextAlign.center, style: style()),
           ),
           // Qty column
           Expanded(
             flex: 3,
-            child: Text(t('QTY'), textAlign: TextAlign.center, style: style()),
+            child: Text(t(AppI18n.instance.tPhrase('QTY')), textAlign: TextAlign.center, style: style()),
           ),
           // Total column
           SizedBox(
             width: totalWidth,
-            child: Text(t('TOTAL'), textAlign: TextAlign.right, style: style()),
+            child: Text(t(AppI18n.instance.tPhrase('TOTAL')), textAlign: TextAlign.right, style: style()),
           ),
           SizedBox(width: deleteWidth), // space for delete icon
         ],
@@ -234,6 +235,7 @@ class _SmallBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -304,6 +306,7 @@ class _CartRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final p = item.product;
     // On mobile use smaller image and compact stepper to avoid overflow
     final imgSize = narrow ? 30.0 : 36.0;
@@ -454,6 +457,7 @@ class _QtyStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final btnSize = compact ? 20.0 : 24.0;
     final iconSize = compact ? 11.0 : 14.0;
     final fontSize = compact ? 11.0 : 12.0;
@@ -487,7 +491,7 @@ class _QtyStepper extends StatelessWidget {
               final p = matched.isNotEmpty ? matched.first.product : null;
               showStockGuardMessage(
                 context,
-                name: p?.localizedName(locale) ?? 'Item',
+                name: p?.localizedName(locale) ?? AppI18n.instance.tPhrase('Item'),
                 stock: p?.stock ?? 0,
                 locale: locale,
               );
@@ -569,7 +573,7 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
               SizedBox(
                 width: 52,
                 child: Text(
-                  'Discount',
+                  AppI18n.instance.tPhrase('Discount'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -635,8 +639,8 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
                     color: const Color(0xFF047857),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: const Text(
-                    'Apply',
+                  child: Text(
+                    AppI18n.instance.tPhrase('Apply'),
                     style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                 ),
@@ -649,7 +653,7 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
               SizedBox(
                 width: 52,
                 child: Text(
-                  'Coupon',
+                  AppI18n.instance.tPhrase('Coupon'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -677,8 +681,8 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
                       fontWeight: FontWeight.w600,
                       color: GroceryColors.textPrimary(isDark),
                     ),
-                    decoration: const InputDecoration(
-                      hintText: 'e.g. SAVE10',
+                    decoration: InputDecoration(
+                      hintText: AppI18n.instance.tPhrase('e.g. SAVE10'),
                       hintStyle: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
                       border: InputBorder.none,
                       isDense: true,
@@ -708,8 +712,8 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
                     color: const Color(0xFF047857),
                     borderRadius: BorderRadius.circular(5),
                   ),
-                  child: const Text(
-                    'Apply',
+                  child: Text(
+                    AppI18n.instance.tPhrase('Apply'),
                     style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                 ),
@@ -722,7 +726,7 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
               SizedBox(
                 width: 52,
                 child: Text(
-                  'Note',
+                  AppI18n.instance.tPhrase('Note'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -749,8 +753,8 @@ class _AdjustmentInputsState extends State<_AdjustmentInputs> {
                           controller: _noteCtrl,
                           onChanged: (v) => provider.setSalesNote(v),
                           style: TextStyle(fontSize: 10.5, color: GroceryColors.textPrimary(isDark)),
-                          decoration: const InputDecoration(
-                            hintText: 'Add note...',
+                          decoration: InputDecoration(
+                            hintText: AppI18n.instance.tPhrase('Add note...'),
                             hintStyle: TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
                             border: InputBorder.none,
                             isDense: true,
@@ -779,6 +783,7 @@ class _DottedDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const double height = 1.0;
     const double dashWidth = 4.0;
     const double dashSpace = 3.0;
@@ -834,8 +839,8 @@ class _PaymentSummary extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Subtotal',
+              Text(
+                AppI18n.instance.tPhrase('Subtotal'),
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
@@ -874,7 +879,7 @@ class _PaymentSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'NET TOTAL',
+                AppI18n.instance.tPhrase('NET TOTAL'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w900,
@@ -894,8 +899,8 @@ class _PaymentSummary extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Cash Given:',
+              Text(
+                AppI18n.instance.tPhrase('Cash Given:'),
                 style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
@@ -1010,7 +1015,7 @@ class _POSFunctionKeys extends StatelessWidget {
         Expanded(
           child: _fnBtn(
             icon: Icons.search_rounded,
-            title: 'Price Check',
+            title: AppI18n.instance.tPhrase('Price Check'),
             shortcut: 'F3',
             isDark: isDark,
             onTap: () {
@@ -1028,7 +1033,7 @@ class _POSFunctionKeys extends StatelessWidget {
         Expanded(
           child: _fnBtn(
             icon: Icons.crop_free_rounded,
-            title: 'Barcode Scan',
+            title: AppI18n.instance.tPhrase('Barcode Scan'),
             shortcut: 'F4',
             isDark: isDark,
             onTap: () {
@@ -1046,7 +1051,7 @@ class _POSFunctionKeys extends StatelessWidget {
         Expanded(
           child: _fnBtn(
             icon: Icons.history_rounded,
-            title: 'Recent Sales',
+            title: AppI18n.instance.tPhrase('Recent Sales'),
             shortcut: 'F5',
             isDark: isDark,
             onTap: () {
@@ -1064,7 +1069,7 @@ class _POSFunctionKeys extends StatelessWidget {
         Expanded(
           child: _fnBtn(
             icon: Icons.replay_rounded,
-            title: 'Returns',
+            title: AppI18n.instance.tPhrase('Returns'),
             shortcut: 'F6',
             isDark: isDark,
             onTap: () {
@@ -1312,11 +1317,11 @@ class _POSPaymentMethods extends StatelessWidget {
     final selected = provider.selectedPayment;
 
     final methods = [
-      ('Cash', Icons.payments_outlined),
-      ('Card', Icons.credit_card_outlined),
-      ('UPI / QR', Icons.grid_view_rounded),
-      ('Wallet', Icons.account_balance_wallet_outlined),
-      ('Split Payment', Icons.layers_outlined),
+      (AppI18n.instance.tPhrase('Cash'), Icons.payments_outlined),
+      (AppI18n.instance.tPhrase('Card'), Icons.credit_card_outlined),
+      (AppI18n.instance.tPhrase('UPI / QR'), Icons.grid_view_rounded),
+      (AppI18n.instance.tPhrase('Wallet'), Icons.account_balance_wallet_outlined),
+      (AppI18n.instance.tPhrase('Split Payment'), Icons.layers_outlined),
     ];
 
     return Column(
@@ -1432,7 +1437,7 @@ class _POSActionButtons extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Hold Bill (F7)',
+                    AppI18n.instance.tPhrase('Hold Bill (F7)'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
@@ -1485,8 +1490,8 @@ class _POSActionButtons extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Pay',
+                  Text(
+                    AppI18n.instance.tPhrase('Pay'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1544,7 +1549,7 @@ class _POSActionButtons extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    'Save & Print Bill',
+                    AppI18n.instance.tPhrase('Save & Print Bill'),
                     style: TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,

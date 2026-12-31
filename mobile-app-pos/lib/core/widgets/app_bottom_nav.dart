@@ -7,6 +7,7 @@ import '../../features/pharmacy_pos/screens/pharmacy_pos_screen.dart';
 import '../../features/restaurant_pos/screens/pos_screen.dart';
 import '../../features/retail_pos/screens/retail_pos_screen.dart';
 import '../../features/wholesaler_pos/screens/wholesaler_pos_screen.dart';
+import '../localization/app_i18n.dart';
 
 enum AppNavTab { home, pos, profile }
 
@@ -71,9 +72,9 @@ class AppBottomNav extends StatelessWidget {
         ? const Color(0xFF94A3B8)
         : const Color(0xFF64748B);
 
-    final homeLabel = app.t('nav.home', fallback: 'Home');
+    final homeLabel = app.t('nav.home', fallback: AppI18n.instance.tPhrase('Home'));
     final posLabel = app.t('nav.pos', fallback: 'POS');
-    final profileLabel = app.t('nav.profile', fallback: 'Profile');
+    final profileLabel = app.t('nav.profile', fallback: AppI18n.instance.tPhrase('Profile'));
 
     return SafeArea(
       top: false,
@@ -193,6 +194,7 @@ class _SideNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -272,6 +274,7 @@ class _CenterPosButtonState extends State<_CenterPosButton> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) {

@@ -4,6 +4,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/language_toggle.dart';
+import '../../../core/localization/app_i18n.dart';
 
 /// Production-ready Profile tab view shared across Home & Business Dashboards.
 class ProfileView extends StatelessWidget {
@@ -47,13 +48,13 @@ class ProfileView extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF181C27) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
-          app.t('profile.sign_out_title', fallback: 'Sign Out of SalePay?'),
+          app.t('profile.sign_out_title', fallback: AppI18n.instance.tPhrase('Sign Out of SalePay?')),
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
         ),
         content: Text(
           app.t(
             'profile.sign_out_msg',
-            fallback: 'You will need to sign in again to access your POS workspace.',
+            fallback: AppI18n.instance.tPhrase('You will need to sign in again to access your POS workspace.'),
           ),
           style: TextStyle(
             fontSize: 13.5,
@@ -63,7 +64,7 @@ class ProfileView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(app.t('common.cancel', fallback: 'Cancel')),
+            child: Text(app.t('common.cancel', fallback: AppI18n.instance.tPhrase('Cancel'))),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -71,7 +72,7 @@ class ProfileView extends StatelessWidget {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(app.t('profile.sign_out', fallback: 'Sign Out')),
+            child: Text(app.t('profile.sign_out', fallback: AppI18n.instance.tPhrase('Sign Out'))),
           ),
         ],
       ),
@@ -96,10 +97,10 @@ class ProfileView extends StatelessWidget {
     final textPrimary = isDark ? Colors.white : const Color(0xFF0F172A);
     final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
-    final userName = user?.name ?? 'Store Manager';
+    final userName = user?.name ?? AppI18n.instance.tPhrase('Store Manager');
     final userEmail = user?.email.isNotEmpty == true ? user!.email : 'manager@salepay.io';
-    final userRole = user?.role ?? 'Admin';
-    final storeName = user?.tenantName ?? 'SalePay Enterprise';
+    final userRole = user?.role ?? AppI18n.instance.tPhrase('Admin');
+    final storeName = user?.tenantName ?? AppI18n.instance.tPhrase('SalePay Enterprise');
     final activeBiz = app.activeBusiness;
     final bizCount = user?.businessTypes.length ?? 1;
 
@@ -145,7 +146,7 @@ class ProfileView extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                app.t('profile.title', fallback: 'My Profile'),
+                                app.t('profile.title', fallback: AppI18n.instance.tPhrase('My Profile')),
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
@@ -258,7 +259,7 @@ class ProfileView extends StatelessWidget {
                               textSecondary: textSecondary,
                               accent: accent,
                               icon: Icons.point_of_sale_rounded,
-                              label: app.t('profile.active_terminal', fallback: 'Active Terminal'),
+                              label: app.t('profile.active_terminal', fallback: AppI18n.instance.tPhrase('Active Terminal')),
                               value: _businessLabel(activeBiz, locale),
                             ),
                           ),
@@ -271,8 +272,8 @@ class ProfileView extends StatelessWidget {
                               textSecondary: textSecondary,
                               accent: const Color(0xFF10B981),
                               icon: Icons.cloud_done_rounded,
-                              label: app.t('profile.cloud_status', fallback: 'Cloud Sync'),
-                              value: '${app.t('profile.online', fallback: 'Active')} · $bizCount',
+                              label: app.t('profile.cloud_status', fallback: AppI18n.instance.tPhrase('Cloud Sync')),
+                              value: '${app.t('profile.online', fallback: AppI18n.instance.tPhrase('Active'))} · $bizCount',
                             ),
                           ),
                         ],
@@ -316,7 +317,7 @@ class ProfileView extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        app.t('profile.open_pos', fallback: 'Launch POS Register'),
+                                        app.t('profile.open_pos', fallback: AppI18n.instance.tPhrase('Launch POS Register')),
                                         style: TextStyle(
                                           fontSize: 14.5,
                                           fontWeight: FontWeight.w800,
@@ -345,7 +346,7 @@ class ProfileView extends StatelessWidget {
 
                       // ── PREFERENCES CARD ──
                       _SectionCard(
-                        title: app.t('profile.preferences', fallback: 'Preferences'),
+                        title: app.t('profile.preferences', fallback: AppI18n.instance.tPhrase('Preferences')),
                         cardBg: cardBg,
                         borderColor: borderColor,
                         textSecondary: textSecondary,
@@ -358,7 +359,7 @@ class ProfileView extends StatelessWidget {
                               color: isDark ? const Color(0xFFFBBF24) : accent,
                             ),
                             title: Text(
-                              app.t(isDark ? 'settings.dark_mode' : 'settings.light_mode', fallback: 'Appearance'),
+                              app.t(isDark ? 'settings.dark_mode' : 'settings.light_mode', fallback: AppI18n.instance.tPhrase('Appearance')),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
@@ -366,7 +367,7 @@ class ProfileView extends StatelessWidget {
                               ),
                             ),
                             subtitle: Text(
-                              app.t('settings.appearance', fallback: 'Appearance'),
+                              app.t('settings.appearance', fallback: AppI18n.instance.tPhrase('Appearance')),
                               style: TextStyle(fontSize: 12, color: textSecondary),
                             ),
                             trailing: Switch.adaptive(
@@ -388,7 +389,7 @@ class ProfileView extends StatelessWidget {
                                     _LeadingIcon(icon: Icons.language_rounded, color: accent),
                                     const SizedBox(width: 12),
                                     Text(
-                                      app.t('settings.language', fallback: 'Language'),
+                                      app.t('settings.language', fallback: AppI18n.instance.tPhrase('Language')),
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
@@ -413,7 +414,7 @@ class ProfileView extends StatelessWidget {
                                 color: const Color(0xFF0EA5E9),
                               ),
                               title: Text(
-                                app.t('profile.switch_business', fallback: 'Switch Business Terminal'),
+                                app.t('profile.switch_business', fallback: AppI18n.instance.tPhrase('Switch Business Terminal')),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
@@ -421,7 +422,7 @@ class ProfileView extends StatelessWidget {
                                 ),
                               ),
                               subtitle: Text(
-                                app.t('profile.switch_business_sub', fallback: 'Change active store vertical'),
+                                app.t('profile.switch_business_sub', fallback: AppI18n.instance.tPhrase('Change active store vertical')),
                                 style: TextStyle(fontSize: 12, color: textSecondary),
                               ),
                               trailing: Icon(Icons.chevron_right_rounded, color: textSecondary),
@@ -434,27 +435,27 @@ class ProfileView extends StatelessWidget {
 
                       // ── ACCOUNT DETAILS CARD ──
                       _SectionCard(
-                        title: app.t('profile.account_info', fallback: 'Account Information'),
+                        title: app.t('profile.account_info', fallback: AppI18n.instance.tPhrase('Account Information')),
                         cardBg: cardBg,
                         borderColor: borderColor,
                         textSecondary: textSecondary,
                         children: [
                           _InfoRow(
-                            label: app.t('profile.store', fallback: 'Store / Tenant'),
+                            label: app.t('profile.store', fallback: AppI18n.instance.tPhrase('Store / Tenant')),
                             value: storeName,
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
                           ),
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
-                            label: app.t('profile.email', fallback: 'Email Address'),
+                            label: app.t('profile.email', fallback: AppI18n.instance.tPhrase('Email Address')),
                             value: userEmail,
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
                           ),
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
-                            label: app.t('profile.role', fallback: 'Role'),
+                            label: app.t('profile.role', fallback: AppI18n.instance.tPhrase('Role')),
                             value: userRole,
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
@@ -464,13 +465,13 @@ class ProfileView extends StatelessWidget {
                             label: app.t('profile.subscription_plan'),
                             value: user != null
                                 ? '${user.planName} (${user.subscriptionStatus})'
-                                : 'Starter',
+                                : AppI18n.instance.tPhrase('Starter'),
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
                           ),
                           Divider(height: 1, color: borderColor, indent: 16, endIndent: 16),
                           _InfoRow(
-                            label: app.t('settings.currency', fallback: 'Currency'),
+                            label: app.t('settings.currency', fallback: AppI18n.instance.tPhrase('Currency')),
                             value: app.t('settings.currency_desc', fallback: 'Bangladeshi Taka (${AppStrings.currency})'),
                             textPrimary: textPrimary,
                             textSecondary: textSecondary,
@@ -497,7 +498,7 @@ class ProfileView extends StatelessWidget {
                           ),
                           icon: const Icon(Icons.logout_rounded, size: 19),
                           label: Text(
-                            app.t('profile.sign_out', fallback: 'Sign Out'),
+                            app.t('profile.sign_out', fallback: AppI18n.instance.tPhrase('Sign Out')),
                             style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
@@ -525,6 +526,7 @@ class _HeroBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
@@ -574,6 +576,7 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -644,6 +647,7 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -681,6 +685,7 @@ class _LeadingIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       width: 36,
       height: 36,
@@ -708,6 +713,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(

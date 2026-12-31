@@ -10,6 +10,7 @@ import '../../models/pharmacy_cart_item.dart';
 import '../../providers/pharmacy_provider.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/providers/app_provider.dart';
 const primaryTeal = Color(0xFF00897B);
 const darkTeal = Color(0xFF00695C);
 
@@ -28,10 +29,10 @@ void showPharmacyCustomerDialog(
 
   final List<Map<String, dynamic>> defaultCustomers = [
     {
-      'name': 'Walk-in Customer',
+      'name': AppI18n.instance.tPhrase('Walk-in Customer'),
       'phone': 'N/A',
       'points': 0,
-      'allergy': 'None',
+      'allergy': AppI18n.instance.tPhrase('None'),
     },
     {
       'name': 'Rahim Uddin',
@@ -49,7 +50,7 @@ void showPharmacyCustomerDialog(
       'name': 'Dr. Kazi Mostafa',
       'phone': '01912345678',
       'points': 520,
-      'allergy': 'None',
+      'allergy': AppI18n.instance.tPhrase('None'),
     },
     {
       'name': 'Nusrat Jahan',
@@ -67,10 +68,10 @@ void showPharmacyCustomerDialog(
         .map(
           (c) => {
             'id': c['id']?.toString() ?? '',
-            'name': c['name']?.toString() ?? 'Unknown',
+            'name': c['name']?.toString() ?? AppI18n.instance.tPhrase('Unknown'),
             'phone': c['phone']?.toString() ?? 'N/A',
             'points': (c['loyaltyPoints'] as num?)?.toInt() ?? 0,
-            'allergy': c['allergy']?.toString() ?? 'None',
+            'allergy': c['allergy']?.toString() ?? AppI18n.instance.tPhrase('None'),
           },
         )
         .toList();
@@ -107,7 +108,7 @@ void showPharmacyCustomerDialog(
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Row(
                           children: [
                             Icon(
@@ -118,7 +119,7 @@ void showPharmacyCustomerDialog(
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Select or Add Patient/Customer',
+                                AppI18n.instance.tPhrase('Select or Add Patient/Customer'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -143,7 +144,7 @@ void showPharmacyCustomerDialog(
                     controller: searchCtrl,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      hintText: 'Search by patient name or phone number...',
+                      hintText: AppI18n.instance.tPhrase('Search by patient name or phone number...'),
                       prefixIcon: const Icon(Icons.search, size: 18),
                       filled: true,
                       fillColor: isDark
@@ -157,8 +158,8 @@ void showPharmacyCustomerDialog(
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Saved Patients:',
+                  Text(
+                    AppI18n.instance.tPhrase('Saved Patients:'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -253,8 +254,8 @@ void showPharmacyCustomerDialog(
                     ),
                   ),
                   const Divider(height: 20),
-                  const Text(
-                    'Quick Add New Patient:',
+                  Text(
+                    AppI18n.instance.tPhrase('Quick Add New Patient:'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -268,7 +269,7 @@ void showPharmacyCustomerDialog(
                         child: TextField(
                           controller: nameCtrl,
                           decoration: InputDecoration(
-                            hintText: 'Full Name',
+                            hintText: AppI18n.instance.tPhrase('Full Name'),
                             isDense: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -282,7 +283,7 @@ void showPharmacyCustomerDialog(
                           controller: phoneCtrl,
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
-                            hintText: 'Mobile No.',
+                            hintText: AppI18n.instance.tPhrase('Mobile No.'),
                             isDense: true,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -296,7 +297,7 @@ void showPharmacyCustomerDialog(
                   TextField(
                     controller: allergyCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Allergies / Special Notes (optional)',
+                      hintText: AppI18n.instance.tPhrase('Allergies / Special Notes (optional)'),
                       isDense: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -323,7 +324,7 @@ void showPharmacyCustomerDialog(
                               : phoneCtrl.text.trim(),
                           'points': 0,
                           'allergy': allergyCtrl.text.trim().isEmpty
-                              ? 'None'
+                              ? AppI18n.instance.tPhrase('None')
                               : allergyCtrl.text.trim(),
                         };
                         // Try to save to backend
@@ -358,7 +359,7 @@ void showPharmacyCustomerDialog(
                           if (ctx.mounted) Navigator.pop(ctx);
                         }
                       },
-                      child: const Text('Add & Select Patient'),
+                      child: Text(AppI18n.instance.tPhrase('Add & Select Patient')),
                     ),
                   ),
                 ],
@@ -408,8 +409,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
           final rxId = rxIdCtrl.text.trim();
           if (rxId.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Please enter a Prescription ID'),
+              SnackBar(
+                content: Text(AppI18n.instance.tPhrase('Please enter a Prescription ID')),
                 backgroundColor: Colors.orange,
               ),
             );
@@ -418,10 +419,10 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
           provider.setPrescription({
             'id': rxId,
             'patient': patientCtrl.text.trim().isEmpty
-                ? 'Walk-in Patient'
+                ? AppI18n.instance.tPhrase('Walk-in Patient')
                 : patientCtrl.text.trim(),
             'doctor': doctorCtrl.text.trim().isEmpty
-                ? 'On-Duty Doctor'
+                ? AppI18n.instance.tPhrase('On-Duty Doctor')
                 : doctorCtrl.text.trim(),
             'medicineIds': selectedMeds.map((m) => m.id).toList(),
             'date': DateTime.now(),
@@ -485,9 +486,9 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Attach Prescription (Rx)',
+                          AppI18n.instance.tPhrase('Attach Prescription (Rx)'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -501,8 +502,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                             provider.setPrescription(null);
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Prescription detached'),
+                              SnackBar(
+                                content: Text(AppI18n.instance.tPhrase('Prescription detached')),
                                 duration: Duration(seconds: 1),
                               ),
                             );
@@ -512,8 +513,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             minimumSize: Size.zero,
                           ),
-                          child: const Text(
-                            'Detach',
+                          child: Text(
+                            AppI18n.instance.tPhrase('Detach'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
@@ -535,7 +536,7 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                   TextField(
                     controller: rxIdCtrl,
                     decoration: InputDecoration(
-                      labelText: 'Prescription ID *',
+                      labelText: AppI18n.instance.tPhrase('Prescription ID *'),
                       prefixIcon: const Icon(Icons.qr_code_2_rounded, size: 18),
                       isDense: true,
                       border: OutlineInputBorder(
@@ -547,8 +548,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                   TextField(
                     controller: patientCtrl,
                     decoration: InputDecoration(
-                      labelText: 'Patient Name',
-                      hintText: 'e.g. Kamal Hossain',
+                      labelText: AppI18n.instance.tPhrase('Patient Name'),
+                      hintText: AppI18n.instance.tPhrase('e.g. Kamal Hossain'),
                       prefixIcon: const Icon(
                         Icons.person_outline_rounded,
                         size: 18,
@@ -563,8 +564,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                   TextField(
                     controller: doctorCtrl,
                     decoration: InputDecoration(
-                      labelText: 'Prescribing Doctor',
-                      hintText: 'e.g. Dr. Anwarul Islam',
+                      labelText: AppI18n.instance.tPhrase('Prescribing Doctor'),
+                      hintText: AppI18n.instance.tPhrase('e.g. Dr. Anwarul Islam'),
                       prefixIcon: const Icon(
                         Icons.local_hospital_outlined,
                         size: 18,
@@ -579,8 +580,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Select Medicines for Rx',
+                      Text(
+                        AppI18n.instance.tPhrase('Select Medicines for Rx'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
@@ -598,10 +599,10 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                   ),
                   const SizedBox(height: 8),
                   if (meds.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'No medicines available in catalog.',
+                        AppI18n.instance.tPhrase('No medicines available in catalog.'),
                         style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     )
@@ -674,7 +675,7 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          '${med.genericName} • Stock: ${med.stock}',
+                                          '${med.genericName} • ${AppI18n.instance.tPhrase('Stock')}: ${med.stock}',
                                           style: const TextStyle(
                                             fontSize: 10.5,
                                             color: Colors.grey,
@@ -721,8 +722,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                             ),
                           ),
                           onPressed: () => savePrescription(loadToCart: false),
-                          child: const Text(
-                            'Attach Only',
+                          child: Text(
+                            AppI18n.instance.tPhrase('Attach Only'),
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
@@ -752,8 +753,8 @@ void showPharmacyScanRxDialog(BuildContext context, PharmacyProvider provider) {
                             Icons.add_shopping_cart_rounded,
                             size: 16,
                           ),
-                          label: const Text(
-                            'Load to Cart',
+                          label: Text(
+                            AppI18n.instance.tPhrase('Load to Cart'),
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
@@ -843,9 +844,9 @@ void showPharmacyQuickRefillDialog(
       ? []
       : [
           {
-            'patient': 'Walk-in / Recent Rx',
+            'patient': AppI18n.instance.tPhrase('Walk-in / Recent Rx'),
             'rxNumber': 'RX-8812',
-            'lastFilled': 'Recent',
+            'lastFilled': AppI18n.instance.tPhrase('Recent'),
             'items': [
               safePick('Metformin', 0),
               safePick('Zincovit', 1),
@@ -907,7 +908,7 @@ void showPharmacyQuickRefillDialog(
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Row(
                           children: [
                             Icon(
@@ -918,7 +919,7 @@ void showPharmacyQuickRefillDialog(
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Patient Quick Refill',
+                                AppI18n.instance.tPhrase('Patient Quick Refill'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -936,8 +937,8 @@ void showPharmacyQuickRefillDialog(
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Choose past prescription / order to auto-refill:',
+                  Text(
+                    AppI18n.instance.tPhrase('Choose past prescription / order to auto-refill:'),
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(height: 10),
@@ -949,10 +950,10 @@ void showPharmacyQuickRefillDialog(
                       ),
                     )
                   else if (refills.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        'No refillable medicines or past orders found.',
+                        AppI18n.instance.tPhrase('No refillable medicines or past orders found.'),
                         style: TextStyle(color: Colors.grey),
                       ),
                     )
@@ -1021,7 +1022,7 @@ void showPharmacyQuickRefillDialog(
                                   elevation: 0,
                                 ),
                                 icon: const Icon(Icons.restart_alt, size: 16),
-                                label: const Text('Refill Now'),
+                                label: Text(AppI18n.instance.tPhrase('Refill Now')),
                                 onPressed: () {
                                   int addedCount = 0;
                                   int skippedCount = 0;
@@ -1073,7 +1074,7 @@ void showPharmacyAddMedicineDialog(
   final genericCtrl = TextEditingController();
   final priceCtrl = TextEditingController();
   final stockCtrl = TextEditingController(text: '50');
-  final manufacturerCtrl = TextEditingController(text: 'Square Pharma');
+  final manufacturerCtrl = TextEditingController(text: AppI18n.instance.tPhrase('Square Pharma'));
   String category = 'Antibiotics';
   bool isRx = false;
 
@@ -1094,7 +1095,7 @@ void showPharmacyAddMedicineDialog(
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Row(
                         children: [
                           Icon(
@@ -1105,7 +1106,7 @@ void showPharmacyAddMedicineDialog(
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Add New Medicine to Stock',
+                              AppI18n.instance.tPhrase('Add New Medicine to Stock'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -1125,17 +1126,17 @@ void showPharmacyAddMedicineDialog(
                 const SizedBox(height: 12),
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Brand/Medicine Name (e.g. Ciprocin)',
+                  decoration: InputDecoration(
+                    labelText: AppI18n.instance.tPhrase('Brand/Medicine Name (e.g. Ciprocin)'),
                     isDense: true,
                   ),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: genericCtrl,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText:
-                        'Generic & Strength (e.g. Ciprofloxacin • 500mg)',
+                        AppI18n.instance.tPhrase('Generic & Strength (e.g. Ciprofloxacin • 500mg)'),
                     isDense: true,
                   ),
                 ),
@@ -1159,8 +1160,8 @@ void showPharmacyAddMedicineDialog(
                       child: TextField(
                         controller: stockCtrl,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Initial Stock Qty',
+                        decoration: InputDecoration(
+                          labelText: AppI18n.instance.tPhrase('Initial Stock Qty'),
                           isDense: true,
                         ),
                       ),
@@ -1170,8 +1171,8 @@ void showPharmacyAddMedicineDialog(
                 const SizedBox(height: 8),
                 TextField(
                   controller: manufacturerCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Manufacturer / Brand',
+                  decoration: InputDecoration(
+                    labelText: AppI18n.instance.tPhrase('Manufacturer / Brand'),
                     isDense: true,
                   ),
                 ),
@@ -1179,8 +1180,8 @@ void showPharmacyAddMedicineDialog(
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Category:',
+                    Text(
+                      AppI18n.instance.tPhrase('Category:'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -1218,8 +1219,8 @@ void showPharmacyAddMedicineDialog(
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
-                  title: const Text(
-                    'Prescription Required (Rx)',
+                  title: Text(
+                    AppI18n.instance.tPhrase('Prescription Required (Rx)'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   value: isRx,
@@ -1242,7 +1243,7 @@ void showPharmacyAddMedicineDialog(
                         id: DateTime.now().millisecondsSinceEpoch.toString(),
                         name: nameCtrl.text.trim(),
                         genericName: genericCtrl.text.trim().isEmpty
-                            ? 'Tablet'
+                            ? AppI18n.instance.tPhrase('Tablet')
                             : genericCtrl.text.trim(),
                         price: double.tryParse(priceCtrl.text) ?? 10.0,
                         stock: int.tryParse(stockCtrl.text) ?? 50,
@@ -1265,7 +1266,7 @@ void showPharmacyAddMedicineDialog(
                         ),
                       );
                     },
-                    child: const Text('Save Medicine'),
+                    child: Text(AppI18n.instance.tPhrase('Save Medicine')),
                   ),
                 ),
               ],
@@ -1304,7 +1305,7 @@ void showPharmacyGenericAlternativesDialog(
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(
+                Expanded(
                   child: Row(
                     children: [
                       Icon(
@@ -1315,7 +1316,7 @@ void showPharmacyGenericAlternativesDialog(
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Generic Alternatives Finder',
+                          AppI18n.instance.tPhrase('Generic Alternatives Finder'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -1384,11 +1385,11 @@ void showPharmacyGenericAlternativesDialog(
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
               child: alternatives.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
                         child: Text(
-                          'No alternatives found in current catalog.',
+                          AppI18n.instance.tPhrase('No alternatives found in current catalog.'),
                         ),
                       ),
                     )
@@ -1492,8 +1493,8 @@ void showPharmacyGenericAlternativesDialog(
                                       },
                                 child: Text(
                                   (alt.trackInventory && alt.stock <= 0)
-                                      ? 'Out of Stock'
-                                      : 'Select',
+                                      ? AppI18n.instance.tPhrase('Out of Stock')
+                                      : AppI18n.instance.tPhrase('Select'),
                                   style: const TextStyle(fontSize: 11),
                                 ),
                               ),
@@ -1574,7 +1575,7 @@ void showPharmacyMedicineDetailsDialog(
                   '${medicine.stock} units',
                   medicine.isLowStock ? Colors.orange : Colors.green,
                 ),
-                _detailTile('Batch No.', medicine.batchNumber, Colors.blueGrey),
+                _detailTile(AppI18n.instance.tPhrase('Batch No.'), medicine.batchNumber, Colors.blueGrey),
                 _detailTile(
                   'Expiry',
                   medicine.expiryDate,
@@ -1583,14 +1584,14 @@ void showPharmacyMedicineDetailsDialog(
               ],
             ),
             const SizedBox(height: 12),
-            _infoRow('Manufacturer', medicine.manufacturer),
-            _infoRow('Category', medicine.category),
-            _infoRow('Dosage Form', medicine.dosageForm),
+            _infoRow(AppI18n.instance.tPhrase('Manufacturer'), medicine.manufacturer),
+            _infoRow(AppI18n.instance.tPhrase('Category'), medicine.category),
+            _infoRow(AppI18n.instance.tPhrase('Dosage Form'), medicine.dosageForm),
             _infoRow(
               'Rx Required',
               medicine.isRx
-                  ? 'Yes (Doctor Prescription Needed)'
-                  : 'No (OTC Available)',
+                  ? AppI18n.instance.tPhrase('Yes (Doctor Prescription Needed)')
+                  : AppI18n.instance.tPhrase('No (OTC Available)'),
             ),
             const SizedBox(height: 16),
             Row(
@@ -1604,9 +1605,9 @@ void showPharmacyMedicineDetailsDialog(
                       ),
                     ),
                     icon: const Icon(Icons.swap_horiz, size: 16),
-                    label: const FittedBox(
+                    label: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('Alternatives'),
+                      child: Text(AppI18n.instance.tPhrase('Alternatives')),
                     ),
                     onPressed: () {
                       provider.setFocusedMedicine(medicine);
@@ -1638,8 +1639,8 @@ void showPharmacyMedicineDetailsDialog(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         (medicine.trackInventory && medicine.stock <= 0)
-                            ? 'Out of Stock'
-                            : 'Add to Cart',
+                            ? AppI18n.instance.tPhrase('Out of Stock')
+                            : AppI18n.instance.tPhrase('Add to Cart'),
                       ),
                     ),
                     onPressed: (medicine.trackInventory && medicine.stock <= 0)
@@ -1780,7 +1781,7 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Row(
                         children: [
                           Icon(
@@ -1791,7 +1792,7 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Prescribing Doctor',
+                              AppI18n.instance.tPhrase('Prescribing Doctor'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -1809,8 +1810,8 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                   ],
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Select from Registered Doctors:',
+                Text(
+                  AppI18n.instance.tPhrase('Select from Registered Doctors:'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1839,7 +1840,7 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                       style: const TextStyle(fontSize: 10),
                     ),
                     trailing: TextButton(
-                      child: const Text('Select'),
+                      child: Text(AppI18n.instance.tPhrase('Select')),
                       onPressed: () {
                         provider.setDoctor(d);
                         Navigator.pop(ctx);
@@ -1858,24 +1859,24 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                 const Divider(height: 16),
                 TextField(
                   controller: docCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Doctor Name',
+                  decoration: InputDecoration(
+                    labelText: AppI18n.instance.tPhrase('Doctor Name'),
                     isDense: true,
                   ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: bmdcCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'BMDC Registration No',
+                  decoration: InputDecoration(
+                    labelText: AppI18n.instance.tPhrase('BMDC Registration No'),
                     isDense: true,
                   ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: hospitalCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Hospital / Clinic',
+                  decoration: InputDecoration(
+                    labelText: AppI18n.instance.tPhrase('Hospital / Clinic'),
                     isDense: true,
                   ),
                 ),
@@ -1904,7 +1905,7 @@ void showPharmacyDoctorDialog(BuildContext context, PharmacyProvider provider) {
                         ),
                       );
                     },
-                    child: const Text('Attach Doctor'),
+                    child: Text(AppI18n.instance.tPhrase('Attach Doctor')),
                   ),
                 ),
               ],
@@ -1939,7 +1940,7 @@ void showPharmacyNoteDialog(BuildContext context, PharmacyProvider provider) {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Row(
                       children: [
                         Icon(
@@ -1950,7 +1951,7 @@ void showPharmacyNoteDialog(BuildContext context, PharmacyProvider provider) {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Order & Dispensing Note',
+                            AppI18n.instance.tPhrase('Order & Dispensing Note'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -1973,7 +1974,7 @@ void showPharmacyNoteDialog(BuildContext context, PharmacyProvider provider) {
                 maxLines: 3,
                 decoration: InputDecoration(
                   hintText:
-                      'e.g. Take 1 tablet after breakfast for 7 days. Store below 25°C.',
+                      AppI18n.instance.tPhrase('e.g. Take 1 tablet after breakfast for 7 days. Store below 25°C.'),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1988,7 +1989,7 @@ void showPharmacyNoteDialog(BuildContext context, PharmacyProvider provider) {
                         provider.setSalesNote('');
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Clear'),
+                      child: Text(AppI18n.instance.tPhrase('Clear')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -2002,7 +2003,7 @@ void showPharmacyNoteDialog(BuildContext context, PharmacyProvider provider) {
                         provider.setSalesNote(ctrl.text.trim());
                         Navigator.pop(ctx);
                       },
-                      child: const Text('Save Note'),
+                      child: Text(AppI18n.instance.tPhrase('Save Note')),
                     ),
                   ),
                 ],
@@ -2070,7 +2071,7 @@ void showPharmacyHeldBillsDialog(
               ),
               const SizedBox(height: 12),
               if (provider.heldBills.isEmpty)
-                const Center(
+                Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Column(
@@ -2082,7 +2083,7 @@ void showPharmacyHeldBillsDialog(
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'No bills currently on hold.',
+                          AppI18n.instance.tPhrase('No bills currently on hold.'),
                           style: TextStyle(color: Colors.grey),
                         ),
                       ],
@@ -2127,7 +2128,7 @@ void showPharmacyHeldBillsDialog(
                                     ),
                                   ),
                                   Text(
-                                    'Patient: ${customer?['name'] ?? 'Walk-in'} • $count Items',
+                                    'Patient: ${customer?['name'] ?? AppI18n.instance.tPhrase('Walk-in')} • $count Items',
                                     style: const TextStyle(fontSize: 11),
                                   ),
                                   Text(
@@ -2149,15 +2150,15 @@ void showPharmacyHeldBillsDialog(
                                 provider.resumeHeldCart(i);
                                 Navigator.pop(ctx);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Held order resumed to cart!',
+                                      AppI18n.instance.tPhrase('Held order resumed to cart!'),
                                     ),
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
                               },
-                              child: const Text('Resume'),
+                              child: Text(AppI18n.instance.tPhrase('Resume')),
                             ),
                             const SizedBox(width: 6),
                             IconButton(
@@ -2205,8 +2206,8 @@ void showPharmacyCheckoutDialog(
 ) {
   if (provider.cart.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Cart is empty! Add medicines before checking out.'),
+      SnackBar(
+        content: Text(AppI18n.instance.tPhrase('Cart is empty! Add medicines before checking out.')),
         backgroundColor: Colors.orange,
       ),
     );
@@ -2363,6 +2364,7 @@ class _PharmacyCheckoutPaymentModalState
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final borderColor = isDark
@@ -2375,7 +2377,7 @@ class _PharmacyCheckoutPaymentModalState
     final itemCount = widget.provider.totalItemCount;
     final customer = widget.provider.selectedCustomer != null
         ? widget.provider.selectedCustomer!['name'] as String
-        : 'Walk-in Customer';
+        : AppI18n.instance.tPhrase('Walk-in Customer');
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -2464,8 +2466,8 @@ class _PharmacyCheckoutPaymentModalState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Checkout & Payment',
+                            Text(
+                              AppI18n.instance.tPhrase('Checkout & Payment'),
                               style: TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
@@ -2519,8 +2521,8 @@ class _PharmacyCheckoutPaymentModalState
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Total Payable',
+                          Text(
+                            AppI18n.instance.tPhrase('Total Payable'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -2544,8 +2546,8 @@ class _PharmacyCheckoutPaymentModalState
                         children: [
                           Row(
                             children: [
-                              const Text(
-                                'Subtotal:   ',
+                              Text(
+                                AppI18n.instance.tPhrase('Subtotal:   '),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF64748B),
@@ -2588,8 +2590,8 @@ class _PharmacyCheckoutPaymentModalState
                           const SizedBox(height: 3),
                           Row(
                             children: [
-                              const Text(
-                                'Tax / VAT:   ',
+                              Text(
+                                AppI18n.instance.tPhrase('Tax / VAT:   '),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: Color(0xFF64748B),
@@ -2621,7 +2623,7 @@ class _PharmacyCheckoutPaymentModalState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PAYMENT METHOD',
+                      AppI18n.instance.tPhrase('PAYMENT METHOD'),
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -2816,10 +2818,10 @@ class _PharmacyCheckoutPaymentModalState
               InkWell(
                 onTap: _setExactAmount,
                 borderRadius: BorderRadius.circular(3),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Text(
-                    'Exact Amount',
+                    AppI18n.instance.tPhrase('Exact Amount'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -2931,7 +2933,7 @@ class _PharmacyCheckoutPaymentModalState
                 Expanded(
                   child: Text(
                     _tenderedAmount == 0
-                        ? 'Please enter cash amount received'
+                        ? AppI18n.instance.tPhrase('Please enter cash amount received')
                         : (_tenderedAmount < total
                               ? 'Remaining due: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
                               : 'Change return: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
@@ -2991,7 +2993,7 @@ class _PharmacyCheckoutPaymentModalState
               ),
               const SizedBox(width: 6),
               Text(
-                'POS Terminal Ready',
+                AppI18n.instance.tPhrase('POS Terminal Ready'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -3005,8 +3007,8 @@ class _PharmacyCheckoutPaymentModalState
                   color: const Color(0xFF10B981).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'Terminal Online',
+                child: Text(
+                  AppI18n.instance.tPhrase('Terminal Online'),
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
@@ -3018,7 +3020,7 @@ class _PharmacyCheckoutPaymentModalState
           ),
           const SizedBox(height: 10),
           Row(
-            children: ['Visa', 'MasterCard', 'Amex', 'Other'].map((b) {
+            children: ['Visa', 'MasterCard', 'Amex', AppI18n.instance.tPhrase('Other')].map((b) {
               final sel = _cardType == b;
               return Expanded(
                 child: Padding(
@@ -3060,7 +3062,7 @@ class _PharmacyCheckoutPaymentModalState
             controller: _cardAuthCtrl,
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Approval / Auth Code (Optional)',
+              hintText: AppI18n.instance.tPhrase('Approval / Auth Code (Optional)'),
               hintStyle: const TextStyle(fontSize: 11),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
@@ -3090,7 +3092,7 @@ class _PharmacyCheckoutPaymentModalState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: ['bKash', 'Nagad', 'Rocket', 'Upay'].map((p) {
+            children: [AppI18n.instance.tPhrase('bKash'), AppI18n.instance.tPhrase('Nagad'), 'Rocket', 'Upay'].map((p) {
               final sel = _mobileProvider == p;
               return Expanded(
                 child: Padding(
@@ -3132,7 +3134,7 @@ class _PharmacyCheckoutPaymentModalState
             controller: _trxIdCtrl,
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Transaction ID (TrxID) / Ref',
+              hintText: AppI18n.instance.tPhrase('Transaction ID (TrxID) / Ref'),
               hintStyle: const TextStyle(fontSize: 11),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
@@ -3170,8 +3172,8 @@ class _PharmacyCheckoutPaymentModalState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Post as Customer Due / Credit',
+                Text(
+                  AppI18n.instance.tPhrase('Post as Customer Due / Credit'),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
@@ -3380,6 +3382,7 @@ class PharmacyReceiptModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final receiptBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final textDark = isDark ? Colors.white : const Color(0xFF0F172A);
     final textMuted = isDark ? Colors.grey.shade400 : const Color(0xFF475569);
@@ -3396,7 +3399,7 @@ class PharmacyReceiptModal extends StatelessWidget {
             customerData['name'] != null &&
             customerData['name'].toString().isNotEmpty)
         ? customerData['name'].toString()
-        : 'Walk-in Customer';
+        : AppI18n.instance.tPhrase('Walk-in Customer');
     final custShort = cust.length > 20 ? '${cust.substring(0, 18)}...' : cust;
     final doctorData = order['doctor'] as Map<String, dynamic>?;
     final doctorName = (doctorData != null && doctorData['name'] != null)
@@ -3414,7 +3417,7 @@ class PharmacyReceiptModal extends StatelessWidget {
     final total = (order['total'] as num?)?.toDouble() ?? 0.0;
     final tendered = (order['tendered'] as num?)?.toDouble() ?? total;
     final change = (order['change'] as num?)?.toDouble() ?? 0.0;
-    final paymentMethod = order['paymentMethod'] as String? ?? 'Cash';
+    final paymentMethod = order['paymentMethod'] as String? ?? AppI18n.instance.tPhrase('Cash');
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -3431,7 +3434,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -3441,7 +3444,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'SALE COMPLETED SUCCESSFULLY',
+                    AppI18n.instance.tPhrase('SALE COMPLETED SUCCESSFULLY'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -3488,7 +3491,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      'SALEPAY PHARMACY',
+                      AppI18n.instance.tPhrase('SALEPAY PHARMACY'),
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w900,
@@ -3501,7 +3504,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   const SizedBox(height: 4),
                   Center(
                     child: Text(
-                      'House 42, Road 11, Dhanmondi, Dhaka • Counter #PH-01',
+                      AppI18n.instance.tPhrase('House 42, Road 11, Dhanmondi, Dhaka • Counter #PH-01'),
                       style: TextStyle(
                         fontSize: 9.5,
                         color: textMuted,
@@ -3512,7 +3515,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   const SizedBox(height: 2),
                   Center(
                     child: Text(
-                      'DGDA Drug Lic: DL-DH-48291 • Mushak-6.3 • VAT: 002938194',
+                      AppI18n.instance.tPhrase('DGDA Drug Lic: DL-DH-48291 • Mushak-6.3 • VAT: 002938194'),
                       style: TextStyle(
                         fontSize: 9,
                         color: textMuted,
@@ -3569,7 +3572,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Dispenser: Pharmacist',
+                        AppI18n.instance.tPhrase('Dispenser: Pharmacist'),
                         style: TextStyle(
                           fontSize: 10,
                           color: textMuted,
@@ -3596,7 +3599,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Rx: Validated',
+                          AppI18n.instance.tPhrase('Rx: Validated'),
                           style: TextStyle(
                             fontSize: 10,
                             color: textMuted,
@@ -3618,7 +3621,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 5,
                         child: Text(
-                          'ITEM / GENERIC',
+                          AppI18n.instance.tPhrase('ITEM / GENERIC'),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -3630,7 +3633,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Text(
-                          'QTY',
+                          AppI18n.instance.tPhrase('QTY'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -3643,7 +3646,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'RATE',
+                          AppI18n.instance.tPhrase('RATE'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -3656,7 +3659,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'TOTAL',
+                          AppI18n.instance.tPhrase('TOTAL'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -3766,7 +3769,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Subtotal:',
+                        AppI18n.instance.tPhrase('Subtotal:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -3814,7 +3817,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'VAT (Mushak 6.3):',
+                        AppI18n.instance.tPhrase('VAT (Mushak 6.3):'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -3847,7 +3850,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Net Payable:',
+                        AppI18n.instance.tPhrase('Net Payable:'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -3881,7 +3884,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Tender Method:',
+                        AppI18n.instance.tPhrase('Tender Method:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -3904,7 +3907,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Paid Amount:',
+                        AppI18n.instance.tPhrase('Paid Amount:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -3926,8 +3929,8 @@ class PharmacyReceiptModal extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Return Amount:',
+                      Text(
+                        AppI18n.instance.tPhrase('Return Amount:'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -3984,7 +3987,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      'Software By Blue Oceans Technologies Ltd',
+                      AppI18n.instance.tPhrase('Software By Blue Oceans Technologies Ltd'),
                       style: TextStyle(
                         fontSize: 8.5,
                         color: isDark
@@ -4044,7 +4047,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Print Thermal',
+                                  AppI18n.instance.tPhrase('Print Thermal'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -4092,7 +4095,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
@@ -4102,7 +4105,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'New Sale',
+                              AppI18n.instance.tPhrase('New Sale'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,
@@ -4148,7 +4151,7 @@ void showPharmacyNotificationDialog(
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.notifications_active_rounded,
@@ -4157,7 +4160,7 @@ void showPharmacyNotificationDialog(
                     ),
                     SizedBox(width: 8),
                     Text(
-                      'Pharmacy Alerts & Notifications',
+                      AppI18n.instance.tPhrase('Pharmacy Alerts & Notifications'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

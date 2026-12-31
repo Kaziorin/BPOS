@@ -9,6 +9,7 @@ import 'wholesaler_dialogs.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 // ─────────────────────────────────────────────────────────────────
 // SINGLE-ROW PILL FOOTER BAR (Matching Web & Screenshot Exactly)
 // ─────────────────────────────────────────────────────────────────
@@ -42,7 +43,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _ActionPill(
                           icon: Icons.person_add_rounded,
-                          label: 'Add Customer',
+                          label: AppI18n.instance.tPhrase('Add Customer'),
                           isDark: isDark,
                           onTap: () => showDialog(
                             context: context,
@@ -57,7 +58,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _ActionPill(
                           letter: 'H',
-                          label: 'Hold Order',
+                          label: AppI18n.instance.tPhrase('Hold Order'),
                           isDark: isDark,
                           onTap: () {
                             if (w.items.isEmpty) {
@@ -81,7 +82,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _ActionPill(
                           letter: 'R',
-                          label: 'Recent Orders',
+                          label: AppI18n.instance.tPhrase('Recent Orders'),
                           isDark: isDark,
                           onTap: () => showLiveSalesHistoryDialog(
                             context,
@@ -93,17 +94,17 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _ActionPill(
                           letter: 'Q',
-                          label: 'Quotations',
+                          label: AppI18n.instance.tPhrase('Quotations'),
                           isDark: isDark,
                           onTap: () =>
-                              _snack(context, '📋 Quotation module opening...'),
+                              _snack(context, AppI18n.instance.tPhrase('📋 Quotation module opening...')),
                         ),
                       ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: _ActionPill(
                           letter: 'S',
-                          label: 'Stock Transfer',
+                          label: AppI18n.instance.tPhrase('Stock Transfer'),
                           isDark: isDark,
                           onTap: () => _snack(
                             context,
@@ -115,7 +116,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _ActionPill(
                           letter: 'S',
-                          label: 'Sales History',
+                          label: AppI18n.instance.tPhrase('Sales History'),
                           isDark: isDark,
                           onTap: () => showLiveSalesHistoryDialog(
                             context,
@@ -145,10 +146,10 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _MetaChip(
                           icon: Icons.warehouse_rounded,
-                          label: 'WAREHOUSE',
+                          label: AppI18n.instance.tPhrase('WAREHOUSE'),
                           value: w.selectedWarehouse.isNotEmpty
                               ? w.selectedWarehouse
-                              : 'Main Warehouse',
+                              : AppI18n.instance.tPhrase('Main Warehouse'),
                           isDark: isDark,
                           onTap: () => _pickWarehouse(context, w, isDark),
                         ),
@@ -157,7 +158,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _MetaChip(
                           icon: Icons.person_rounded,
-                          label: 'REP',
+                          label: AppI18n.instance.tPhrase('REP'),
                           value: w.salesRep.isNotEmpty ? w.salesRep : 'Faisal',
                           isDark: isDark,
                           onTap: () => _pickSalesRep(context, w, isDark),
@@ -167,7 +168,7 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _MetaChip(
                           icon: Icons.calendar_today_rounded,
-                          label: 'DELIVERY',
+                          label: AppI18n.instance.tPhrase('DELIVERY'),
                           value: 'Oct 3, 2026',
                           isDark: isDark,
                           onTap: () => _pickDeliveryDate(context),
@@ -177,10 +178,10 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _MetaChip(
                           icon: Icons.local_shipping_rounded,
-                          label: 'METHOD',
+                          label: AppI18n.instance.tPhrase('METHOD'),
                           value: w.deliveryMethod.isNotEmpty
                               ? w.deliveryMethod
-                              : 'Standard',
+                              : AppI18n.instance.tPhrase('Standard'),
                           isDark: isDark,
                           onTap: () => _pickDeliveryMethod(context, w, isDark),
                         ),
@@ -189,10 +190,10 @@ class WholesalerFooterBar extends StatelessWidget {
                       Expanded(
                         child: _MetaChip(
                           icon: Icons.credit_card_rounded,
-                          label: 'TERM',
+                          label: AppI18n.instance.tPhrase('TERM'),
                           value: w.paymentTerm.isNotEmpty
                               ? w.paymentTerm
-                              : '30 Days',
+                              : AppI18n.instance.tPhrase('30 Days'),
                           isDark: isDark,
                           onTap: () => _pickPaymentTerm(context, w, isDark),
                         ),
@@ -212,7 +213,7 @@ class WholesalerFooterBar extends StatelessWidget {
               children: [
                 _ActionPill(
                   icon: Icons.person_add_rounded,
-                  label: 'Add Customer',
+                  label: AppI18n.instance.tPhrase('Add Customer'),
                   isDark: isDark,
                   onTap: () => showDialog(
                     context: context,
@@ -225,11 +226,11 @@ class WholesalerFooterBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 _ActionPill(
                   letter: 'H',
-                  label: 'Hold Order',
+                  label: AppI18n.instance.tPhrase('Hold Order'),
                   isDark: isDark,
                   onTap: () {
                     if (w.items.isEmpty) {
-                      _snack(context, 'Add items first to hold an order');
+                      _snack(context, AppI18n.instance.tPhrase('Add items first to hold an order'));
                       return;
                     }
                     showDialog(
@@ -244,7 +245,7 @@ class WholesalerFooterBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 _ActionPill(
                   letter: 'R',
-                  label: 'Recent Orders',
+                  label: AppI18n.instance.tPhrase('Recent Orders'),
                   isDark: isDark,
                   onTap: () => showLiveSalesHistoryDialog(
                     context,
@@ -254,23 +255,23 @@ class WholesalerFooterBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 _ActionPill(
                   letter: 'Q',
-                  label: 'Quotations',
+                  label: AppI18n.instance.tPhrase('Quotations'),
                   isDark: isDark,
                   onTap: () =>
-                      _snack(context, '📋 Quotation module opening...'),
+                      _snack(context, AppI18n.instance.tPhrase('📋 Quotation module opening...')),
                 ),
                 const SizedBox(width: 6),
                 _ActionPill(
                   letter: 'S',
-                  label: 'Stock Transfer',
+                  label: AppI18n.instance.tPhrase('Stock Transfer'),
                   isDark: isDark,
                   onTap: () =>
-                      _snack(context, '🔄 Stock Transfer module opening...'),
+                      _snack(context, AppI18n.instance.tPhrase('🔄 Stock Transfer module opening...')),
                 ),
                 const SizedBox(width: 6),
                 _ActionPill(
                   letter: 'S',
-                  label: 'Sales History',
+                  label: AppI18n.instance.tPhrase('Sales History'),
                   isDark: isDark,
                   onTap: () => showLiveSalesHistoryDialog(
                     context,
@@ -289,17 +290,17 @@ class WholesalerFooterBar extends StatelessWidget {
 
                 _MetaChip(
                   icon: Icons.warehouse_rounded,
-                  label: 'WAREHOUSE',
+                  label: AppI18n.instance.tPhrase('WAREHOUSE'),
                   value: w.selectedWarehouse.isNotEmpty
                       ? w.selectedWarehouse
-                      : 'Main Warehouse',
+                      : AppI18n.instance.tPhrase('Main Warehouse'),
                   isDark: isDark,
                   onTap: () => _pickWarehouse(context, w, isDark),
                 ),
                 const SizedBox(width: 6),
                 _MetaChip(
                   icon: Icons.person_rounded,
-                  label: 'REP',
+                  label: AppI18n.instance.tPhrase('REP'),
                   value: w.salesRep.isNotEmpty ? w.salesRep : 'Faisal',
                   isDark: isDark,
                   onTap: () => _pickSalesRep(context, w, isDark),
@@ -307,7 +308,7 @@ class WholesalerFooterBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 _MetaChip(
                   icon: Icons.calendar_today_rounded,
-                  label: 'DELIVERY',
+                  label: AppI18n.instance.tPhrase('DELIVERY'),
                   value: 'Oct 3, 2026',
                   isDark: isDark,
                   onTap: () => _pickDeliveryDate(context),
@@ -315,18 +316,18 @@ class WholesalerFooterBar extends StatelessWidget {
                 const SizedBox(width: 6),
                 _MetaChip(
                   icon: Icons.local_shipping_rounded,
-                  label: 'METHOD',
+                  label: AppI18n.instance.tPhrase('METHOD'),
                   value: w.deliveryMethod.isNotEmpty
                       ? w.deliveryMethod
-                      : 'Standard',
+                      : AppI18n.instance.tPhrase('Standard'),
                   isDark: isDark,
                   onTap: () => _pickDeliveryMethod(context, w, isDark),
                 ),
                 const SizedBox(width: 6),
                 _MetaChip(
                   icon: Icons.credit_card_rounded,
-                  label: 'TERM',
-                  value: w.paymentTerm.isNotEmpty ? w.paymentTerm : '30 Days',
+                  label: AppI18n.instance.tPhrase('TERM'),
+                  value: w.paymentTerm.isNotEmpty ? w.paymentTerm : AppI18n.instance.tPhrase('30 Days'),
                   isDark: isDark,
                   onTap: () => _pickPaymentTerm(context, w, isDark),
                 ),
@@ -367,7 +368,7 @@ class WholesalerFooterBar extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Text(
-          'Select Warehouse',
+          AppI18n.instance.tPhrase('Select Warehouse'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
@@ -430,7 +431,7 @@ class WholesalerFooterBar extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Text(
-          'Select Sales Rep',
+          AppI18n.instance.tPhrase('Select Sales Rep'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
@@ -513,7 +514,7 @@ class WholesalerFooterBar extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Text(
-          'Delivery Method',
+          AppI18n.instance.tPhrase('Delivery Method'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
@@ -582,7 +583,7 @@ class WholesalerFooterBar extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Text(
-          'Payment Term',
+          AppI18n.instance.tPhrase('Payment Term'),
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
@@ -661,6 +662,7 @@ class _ActionPillState extends State<_ActionPill> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
 
     return MouseRegion(
@@ -764,6 +766,7 @@ class _MetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
@@ -861,6 +864,7 @@ class _MobileOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final w = context.watch<WholesalerProvider>();
 
     return Container(
@@ -941,7 +945,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Quick Actions & Options',
+                              AppI18n.instance.tPhrase('Quick Actions & Options'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -953,7 +957,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Manage customer, orders, stock & reports',
+                              AppI18n.instance.tPhrase('Manage customer, orders, stock & reports'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
@@ -988,7 +992,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                   children: [
                     // Section 1: QUICK ACTIONS
                     Text(
-                      'QUICK ACTIONS',
+                      AppI18n.instance.tPhrase('QUICK ACTIONS'),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -1014,8 +1018,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF312E81).withValues(alpha: 0.5)
                               : const Color(0xFFEEF2FF),
-                          title: 'Customer',
-                          subtitle: 'Add / Search',
+                          title: AppI18n.instance.tPhrase('Customer'),
+                          subtitle: AppI18n.instance.tPhrase('Add / Search'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1035,8 +1039,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF78350F).withValues(alpha: 0.4)
                               : const Color(0xFFFEF3C7),
-                          title: 'Hold Order',
-                          subtitle: 'Park Current',
+                          title: AppI18n.instance.tPhrase('Hold Order'),
+                          subtitle: AppI18n.instance.tPhrase('Park Current'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1063,8 +1067,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
                               : const Color(0xFFDBEAFE),
-                          title: 'Recent Orders',
-                          subtitle: 'View All',
+                          title: AppI18n.instance.tPhrase('Recent Orders'),
+                          subtitle: AppI18n.instance.tPhrase('View All'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1081,8 +1085,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF581C87).withValues(alpha: 0.4)
                               : const Color(0xFFF3E8FF),
-                          title: 'Quotations',
-                          subtitle: 'Create / View',
+                          title: AppI18n.instance.tPhrase('Quotations'),
+                          subtitle: AppI18n.instance.tPhrase('Create / View'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1096,8 +1100,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF064E3B).withValues(alpha: 0.4)
                               : const Color(0xFFD1FAE5),
-                          title: 'Stock Transfer',
-                          subtitle: 'Warehouses',
+                          title: AppI18n.instance.tPhrase('Stock Transfer'),
+                          subtitle: AppI18n.instance.tPhrase('Warehouses'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1111,8 +1115,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF164E63).withValues(alpha: 0.4)
                               : const Color(0xFFCFFAFE),
-                          title: 'Sales History',
-                          subtitle: 'Transactions',
+                          title: AppI18n.instance.tPhrase('Sales History'),
+                          subtitle: AppI18n.instance.tPhrase('Transactions'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1129,8 +1133,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF7F1D1D).withValues(alpha: 0.4)
                               : const Color(0xFFFEE2E2),
-                          title: 'Returns',
-                          subtitle: 'Manage',
+                          title: AppI18n.instance.tPhrase('Returns'),
+                          subtitle: AppI18n.instance.tPhrase('Manage'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1144,8 +1148,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF831843).withValues(alpha: 0.4)
                               : const Color(0xFFFCE7F3),
-                          title: 'Expense',
-                          subtitle: 'Add Expense',
+                          title: AppI18n.instance.tPhrase('Expense'),
+                          subtitle: AppI18n.instance.tPhrase('Add Expense'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1159,8 +1163,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           bgColor: isDark
                               ? const Color(0xFF334155).withValues(alpha: 0.4)
                               : const Color(0xFFF1F5F9),
-                          title: 'More',
-                          subtitle: 'Options',
+                          title: AppI18n.instance.tPhrase('More'),
+                          subtitle: AppI18n.instance.tPhrase('Options'),
                           isDark: isDark,
                           onTap: () {
                             Navigator.pop(context);
@@ -1174,7 +1178,7 @@ class _MobileOptionsSheet extends StatelessWidget {
 
                     // Section 2: ORDER & WAREHOUSE INFO
                     Text(
-                      'ORDER & WAREHOUSE INFO',
+                      AppI18n.instance.tPhrase('ORDER & WAREHOUSE INFO'),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -1213,10 +1217,10 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.warehouse_rounded,
                             iconColor: const Color(0xFF6366F1),
                             bgColor: const Color(0xFFEEF2FF),
-                            label: 'Warehouse',
+                            label: AppI18n.instance.tPhrase('Warehouse'),
                             value: w.selectedWarehouse.isNotEmpty
                                 ? w.selectedWarehouse
-                                : 'All Warehouses',
+                                : AppI18n.instance.tPhrase('All Warehouses'),
                             isDark: isDark,
                             onTap: () => WholesalerFooterBar._pickWarehouse(
                               context,
@@ -1229,7 +1233,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.person_rounded,
                             iconColor: const Color(0xFF3B82F6),
                             bgColor: const Color(0xFFDBEAFE),
-                            label: 'Sales Rep',
+                            label: AppI18n.instance.tPhrase('Sales Rep'),
                             value: w.salesRep.isNotEmpty
                                 ? w.salesRep
                                 : 'John Smith',
@@ -1245,7 +1249,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.calendar_today_rounded,
                             iconColor: const Color(0xFFF59E0B),
                             bgColor: const Color(0xFFFEF3C7),
-                            label: 'Delivery Date',
+                            label: AppI18n.instance.tPhrase('Delivery Date'),
                             value: w.deliveryDate,
                             isDark: isDark,
                             onTap: () => _pickDeliveryDate(context, w),
@@ -1255,10 +1259,10 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.local_shipping_rounded,
                             iconColor: const Color(0xFF10B981),
                             bgColor: const Color(0xFFD1FAE5),
-                            label: 'Delivery Method',
+                            label: AppI18n.instance.tPhrase('Delivery Method'),
                             value: w.deliveryMethod.isNotEmpty
                                 ? w.deliveryMethod
-                                : 'Our Delivery',
+                                : AppI18n.instance.tPhrase('Our Delivery'),
                             isDark: isDark,
                             onTap: () =>
                                 WholesalerFooterBar._pickDeliveryMethod(
@@ -1272,10 +1276,10 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.credit_card_rounded,
                             iconColor: const Color(0xFF8B5CF6),
                             bgColor: const Color(0xFFEDE9FE),
-                            label: 'Payment Term',
+                            label: AppI18n.instance.tPhrase('Payment Term'),
                             value: w.paymentTerm.isNotEmpty
                                 ? w.paymentTerm
-                                : '30 Days',
+                                : AppI18n.instance.tPhrase('30 Days'),
                             isDark: isDark,
                             onTap: () => WholesalerFooterBar._pickPaymentTerm(
                               context,
@@ -1288,7 +1292,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.percent_rounded,
                             iconColor: const Color(0xFF06B6D4),
                             bgColor: const Color(0xFFCFFAFE),
-                            label: 'Commission',
+                            label: AppI18n.instance.tPhrase('Commission'),
                             value:
                                 '${w.commission}% (${AppStrings.currency}${w.commissionAmount.toStringAsFixed(0)})',
                             isDark: isDark,
@@ -1299,8 +1303,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.edit_note_rounded,
                             iconColor: const Color(0xFF64748B),
                             bgColor: const Color(0xFFF1F5F9),
-                            label: 'Note',
-                            value: w.note.isNotEmpty ? w.note : 'Add Note',
+                            label: AppI18n.instance.tPhrase('Note'),
+                            value: w.note.isNotEmpty ? w.note : AppI18n.instance.tPhrase('Add Note'),
                             isDark: isDark,
                             onTap: () => _pickNote(context, w, isDark),
                           ),
@@ -1309,7 +1313,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             icon: Icons.attach_file_rounded,
                             iconColor: const Color(0xFF64748B),
                             bgColor: const Color(0xFFF1F5F9),
-                            label: 'Attachments',
+                            label: AppI18n.instance.tPhrase('Attachments'),
                             value: '${w.attachmentsCount} Files',
                             isDark: isDark,
                             onTap: () => _pickAttachments(context, w, isDark),
@@ -1365,7 +1369,7 @@ class _MobileOptionsSheet extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          'Set Commission (%)',
+          AppI18n.instance.tPhrase('Set Commission (%)'),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
@@ -1375,15 +1379,15 @@ class _MobileOptionsSheet extends StatelessWidget {
         content: TextField(
           controller: controller,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            hintText: 'Enter commission %',
+          decoration: InputDecoration(
+            hintText: AppI18n.instance.tPhrase('Enter commission %'),
             suffixText: '%',
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppI18n.instance.tPhrase('Cancel')),
           ),
           ElevatedButton(
             onPressed: () {
@@ -1393,7 +1397,7 @@ class _MobileOptionsSheet extends StatelessWidget {
               }
               Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(AppI18n.instance.tPhrase('Save')),
           ),
         ],
       ),
@@ -1412,7 +1416,7 @@ class _MobileOptionsSheet extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          'Order Note',
+          AppI18n.instance.tPhrase('Order Note'),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
@@ -1422,21 +1426,21 @@ class _MobileOptionsSheet extends StatelessWidget {
         content: TextField(
           controller: controller,
           maxLines: 3,
-          decoration: const InputDecoration(
-            hintText: 'Add instructions, delivery remarks...',
+          decoration: InputDecoration(
+            hintText: AppI18n.instance.tPhrase('Add instructions, delivery remarks...'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppI18n.instance.tPhrase('Cancel')),
           ),
           ElevatedButton(
             onPressed: () {
               w.setNote(controller.text.trim());
               Navigator.pop(context);
             },
-            child: const Text('Save'),
+            child: Text(AppI18n.instance.tPhrase('Save')),
           ),
         ],
       ),
@@ -1454,7 +1458,7 @@ class _MobileOptionsSheet extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          'Attachments',
+          AppI18n.instance.tPhrase('Attachments'),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
@@ -1471,7 +1475,7 @@ class _MobileOptionsSheet extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(AppI18n.instance.tPhrase('Close')),
           ),
           ElevatedButton.icon(
             onPressed: () {
@@ -1483,7 +1487,7 @@ class _MobileOptionsSheet extends StatelessWidget {
               );
             },
             icon: const Icon(Icons.upload_file_rounded, size: 16),
-            label: const Text('Add File'),
+            label: Text(AppI18n.instance.tPhrase('Add File')),
           ),
         ],
       ),
@@ -1529,7 +1533,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Quotations',
+                          AppI18n.instance.tPhrase('Quotations'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1552,7 +1556,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Customer: ${w.customer.name.isNotEmpty ? w.customer.name : "Walk-in"} • Cart items: ${w.items.length}',
+                    'Customer: ${w.customer.name.isNotEmpty ? w.customer.name : AppI18n.instance.tPhrase("Walk-in")} • Cart items: ${w.items.length}',
                     style: TextStyle(
                       fontSize: 12.5,
                       color: isDark
@@ -1579,7 +1583,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            'No quotations found yet.',
+                            AppI18n.instance.tPhrase('No quotations found yet.'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: isDark
@@ -1596,11 +1600,11 @@ class _MobileOptionsSheet extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: list.take(8).map((q) {
                               final qNo = q['quotationNo']?.toString() ?? 'QUO';
-                              final status = q['status']?.toString() ?? 'DRAFT';
+                              final status = q['status']?.toString() ?? AppI18n.instance.tPhrase('DRAFT');
                               final total =
                                   (q['total'] as num?)?.toDouble() ?? 0;
                               final cust =
-                                  q['customerName']?.toString() ?? 'Customer';
+                                  q['customerName']?.toString() ?? AppI18n.instance.tPhrase('Customer');
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 6),
                                 padding: const EdgeInsets.symmetric(
@@ -1677,7 +1681,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Close'),
+                        child: Text(AppI18n.instance.tPhrase('Close')),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton.icon(
@@ -1733,7 +1737,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                               )
                             : const Icon(Icons.add_rounded, size: 16),
                         label: Text(
-                          w.items.isEmpty ? 'Add Items First' : 'Save as Quote',
+                          w.items.isEmpty ? 'Add Items First' : AppI18n.instance.tPhrase('Save as Quote'),
                         ),
                       ),
                     ],
@@ -1797,7 +1801,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Stock Transfer',
+                          AppI18n.instance.tPhrase('Stock Transfer'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -1858,8 +1862,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                             DropdownButtonFormField<String>(
                               initialValue: fromId,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'From Warehouse',
+                              decoration: InputDecoration(
+                                labelText: AppI18n.instance.tPhrase('From Warehouse'),
                                 isDense: true,
                                 border: OutlineInputBorder(),
                               ),
@@ -1868,7 +1872,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                     (wh) => DropdownMenuItem(
                                       value: wh['id']?.toString() ?? '',
                                       child: Text(
-                                        wh['name']?.toString() ?? 'Warehouse',
+                                        wh['name']?.toString() ?? AppI18n.instance.tPhrase('Warehouse'),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -1880,8 +1884,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                             DropdownButtonFormField<String>(
                               initialValue: toId,
                               isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'To Warehouse',
+                              decoration: InputDecoration(
+                                labelText: AppI18n.instance.tPhrase('To Warehouse'),
                                 isDense: true,
                                 border: OutlineInputBorder(),
                               ),
@@ -1890,7 +1894,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                     (wh) => DropdownMenuItem(
                                       value: wh['id']?.toString() ?? '',
                                       child: Text(
-                                        wh['name']?.toString() ?? 'Warehouse',
+                                        wh['name']?.toString() ?? AppI18n.instance.tPhrase('Warehouse'),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -1903,8 +1907,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                               DropdownButtonFormField<String>(
                                 initialValue: productId,
                                 isExpanded: true,
-                                decoration: const InputDecoration(
-                                  labelText: 'Product',
+                                decoration: InputDecoration(
+                                  labelText: AppI18n.instance.tPhrase('Product'),
                                   isDense: true,
                                   border: OutlineInputBorder(),
                                 ),
@@ -1914,7 +1918,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                       (p) => DropdownMenuItem(
                                         value: p.id,
                                         child: Text(
-                                          '${p.name} (Stock: ${p.stock})',
+                                          '${p.name} (${AppI18n.instance.tPhrase('Stock')}: ${p.stock})',
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
@@ -1929,8 +1933,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   child: TextField(
                                     controller: qtyCtrl,
                                     keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Qty',
+                                    decoration: InputDecoration(
+                                      labelText: AppI18n.instance.tPhrase('Qty'),
                                       isDense: true,
                                       border: OutlineInputBorder(),
                                     ),
@@ -1941,8 +1945,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   flex: 2,
                                   child: TextField(
                                     controller: noteCtrl,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Note',
+                                    decoration: InputDecoration(
+                                      labelText: AppI18n.instance.tPhrase('Note'),
                                       isDense: true,
                                       border: OutlineInputBorder(),
                                     ),
@@ -1985,7 +1989,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel'),
+                        child: Text(AppI18n.instance.tPhrase('Cancel')),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
@@ -2022,7 +2026,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   context,
                                   res != null
                                       ? 'Transfer ${res['transferNo'] ?? ''} initiated'
-                                      : 'Transfer failed (check warehouses/stock)',
+                                      : AppI18n.instance.tPhrase('Transfer failed (check warehouses/stock)'),
                                 );
                               },
                         child: submitting
@@ -2034,7 +2038,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text('Initiate Transfer'),
+                            : Text(AppI18n.instance.tPhrase('Initiate Transfer')),
                       ),
                     ],
                   ),
@@ -2091,7 +2095,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Returns & Damage',
+                          AppI18n.instance.tPhrase('Returns & Damage'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -2128,10 +2132,10 @@ class _MobileOptionsSheet extends StatelessWidget {
                       }
                       final orders = snap.data ?? [];
                       if (orders.isEmpty) {
-                        return const Padding(
+                        return Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            'No recent wholesale invoices found to return.',
+                            AppI18n.instance.tPhrase('No recent wholesale invoices found to return.'),
                           ),
                         );
                       }
@@ -2143,8 +2147,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                           DropdownButtonFormField<String>(
                             initialValue: selectedSaleId,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Select Invoice / Order',
+                            decoration: InputDecoration(
+                              labelText: AppI18n.instance.tPhrase('Select Invoice / Order'),
                               isDense: true,
                               border: OutlineInputBorder(),
                             ),
@@ -2174,9 +2178,9 @@ class _MobileOptionsSheet extends StatelessWidget {
                           const SizedBox(height: 10),
                           TextField(
                             controller: reasonCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Return / Damage Reason',
-                              hintText: 'e.g. Damaged carton, wrong item',
+                            decoration: InputDecoration(
+                              labelText: AppI18n.instance.tPhrase('Return / Damage Reason'),
+                              hintText: AppI18n.instance.tPhrase('e.g. Damaged carton, wrong item'),
                               isDense: true,
                               border: OutlineInputBorder(),
                             ),
@@ -2191,7 +2195,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Close'),
+                        child: Text(AppI18n.instance.tPhrase('Close')),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
@@ -2208,7 +2212,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                       saleId: selectedSaleId!,
                                       returnReason:
                                           reasonCtrl.text.trim().isEmpty
-                                          ? 'POS Return'
+                                          ? AppI18n.instance.tPhrase('POS Return')
                                           : reasonCtrl.text.trim(),
                                       businessType: 'wholesaler',
                                     );
@@ -2219,7 +2223,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   context,
                                   res != null
                                       ? 'Return processed for ${selectedOrderNo ?? selectedSaleId}'
-                                      : 'Could not process return (check permissions/status)',
+                                      : AppI18n.instance.tPhrase('Could not process return (check permissions/status)'),
                                 );
                               },
                         child: submitting
@@ -2231,7 +2235,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text('Process Return'),
+                            : Text(AppI18n.instance.tPhrase('Process Return')),
                       ),
                     ],
                   ),
@@ -2284,7 +2288,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Add Expense',
+                          AppI18n.instance.tPhrase('Add Expense'),
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -2308,9 +2312,9 @@ class _MobileOptionsSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   TextField(
                     controller: titleCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Expense Title / Reason *',
-                      hintText: 'e.g. Loading Labor, Packaging',
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.tPhrase('Expense Title / Reason *'),
+                      hintText: AppI18n.instance.tPhrase('e.g. Loading Labor, Packaging'),
                       isDense: true,
                       border: OutlineInputBorder(),
                     ),
@@ -2331,17 +2335,17 @@ class _MobileOptionsSheet extends StatelessWidget {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: method,
-                    decoration: const InputDecoration(
-                      labelText: 'Payment Method',
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.tPhrase('Payment Method'),
                       isDense: true,
                       border: OutlineInputBorder(),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'CASH', child: Text('Cash')),
-                      DropdownMenuItem(value: 'BANK', child: Text('Bank')),
+                    items: [
+                      DropdownMenuItem(value: 'CASH', child: Text(AppI18n.instance.tPhrase('Cash'))),
+                      DropdownMenuItem(value: 'BANK', child: Text(AppI18n.instance.tPhrase('Bank'))),
                       DropdownMenuItem(
                         value: 'MOBILE',
-                        child: Text('Mobile Banking'),
+                        child: Text(AppI18n.instance.tPhrase('Mobile Banking')),
                       ),
                     ],
                     onChanged: (v) => setState(() => method = v ?? 'CASH'),
@@ -2349,8 +2353,8 @@ class _MobileOptionsSheet extends StatelessWidget {
                   const SizedBox(height: 10),
                   TextField(
                     controller: noteCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Note (Optional)',
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.tPhrase('Note (Optional)'),
                       isDense: true,
                       border: OutlineInputBorder(),
                     ),
@@ -2361,7 +2365,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel'),
+                        child: Text(AppI18n.instance.tPhrase('Cancel')),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
@@ -2399,7 +2403,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   context,
                                   res != null
                                       ? 'Expense of ${AppStrings.currency}${amt.toStringAsFixed(0)} saved to database'
-                                      : 'Failed to save expense',
+                                      : AppI18n.instance.tPhrase('Failed to save expense'),
                                 );
                               },
                         child: saving
@@ -2411,7 +2415,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text('Save Expense'),
+                            : Text(AppI18n.instance.tPhrase('Save Expense')),
                       ),
                     ],
                   ),
@@ -2435,7 +2439,7 @@ class _MobileOptionsSheet extends StatelessWidget {
         backgroundColor: isDark ? const Color(0xFF1E1B4B) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          'More Options',
+          AppI18n.instance.tPhrase('More Options'),
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
@@ -2451,7 +2455,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                 Icons.print_rounded,
                 color: Color(0xFF4F46E5),
               ),
-              title: const Text('Reprint / View Last Receipt'),
+              title: Text(AppI18n.instance.tPhrase('Reprint / View Last Receipt')),
               onTap: () {
                 Navigator.pop(ctx);
                 showLiveSalesHistoryDialog(context, businessType: 'wholesaler');
@@ -2463,7 +2467,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                 Icons.refresh_rounded,
                 color: Color(0xFFF59E0B),
               ),
-              title: const Text('Sync Catalog, Stock & Customers'),
+              title: Text(AppI18n.instance.tPhrase('Sync Catalog, Stock & Customers')),
               onTap: () async {
                 Navigator.pop(ctx);
                 await Future.wait([
@@ -2509,6 +2513,7 @@ class _QuickActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -2604,6 +2609,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Material(
       color: Colors.transparent,
       child: InkWell(

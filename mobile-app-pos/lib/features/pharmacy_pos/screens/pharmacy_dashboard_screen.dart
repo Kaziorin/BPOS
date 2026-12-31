@@ -6,6 +6,7 @@ import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
 import 'pharmacy_pos_screen.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class PharmacyDashboardScreen extends StatelessWidget {
   const PharmacyDashboardScreen({super.key});
@@ -55,7 +56,7 @@ class PharmacyDashboardScreen extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Back to Home',
+                    tooltip: AppI18n.instance.tPhrase('Back to Home'),
                   ),
                   const SizedBox(width: 4),
 
@@ -272,6 +273,7 @@ class _LaunchPOSBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18),
@@ -306,6 +308,7 @@ class _PharmacyKpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final kpis = [
       _PharmaKpiData(
         title: AppStrings.phrase("Today's Medicine Sales", locale),
@@ -391,6 +394,7 @@ class _PharmaKpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = isDark ? const Color(0xFF13201F) : Colors.white;
     final borderColor = isDark ? const Color(0xFF1F3533) : const Color(0xFFE0ECEB);
     final textPrimary = isDark ? Colors.white : const Color(0xFF102826);
@@ -482,6 +486,7 @@ class _ExpiringBatchesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final batches = [
       {'name': 'Metformin 500mg', 'batch': 'MET-0043', 'mfg': 'Eskayef', 'days': 28, 'stock': 12, 'shelf': 'R-04'},
       {'name': 'Azithromycin 500mg', 'batch': 'AZI-4412', 'mfg': 'Beximco', 'days': 45, 'stock': 18, 'shelf': 'R-02'},
@@ -627,6 +632,7 @@ class _TherapeuticShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final classes = [
       {'name': AppStrings.phrase('Antibiotics', locale), 'pct': 0.34, 'color': const Color(0xFF00897B), 'sales': '${AppStrings.currency} 9,660'},
       {'name': AppStrings.phrase('Gastrointestinal', locale), 'pct': 0.28, 'color': const Color(0xFF0288D1), 'sales': '${AppStrings.currency} 7,950'},
@@ -730,11 +736,12 @@ class _CriticalRxStockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final criticalMeds = [
-      {'name': 'Amoxicillin 500mg', 'stock': 120, 'min': 100, 'status': 'Sufficient', 'color': const Color(0xFF00897B)},
-      {'name': 'Augmentin 625mg', 'stock': 85, 'min': 50, 'status': 'Sufficient', 'color': const Color(0xFF00897B)},
-      {'name': 'Napa Extra 100mg', 'stock': 28, 'min': 80, 'status': 'Low Stock', 'color': const Color(0xFFEF4444)},
-      {'name': 'Esomeprazole 20mg', 'stock': 32, 'min': 60, 'status': 'Reorder Soon', 'color': const Color(0xFFF59E0B)},
+      {'name': 'Amoxicillin 500mg', 'stock': 120, 'min': 100, 'status': AppI18n.instance.tPhrase('Sufficient'), 'color': const Color(0xFF00897B)},
+      {'name': 'Augmentin 625mg', 'stock': 85, 'min': 50, 'status': AppI18n.instance.tPhrase('Sufficient'), 'color': const Color(0xFF00897B)},
+      {'name': 'Napa Extra 100mg', 'stock': 28, 'min': 80, 'status': AppI18n.instance.tPhrase('Low Stock'), 'color': const Color(0xFFEF4444)},
+      {'name': 'Esomeprazole 20mg', 'stock': 32, 'min': 60, 'status': AppI18n.instance.tPhrase('Reorder Soon'), 'color': const Color(0xFFF59E0B)},
     ];
 
     return Container(
@@ -833,6 +840,7 @@ class _RxDispenseRatioCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

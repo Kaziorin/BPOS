@@ -9,6 +9,7 @@ import '../../../core/utils/number_utils.dart';
 import '../../../core/localization/app_strings.dart';
 import '../../../core/widgets/stock_feedback.dart';
 import 'dialogs/pos_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 void _handleMenuItemAdd(
   BuildContext context,
@@ -55,6 +56,7 @@ class MenuGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     if (isMobile) {
       return Container(
         color: context.cardBg,
@@ -79,12 +81,12 @@ class MenuGrid extends StatelessWidget {
                                     children: [
                                       Icon(Icons.restaurant_menu_rounded, size: 42, color: context.textHint),
                                       const SizedBox(height: 8),
-                                      Text('No items found', style: TextStyle(color: context.textHint)),
+                                      Text(AppI18n.instance.tPhrase('No items found'), style: TextStyle(color: context.textHint)),
                                       const SizedBox(height: 8),
                                       TextButton.icon(
                                         onPressed: () => provider.loadProducts(businessType: 'restaurant'),
                                         icon: const Icon(Icons.refresh_rounded, size: 16),
-                                        label: const Text('Refresh'),
+                                        label: Text(AppI18n.instance.tPhrase('Refresh')),
                                       ),
                                     ],
                                   ),
@@ -133,7 +135,7 @@ class MenuGrid extends StatelessWidget {
                     final items = provider.filteredMenuItems;
                     if (items.isEmpty) {
                       return Center(
-                        child: Text('No items found', style: TextStyle(color: context.textHint)),
+                        child: Text(AppI18n.instance.tPhrase('No items found'), style: TextStyle(color: context.textHint)),
                       );
                     }
                     if (provider.viewMode == 'list') {
@@ -207,15 +209,15 @@ class _MenuHeader extends StatelessWidget {
                     children: [
                       _ViewToggleBtn(
                         icon: Icons.grid_view_rounded,
-                        label: 'Grid',
+                        label: AppI18n.instance.tPhrase('Grid'),
                         isSelected: provider.viewMode == 'grid',
-                        onTap: () => provider.setViewMode('grid'),
+                        onTap: () => provider.setViewMode(AppI18n.instance.tPhrase('grid')),
                       ),
                       _ViewToggleBtn(
                         icon: Icons.format_list_bulleted_rounded,
-                        label: 'List',
+                        label: AppI18n.instance.tPhrase('List'),
                         isSelected: provider.viewMode == 'list',
-                        onTap: () => provider.setViewMode('list'),
+                        onTap: () => provider.setViewMode(AppI18n.instance.tPhrase('list')),
                       ),
                     ],
                   ),
@@ -238,6 +240,7 @@ class _ViewToggleBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const primaryOrange = Color(0xFFFF6D00);
 
     return GestureDetector(
@@ -279,6 +282,7 @@ class _MenuGridView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final screenWidth = MediaQuery.of(context).size.width;
     int crossAxisCount = screenWidth >= 1200 ? 4 : (screenWidth >= 900 ? 3 : 2);
 
@@ -643,6 +647,7 @@ class _PaginationDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const primaryOrange = Color(0xFFFF6D00);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

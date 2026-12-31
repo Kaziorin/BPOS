@@ -7,6 +7,7 @@ import '../providers/retail_provider.dart';
 import 'dialogs/retail_dialogs.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
 class RetailCartPanel extends StatelessWidget {
   final bool isMobile;
 
@@ -50,7 +51,7 @@ class RetailCartPanel extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        'Current Order',
+                        AppI18n.instance.tPhrase('Current Order'),
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
@@ -107,7 +108,7 @@ class RetailCartPanel extends StatelessWidget {
                             constraints: const BoxConstraints(maxWidth: 80),
                             child: Text(
                               retailProvider.selectedCustomer == 'Walk-in Customer'
-                                  ? 'Customer'
+                                  ? AppI18n.instance.tPhrase('Customer')
                                   : retailProvider.selectedCustomer,
                               style: TextStyle(
                                 fontSize: 11,
@@ -137,13 +138,13 @@ class RetailCartPanel extends StatelessWidget {
                           color: isDark ? const Color(0xFF5F1D24) : const Color(0xFFFECDD3),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.delete_outline_rounded, size: 13, color: Color(0xFFEF4444)),
                           SizedBox(width: 3),
                           Text(
-                            'Clear',
+                            AppI18n.instance.tPhrase('Clear'),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -180,12 +181,12 @@ class RetailCartPanel extends StatelessWidget {
               ),
             ),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Expanded(
                 flex: 7,
                 child: Text(
-                  'ITEM',
+                  AppI18n.instance.tPhrase('ITEM'),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
@@ -197,7 +198,7 @@ class RetailCartPanel extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Text(
-                  'PRICE',
+                  AppI18n.instance.tPhrase('PRICE'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10.5,
@@ -210,7 +211,7 @@ class RetailCartPanel extends StatelessWidget {
               Expanded(
                 flex: 3,
                 child: Text(
-                  'QTY',
+                  AppI18n.instance.tPhrase('QTY'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10.5,
@@ -223,7 +224,7 @@ class RetailCartPanel extends StatelessWidget {
               Expanded(
                 flex: 4,
                 child: Text(
-                  'TOTAL',
+                  AppI18n.instance.tPhrase('TOTAL'),
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: 10.5,
@@ -247,7 +248,7 @@ class RetailCartPanel extends StatelessWidget {
                       Icon(Icons.shopping_cart_outlined, size: 36, color: Colors.grey.shade400),
                       const SizedBox(height: 6),
                       Text(
-                        'Cart is empty',
+                        AppI18n.instance.tPhrase('Cart is empty'),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey.shade500),
                       ),
                     ],
@@ -383,7 +384,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                               ),
                               Tooltip(
-                                message: 'Click to type quantity or select presets',
+                                message: AppI18n.instance.tPhrase('Click to type quantity or select presets'),
                                 child: InkWell(
                                   onTap: () => _showRetailQtyDialog(
                                     context,
@@ -524,7 +525,7 @@ class RetailCartPanel extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Subtotal',
+                                AppI18n.instance.tPhrase('Subtotal'),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
@@ -545,8 +546,8 @@ class RetailCartPanel extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Discount',
+                              Text(
+                                AppI18n.instance.tPhrase('Discount'),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.bold,
@@ -623,7 +624,7 @@ class RetailCartPanel extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Total Payable',
+                              AppI18n.instance.tPhrase('Total Payable'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -669,15 +670,15 @@ class RetailCartPanel extends StatelessWidget {
                 // ── 5. PAYMENT METHOD TABS (Cash F3, Card F4, Mobile Pay F5, Gift Card F6, More F7)
                 Row(
                   children: [
-                    _buildPaymentMethodChip('Cash', 'F3', Icons.payments_outlined, retailProvider, isDark),
+                    _buildPaymentMethodChip(AppI18n.instance.tPhrase('Cash'), 'F3', Icons.payments_outlined, retailProvider, isDark),
                     const SizedBox(width: 4),
-                    _buildPaymentMethodChip('Card', 'F4', Icons.credit_card_rounded, retailProvider, isDark),
+                    _buildPaymentMethodChip(AppI18n.instance.tPhrase('Card'), 'F4', Icons.credit_card_rounded, retailProvider, isDark),
                     const SizedBox(width: 4),
-                    _buildPaymentMethodChip('Mobile Pay', 'F5', Icons.smartphone_rounded, retailProvider, isDark),
+                    _buildPaymentMethodChip(AppI18n.instance.tPhrase('Mobile Pay'), 'F5', Icons.smartphone_rounded, retailProvider, isDark),
                     const SizedBox(width: 4),
-                    _buildPaymentMethodChip('Gift Card', 'F6', Icons.card_giftcard_rounded, retailProvider, isDark),
+                    _buildPaymentMethodChip(AppI18n.instance.tPhrase('Gift Card'), 'F6', Icons.card_giftcard_rounded, retailProvider, isDark),
                     const SizedBox(width: 4),
-                    _buildPaymentMethodChip('More', 'F7', Icons.more_horiz_rounded, retailProvider, isDark),
+                    _buildPaymentMethodChip(AppI18n.instance.tPhrase('More'), 'F7', Icons.more_horiz_rounded, retailProvider, isDark),
                   ],
                 ),
 
@@ -724,7 +725,7 @@ class RetailCartPanel extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'Recall',
+                                  AppI18n.instance.tPhrase('Recall'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -788,7 +789,7 @@ class RetailCartPanel extends StatelessWidget {
                                 const Icon(Icons.pause_circle_outline_rounded, size: 16, color: Color(0xFF8B5CF6)),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'Save & Hold',
+                                  AppI18n.instance.tPhrase('Save & Hold'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -833,8 +834,8 @@ class RetailCartPanel extends StatelessWidget {
                         children: [
                           const Icon(Icons.check_circle_outline_rounded, size: 18, color: Colors.white),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Pay Now',
+                          Text(
+                            AppI18n.instance.tPhrase('Pay Now'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
@@ -898,7 +899,7 @@ class RetailCartPanel extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Save & Hold',
+                                      AppI18n.instance.tPhrase('Save & Hold'),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -956,12 +957,12 @@ class RetailCartPanel extends StatelessWidget {
                               children: [
                                 const Icon(Icons.check_circle_outline_rounded, size: 16, color: Colors.white),
                                 const SizedBox(width: 6),
-                                const Column(
+                                Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      'Pay Now',
+                                      AppI18n.instance.tPhrase('Pay Now'),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w900,
@@ -1123,7 +1124,7 @@ class RetailMobileBottomBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${retailProvider.totalItemCount} ${retailProvider.totalItemCount == 1 ? 'ITEM' : 'ITEMS'} IN ORDER',
+                  '${retailProvider.totalItemCount} ${retailProvider.totalItemCount == 1 ? 'ITEM' : AppI18n.instance.tPhrase('ITEMS')} IN ORDER',
                   style: const TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
@@ -1164,11 +1165,11 @@ class RetailMobileBottomBar extends StatelessWidget {
                                   retailProvider.holdSale();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: const Row(
+                                      content: Row(
                                         children: [
                                           Icon(Icons.pause_circle_filled_rounded, color: Colors.white, size: 18),
                                           SizedBox(width: 8),
-                                          Text('Order placed on hold!'),
+                                          Text(AppI18n.instance.tPhrase('Order placed on hold!')),
                                         ],
                                       ),
                                       backgroundColor: const Color(0xFFD97706),
@@ -1204,7 +1205,7 @@ class RetailMobileBottomBar extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Hold',
+                                    AppI18n.instance.tPhrase('Hold'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -1266,7 +1267,7 @@ class RetailMobileBottomBar extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'View Cart',
+                                  AppI18n.instance.tPhrase('View Cart'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -1333,11 +1334,11 @@ class RetailMobileBottomBar extends StatelessWidget {
                                         ),
                                       ],
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Pay Now',
+                                    AppI18n.instance.tPhrase('Pay Now'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -1421,7 +1422,7 @@ Future<void> _showRetailQtyDialog(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Set Quantity', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      Text(AppI18n.instance.tPhrase('Set Quantity'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                       Text(productName, maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
                     ],
@@ -1443,7 +1444,7 @@ Future<void> _showRetailQtyDialog(
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF4F46E5)),
                     decoration: InputDecoration(
-                      hintText: 'Enter Qty (e.g. 100)',
+                      hintText: AppI18n.instance.tPhrase('Enter Qty (e.g. 100)'),
                       filled: true,
                       fillColor: isDark ? const Color(0xFF2E2B6B) : const Color(0xFFF1F5F9),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -1466,7 +1467,7 @@ Future<void> _showRetailQtyDialog(
                   const SizedBox(height: 14),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Quick Presets:', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
+                    child: Text(AppI18n.instance.tPhrase('Quick Presets:'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -1491,7 +1492,7 @@ Future<void> _showRetailQtyDialog(
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Quick Add (+):', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
+                    child: Text(AppI18n.instance.tPhrase('Quick Add (+):'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -1519,7 +1520,7 @@ Future<void> _showRetailQtyDialog(
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel', style: TextStyle(color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
+                child: Text(AppI18n.instance.tPhrase('Cancel'), style: TextStyle(color: isDark ? Colors.grey.shade400 : const Color(0xFF64748B))),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -1540,7 +1541,7 @@ Future<void> _showRetailQtyDialog(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 ),
-                child: const Text('Update Qty', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                child: Text(AppI18n.instance.tPhrase('Update Qty'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
               ),
             ],
           );

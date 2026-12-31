@@ -62,7 +62,7 @@ class _OrderColumnHeaders extends StatelessWidget {
           Expanded(
             flex: 6,
             child: Text(
-              'ITEM',
+              AppI18n.instance.tPhrase('ITEM'),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -74,7 +74,7 @@ class _OrderColumnHeaders extends StatelessWidget {
           Expanded(
             flex: 4,
             child: Text(
-              'PRICE',
+              AppI18n.instance.tPhrase('PRICE'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10.5,
@@ -87,7 +87,7 @@ class _OrderColumnHeaders extends StatelessWidget {
           Expanded(
             flex: 4,
             child: Text(
-              'QTY',
+              AppI18n.instance.tPhrase('QTY'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 10.5,
@@ -100,7 +100,7 @@ class _OrderColumnHeaders extends StatelessWidget {
           Expanded(
             flex: 4,
             child: Text(
-              'TOTAL',
+              AppI18n.instance.tPhrase('TOTAL'),
               textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 10.5,
@@ -143,7 +143,7 @@ class _OrderPanelHeader extends StatelessWidget {
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: 'Order Items ',
+                    text: AppI18n.instance.tPhrase('Order Items '),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -176,7 +176,7 @@ class _OrderPanelHeader extends StatelessWidget {
                     color: isDark ? const Color(0xFF881337) : const Color(0xFFFECDD3),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -186,7 +186,7 @@ class _OrderPanelHeader extends StatelessWidget {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Clear Cart',
+                      AppI18n.instance.tPhrase('Clear Cart'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -209,7 +209,7 @@ class _OrderPanelHeader extends StatelessWidget {
                 color: const Color(0xFF146EF5),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -219,7 +219,7 @@ class _OrderPanelHeader extends StatelessWidget {
                   ),
                   SizedBox(width: 5),
                   Text(
-                    'Scan Item',
+                    AppI18n.instance.tPhrase('Scan Item'),
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w800,
@@ -248,14 +248,14 @@ class _OrderPanelHeader extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Clear Order?'),
-        content: const Text('All order items will be removed.'),
+        title: Text(AppI18n.instance.tPhrase('Clear Order?')),
+        content: Text(AppI18n.instance.tPhrase('All order items will be removed.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppI18n.instance.tPhrase('Cancel'))),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: WholesalerColors.accentRed),
-            child: const Text('Clear', style: TextStyle(color: Colors.white)),
+            child: Text(AppI18n.instance.tPhrase('Clear'), style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -287,14 +287,14 @@ class _OrderItemsList extends StatelessWidget {
                   Icon(Icons.inventory_2_outlined, size: 40,
                       color: WholesalerColors.textSecondary(isDark)),
                   const SizedBox(height: 10),
-                  Text('No items added',
+                  Text(AppI18n.instance.tPhrase('No items added'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: WholesalerColors.textSecondary(isDark),
                       )),
                   const SizedBox(height: 4),
-                  Text('Click product cards to add',
+                  Text(AppI18n.instance.tPhrase('Click product cards to add'),
                       style: TextStyle(
                         fontSize: 11,
                         color: WholesalerColors.textSecondary(isDark).withValues(alpha: 0.6),
@@ -423,6 +423,7 @@ class _OrderItemRowState extends State<_OrderItemRow>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final item = widget.item;
     final isDark = widget.isDark;
     final p = item.product;
@@ -555,7 +556,7 @@ class _OrderItemRowState extends State<_OrderItemRow>
                         const SizedBox(width: 2),
                         // Editable QTY Box (Type directly inline or double-tap for preset numpad dialog)
                         Tooltip(
-                          message: 'Type quantity or double tap for presets',
+                          message: AppI18n.instance.tPhrase('Type quantity or double tap for presets'),
                           child: InkWell(
                             onDoubleTap: () => _showWholesaleQtyDialog(context, w, p.id, p.name, item.qty),
                             borderRadius: BorderRadius.circular(4),
@@ -753,7 +754,7 @@ Future<void> _showWholesaleQtyDialog(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Set Wholesale Quantity', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      Text(AppI18n.instance.tPhrase('Set Wholesale Quantity'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                       Text(productName, maxLines: 1, overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: WholesalerColors.textSecondary(isDark))),
                     ],
@@ -776,7 +777,7 @@ Future<void> _showWholesaleQtyDialog(
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: WholesalerColors.primary),
                     decoration: InputDecoration(
-                      hintText: 'Enter Qty (e.g. 100)',
+                      hintText: AppI18n.instance.tPhrase('Enter Qty (e.g. 100)'),
                       filled: true,
                       fillColor: isDark ? const Color(0xFF2E2B6B) : const Color(0xFFF1F5F9),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -794,7 +795,7 @@ Future<void> _showWholesaleQtyDialog(
                   // Wholesale Presets
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Wholesale Quick Presets:', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: WholesalerColors.textSecondary(isDark))),
+                    child: Text(AppI18n.instance.tPhrase('Wholesale Quick Presets:'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: WholesalerColors.textSecondary(isDark))),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -820,7 +821,7 @@ Future<void> _showWholesaleQtyDialog(
                   // Quick Increments
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Quick Add (+):', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: WholesalerColors.textSecondary(isDark))),
+                    child: Text(AppI18n.instance.tPhrase('Quick Add (+):'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: WholesalerColors.textSecondary(isDark))),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
@@ -848,7 +849,7 @@ Future<void> _showWholesaleQtyDialog(
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text('Cancel', style: TextStyle(color: WholesalerColors.textSecondary(isDark))),
+                child: Text(AppI18n.instance.tPhrase('Cancel'), style: TextStyle(color: WholesalerColors.textSecondary(isDark))),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -863,7 +864,7 @@ Future<void> _showWholesaleQtyDialog(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 ),
-                child: const Text('Update Qty', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                child: Text(AppI18n.instance.tPhrase('Update Qty'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
               ),
             ],
           );
@@ -889,12 +890,12 @@ class _PricingSummary extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
       child: Column(
         children: [
-          _SummaryRow(label: 'Subtotal', value: '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark: isDark),
+          _SummaryRow(label: AppI18n.instance.tPhrase('Subtotal'), value: '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark: isDark),
           const SizedBox(height: 4),
           // Discount row with control
           Row(
             children: [
-              Text('Discount',
+              Text(AppI18n.instance.tPhrase('Discount'),
                   style: TextStyle(
                     fontSize: 12,
                     color: WholesalerColors.textSecondary(isDark),
@@ -910,7 +911,7 @@ class _PricingSummary extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Flat',
+                    Text(AppI18n.instance.tPhrase('Flat'),
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
@@ -940,13 +941,13 @@ class _PricingSummary extends StatelessWidget {
             isDark: isDark,
           ),
           const SizedBox(height: 4),
-          _SummaryRow(label: 'Shipping & Handling', value: '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark: isDark),
+          _SummaryRow(label: AppI18n.instance.tPhrase('Shipping & Handling'), value: '${AppStrings.currency}${fmt.format(w.shippingCost)}', isDark: isDark),
           const SizedBox(height: 8),
           Divider(color: WholesalerColors.border(isDark)),
           // Grand Total
           Row(
             children: [
-              Text('Total Amount',
+              Text(AppI18n.instance.tPhrase('Total Amount'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -978,6 +979,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Row(
       children: [
         Text(label,
@@ -1025,7 +1027,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
               onTapCancel: () => setState(() => _holdPressed = false),
               onTap: () {
                 if (context.read<WholesalerProvider>().items.isEmpty) {
-                  _snack(context, 'Add items to hold an order');
+                  _snack(context, AppI18n.instance.tPhrase('Add items to hold an order'));
                   return;
                 }
                 showDialog(
@@ -1062,7 +1064,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
                           Icon(Icons.pause_circle_outline_rounded,
                               size: 16, color: WholesalerColors.primary),
                           const SizedBox(width: 5),
-                          Text('Hold Order',
+                          Text(AppI18n.instance.tPhrase('Hold Order'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -1087,7 +1089,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
               onTap: () {
                 final w = context.read<WholesalerProvider>();
                 if (w.items.isEmpty) {
-                  _snack(context, 'Add items to proceed to checkout');
+                  _snack(context, AppI18n.instance.tPhrase('Add items to proceed to checkout'));
                   return;
                 }
                 showWholesalerCheckoutDialog(context, w, isDark);
@@ -1108,7 +1110,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
                       ),
                     ],
                   ),
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -1118,7 +1120,7 @@ class _ActionButtonsState extends State<_ActionButtons> {
                           Icon(Icons.payments_rounded,
                               size: 16, color: Colors.white),
                           SizedBox(width: 6),
-                          Text('Checkout & Pay',
+                          Text(AppI18n.instance.tPhrase('Checkout & Pay'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,

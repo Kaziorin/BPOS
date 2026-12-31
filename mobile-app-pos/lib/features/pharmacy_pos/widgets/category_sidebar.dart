@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 
 class CategorySidebar extends StatefulWidget {
   const CategorySidebar({super.key});
@@ -38,6 +40,7 @@ class _CategorySidebarState extends State<CategorySidebar> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final provider = context.watch<PharmacyProvider>();
     final filteredCats = provider.categories.where((name) {
       if (name == 'All') return true;
@@ -68,7 +71,7 @@ class _CategorySidebarState extends State<CategorySidebar> {
                 style: const TextStyle(fontSize: 12),
                 textAlignVertical: TextAlignVertical.center, // Center the text vertically
                 decoration: InputDecoration(
-                  hintText: 'Search category...',
+                  hintText: AppI18n.instance.tPhrase('Search category...'),
                   hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 12),
                   prefixIcon: Icon(Icons.search, size: 16, color: Colors.grey.shade400),
                   border: InputBorder.none,
@@ -155,8 +158,8 @@ class _CategorySidebarState extends State<CategorySidebar> {
           Consumer<PharmacyProvider>(
             builder: (context, provider, _) {
               final cust = provider.selectedCustomer;
-              final custName = cust?['name'] ?? 'Customer';
-              final custSub = cust != null ? (cust['phone'] ?? 'Selected Patient') : 'Add / View Customer';
+              final custName = cust?['name'] ?? AppI18n.instance.tPhrase('Customer');
+              final custSub = cust != null ? (cust['phone'] ?? AppI18n.instance.tPhrase('Selected Patient')) : AppI18n.instance.tPhrase('Add / View Customer');
 
               return Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),

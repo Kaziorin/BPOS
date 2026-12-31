@@ -6,6 +6,7 @@ import '../../../../core/providers/app_provider.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/utils/number_utils.dart';
 import '../../../../core/widgets/stock_feedback.dart';
+import '../../../../core/localization/app_i18n.dart';
 
 void showRestaurantReceiptDialog(BuildContext context, CompletedOrder order, bool isDark) {
   showDialog(
@@ -806,8 +807,8 @@ class _RestaurantCheckoutPaymentModalState extends State<RestaurantCheckoutPayme
 
   Widget _buildMobilePaySection(bool isDark, Color borderColor, String locale) {
     final providers = [
-      {'name': 'bKash', 'color': const Color(0xFFE2136E)},
-      {'name': 'Nagad', 'color': const Color(0xFFF7941D)},
+      {'name': AppI18n.instance.tPhrase('bKash'), 'color': const Color(0xFFE2136E)},
+      {'name': AppI18n.instance.tPhrase('Nagad'), 'color': const Color(0xFFF7941D)},
       {'name': 'Rocket', 'color': const Color(0xFF8C3494)},
       {'name': 'Upay', 'color': const Color(0xFF0072BC)},
     ];
@@ -1154,7 +1155,7 @@ class RestaurantReceiptModal extends StatelessWidget {
     final orderId = order.id.isNotEmpty ? order.id : 'ORD-98214';
     final customer = order.customerName != null && order.customerName!.isNotEmpty
         ? order.customerName!
-        : 'Walk-in Guest';
+        : AppI18n.instance.tPhrase('Walk-in Guest');
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -1224,7 +1225,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      'SALEPAY RESTAURANT',
+                      AppI18n.instance.tPhrase('SALEPAY RESTAURANT'),
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w900,
@@ -1248,7 +1249,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                   const SizedBox(height: 2),
                   Center(
                     child: Text(
-                      'BIN / VAT Reg No: 002938194-0101 • Mushak-6.3',
+                      AppI18n.instance.tPhrase('BIN / VAT Reg No: 002938194-0101 • Mushak-6.3'),
                       style: TextStyle(
                         fontSize: 9,
                         color: textMuted,
@@ -1317,7 +1318,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 5,
                         child: Text(
-                          'ITEM',
+                          AppI18n.instance.tPhrase('ITEM'),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -1329,7 +1330,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Text(
-                          'QTY',
+                          AppI18n.instance.tPhrase('QTY'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1342,7 +1343,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'RATE',
+                          AppI18n.instance.tPhrase('RATE'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1355,7 +1356,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'TOTAL',
+                          AppI18n.instance.tPhrase('TOTAL'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1473,7 +1474,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Subtotal:',
+                        AppI18n.instance.tPhrase('Subtotal:'),
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1488,7 +1489,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Discount:',
+                          AppI18n.instance.tPhrase('Discount:'),
                           style: const TextStyle(fontSize: 11, color: Colors.green, fontFamily: 'monospace'),
                         ),
                         Text(
@@ -1503,7 +1504,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'VAT (Mushak 6.3 - 8%):',
+                        AppI18n.instance.tPhrase('VAT (Mushak 6.3 - 8%):'),
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1517,7 +1518,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Service Charge (4%):',
+                        AppI18n.instance.tPhrase('Service Charge (4%):'),
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1537,7 +1538,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Net Payable:',
+                        AppI18n.instance.tPhrase('Net Payable:'),
                         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: textDark, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1557,7 +1558,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Tender Method:',
+                        AppI18n.instance.tPhrase('Tender Method:'),
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1571,7 +1572,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Paid Amount:',
+                        AppI18n.instance.tPhrase('Paid Amount:'),
                         style: TextStyle(fontSize: 11, color: textMuted, fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1584,8 +1585,8 @@ class RestaurantReceiptModal extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Return Amount:',
+                      Text(
+                        AppI18n.instance.tPhrase('Return Amount:'),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF059669), fontFamily: 'monospace'),
                       ),
                       Text(
@@ -1628,7 +1629,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      'Software By Blue Oceans Technologies Ltd',
+                      AppI18n.instance.tPhrase('Software By Blue Oceans Technologies Ltd'),
                       style: TextStyle(
                         fontSize: 8.5,
                         color: isDark ? Colors.grey.shade500 : const Color(0xFF94A3B8),

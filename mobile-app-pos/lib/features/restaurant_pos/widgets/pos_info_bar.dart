@@ -6,6 +6,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/number_utils.dart';
 import 'dialogs/pos_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class POSInfoBar extends StatelessWidget {
   const POSInfoBar({super.key});
@@ -155,6 +156,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -244,6 +246,7 @@ class _GuestsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Consumer<POSProvider>(
       builder: (context, provider, _) {
         return Container(
@@ -367,34 +370,35 @@ class _ActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final buttons = [
       {
         'label': AppStrings.get('hold', locale),
-        'action': 'Hold',
+        'action': AppI18n.instance.tPhrase('Hold'),
         'icon': Icons.pause,
         'color': const Color(0xFFFF7043),
       },
       {
         'label': AppStrings.get('recall', locale),
-        'action': 'Recall',
+        'action': AppI18n.instance.tPhrase('Recall'),
         'icon': Icons.restore,
         'color': const Color(0xFF7E57C2),
       },
       {
         'label': AppStrings.get('split', locale),
-        'action': 'Split',
+        'action': AppI18n.instance.tPhrase('Split'),
         'icon': Icons.data_array,
         'color': const Color(0xFF42A5F5),
       },
       {
         'label': AppStrings.get('transfer', locale),
-        'action': 'Transfer',
+        'action': AppI18n.instance.tPhrase('Transfer'),
         'icon': Icons.sync_alt,
         'color': const Color(0xFF66BB6A),
       },
       {
         'label': AppStrings.get('clear_order', locale),
-        'action': 'Clear Order',
+        'action': AppI18n.instance.tPhrase('Clear Order'),
         'icon': Icons.delete_outline,
         'color': const Color(0xFFEF5350),
       },
@@ -443,8 +447,8 @@ class _ActionButton extends StatelessWidget {
       case 'Hold':
         if (provider.cartItems.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cart is empty. Add items to hold order.'),
+            SnackBar(
+              content: Text(AppI18n.instance.tPhrase('Cart is empty. Add items to hold order.')),
               backgroundColor: Colors.orange,
             ),
           );
@@ -452,8 +456,8 @@ class _ActionButton extends StatelessWidget {
           final held = provider.holdCurrentOrder();
           if (held) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Order saved to Held Orders!'),
+              SnackBar(
+                content: Text(AppI18n.instance.tPhrase('Order saved to Held Orders!')),
                 backgroundColor: Color(0xFFFF7043),
               ),
             );
@@ -466,8 +470,8 @@ class _ActionButton extends StatelessWidget {
       case 'Split':
         if (provider.cartItems.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cart is empty. Add items to split bill.'),
+            SnackBar(
+              content: Text(AppI18n.instance.tPhrase('Cart is empty. Add items to split bill.')),
               backgroundColor: Colors.orange,
             ),
           );
@@ -484,8 +488,8 @@ class _ActionButton extends StatelessWidget {
       case 'Clear Order':
         if (provider.cartItems.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cart is already empty.'),
+            SnackBar(
+              content: Text(AppI18n.instance.tPhrase('Cart is already empty.')),
               backgroundColor: Colors.grey,
             ),
           );
@@ -498,17 +502,17 @@ class _ActionButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               title: Text(
-                'Clear Order?',
+                AppI18n.instance.tPhrase('Clear Order?'),
                 style: TextStyle(color: ctx.textPrimary),
               ),
               content: Text(
-                'Are you sure you want to remove all items from the current order?',
+                AppI18n.instance.tPhrase('Are you sure you want to remove all items from the current order?'),
                 style: TextStyle(color: ctx.textSecondary),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(AppI18n.instance.tPhrase('Cancel')),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -519,7 +523,7 @@ class _ActionButton extends StatelessWidget {
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Clear All'),
+                  child: Text(AppI18n.instance.tPhrase('Clear All')),
                 ),
               ],
             ),
@@ -531,6 +535,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       margin: EdgeInsets.only(left: isMobile ? 4 : 12),
       child: Material(

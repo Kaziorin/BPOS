@@ -48,13 +48,13 @@ class WholesalerProductGrid extends StatelessWidget {
                   Icon(Icons.search_off_rounded, size: 48,
                       color: WholesalerColors.textSecondary(isDark)),
                   const SizedBox(height: 12),
-                  Text('No products found',
+                  Text(AppI18n.instance.tPhrase('No products found'),
                       style: TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w600,
                         color: WholesalerColors.textSecondary(isDark),
                       )),
                   const SizedBox(height: 6),
-                  Text('Pull down to refresh',
+                  Text(AppI18n.instance.tPhrase('Pull down to refresh'),
                       style: TextStyle(
                         fontSize: 11,
                         color: WholesalerColors.textSecondary(isDark).withValues(alpha: 0.6),
@@ -172,6 +172,7 @@ class _ProductCardState extends State<_ProductCard>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final p = widget.product;
     final isDark = widget.isDark;
     final isOutOfStock = p.stockStatus == WStockStatus.outOfStock || p.stock <= 0;
@@ -460,6 +461,7 @@ class _ProductListTileState extends State<_ProductListTile>
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final p = widget.product;
     final isDark = widget.isDark;
     final isOutOfStock = p.stockStatus == WStockStatus.outOfStock || p.stock <= 0;

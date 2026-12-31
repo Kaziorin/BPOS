@@ -7,6 +7,8 @@ import '../models/medicine_model.dart';
 import 'dialogs/pharmacy_dialogs.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 class MedicineGrid extends StatelessWidget {
   final bool isMobile;
   const MedicineGrid({super.key, this.isMobile = false});
@@ -22,6 +24,7 @@ class MedicineGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final provider = context.watch<PharmacyProvider>();
 
     return Column(
@@ -46,7 +49,7 @@ class MedicineGrid extends StatelessWidget {
                           onTap: () => provider.setFilterTag(label),
                           borderRadius: BorderRadius.circular(10),
                           child: _NavButton(
-                            label: label,
+                            label: AppI18n.instance.tPhrase(label),
                             icon: tag['icon'] as IconData?,
                             iconColor: color,
                             isSelected: isSelected,
@@ -86,7 +89,7 @@ class MedicineGrid extends StatelessWidget {
                               Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade400),
                               const SizedBox(height: 8),
                               Text(
-                                'No medicines found matching filters',
+                                AppI18n.instance.tPhrase('No medicines found matching filters'),
                                 style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 8),
@@ -99,12 +102,12 @@ class MedicineGrid extends StatelessWidget {
                                       prov.setFilterTag('All Medicines');
                                       prov.setSearchQuery('');
                                     },
-                                    child: const Text('Reset Filters'),
+                                    child: Text(AppI18n.instance.tPhrase('Reset Filters')),
                                   ),
                                   TextButton.icon(
                                     onPressed: () => prov.loadProducts(businessType: 'pharmacy'),
                                     icon: const Icon(Icons.refresh_rounded, size: 16),
-                                    label: const Text('Refresh'),
+                                    label: Text(AppI18n.instance.tPhrase('Refresh')),
                                   ),
                                 ],
                               ),
@@ -154,8 +157,8 @@ class MedicineGrid extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!isMobile) ...[
-          const Text(
-            'Sort by:',
+          Text(
+            AppI18n.instance.tPhrase('Sort by:'),
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey),
           ),
           const SizedBox(width: 8),
@@ -163,7 +166,7 @@ class MedicineGrid extends StatelessWidget {
         // Interactive Sort Popup Menu
         PopupMenuButton<String>(
           initialValue: provider.selectedSort,
-          tooltip: 'Sort Medicines',
+          tooltip: AppI18n.instance.tPhrase('Sort Medicines'),
           onSelected: (val) => provider.setSort(val),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           itemBuilder: (ctx) => sortOptions.map((opt) => PopupMenuItem(
@@ -203,7 +206,7 @@ class MedicineGrid extends StatelessWidget {
             provider.toggleRxMode();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(provider.isRxMode ? 'Rx Filter ON: Showing prescription-only medicines' : 'Rx Filter OFF: Showing all medicines'),
+                content: Text(provider.isRxMode ? 'Rx Filter ON: Showing prescription-only medicines' : AppI18n.instance.tPhrase('Rx Filter OFF: Showing all medicines')),
                 duration: const Duration(seconds: 1),
               ),
             );
@@ -242,6 +245,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const activeTeal = Color(0xFF00695C);
 
     return Container(
@@ -278,6 +282,7 @@ class _MedicineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final provider = context.watch<PharmacyProvider>();
     final cartItem = provider.cart.cast<dynamic>().firstWhere(
       (it) => it.medicine.id == medicine.id,

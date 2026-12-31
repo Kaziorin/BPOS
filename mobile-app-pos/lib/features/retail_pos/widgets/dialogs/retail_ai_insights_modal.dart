@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/localization/app_i18n.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/app_provider.dart';
 void showRetailAiInsightsDialog(BuildContext context, bool isDark) {
   showDialog(
     context: context,
@@ -22,16 +25,17 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
   static const _tabs = ['Smart Recommendations', 'Demand & Stock Predictions', 'Store Intelligence'];
 
   static List<Map<String, dynamic>> get _recommendations => [
-    {'match': '95%', 'stock': 119, 'name': 'White Bread', 'price': '${AppStrings.currency}45.00'},
-    {'match': '92%', 'stock': 85, 'name': 'Whole Wheat Bread', 'price': '${AppStrings.currency}55.00'},
-    {'match': '89%', 'stock': 200, 'name': 'Burger Bun', 'price': '${AppStrings.currency}18.00'},
-    {'match': '86%', 'stock': 40, 'name': 'Croissant', 'price': '${AppStrings.currency}60.00'},
-    {'match': '83%', 'stock': 40, 'name': 'Cake (Vanilla)', 'price': '${AppStrings.currency}350.00'},
-    {'match': '80%', 'stock': 25, 'name': 'Chocolate Cake', 'price': '${AppStrings.currency}420.00'},
+    {'match': '95%', 'stock': 119, 'name': AppI18n.instance.tPhrase('White Bread'), 'price': '${AppStrings.currency}45.00'},
+    {'match': '92%', 'stock': 85, 'name': AppI18n.instance.tPhrase('Whole Wheat Bread'), 'price': '${AppStrings.currency}55.00'},
+    {'match': '89%', 'stock': 200, 'name': AppI18n.instance.tPhrase('Burger Bun'), 'price': '${AppStrings.currency}18.00'},
+    {'match': '86%', 'stock': 40, 'name': AppI18n.instance.tPhrase('Croissant'), 'price': '${AppStrings.currency}60.00'},
+    {'match': '83%', 'stock': 40, 'name': AppI18n.instance.tPhrase('Cake (Vanilla)'), 'price': '${AppStrings.currency}350.00'},
+    {'match': '80%', 'stock': 25, 'name': AppI18n.instance.tPhrase('Chocolate Cake'), 'price': '${AppStrings.currency}420.00'},
   ];
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
     final borderColor = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE2E8F0);
@@ -97,7 +101,7 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
         children: [
           Expanded(
             child: Text(
-              'AI Assistant & Smart Insights',
+              AppI18n.instance.tPhrase('AI Assistant & Smart Insights'),
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
@@ -157,7 +161,7 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
                   children: [
                     Flexible(
                       child: Text(
-                        'Enterprise POS AI Engine',
+                        AppI18n.instance.tPhrase('Enterprise POS AI Engine'),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -187,8 +191,8 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
                   ],
                 ),
                 const SizedBox(height: 3),
-                const Text(
-                  'Analyzing 3 items in order for live cross-sell & bundle recommendations',
+                Text(
+                  AppI18n.instance.tPhrase('Analyzing 3 items in order for live cross-sell & bundle recommendations'),
                   style: TextStyle(
                     fontSize: 10.5,
                     color: Color(0xFFDDD6FE),
@@ -211,7 +215,7 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 500;
         final tabLabels = isNarrow
-            ? ['Recommendations', 'Predictions', 'Store Intel']
+            ? [AppI18n.instance.tPhrase('Recommendations'), AppI18n.instance.tPhrase('Predictions'), AppI18n.instance.tPhrase('Store Intel')]
             : _tabs;
 
         return Container(
@@ -428,7 +432,7 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
               gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFF4F46E5)]),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: const Text('+ Add', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+            child: Text(AppI18n.instance.tPhrase('+ Add'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
         ],
       ),
@@ -444,14 +448,14 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
           icon: Icons.warning_amber_rounded,
           iconColor: const Color(0xFFEF4444),
           bgColor: const Color(0xFFFFF1F1),
-          title: 'Critical Stockout Warning',
-          badgeText: 'High Urgency',
+          title: AppI18n.instance.tPhrase('Critical Stockout Warning'),
+          badgeText: AppI18n.instance.tPhrase('High Urgency'),
           badgeColor: const Color(0xFFEF4444),
           description: RichText(
-            text: const TextSpan(
+            text: TextSpan(
               style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
               children: [
-                TextSpan(text: 'Pure Life Water 1.5L'),
+                TextSpan(text: AppI18n.instance.tPhrase('Pure Life Water 1.5L')),
                 TextSpan(text: ' is selling at ', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFEF4444))),
                 TextSpan(text: '4.2 units/hr', style: TextStyle(fontWeight: FontWeight.bold)),
                 TextSpan(text: '. Current stock is expected to deplete in '),
@@ -473,9 +477,9 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
                     color: const Color(0xFFEF4444),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text('Trigger Reorder Requisition', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(AppI18n.instance.tPhrase('Trigger Reorder Requisition'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
-                const Text('Reorder Qty: 48 pcs recommended', style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                Text(AppI18n.instance.tPhrase('Reorder Qty: 48 pcs recommended'), style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
               ],
             ),
           ),
@@ -486,8 +490,8 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
           icon: Icons.trending_up_rounded,
           iconColor: const Color(0xFF7C3AED),
           bgColor: const Color(0xFFF5F3FF),
-          title: 'Beverages Category Surge',
-          badgeText: '+38% Demand',
+          title: AppI18n.instance.tPhrase('Beverages Category Surge'),
+          badgeText: AppI18n.instance.tPhrase('+38% Demand'),
           badgeColor: const Color(0xFF7C3AED),
           description: const Text(
             'Historical customer traffic indicates afternoon beverage spike. Ensure cold beverage display chillers are fully stocked.',
@@ -500,11 +504,11 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
           icon: Icons.check_circle_outline_rounded,
           iconColor: const Color(0xFF10B981),
           bgColor: const Color(0xFFF0FDF4),
-          title: 'Optimal Stock Health',
-          badgeText: '94% Stable',
+          title: AppI18n.instance.tPhrase('Optimal Stock Health'),
+          badgeText: AppI18n.instance.tPhrase('94% Stable'),
           badgeColor: const Color(0xFF10B981),
-          description: const Text(
-            'Central Warehouse stock synchronization active. 142 SKUs have sufficient buffer for next 7 days.',
+          description: Text(
+            AppI18n.instance.tPhrase('Central Warehouse stock synchronization active. 142 SKUs have sufficient buffer for next 7 days.'),
             style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
           ),
         ),
@@ -574,21 +578,21 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
             if (isNarrow) {
               return Column(
                 children: [
-                  _buildStatCard(isDark, borderColor, 'PREDICTED PEAK RUSH', '5:30 PM - 8:30 PM', 'Est. 45+ Customers/hr', const Color(0xFF7C3AED)),
+                  _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('PREDICTED PEAK RUSH'), '5:30 PM - 8:30 PM', AppI18n.instance.tPhrase('Est. 45+ Customers/hr'), const Color(0xFF7C3AED)),
                   const SizedBox(height: 8),
-                  _buildStatCard(isDark, borderColor, 'UPSELL OPPORTUNITY', '+18.2% Basket Size', 'Pairing Snacks with Drinks', const Color(0xFF10B981)),
+                  _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('UPSELL OPPORTUNITY'), AppI18n.instance.tPhrase('+18.2% Basket Size'), AppI18n.instance.tPhrase('Pairing Snacks with Drinks'), const Color(0xFF10B981)),
                   const SizedBox(height: 8),
-                  _buildStatCard(isDark, borderColor, 'CASHIER SPEED', '42 sec / checkout', 'Top 5% Performance', const Color(0xFF3B82F6)),
+                  _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('CASHIER SPEED'), '42 sec / checkout', AppI18n.instance.tPhrase('Top 5% Performance'), const Color(0xFF3B82F6)),
                 ],
               );
             }
             return Row(
               children: [
-                Expanded(child: _buildStatCard(isDark, borderColor, 'PREDICTED PEAK RUSH', '5:30 PM - 8:30 PM', 'Est. 45+ Customers/hr', const Color(0xFF7C3AED))),
+                Expanded(child: _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('PREDICTED PEAK RUSH'), '5:30 PM - 8:30 PM', AppI18n.instance.tPhrase('Est. 45+ Customers/hr'), const Color(0xFF7C3AED))),
                 const SizedBox(width: 8),
-                Expanded(child: _buildStatCard(isDark, borderColor, 'UPSELL OPPORTUNITY', '+18.2% Basket Size', 'Pairing Snacks with Drinks', const Color(0xFF10B981))),
+                Expanded(child: _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('UPSELL OPPORTUNITY'), AppI18n.instance.tPhrase('+18.2% Basket Size'), AppI18n.instance.tPhrase('Pairing Snacks with Drinks'), const Color(0xFF10B981))),
                 const SizedBox(width: 8),
-                Expanded(child: _buildStatCard(isDark, borderColor, 'CASHIER SPEED', '42 sec / checkout', 'Top 5% Performance', const Color(0xFF3B82F6))),
+                Expanded(child: _buildStatCard(isDark, borderColor, AppI18n.instance.tPhrase('CASHIER SPEED'), '42 sec / checkout', AppI18n.instance.tPhrase('Top 5% Performance'), const Color(0xFF3B82F6))),
               ],
             );
           },
@@ -610,17 +614,17 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
                   const Icon(Icons.auto_awesome_rounded, size: 15, color: Color(0xFF7C3AED)),
                   const SizedBox(width: 6),
                   Text(
-                    'AI Cashier Action Recommendations',
+                    AppI18n.instance.tPhrase('AI Cashier Action Recommendations'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? Colors.white : const Color(0xFF1E293B)),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              _buildBullet(isDark, 'Suggest ', 'Coca Cola 500ml', ' when customer orders snack items (78% take rate).'),
+              _buildBullet(isDark, AppI18n.instance.tPhrase('Suggest '), 'Coca Cola 500ml', ' when customer orders snack items (78% take rate).'),
               const SizedBox(height: 6),
-              _buildBullet(isDark, 'Mention ', 'F8 (Save & Hold)', ' for multi-cart customers during queue congestion.'),
+              _buildBullet(isDark, AppI18n.instance.tPhrase('Mention '), AppI18n.instance.tPhrase('F8 (Save & Hold)'), ' for multi-cart customers during queue congestion.'),
               const SizedBox(height: 6),
-              _buildBullet(isDark, 'Customer loyalty points redemption active for registered walk-in members.', null, null),
+              _buildBullet(isDark, AppI18n.instance.tPhrase('Customer loyalty points redemption active for registered walk-in members.'), null, null),
             ],
           ),
         ),
@@ -689,9 +693,9 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
         children: [
           const Icon(Icons.smart_toy_rounded, size: 13, color: Color(0xFF94A3B8)),
           const SizedBox(width: 6),
-          const Flexible(
+          Flexible(
             child: Text(
-              'Enterprise AI POS Engine • Auto-learning active',
+              AppI18n.instance.tPhrase('Enterprise AI POS Engine • Auto-learning active'),
               style: TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -708,7 +712,7 @@ class _RetailAiInsightsModalState extends State<RetailAiInsightsModal> {
                 border: Border.all(color: borderColor),
               ),
               child: Text(
-                'Close',
+                AppI18n.instance.tPhrase('Close'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

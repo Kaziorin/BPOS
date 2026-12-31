@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 
 class CategorySelector extends StatelessWidget {
   const CategorySelector({super.key});
@@ -49,28 +51,28 @@ class CategorySelector extends StatelessWidget {
     return {'icon': Icons.category_rounded, 'color': primaryTeal};
   }
 
-  static const List<Map<String, dynamic>> _quickFilters = [
+  static List<Map<String, dynamic>> get _quickFilters => [
     {
-      'tag': 'Popular',
-      'label': 'Popular',
+      'tag': AppI18n.instance.tPhrase('Popular'),
+      'label': AppI18n.instance.tPhrase('Popular'),
       'icon': Icons.trending_up_rounded,
       'color': Colors.blue,
     },
     {
-      'tag': 'Low Stock',
-      'label': 'Low Stock',
+      'tag': AppI18n.instance.tPhrase('Low Stock'),
+      'label': AppI18n.instance.tPhrase('Low Stock'),
       'icon': Icons.warning_amber_rounded,
       'color': Colors.orange,
     },
     {
-      'tag': 'Expiring Soon',
-      'label': 'Expiring',
+      'tag': AppI18n.instance.tPhrase('Expiring Soon'),
+      'label': AppI18n.instance.tPhrase('Expiring'),
       'icon': Icons.calendar_today_rounded,
       'color': Colors.red,
     },
     {
-      'tag': 'Generic Available',
-      'label': 'Generic',
+      'tag': AppI18n.instance.tPhrase('Generic Available'),
+      'label': AppI18n.instance.tPhrase('Generic'),
       'icon': Icons.eco_rounded,
       'color': Colors.green,
     },
@@ -78,6 +80,7 @@ class CategorySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Consumer<PharmacyProvider>(
       builder: (context, provider, child) {
         final isDark = context.isDark;
@@ -302,7 +305,7 @@ class CategorySelector extends StatelessWidget {
 
     return PopupMenuButton<String>(
       initialValue: provider.selectedSort,
-      tooltip: 'Sort Medicines',
+      tooltip: AppI18n.instance.tPhrase('Sort Medicines'),
       onSelected: (val) => provider.setSort(val),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       itemBuilder: (ctx) => sortOptions
@@ -382,8 +385,8 @@ class CategorySelector extends StatelessWidget {
           SnackBar(
             content: Text(
               provider.isRxMode
-                  ? 'Rx Filter ON: Showing prescription medicines only'
-                  : 'Rx Filter OFF: Showing all medicines',
+                  ? AppI18n.instance.tPhrase('Rx Filter ON: Showing prescription medicines only')
+                  : AppI18n.instance.tPhrase('Rx Filter OFF: Showing all medicines'),
             ),
             duration: const Duration(seconds: 1),
           ),
@@ -415,7 +418,7 @@ class CategorySelector extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              'Rx Only',
+              AppI18n.instance.tPhrase('Rx Only'),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isRx ? FontWeight.w700 : FontWeight.w600,

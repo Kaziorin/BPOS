@@ -7,6 +7,7 @@ import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
 import 'pos_screen.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class RestaurantDashboardScreen extends StatelessWidget {
   const RestaurantDashboardScreen({super.key});
@@ -56,7 +57,7 @@ class RestaurantDashboardScreen extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Back to Home',
+                    tooltip: AppI18n.instance.tPhrase('Back to Home'),
                   ),
                   const SizedBox(width: 4),
 
@@ -253,6 +254,7 @@ class _LaunchPOSBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -310,11 +312,12 @@ class _RestaurantKpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final kpis = [
       _KpiData(
         title: AppStrings.get('todays_revenue', locale),
         value: '${AppStrings.currency}${NumberUtils.toLocalized('42,850', locale)}',
-        sub: '+14.5% vs yesterday',
+        sub: AppI18n.instance.tPhrase('+14.5% vs yesterday'),
         icon: Icons.monetization_on_rounded,
         color: const Color(0xFFFF6D00),
       ),
@@ -328,14 +331,14 @@ class _RestaurantKpis extends StatelessWidget {
       _KpiData(
         title: AppStrings.get('table_occupancy', locale),
         value: '10 / 12 (83%)',
-        sub: '2 Tables Available Now',
+        sub: AppI18n.instance.tPhrase('2 Tables Available Now'),
         icon: Icons.table_restaurant_rounded,
         color: const Color(0xFF10B981),
       ),
       _KpiData(
         title: AppStrings.get('kitchen_queue', locale),
         value: '${NumberUtils.toLocalized(6, locale)} KOT',
-        sub: 'Avg prep time 12 min',
+        sub: AppI18n.instance.tPhrase('Avg prep time 12 min'),
         icon: Icons.soup_kitchen_rounded,
         color: const Color(0xFFF59E0B),
       ),
@@ -372,6 +375,7 @@ class _KpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final bg = isDark ? const Color(0xFF1C1917) : Colors.white;
     final border = isDark ? const Color(0xFF292524) : const Color(0xFFF0EAE1);
 
@@ -470,6 +474,7 @@ class _LiveTableStatusSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -604,6 +609,7 @@ class _KitchenQueueSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -715,6 +721,7 @@ class _TopDishesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(

@@ -7,6 +7,8 @@ import 'dialogs/pharmacy_dialogs.dart';
 import '../../../core/widgets/live_sales_history_dialog.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 class QuickActionsBar extends StatelessWidget {
   const QuickActionsBar({super.key});
 
@@ -55,9 +57,9 @@ class QuickActionsBar extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Medicine Return',
+                          AppI18n.instance.tPhrase('Medicine Return'),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
@@ -79,7 +81,7 @@ class QuickActionsBar extends StatelessWidget {
                   TextField(
                     controller: invoiceCtrl,
                     decoration: InputDecoration(
-                      hintText: 'Enter or filter invoice no (e.g. INV-...)',
+                      hintText: AppI18n.instance.tPhrase('Enter or filter invoice no (e.g. INV-...)'),
                       prefixIcon: const Icon(Icons.search_rounded, size: 18),
                       isDense: true,
                       border: OutlineInputBorder(
@@ -107,8 +109,8 @@ class QuickActionsBar extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(
                             snapshot.hasError
-                                ? 'Could not load recent invoices. Enter invoice number above.'
-                                : 'No recent pharmacy invoices found. Enter invoice number above.',
+                                ? AppI18n.instance.tPhrase('Could not load recent invoices. Enter invoice number above.')
+                                : AppI18n.instance.tPhrase('No recent pharmacy invoices found. Enter invoice number above.'),
                             style: TextStyle(
                               color: ctx.textSecondary,
                               fontSize: 12.5,
@@ -129,7 +131,7 @@ class QuickActionsBar extends StatelessWidget {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Text(
-                                'No matching invoice found.',
+                                AppI18n.instance.tPhrase('No matching invoice found.'),
                                 style: TextStyle(
                                   color: ctx.textSecondary,
                                   fontSize: 12.5,
@@ -204,7 +206,7 @@ class QuickActionsBar extends StatelessWidget {
                                               ),
                                             );
                                           },
-                                          child: const Text('Select'),
+                                          child: Text(AppI18n.instance.tPhrase('Select')),
                                         ),
                                       ],
                                     ),
@@ -223,7 +225,7 @@ class QuickActionsBar extends StatelessWidget {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(ctx).pop(),
-                        child: const Text('Close'),
+                        child: Text(AppI18n.instance.tPhrase('Close')),
                       ),
                       const SizedBox(width: 8),
                       ValueListenableBuilder<TextEditingValue>(
@@ -252,7 +254,7 @@ class QuickActionsBar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            child: const Text('Link Invoice'),
+                            child: Text(AppI18n.instance.tPhrase('Link Invoice')),
                           );
                         },
                       ),
@@ -269,22 +271,23 @@ class QuickActionsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final provider = context.watch<PharmacyProvider>();
 
     final docSubtitle = provider.attachedDoctor != null
         ? provider.attachedDoctor!['name']?.toString().split(' ').last ??
               'Attached'
-        : 'Add Doctor';
+        : AppI18n.instance.tPhrase('Add Doctor');
 
     final rxSubtitle = provider.attachedPrescription != null
-        ? 'Rx Attached'
-        : 'View / Attach Rx';
+        ? AppI18n.instance.tPhrase('Rx Attached')
+        : AppI18n.instance.tPhrase('View / Attach Rx');
     final noteSubtitle = provider.salesNote.isNotEmpty
-        ? 'Note Added'
-        : 'Add Note';
+        ? AppI18n.instance.tPhrase('Note Added')
+        : AppI18n.instance.tPhrase('Add Note');
     final customerSubtitle = provider.selectedCustomer != null
-        ? (provider.selectedCustomer!['name']?.toString() ?? 'Selected')
-        : 'Select / Add';
+        ? (provider.selectedCustomer!['name']?.toString() ?? AppI18n.instance.tPhrase('Selected'))
+        : AppI18n.instance.tPhrase('Select / Add');
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -293,7 +296,7 @@ class QuickActionsBar extends StatelessWidget {
         children: [
           _ActionButton(
             icon: Icons.medical_services_rounded,
-            label: 'Prescription',
+            label: AppI18n.instance.tPhrase('Prescription'),
             subtitle: rxSubtitle,
             color: Colors.purple,
             isActive: provider.attachedPrescription != null,
@@ -302,7 +305,7 @@ class QuickActionsBar extends StatelessWidget {
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.person_outline_rounded,
-            label: 'Doctor',
+            label: AppI18n.instance.tPhrase('Doctor'),
             subtitle: docSubtitle,
             color: Colors.indigo,
             isActive: provider.attachedDoctor != null,
@@ -311,15 +314,15 @@ class QuickActionsBar extends StatelessWidget {
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.refresh_rounded,
-            label: 'Refill',
-            subtitle: 'Quick Refill',
+            label: AppI18n.instance.tPhrase('Refill'),
+            subtitle: AppI18n.instance.tPhrase('Quick Refill'),
             color: Colors.orange,
             onTap: () => showPharmacyQuickRefillDialog(context, provider),
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.star_rounded,
-            label: 'Customer',
+            label: AppI18n.instance.tPhrase('Customer'),
             subtitle: customerSubtitle,
             color: Colors.red,
             isActive: provider.selectedCustomer != null,
@@ -328,7 +331,7 @@ class QuickActionsBar extends StatelessWidget {
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.note_alt_rounded,
-            label: 'Note',
+            label: AppI18n.instance.tPhrase('Note'),
             subtitle: noteSubtitle,
             color: Colors.teal,
             isActive: provider.salesNote.isNotEmpty,
@@ -337,16 +340,16 @@ class QuickActionsBar extends StatelessWidget {
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.keyboard_return_rounded,
-            label: 'Return',
-            subtitle: 'Invoice Return',
+            label: AppI18n.instance.tPhrase('Return'),
+            subtitle: AppI18n.instance.tPhrase('Invoice Return'),
             color: Colors.deepOrange,
             onTap: () => _showMedicineReturnDialog(context, provider),
           ),
           const SizedBox(width: 8),
           _ActionButton(
             icon: Icons.receipt_long_rounded,
-            label: 'Sales History',
-            subtitle: 'Live Database',
+            label: AppI18n.instance.tPhrase('Sales History'),
+            subtitle: AppI18n.instance.tPhrase('Live Database'),
             color: const Color(0xFF009688),
             onTap: () =>
                 showLiveSalesHistoryDialog(context, businessType: 'pharmacy'),
@@ -376,6 +379,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = context.isDark;
     return Material(
       color: Colors.transparent,

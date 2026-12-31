@@ -196,6 +196,7 @@ class _MobileLogoOrderBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: () => Navigator.of(context).maybePop(),
       borderRadius: BorderRadius.circular(10),
@@ -246,7 +247,7 @@ class _MobileLogoOrderBlock extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  'WHOLESALE & B2B',
+                  AppI18n.instance.tPhrase('WHOLESALE & B2B'),
                   style: TextStyle(
                     fontSize: 8.5,
                     fontWeight: FontWeight.w700,
@@ -278,6 +279,7 @@ class _MobileHeaderActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -438,6 +440,7 @@ class _WholesalerMoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final locale = app.locale;
     final textStyle = TextStyle(color: WholesalerColors.textPrimary(isDark));
     const accent = Color(0xFF4F46E5);
@@ -621,6 +624,7 @@ class _MobileCustomerInfoBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final customer = w.customer.id.isNotEmpty ? w.customer : w.customers.first;
     final customerName = customer.name;
     final customerSub = '${customer.customerId} • ${customer.phone}';
@@ -737,6 +741,7 @@ class _LogoBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -794,7 +799,7 @@ class _LogoBlock extends StatelessWidget {
             ),
             const SizedBox(height: 1),
             Text(
-              'WHOLESALE & B2B',
+              AppI18n.instance.tPhrase('WHOLESALE & B2B'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
@@ -825,9 +830,10 @@ class _CustomerBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final customerName = w.customer.name.trim().isNotEmpty
         ? w.customer.name
-        : 'No Customer Selected';
+        : AppI18n.instance.tPhrase('No Customer Selected');
     final customerTier = w.customer.tierName.toUpperCase();
     final customerSub =
         '${w.customer.customerId.isNotEmpty ? w.customer.customerId : 'N/A'} • ${w.customer.phone.isNotEmpty ? w.customer.phone : 'N/A'}';
@@ -909,19 +915,19 @@ class _CustomerBox extends StatelessWidget {
             if (!compact) ...[
               _vDivider(isDark),
               _MetricCol(
-                label: 'Credit Limit',
+                label: AppI18n.instance.tPhrase('Credit Limit'),
                 value: '${AppStrings.currency}${_fmt(w.customer.creditLimit)}',
                 color: isDark ? Colors.white70 : const Color(0xFF10213D),
               ),
               _vDivider(isDark),
               _MetricCol(
-                label: 'Available Credit',
+                label: AppI18n.instance.tPhrase('Available Credit'),
                 value: '${AppStrings.currency}${_fmt(w.customer.availableCredit)}',
                 color: const Color(0xFF059669),
               ),
               _vDivider(isDark),
               _MetricCol(
-                label: 'Outstanding',
+                label: AppI18n.instance.tPhrase('Outstanding'),
                 value: '${AppStrings.currency}${_fmt(w.customer.outstanding)}',
                 color: const Color(0xFFE11D48),
               ),
@@ -956,6 +962,7 @@ class _MetricCol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -999,6 +1006,7 @@ class _TimeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final timeStr = DateFormat('h:mm a').format(now);
     final dateStr = DateFormat('d MMM yyyy').format(now);
 
@@ -1040,6 +1048,7 @@ class _ThemeSwitchPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onToggle,
       borderRadius: BorderRadius.circular(18),
@@ -1131,6 +1140,7 @@ class _SquareBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),
@@ -1244,27 +1254,27 @@ class WholesalerStatsBar extends StatelessWidget {
         icon: Icons.trending_up_rounded,
       ),
       _StatCardDef(
-        label: 'ORDERS',
+        label: AppI18n.instance.tPhrase('ORDERS'),
         value: w.ordersCount.toString(),
         icon: Icons.shopping_bag_outlined,
       ),
       _StatCardDef(
-        label: 'DELIVERY',
+        label: AppI18n.instance.tPhrase('DELIVERY'),
         value: w.deliveryCount.toString(),
         icon: Icons.local_shipping_outlined,
       ),
       _StatCardDef(
-        label: 'CUSTOMERS',
+        label: AppI18n.instance.tPhrase('CUSTOMERS'),
         value: w.customersCount.toString(),
         icon: Icons.people_outline_rounded,
       ),
       _StatCardDef(
-        label: 'PENDING ORDERS',
+        label: AppI18n.instance.tPhrase('PENDING ORDERS'),
         value: w.pendingOrdersCount.toString(),
         icon: Icons.assignment_outlined,
       ),
       _StatCardDef(
-        label: 'LOW STOCK ALERTS',
+        label: AppI18n.instance.tPhrase('LOW STOCK ALERTS'),
         value: w.lowStockAlerts.toString(),
         icon: Icons.warning_amber_rounded,
       ),
@@ -1307,6 +1317,7 @@ class _MobileStatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -1378,6 +1389,7 @@ class _IndividualStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(

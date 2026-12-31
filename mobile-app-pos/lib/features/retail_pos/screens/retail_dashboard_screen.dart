@@ -6,6 +6,7 @@ import '../../../core/utils/number_utils.dart';
 import '../../../core/widgets/fullscreen_button.dart';
 import '../../../core/widgets/language_toggle.dart';
 import 'retail_pos_screen.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class RetailDashboardScreen extends StatelessWidget {
   const RetailDashboardScreen({super.key});
@@ -55,7 +56,7 @@ class RetailDashboardScreen extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
                     onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Back to Home',
+                    tooltip: AppI18n.instance.tPhrase('Back to Home'),
                   ),
                   const SizedBox(width: 4),
 
@@ -281,6 +282,7 @@ class _LaunchPOSBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18),
@@ -315,6 +317,7 @@ class _RetailKpis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final kpis = [
       _RetailKpiData(
         title: AppStrings.phrase("Today's Counter Sales", locale),
@@ -400,6 +403,7 @@ class _RetailKpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final cardBg = isDark ? const Color(0xFF1B152B) : Colors.white;
     final borderColor = isDark ? const Color(0xFF2C2245) : const Color(0xFFEBE5F7);
     final textPrimary = isDark ? Colors.white : const Color(0xFF1F1635);
@@ -491,6 +495,7 @@ class _PeakHourTrafficCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final hours = [
       {'time': '10 AM', 'pct': 0.25, 'sales': '${AppStrings.currency} 4.2k'},
       {'time': '12 PM', 'pct': 0.55, 'sales': '${AppStrings.currency} 8.5k'},
@@ -613,11 +618,12 @@ class _FastMovingSkusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final skus = [
-      {'name': 'Coca-Cola 500ml', 'sku': 'BEV-001', 'sold': 58, 'rev': '${AppStrings.currency} 2,610', 'stock': 85},
-      {'name': 'All Time Bread 350g', 'sku': 'BAK-001', 'sold': 44, 'rev': '${AppStrings.currency} 2,860', 'stock': 24},
-      {'name': 'Lays Classic Chips 50g', 'sku': 'SNK-001', 'sold': 39, 'rev': '${AppStrings.currency} 1,950', 'stock': 60},
-      {'name': 'Wheel Washing Powder 1kg', 'sku': 'HOU-001', 'sold': 28, 'rev': '${AppStrings.currency} 3,920', 'stock': 50},
+      {'name': AppI18n.instance.tPhrase('Coca-Cola 500ml'), 'sku': 'BEV-001', 'sold': 58, 'rev': '${AppStrings.currency} 2,610', 'stock': 85},
+      {'name': AppI18n.instance.tPhrase('All Time Bread 350g'), 'sku': 'BAK-001', 'sold': 44, 'rev': '${AppStrings.currency} 2,860', 'stock': 24},
+      {'name': AppI18n.instance.tPhrase('Lays Classic Chips 50g'), 'sku': 'SNK-001', 'sold': 39, 'rev': '${AppStrings.currency} 1,950', 'stock': 60},
+      {'name': AppI18n.instance.tPhrase('Wheel Washing Powder 1kg'), 'sku': 'HOU-001', 'sold': 28, 'rev': '${AppStrings.currency} 3,920', 'stock': 50},
     ];
 
     return Container(
@@ -742,6 +748,7 @@ class _CashDrawerReconciliationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -839,6 +846,7 @@ class _ParkedCartsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final parked = [
       {'ticket': 'HOLD-01', 'customer': 'Walk-in Customer (Aisle 3)', 'items': 4, 'total': 480.0, 'time': '12:02 PM'},
       {'ticket': 'HOLD-02', 'customer': 'Rafiqul Islam', 'items': 8, 'total': 1850.0, 'time': '11:48 AM'},

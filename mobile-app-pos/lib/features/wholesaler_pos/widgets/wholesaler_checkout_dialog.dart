@@ -7,6 +7,8 @@ import '../../../core/services/api_service.dart';
 import '../../../core/widgets/stock_feedback.dart';
 
 import '../../../core/localization/app_strings.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/app_provider.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // WHOLESALE SALE DATA HOLDER
 // ─────────────────────────────────────────────────────────────────────────────
@@ -210,7 +212,7 @@ class _WholesalerCheckoutPaymentModalState
     }
 
     if (w.items.isEmpty) {
-      showCheckoutErrorMessage(context, error: 'Order cart is empty');
+      showCheckoutErrorMessage(context, error: AppI18n.instance.tPhrase('Order cart is empty'));
       return;
     }
     for (final item in w.items) {
@@ -258,7 +260,7 @@ class _WholesalerCheckoutPaymentModalState
           'paymentMethod': _selectedMethod,
           'customerName': w.customer.name,
           'customerPhone': w.customer.phone,
-          'note': 'Mobile Wholesale POS Order',
+          'note': AppI18n.instance.tPhrase('Mobile Wholesale POS Order'),
           'source': 'B2B',
         },
       );
@@ -303,6 +305,7 @@ class _WholesalerCheckoutPaymentModalState
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final isDark = widget.isDark;
     final bg = isDark ? const Color(0xFF1E1B4B) : Colors.white;
     final borderColor = isDark
@@ -403,8 +406,8 @@ class _WholesalerCheckoutPaymentModalState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Wholesale Checkout & Payment',
+                          Text(
+                            AppI18n.instance.tPhrase('Wholesale Checkout & Payment'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
@@ -414,7 +417,7 @@ class _WholesalerCheckoutPaymentModalState
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '$itemCount items • ${w.customer.name} (${w.customer.customerId}) • ${w.customer.tierLabel}',
+                            '$itemCount ${AppI18n.instance.tPhrase('items')} • ${w.customer.name} (${w.customer.customerId}) • ${w.customer.tierLabel}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFFE0E7FF),
@@ -469,7 +472,7 @@ class _WholesalerCheckoutPaymentModalState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Total Payable',
+                                  AppI18n.instance.tPhrase('Total Payable'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -495,8 +498,8 @@ class _WholesalerCheckoutPaymentModalState
                               children: [
                                 Row(
                                   children: [
-                                    const Text(
-                                      'Subtotal:  ',
+                                    Text(
+                                      AppI18n.instance.tPhrase('Subtotal:  '),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: Color(0xFF64748B),
@@ -518,8 +521,8 @@ class _WholesalerCheckoutPaymentModalState
                                   const SizedBox(height: 2),
                                   Row(
                                     children: [
-                                      const Text(
-                                        'Discount:  ',
+                                      Text(
+                                        AppI18n.instance.tPhrase('Discount:  '),
                                         style: TextStyle(
                                           fontSize: 11,
                                           color: Colors.green,
@@ -539,8 +542,8 @@ class _WholesalerCheckoutPaymentModalState
                                 const SizedBox(height: 2),
                                 Row(
                                   children: [
-                                    const Text(
-                                      'VAT (6.4%):  ',
+                                    Text(
+                                      AppI18n.instance.tPhrase('VAT (6.4%):  '),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: Color(0xFF64748B),
@@ -561,8 +564,8 @@ class _WholesalerCheckoutPaymentModalState
                                 const SizedBox(height: 2),
                                 Row(
                                   children: [
-                                    const Text(
-                                      'Shipping:  ',
+                                    Text(
+                                      AppI18n.instance.tPhrase('Shipping:  '),
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: Color(0xFF64748B),
@@ -594,7 +597,7 @@ class _WholesalerCheckoutPaymentModalState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'PAYMENT METHOD',
+                            AppI18n.instance.tPhrase('PAYMENT METHOD'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
@@ -754,7 +757,7 @@ class _WholesalerCheckoutPaymentModalState
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'CASH TENDERED',
+              AppI18n.instance.tPhrase('CASH TENDERED'),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
@@ -776,8 +779,8 @@ class _WholesalerCheckoutPaymentModalState
                     color: primaryIndigo.withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Text(
-                  'Exact Amount',
+                child: Text(
+                  AppI18n.instance.tPhrase('Exact Amount'),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
@@ -929,7 +932,7 @@ class _WholesalerCheckoutPaymentModalState
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Return Amount (Change)',
+                    AppI18n.instance.tPhrase('Return Amount (Change)'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -969,7 +972,7 @@ class _WholesalerCheckoutPaymentModalState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'BANK / PAYMENT CHANNEL',
+          AppI18n.instance.tPhrase('BANK / PAYMENT CHANNEL'),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -1018,7 +1021,7 @@ class _WholesalerCheckoutPaymentModalState
         ),
         const SizedBox(height: 12),
         Text(
-          'CHEQUE / DEPOSIT SLIP / AUTH CODE (OPTIONAL)',
+          AppI18n.instance.tPhrase('CHEQUE / DEPOSIT SLIP / AUTH CODE (OPTIONAL)'),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -1041,8 +1044,8 @@ class _WholesalerCheckoutPaymentModalState
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
-            decoration: const InputDecoration(
-              hintText: 'e.g. CHQ-88291 or SLIP-1092',
+            decoration: InputDecoration(
+              hintText: AppI18n.instance.tPhrase('e.g. CHQ-88291 or SLIP-1092'),
               hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 12),
@@ -1055,8 +1058,8 @@ class _WholesalerCheckoutPaymentModalState
 
   Widget _buildMobilePaySection(bool isDark, Color borderColor) {
     final providers = [
-      {'name': 'bKash', 'color': const Color(0xFFE2136E)},
-      {'name': 'Nagad', 'color': const Color(0xFFF7941D)},
+      {'name': AppI18n.instance.tPhrase('bKash'), 'color': const Color(0xFFE2136E)},
+      {'name': AppI18n.instance.tPhrase('Nagad'), 'color': const Color(0xFFF7941D)},
       {'name': 'Rocket', 'color': const Color(0xFF8C3494)},
       {'name': 'Upay', 'color': const Color(0xFF0072BC)},
     ];
@@ -1065,7 +1068,7 @@ class _WholesalerCheckoutPaymentModalState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'MOBILE WALLET PROVIDER',
+          AppI18n.instance.tPhrase('MOBILE WALLET PROVIDER'),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -1114,7 +1117,7 @@ class _WholesalerCheckoutPaymentModalState
         ),
         const SizedBox(height: 12),
         Text(
-          'TRANSACTION ID (TrxID) / SENDER PHONE',
+          AppI18n.instance.tPhrase('TRANSACTION ID (TrxID) / SENDER PHONE'),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -1137,8 +1140,8 @@ class _WholesalerCheckoutPaymentModalState
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
-            decoration: const InputDecoration(
-              hintText: 'e.g. 9J29X4L0A1 or 017XXXXXXXX',
+            decoration: InputDecoration(
+              hintText: AppI18n.instance.tPhrase('e.g. 9J29X4L0A1 or 017XXXXXXXX'),
               hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 12),
@@ -1170,7 +1173,7 @@ class _WholesalerCheckoutPaymentModalState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Customer Tier:',
+                    AppI18n.instance.tPhrase('Customer Tier:'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? Colors.white70 : const Color(0xFF64748B),
@@ -1191,7 +1194,7 @@ class _WholesalerCheckoutPaymentModalState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Credit Limit:',
+                    AppI18n.instance.tPhrase('Credit Limit:'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? Colors.white70 : const Color(0xFF64748B),
@@ -1212,7 +1215,7 @@ class _WholesalerCheckoutPaymentModalState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Available Credit:',
+                    AppI18n.instance.tPhrase('Available Credit:'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? Colors.white70 : const Color(0xFF64748B),
@@ -1233,7 +1236,7 @@ class _WholesalerCheckoutPaymentModalState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Current Outstanding:',
+                    AppI18n.instance.tPhrase('Current Outstanding:'),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? Colors.white70 : const Color(0xFF64748B),
@@ -1254,7 +1257,7 @@ class _WholesalerCheckoutPaymentModalState
         ),
         const SizedBox(height: 10),
         Text(
-          'PURCHASE ORDER (PO) / INVOICE REF',
+          AppI18n.instance.tPhrase('PURCHASE ORDER (PO) / INVOICE REF'),
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
@@ -1277,8 +1280,8 @@ class _WholesalerCheckoutPaymentModalState
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
-            decoration: const InputDecoration(
-              hintText: 'e.g. PO-2026-9942',
+            decoration: InputDecoration(
+              hintText: AppI18n.instance.tPhrase('e.g. PO-2026-9942'),
               hintStyle: TextStyle(fontSize: 12, color: Colors.grey),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 12),
@@ -1355,7 +1358,7 @@ class _WholesalerCheckoutPaymentModalState
             const SizedBox(width: 8),
             Text(
               !isValidCash && isCash && _tenderedAmount <= 0
-                  ? 'ENTER CASH TENDERED TO PAY'
+                  ? AppI18n.instance.tPhrase('ENTER CASH TENDERED TO PAY')
                   : 'CONFIRM & PRINT RECEIPT (${AppStrings.currency}${fmt.format(total)})',
               style: TextStyle(
                 fontSize: 13.5,
@@ -1482,6 +1485,7 @@ class WholesalerReceiptModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final receiptBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final textDark = isDark ? Colors.white : const Color(0xFF0F172A);
     final textMuted = isDark ? Colors.grey.shade400 : const Color(0xFF475569);
@@ -1492,7 +1496,7 @@ class WholesalerReceiptModal extends StatelessWidget {
 
     final cust = sale.customer.name.isNotEmpty
         ? sale.customer.name
-        : 'Walk-in Customer';
+        : AppI18n.instance.tPhrase('Walk-in Customer');
     final custShort = cust.length > 22 ? '${cust.substring(0, 20)}...' : cust;
 
     return Dialog(
@@ -1510,7 +1514,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -1520,7 +1524,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   ),
                   SizedBox(width: 6),
                   Text(
-                    'WHOLESALE ORDER COMPLETED & DISPATCHED',
+                    AppI18n.instance.tPhrase('WHOLESALE ORDER COMPLETED & DISPATCHED'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
@@ -1567,7 +1571,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      'SALEPAY POS',
+                      AppI18n.instance.tPhrase('SALEPAY POS'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
@@ -1580,7 +1584,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   const SizedBox(height: 4),
                   Center(
                     child: Text(
-                      'Dhaka Flagship Outlet • Counter #POS-01',
+                      AppI18n.instance.tPhrase('Dhaka Flagship Outlet • Counter #POS-01'),
                       style: TextStyle(
                         fontSize: 9.5,
                         color: textMuted,
@@ -1591,7 +1595,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   const SizedBox(height: 2),
                   Center(
                     child: Text(
-                      'BIN / VAT Reg No: 002938194-0101 • Mushak-6.3',
+                      AppI18n.instance.tPhrase('BIN / VAT Reg No: 002938194-0101 • Mushak-6.3'),
                       style: TextStyle(
                         fontSize: 9,
                         color: textMuted,
@@ -1669,7 +1673,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 5,
                         child: Text(
-                          'ITEM / SKU',
+                          AppI18n.instance.tPhrase('ITEM / SKU'),
                           style: TextStyle(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
@@ -1681,7 +1685,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: Text(
-                          'QTY',
+                          AppI18n.instance.tPhrase('QTY'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1694,7 +1698,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'RATE',
+                          AppI18n.instance.tPhrase('RATE'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1707,7 +1711,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       Expanded(
                         flex: 3,
                         child: Text(
-                          'TOTAL',
+                          AppI18n.instance.tPhrase('TOTAL'),
                           textAlign: TextAlign.right,
                           style: TextStyle(
                             fontSize: 9.5,
@@ -1814,7 +1818,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Subtotal:',
+                        AppI18n.instance.tPhrase('Subtotal:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1837,8 +1841,8 @@ class WholesalerReceiptModal extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Special Discount:',
+                        Text(
+                          AppI18n.instance.tPhrase('Special Discount:'),
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.green,
@@ -1862,7 +1866,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'VAT (Mushak 6.3 - 15%):',
+                        AppI18n.instance.tPhrase('VAT (Mushak 6.3 - 15%):'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1885,7 +1889,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Shipping & Handling:',
+                        AppI18n.instance.tPhrase('Shipping & Handling:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1918,7 +1922,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Net Payable:',
+                        AppI18n.instance.tPhrase('Net Payable:'),
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -1952,7 +1956,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Tender Method:',
+                        AppI18n.instance.tPhrase('Tender Method:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -1976,7 +1980,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Tendered / Received:',
+                          AppI18n.instance.tPhrase('Tendered / Received:'),
                           style: TextStyle(
                             fontSize: 11,
                             color: textMuted,
@@ -2000,7 +2004,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Paid Amount:',
+                        AppI18n.instance.tPhrase('Paid Amount:'),
                         style: TextStyle(
                           fontSize: 11,
                           color: textMuted,
@@ -2024,8 +2028,8 @@ class WholesalerReceiptModal extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Change / Return:',
+                        Text(
+                          AppI18n.instance.tPhrase('Change / Return:'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
@@ -2084,7 +2088,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   const SizedBox(height: 6),
                   Center(
                     child: Text(
-                      'Software By Blue Oceans Technologies Ltd',
+                      AppI18n.instance.tPhrase('Software By Blue Oceans Technologies Ltd'),
                       style: TextStyle(
                         fontSize: 9,
                         color: isDark
@@ -2144,7 +2148,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Print Thermal',
+                                  AppI18n.instance.tPhrase('Print Thermal'),
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -2192,7 +2196,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
@@ -2202,7 +2206,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'New Order',
+                              AppI18n.instance.tPhrase('New Order'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w800,

@@ -6,6 +6,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/models/menu_item.dart';
 import '../../../core/theme/theme_extensions.dart';
 import 'dialogs/pos_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class CategorySidebar extends StatelessWidget {
   final bool isMobile;
@@ -178,12 +179,12 @@ class _CategoryItem extends StatelessWidget {
 
   IconData _getIconForCategory(String name) {
     final lowerName = name.toLowerCase();
-    if (lowerName.contains('popular')) return Icons.star_border;
-    if (lowerName.contains('starter')) return Icons.soup_kitchen_outlined;
+    if (lowerName.contains(AppI18n.instance.tPhrase('popular'))) return Icons.star_border;
+    if (lowerName.contains(AppI18n.instance.tPhrase('starter'))) return Icons.soup_kitchen_outlined;
     if (lowerName.contains('main')) return Icons.set_meal_outlined;
-    if (lowerName.contains('pizza')) return Icons.local_pizza_outlined;
+    if (lowerName.contains(AppI18n.instance.tPhrase('pizza'))) return Icons.local_pizza_outlined;
     if (lowerName.contains('burger')) return Icons.lunch_dining_outlined;
-    if (lowerName.contains('pasta')) return Icons.dinner_dining_outlined;
+    if (lowerName.contains(AppI18n.instance.tPhrase('pasta'))) return Icons.dinner_dining_outlined;
     if (lowerName.contains('rice')) return Icons.rice_bowl_outlined;
     if (lowerName.contains('drink')) return Icons.local_cafe_outlined;
     if (lowerName.contains('dessert')) return Icons.cake_outlined;

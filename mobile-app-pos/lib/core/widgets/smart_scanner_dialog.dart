@@ -96,13 +96,13 @@ class ParsedScanPayload {
       final upper = trimmed.toUpperCase();
       if (upper.startsWith('TABLE:')) {
         tableCode = trimmed.substring(6).trim();
-      } else if (upper.startsWith('DISCOUNT:')) {
+      } else if (upper.startsWith(AppI18n.instance.tPhrase('DISCOUNT:'))) {
         discountPercent = double.tryParse(trimmed.substring(9).trim());
       } else if (upper.startsWith('COUPON:') || upper.startsWith('PROMO:')) {
         couponCode = trimmed.substring(trimmed.indexOf(':') + 1).trim();
         discountPercent = parsePromoPercent(couponCode);
-      } else if (upper.startsWith('BARCODE:') ||
-          upper.startsWith('SKU:') ||
+      } else if (upper.startsWith(AppI18n.instance.tPhrase('BARCODE:')) ||
+          upper.startsWith(AppI18n.instance.tPhrase('SKU:')) ||
           upper.startsWith('ITEM:') ||
           upper.startsWith('PRODUCT:') ||
           upper.startsWith('MEDICINE:')) {
@@ -904,6 +904,7 @@ class _ScannerModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(9),
@@ -953,6 +954,7 @@ class _CameraOverlayBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Material(
       color: active ? accentColor : Colors.black.withValues(alpha: 0.55),
       shape: const CircleBorder(),

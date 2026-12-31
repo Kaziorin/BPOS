@@ -4,12 +4,15 @@ import '../../../core/theme/theme_extensions.dart';
 import 'package:intl/intl.dart';
 import '../providers/pharmacy_provider.dart';
 import 'dialogs/pharmacy_dialogs.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 
 class PharmacyFooter extends StatelessWidget {
   const PharmacyFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final now = DateTime.now();
     final timeStr = DateFormat('hh:mm a').format(now);
     final dateStr = DateFormat('dd MMM yyyy, EEEE').format(now);
@@ -59,7 +62,7 @@ class PharmacyFooter extends StatelessWidget {
                 icon: Icons.person,
                 iconColor: Colors.blue.shade400,
                 iconBg: Colors.blue.withValues(alpha: 0.1),
-                label: 'Cashier',
+                label: AppI18n.instance.tPhrase('Cashier'),
                 value: 'Ahmed R.',
               ),
               _buildVerticalDivider(context),
@@ -68,7 +71,7 @@ class PharmacyFooter extends StatelessWidget {
                 icon: Icons.computer,
                 iconColor: Colors.indigo.shade400,
                 iconBg: Colors.indigo.withValues(alpha: 0.1),
-                label: 'Terminal',
+                label: AppI18n.instance.tPhrase('Terminal'),
                 value: 'PC-01',
               ),
               _buildVerticalDivider(context),
@@ -77,7 +80,7 @@ class PharmacyFooter extends StatelessWidget {
                 icon: Icons.cloud_done,
                 iconColor: Colors.green,
                 iconBg: Colors.green.withValues(alpha: 0.1),
-                label: 'Sync Status',
+                label: AppI18n.instance.tPhrase('Sync Status'),
                 value: 'Online',
                 valueColor: Colors.green,
               ),
@@ -87,7 +90,7 @@ class PharmacyFooter extends StatelessWidget {
                 icon: Icons.access_time_rounded,
                 iconColor: Colors.purple.shade400,
                 iconBg: Colors.purple.withValues(alpha: 0.1),
-                label: 'Last Backup',
+                label: AppI18n.instance.tPhrase('Last Backup'),
                 value: '11:30 AM',
               ),
             ],
@@ -99,17 +102,17 @@ class PharmacyFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'Shortcuts (Clickable)',
+                AppI18n.instance.tPhrase('Shortcuts (Clickable)'),
                 style: TextStyle(fontSize: 9, color: context.textSecondary, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
               Row(
                 children: [
-                  _clickableShortcut('F1', 'Pay', context, () => showPharmacyCheckoutDialog(context, provider)),
+                  _clickableShortcut('F1', AppI18n.instance.tPhrase('Pay'), context, () => showPharmacyCheckoutDialog(context, provider)),
                   _shortcutDivider(context),
-                  _clickableShortcut('F2', 'Add Item', context, () => showPharmacyAddMedicineDialog(context, provider)),
+                  _clickableShortcut('F2', AppI18n.instance.tPhrase('Add Item'), context, () => showPharmacyAddMedicineDialog(context, provider)),
                   _shortcutDivider(context),
-                  _clickableShortcut('F3', 'Scan', context, () => showPharmacyBarcodeScanDialog(context, provider)),
+                  _clickableShortcut('F3', AppI18n.instance.tPhrase('Scan'), context, () => showPharmacyBarcodeScanDialog(context, provider)),
                   _shortcutDivider(context),
                   _clickableShortcut('F4', 'Rx', context, () => showPharmacyScanRxDialog(context, provider)),
                   _shortcutDivider(context),

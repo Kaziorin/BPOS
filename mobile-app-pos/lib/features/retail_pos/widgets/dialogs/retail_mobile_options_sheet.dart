@@ -8,6 +8,7 @@ import '../../../../core/models/sales_order_model.dart';
 import '../../../../core/widgets/language_toggle.dart';
 import '../../../../core/widgets/live_sales_history_dialog.dart';
 import 'retail_dialogs.dart';
+import '../../../../core/localization/app_i18n.dart';
 
 void showRetailMobileOptionsSheet(
   BuildContext context,
@@ -111,7 +112,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'POS Overview & Tools',
+                        AppI18n.instance.tPhrase('POS Overview & Tools'),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -119,7 +120,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Terminal: T-01 • SalePay Retail POS',
+                        AppI18n.instance.tPhrase('Terminal: T-01 • SalePay Retail POS'),
                         style: TextStyle(fontSize: 11, color: textSecondary),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -293,9 +294,9 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _buildMetricMiniCard(
-                            title: 'SALES TODAY',
+                            title: AppI18n.instance.tPhrase('SALES TODAY'),
                             value: '${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
-                            badge: 'Live',
+                            badge: AppI18n.instance.tPhrase('Live'),
                             icon: Icons.show_chart_rounded,
                             color: const Color(0xFF8B5CF6),
                             cardColor: cardColor,
@@ -306,9 +307,9 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _buildMetricMiniCard(
-                            title: 'TRANSACTIONS',
+                            title: AppI18n.instance.tPhrase('TRANSACTIONS'),
                             value: '$txCount',
-                            badge: 'Today',
+                            badge: AppI18n.instance.tPhrase('Today'),
                             icon: Icons.receipt_long_rounded,
                             color: const Color(0xFF3B82F6),
                             cardColor: cardColor,
@@ -323,9 +324,9 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _buildMetricMiniCard(
-                            title: 'AVG. SALE',
+                            title: AppI18n.instance.tPhrase('AVG. SALE'),
                             value: '${AppStrings.currency}${avgSale.toStringAsFixed(2)}',
-                            badge: 'Avg',
+                            badge: AppI18n.instance.tPhrase('Avg'),
                             icon: Icons.local_offer_outlined,
                             color: const Color(0xFFF59E0B),
                             cardColor: cardColor,
@@ -336,9 +337,9 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: _buildMetricMiniCard(
-                            title: 'ITEMS SOLD',
+                            title: AppI18n.instance.tPhrase('ITEMS SOLD'),
                             value: '$itemsSold',
-                            badge: 'Qty',
+                            badge: AppI18n.instance.tPhrase('Qty'),
                             icon: Icons.inventory_2_outlined,
                             color: const Color(0xFF10B981),
                             cardColor: cardColor,
@@ -367,7 +368,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                       childAspectRatio: 0.95,
                       children: [
                         _buildToolButton(
-                          label: 'Hold Orders',
+                          label: AppI18n.instance.tPhrase('Hold Orders'),
                           badge: holdsCount > 0 ? '$holdsCount' : null,
                           icon: Icons.pause_circle_outline_rounded,
                           color: const Color(0xFF8B5CF6),
@@ -384,7 +385,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Recent Orders',
+                          label: AppI18n.instance.tPhrase('Recent Orders'),
                           badge: recentCount > 0 ? '$recentCount' : null,
                           icon: Icons.access_time_rounded,
                           color: const Color(0xFF3B82F6),
@@ -401,7 +402,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Price Check',
+                          label: AppI18n.instance.tPhrase('Price Check'),
                           icon: Icons.search_rounded,
                           color: const Color(0xFF06B6D4),
                           onTap: () {
@@ -417,7 +418,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Stock Lookup',
+                          label: AppI18n.instance.tPhrase('Stock Lookup'),
                           icon: Icons.inventory_2_outlined,
                           color: const Color(0xFF10B981),
                           onTap: () {
@@ -433,7 +434,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Return',
+                          label: AppI18n.instance.tPhrase('Return'),
                           icon: Icons.replay_rounded,
                           color: const Color(0xFFEF4444),
                           onTap: () {
@@ -445,7 +446,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Discount',
+                          label: AppI18n.instance.tPhrase('Discount'),
                           icon: Icons.local_offer_outlined,
                           color: const Color(0xFFF59E0B),
                           onTap: () {
@@ -461,7 +462,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Calculator',
+                          label: AppI18n.instance.tPhrase('Calculator'),
                           icon: Icons.calculate_outlined,
                           color: const Color(0xFF8B5CF6),
                           onTap: () {
@@ -473,7 +474,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           textPrimary: textPrimary,
                         ),
                         _buildToolButton(
-                          label: 'Add Customer',
+                          label: AppI18n.instance.tPhrase('Add Customer'),
                           icon: Icons.person_add_outlined,
                           color: const Color(0xFF6366F1),
                           onTap: () {
@@ -519,9 +520,9 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                                 businessType: 'retail',
                               );
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Syncing branch catalog & stock...',
+                                    AppI18n.instance.tPhrase('Syncing branch catalog & stock...'),
                                   ),
                                 ),
                               );
@@ -681,10 +682,10 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                                   child: Text(
                                     snapshot.connectionState ==
                                             ConnectionState.waiting
-                                        ? 'System Status: Syncing live data...'
+                                        ? AppI18n.instance.tPhrase('System Status: Syncing live data...')
                                         : snapshot.hasError
-                                        ? 'System Status: Offline / Cached'
-                                        : 'System Status: Connected to Backend',
+                                        ? AppI18n.instance.tPhrase('System Status: Offline / Cached')
+                                        : AppI18n.instance.tPhrase('System Status: Connected to Backend'),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,

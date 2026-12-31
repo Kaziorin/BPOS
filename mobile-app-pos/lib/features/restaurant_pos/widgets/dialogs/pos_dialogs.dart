@@ -10,6 +10,7 @@ import '../../../../core/utils/number_utils.dart';
 import '../../../../core/widgets/smart_scanner_dialog.dart';
 import '../../../../core/widgets/stock_feedback.dart';
 import 'restaurant_checkout_dialog.dart';
+import '../../../../core/localization/app_i18n.dart';
 
 export 'restaurant_checkout_dialog.dart';
 
@@ -382,7 +383,7 @@ class WaiterSelectionDialog extends StatelessWidget {
                       first,
                       last,
                     ].where((s) => s.isNotEmpty).join(' ').trim();
-                    displayName = combined.isNotEmpty ? combined : 'Staff';
+                    displayName = combined.isNotEmpty ? combined : AppI18n.instance.tPhrase('Staff');
                     final desig = staff['designation'] is Map
                         ? (staff['designation']['name'] ?? '').toString()
                         : '';
@@ -2160,8 +2161,8 @@ class BillPrintDialog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Software By Blue Oceans Technologies Ltd',
+                  Text(
+                    AppI18n.instance.tPhrase('Software By Blue Oceans Technologies Ltd'),
                     style: TextStyle(fontSize: 9, color: Colors.grey),
                   ),
                 ],

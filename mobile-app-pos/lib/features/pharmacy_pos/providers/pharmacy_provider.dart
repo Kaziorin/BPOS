@@ -5,6 +5,7 @@ import '../../../core/services/api_service.dart';
 import '../../../core/widgets/smart_scanner_dialog.dart';
 import '../models/medicine_model.dart';
 import '../models/pharmacy_cart_item.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class PharmacyProvider extends ChangeNotifier {
   PharmacyProvider();
@@ -965,7 +966,7 @@ class PharmacyProvider extends ChangeNotifier {
       if (_attachedPrescription != null) {
         warnings.add({
           'type': 'success',
-          'title': 'Prescription verified',
+          'title': AppI18n.instance.tPhrase('Prescription verified'),
           'description':
               'Valid Rx attached for ${rxItems.map((e) => e.medicine.name).join(", ")}',
           'icon': 'verified',
@@ -973,7 +974,7 @@ class PharmacyProvider extends ChangeNotifier {
       } else {
         warnings.add({
           'type': 'warning',
-          'title': 'Rx Verification Required',
+          'title': AppI18n.instance.tPhrase('Rx Verification Required'),
           'description':
               '${rxItems.length} Rx medicine(s) in cart. Attach prescription or verify with doctor.',
           'icon': 'warning',
@@ -982,8 +983,8 @@ class PharmacyProvider extends ChangeNotifier {
     } else {
       warnings.add({
         'type': 'success',
-        'title': 'OTC Purchase',
-        'description': 'No prescription required for current items.',
+        'title': AppI18n.instance.tPhrase('OTC Purchase'),
+        'description': AppI18n.instance.tPhrase('No prescription required for current items.'),
         'icon': 'verified',
       });
     }
@@ -1008,16 +1009,16 @@ class PharmacyProvider extends ChangeNotifier {
       if (names.contains('amoxicillin') && names.contains('augmentin')) {
         warnings.add({
           'type': 'danger',
-          'title': 'Potential Duplicate Therapy',
+          'title': AppI18n.instance.tPhrase('Potential Duplicate Therapy'),
           'description':
-              'Amoxicillin and Augmentin contain overlapping penicillin antibiotics.',
+              AppI18n.instance.tPhrase('Amoxicillin and Augmentin contain overlapping penicillin antibiotics.'),
           'icon': 'interaction',
         });
       } else {
         warnings.add({
           'type': 'success',
-          'title': 'No drug interaction detected',
-          'description': 'Safe to dispense together.',
+          'title': AppI18n.instance.tPhrase('No drug interaction detected'),
+          'description': AppI18n.instance.tPhrase('Safe to dispense together.'),
           'icon': 'verified',
         });
       }

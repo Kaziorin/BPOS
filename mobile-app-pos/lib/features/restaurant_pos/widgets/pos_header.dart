@@ -175,6 +175,7 @@ class _LogoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -197,7 +198,7 @@ class _LogoWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'SalePay Restaurant',
+              AppI18n.instance.tPhrase('SalePay Restaurant'),
               style: TextStyle(
                 color: Colors.white,
                 fontSize: isMobile ? 15 : 22,
@@ -207,7 +208,7 @@ class _LogoWidget extends StatelessWidget {
               ),
             ),
             Text(
-              'POS SYSTEM',
+              AppI18n.instance.tPhrase('POS SYSTEM'),
               style: TextStyle(
                 color: Colors.white,
                 fontSize: isMobile ? 9 : 10,
@@ -284,7 +285,7 @@ class OrderTypeSegmentedControl extends StatelessWidget {
                 icon: Icons.delivery_dining,
                 isSelected: selected == 'delivery',
                 isMobile: isMobile,
-                onTap: () => provider.selectOrderType('delivery'),
+                onTap: () => provider.selectOrderType(AppI18n.instance.tPhrase('delivery')),
               ),
             ],
           );
@@ -311,6 +312,7 @@ class _SegmentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final color = isSelected ? const Color(0xFFFF5722) : context.textPrimary;
 
     return GestureDetector(
@@ -341,6 +343,7 @@ class _SegmentButton extends StatelessWidget {
 class _VerticalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return Container(width: 1, height: 20, color: context.dividerColor);
   }
 }
@@ -354,6 +357,7 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     final w = MediaQuery.of(context).size.width;
     final barWidth = w >= 1100 ? 300.0 : 240.0;
 

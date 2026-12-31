@@ -4,6 +4,8 @@ import '../../../core/theme/theme_extensions.dart';
 import '../providers/pharmacy_provider.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/localization/app_i18n.dart';
+import '../../../core/providers/app_provider.dart';
 class PharmacyMobileBottomBar extends StatelessWidget {
   final VoidCallback onOpenCart;
 
@@ -11,6 +13,7 @@ class PharmacyMobileBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     const primaryTeal = Color(0xFF00897B);
 
     return Consumer<PharmacyProvider>(
@@ -43,7 +46,7 @@ class PharmacyMobileBottomBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$totalCount ${totalCount == 1 ? 'ITEM' : 'ITEMS'} IN CART',
+                    '$totalCount ${totalCount == 1 ? 'ITEM' : AppI18n.instance.tPhrase('ITEMS')} IN CART',
                     style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,

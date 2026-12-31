@@ -4,6 +4,7 @@ import '../../../core/localization/app_strings.dart';
 import '../../../core/providers/app_provider.dart';
 import '../providers/grocery_provider.dart';
 import '../theme/grocery_colors.dart';
+import '../../../core/localization/app_i18n.dart';
 
 class CategoryChips extends StatelessWidget {
   const CategoryChips({super.key});
@@ -25,7 +26,7 @@ class CategoryChips extends StatelessWidget {
     if (lower.contains('snack')) {
       return Icons.cookie_rounded;
     }
-    if (lower.contains('dairy') || lower.contains('milk')) {
+    if (lower.contains('dairy') || lower.contains(AppI18n.instance.tPhrase('milk'))) {
       return Icons.water_drop_rounded;
     }
     if (lower.contains('household') || lower.contains('clean')) {
@@ -144,6 +145,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppProvider>();
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
