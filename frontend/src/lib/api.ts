@@ -77,10 +77,18 @@ axiosClient.interceptors.request.use((config) => {
 
 axiosClient.interceptors.response.use(
   (res) => res,
-  (error: AxiosError<{ error?: string; detail?: string }>) => {
+  (error: AxiosError<{ error?: string; detail?: string; message?: string }>) => {
     const status = error.response?.status ?? 0;
     const serverData = error.response?.data;
-    let message = serverData?.detail || serverData?.error || error.message || "Something went wrong";
+    const serverMsg =
+      typeof serverData === "object" && serverData !== null
+        ? serverData.detail || serverData.error || serverData.message
+        : undefined;
+    let message = serverMsg || error.message || "Something went wrong";
+
+    if (status >= 500 && !serverMsg && error.config?.url) {
+      message = `${message} (${error.config.url})`;
+    }
 
     if (status === 401 && typeof window !== "undefined") {
       const isLoginOrRegister =

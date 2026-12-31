@@ -20,7 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { useMarketingModal } from "./MarketingShell";
-import { getActiveIntlLocale, getCurrencySymbol } from "@/lib/format";
+import { getCurrencySymbol } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 interface LightboxState {
   title: string;
@@ -115,6 +116,7 @@ export function WebCommerceShowcaseSection({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox]);
 
+  const { intlLocale } = useI18n();
   const { websitePrice, ecommercePrice } = useMemo(() => {
     const webAddon = addons.find(
       (a) =>
@@ -185,7 +187,7 @@ export function WebCommerceShowcaseSection({
                   <span>01 · Dynamic Business Website</span>
                 </span>
                 <span className="inline-flex items-baseline gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-extrabold text-emerald-800 tabular-nums">
-                  +{getCurrencySymbol()}{websitePrice.toLocaleString(getActiveIntlLocale())}
+                  +{getCurrencySymbol()}{websitePrice.toLocaleString(intlLocale)}
                   <span className="text-[11px] font-semibold text-emerald-700">
                     /mo
                   </span>
@@ -429,7 +431,7 @@ export function WebCommerceShowcaseSection({
                   <span>02 · Dynamic E-Commerce Storefront</span>
                 </span>
                 <span className="inline-flex items-baseline gap-0.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-extrabold text-sky-800 tabular-nums">
-                  +{getCurrencySymbol()}{ecommercePrice.toLocaleString(getActiveIntlLocale())}
+                  +{getCurrencySymbol()}{ecommercePrice.toLocaleString(intlLocale)}
                   <span className="text-[11px] font-semibold text-sky-700">
                     /mo
                   </span>

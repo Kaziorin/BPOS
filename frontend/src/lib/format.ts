@@ -34,6 +34,13 @@ const CURRENCY_STORAGE_KEY = "salepay_currency";
 const TIMEZONE_STORAGE_KEY = "salepay_timezone";
 const LOCALE_STORAGE_KEY = "salepay_locale";
 
+function isClientHydrated(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean((window as unknown as { __SALEPAY_HYDRATED__?: boolean }).__SALEPAY_HYDRATED__)
+  );
+}
+
 export function getCurrencyDecimals(currencyCode?: string): number {
   const code = (currencyCode || getActiveCurrency()).toUpperCase();
   return CURRENCY_DECIMALS[code] ?? 2;
@@ -45,7 +52,7 @@ export function getCurrencySymbol(currencyCode?: string): string {
 }
 
 export function getActiveCurrency(): string {
-  if (typeof window !== "undefined") {
+  if (isClientHydrated()) {
     try {
       const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
       if (saved && saved.trim()) return saved.trim().toUpperCase();
@@ -55,7 +62,7 @@ export function getActiveCurrency(): string {
 }
 
 export function getActiveTimezone(): string {
-  if (typeof window !== "undefined") {
+  if (isClientHydrated()) {
     try {
       const saved = localStorage.getItem(TIMEZONE_STORAGE_KEY);
       if (saved && saved.trim()) return saved.trim();
@@ -65,7 +72,7 @@ export function getActiveTimezone(): string {
 }
 
 export function getActiveIntlLocale(): string {
-  if (typeof window !== "undefined") {
+  if (isClientHydrated()) {
     try {
       const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
       if (isSupportedLocale(saved)) {

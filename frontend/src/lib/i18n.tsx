@@ -326,6 +326,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const hasTranslatedRef = useRef(false);
 
   useEffect(() => {
+    (window as unknown as { __SALEPAY_HYDRATED__?: boolean }).__SALEPAY_HYDRATED__ = true;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (isSupportedLocale(saved)) {
@@ -333,6 +334,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         syncDocumentDirection(saved);
       } else {
         syncDocumentDirection(DEFAULT_LOCALE);
+      }
+      if (
+        localStorage.getItem("salepay_currency") ||
+        localStorage.getItem("salepay_timezone")
+      ) {
+        window.dispatchEvent(new Event("salepay:localization-changed"));
       }
     } catch {}
   }, []);
