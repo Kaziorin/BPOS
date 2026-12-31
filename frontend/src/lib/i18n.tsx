@@ -109,7 +109,11 @@ const SUFFIX_PUNCT_RE = /^(.+?)(\s*[:*…]|\.{3})$/;
 const SUFFIX_COUNT_RE = /^(.+?)(\s*\(\d[\d,.\s]*\))$/;
 const PREFIX_COUNT_RE = /^([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)$/;
 const PAREN_PREFIX_COUNT_RE = /^\(([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)\)$/;
-const MIDDLE_DOT_SPLIT_RE = /(\s*[·•]\s*)/;
+const MIDDLE_DOT_SPLIT_RE = /(\s*[·•—]\s*)/;
+const DYNAMIC_PHRASE_TEMPLATES: ReadonlyArray<{ re: RegExp; key: string }> = [
+  { re: /^Earned on ([৳$€£¥₹]?\d[\d,.\s]*) spend$/i, key: "earned on {amount} spend" },
+  { re: /^Redeemed for ([৳$€£¥₹]?\d[\d,.\s]*) discount$/i, key: "redeemed for {amount} discount" },
+];
 
 function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): string | null {
   const directHit = phraseMap.get(normalizePhrase(text));
@@ -142,6 +146,14 @@ function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): strin
     const coreHit = phraseMap.get(normalizePhrase(core));
     if (coreHit) return `(${countPrefix}${coreHit})`;
   }
+
+  for (const tpl of DYNAMIC_PHRASE_TEMPLATES) {
+    const m = text.match(tpl.re);
+    if (m) {
+      const tplHit = phraseMap.get(tpl.key);
+      if (tplHit) return tplHit.replace("{amount}", m[1]);
+    }
+  }
   return null;
 }
 
@@ -149,7 +161,7 @@ function lookupCorePhrase(text: string, phraseMap: Map<string, string>): string 
   const single = lookupSinglePhrase(text, phraseMap);
   if (single) return single;
 
-  if (text.includes("·") || text.includes("•")) {
+  if (text.includes("·") || text.includes("•") || text.includes("—")) {
     const parts = text.split(MIDDLE_DOT_SPLIT_RE);
     let anyTranslated = false;
     const translated = parts.map((part, idx) => {
