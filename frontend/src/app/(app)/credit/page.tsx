@@ -134,7 +134,7 @@ export default function CreditPage() {
     setStatsLoading(true);
     try {
       const res: any = await api.get("/v1/credit/stats");
-      setStats(res.data?.data ?? null);
+      const statsPayload = res?.data?.data ?? res?.data ?? res; setStats(statsPayload && typeof statsPayload === "object" ? statsPayload : null);
     } catch (err) {
       console.error("Failed to load credit stats", err);
     } finally {
@@ -156,10 +156,10 @@ export default function CreditPage() {
       if (activeTab !== "ALL") params.set("filterType", activeTab);
 
       const res: any = await api.get(`/v1/credit?${params.toString()}`);
-      const dataList = res.data?.data ?? [];
+      const dataList = Array.isArray(res?.data) ? res.data : Array.isArray(res?.data?.data) ? res.data.data : Array.isArray(res) ? res : [];
       setCustomers(dataList);
 
-      const pagination = res.data?.pagination || res.data?.extra?.pagination;
+      const pagination = res?.pagination || res?.extra?.pagination || res?.data?.pagination || res?.data?.extra?.pagination;
       if (pagination) {
         setTotalPages(pagination.totalPages || 1);
         setTotalRecords(pagination.total || dataList.length);
@@ -169,7 +169,7 @@ export default function CreditPage() {
       }
     } catch (err: any) {
       console.error("Failed to load credit customers", err);
-      showToast(err.response?.data?.error ?? "Error loading credit records", "error");
+      showToast(err?.message ?? err?.response?.data?.error ?? "Error loading credit records", "error");
     } finally {
       setLoading(false);
     }
@@ -224,7 +224,7 @@ export default function CreditPage() {
         creditLimit: numLimit,
         creditPeriodDays: limitForm.creditPeriodDays ? Number(limitForm.creditPeriodDays) : undefined,
       });
-      if (res.data?.needsApproval) {
+      if (res?.needsApproval || res?.data?.needsApproval) {
         showToast("Credit limit increase submitted for administrative approval ⏳", "success");
       } else {
         showToast("Credit limit & terms updated successfully!");
@@ -236,7 +236,7 @@ export default function CreditPage() {
         setSelectedForDrawer((prev) => prev ? { ...prev, creditLimit: numLimit, creditPeriodDays: Number(limitForm.creditPeriodDays) } : null);
       }
     } catch (err: any) {
-      showToast(err.response?.data?.error ?? "Failed to update credit limit", "error");
+      showToast(err?.message ?? err?.response?.data?.error ?? "Failed to update credit limit", "error");
     } finally {
       setSavingAction(false);
     }
@@ -251,7 +251,7 @@ export default function CreditPage() {
         onHold,
         reason: holdForm.reason || (onHold ? "Administrative credit freeze" : "Account reactivated"),
       });
-      if (res.data?.needsApproval) {
+      if (res?.needsApproval || res?.data?.needsApproval) {
         showToast(`Credit hold request submitted for manager approval ⏳`, "success");
       } else {
         showToast(`Credit account ${onHold ? "frozen on hold 🔒" : "hold released & active 🔓"}!`);
@@ -263,7 +263,7 @@ export default function CreditPage() {
         setSelectedForDrawer((prev) => prev ? { ...prev, isOnCreditHold: onHold, status: onHold ? "INACTIVE" : "ACTIVE" } : null);
       }
     } catch (err: any) {
-      showToast(err.response?.data?.error ?? "Failed to toggle credit hold", "error");
+      showToast(err?.message ?? err?.response?.data?.error ?? "Failed to toggle credit hold", "error");
     } finally {
       setSavingAction(false);
     }
@@ -293,7 +293,7 @@ export default function CreditPage() {
         setSelectedForDrawer((prev) => prev ? { ...prev, currentDue: newDue, availableCredit: Math.max(0, prev.creditLimit - newDue) } : null);
       }
     } catch (err: any) {
-      showToast(err.response?.data?.error ?? "Failed to record payment", "error");
+      showToast(err?.message ?? err?.response?.data?.error ?? "Failed to record payment", "error");
     } finally {
       setCollectSubmitting(false);
     }

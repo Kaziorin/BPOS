@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri } from "next/font/google";
+import { Noto_Sans_Bengali } from "next/font/google";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { I18nProvider } from "@/lib/i18n";
@@ -7,7 +7,7 @@ import { CookieConsentBanner } from "@/components/compliance/CookieConsentBanner
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const hindSiliguri = Hind_Siliguri({
+const notoSansBengali = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-bengali",
@@ -37,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" translate="no" className={`notranslate h-full antialiased ${hindSiliguri.variable}`} suppressHydrationWarning>
+    <html lang="en" translate="no" className={`notranslate h-full antialiased ${notoSansBengali.variable}`} suppressHydrationWarning>
       <body
         className="min-h-full flex flex-col bg-background text-foreground"
         suppressHydrationWarning
