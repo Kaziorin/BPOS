@@ -1107,7 +1107,7 @@ export default function InvoicesPage() {
           <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500">
             <span>Delinquency Spread</span>
             <span>
-              {agingBuckets.totalInvoicesWithDue} active unpaid invoice{agingBuckets.totalInvoicesWithDue === 1 ? "" : "s"}
+              {agingBuckets.totalInvoicesWithDue} {agingBuckets.totalInvoicesWithDue === 1 ? "active unpaid invoice" : "active unpaid invoices"}
             </span>
           </div>
           <div className="flex h-3 w-full overflow-hidden rounded-sm bg-slate-100 p-0.5 shadow-inner border border-slate-200/70">

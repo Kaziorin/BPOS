@@ -106,8 +106,12 @@ const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "CODE", "PRE", "SVG", 
 const ATTRS = ["placeholder", "title", "aria-label"] as const;
 const PREFIX_SYMBOL_RE = /^([^\p{L}\p{N}]+)\s*(.+)$/u;
 const SUFFIX_PUNCT_RE = /^(.+?)(\s*[:*…]|\.{3})$/;
+const SUFFIX_COUNT_RE = /^(.+?)(\s*\(\d[\d,.\s]*\))$/;
+const PREFIX_COUNT_RE = /^([৳$€£¥₹]?\d[\d,.\s]*\s+)(.+)$/;
+const PAREN_PREFIX_COUNT_RE = /^\(([৳$€£¥₹]?\d[\d,.\s]*\s+)(.+)\)$/;
+const MIDDLE_DOT_SPLIT_RE = /(\s*[·•]\s*)/;
 
-function lookupCorePhrase(text: string, phraseMap: Map<string, string>): string | null {
+function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): string | null {
   const directHit = phraseMap.get(normalizePhrase(text));
   if (directHit) return directHit;
 
@@ -116,6 +120,50 @@ function lookupCorePhrase(text: string, phraseMap: Map<string, string>): string 
     const [, core, suffix] = suffixMatch;
     const coreHit = phraseMap.get(normalizePhrase(core));
     if (coreHit) return `${coreHit}${suffix}`;
+  }
+
+  const countSuffixMatch = text.match(SUFFIX_COUNT_RE);
+  if (countSuffixMatch) {
+    const [, core, countSuffix] = countSuffixMatch;
+    const coreHit = phraseMap.get(normalizePhrase(core));
+    if (coreHit) return `${coreHit}${countSuffix}`;
+  }
+
+  const countPrefixMatch = text.match(PREFIX_COUNT_RE);
+  if (countPrefixMatch) {
+    const [, countPrefix, core] = countPrefixMatch;
+    const coreHit = phraseMap.get(normalizePhrase(core));
+    if (coreHit) return `${countPrefix}${coreHit}`;
+  }
+
+  const parenCountMatch = text.match(PAREN_PREFIX_COUNT_RE);
+  if (parenCountMatch) {
+    const [, countPrefix, core] = parenCountMatch;
+    const coreHit = phraseMap.get(normalizePhrase(core));
+    if (coreHit) return `(${countPrefix}${coreHit})`;
+  }
+  return null;
+}
+
+function lookupCorePhrase(text: string, phraseMap: Map<string, string>): string | null {
+  const single = lookupSinglePhrase(text, phraseMap);
+  if (single) return single;
+
+  if (text.includes("·") || text.includes("•")) {
+    const parts = text.split(MIDDLE_DOT_SPLIT_RE);
+    let anyTranslated = false;
+    const translated = parts.map((part, idx) => {
+      if (idx % 2 === 1) return part;
+      const t = part.trim();
+      if (!t) return part;
+      const hit = lookupSinglePhrase(t, phraseMap);
+      if (hit) {
+        anyTranslated = true;
+        return hit;
+      }
+      return part;
+    });
+    if (anyTranslated) return translated.join("");
   }
   return null;
 }

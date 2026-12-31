@@ -19,6 +19,9 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.description,
+  other: {
+    google: "notranslate",
+  },
   icons: {
     icon: [
       { url: `${BASE_PATH}/favicon.ico?v=2`, sizes: "any" },
@@ -34,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`h-full antialiased ${hindSiliguri.variable}`} suppressHydrationWarning>
+    <html lang="en" translate="no" className={`notranslate h-full antialiased ${hindSiliguri.variable}`} suppressHydrationWarning>
       <body
         className="min-h-full flex flex-col bg-background text-foreground"
         suppressHydrationWarning
