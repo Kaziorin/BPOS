@@ -114,6 +114,11 @@ const DYNAMIC_PHRASE_TEMPLATES: ReadonlyArray<{ re: RegExp; key: string; vars: s
   { re: /^Earned on ([৳$€£¥₹]?\d[\d,.\s]*) spend$/i, key: "earned on {amount} spend", vars: ["amount"] },
   { re: /^Redeemed for ([৳$€£¥₹]?\d[\d,.\s]*) discount$/i, key: "redeemed for {amount} discount", vars: ["amount"] },
   { re: /^Are you sure you want to mark appointment (.+?) as (.+?)\? This will update floor availability and customer records\.$/i, key: "are you sure you want to mark appointment {code} as {status}? this will update floor availability and customer records.", vars: ["code", "status"] },
+  { re: /^(\d[\d,.\s]*%)\s+OFF$/i, key: "{pct} off", vars: ["pct"] },
+  { re: /^EXPIRED (\d+)D AGO$/i, key: "expired {days}d ago", vars: ["days"] },
+  { re: /^\((\d+)D\)$/i, key: "({days}d)", vars: ["days"] },
+  { re: /^(\d+)d ago$/i, key: "{days}d ago", vars: ["days"] },
+  { re: /^\((\d+)\s*min\)$/i, key: "({mins} min)", vars: ["mins"] },
 ];
 
 function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): string | null {
