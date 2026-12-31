@@ -212,7 +212,7 @@ class _RetailOrderDiscountAndNoteModalState
                 children: [
                   // Label 1
                   Text(
-                    'Order Discount Amount (${AppStrings.currency})',
+                    '${AppI18n.instance.tPhrase('Order Discount Amount')} (${AppStrings.currency})',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
@@ -623,13 +623,13 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
                     const SizedBox(height: 16),
                   ],
                   buildInput(
-                    'Original Sale ID',
+                    AppI18n.instance.tPhrase('Original Sale ID'),
                     _saleIdCtrl,
-                    'Paste original Sale ID',
+                    AppI18n.instance.tPhrase('Paste original Sale ID'),
                   ),
                   const SizedBox(height: 16),
                   buildInput(
-                    'Refund Amount',
+                    AppI18n.instance.tPhrase('Refund Amount'),
                     _amountCtrl,
                     '0.00',
                     keyboard: const TextInputType.numberWithOptions(
@@ -638,9 +638,9 @@ class _RetailProcessReturnModalState extends State<RetailProcessReturnModal> {
                   ),
                   const SizedBox(height: 16),
                   buildInput(
-                    'Return Reason',
+                    AppI18n.instance.tPhrase('Return Reason'),
                     _reasonCtrl,
-                    'Damaged, wrong item, etc.',
+                    AppI18n.instance.tPhrase('Damaged, wrong item, etc.'),
                   ),
                   const SizedBox(height: 22),
 

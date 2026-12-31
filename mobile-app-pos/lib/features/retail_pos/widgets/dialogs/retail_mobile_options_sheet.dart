@@ -285,7 +285,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
 
                     // ── 1. TODAY'S METRICS CARDS ────────────────────────────────
                     _buildSectionHeader(
-                      'TODAY\'S METRICS',
+                      AppI18n.instance.tPhrase("TODAY'S METRICS"),
                       Icons.insights_rounded,
                       textSecondary,
                     ),
@@ -354,7 +354,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
 
                     // ── 2. QUICK ACTIONS & TOOLS ────────────────────────────────
                     _buildSectionHeader(
-                      'OPERATIONS & TOOLS',
+                      AppI18n.instance.tPhrase('OPERATIONS & TOOLS'),
                       Icons.bolt_rounded,
                       textSecondary,
                     ),
@@ -496,7 +496,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
 
                     // ── 3. ENTERPRISE MODULES ───────────────────────────────────
                     _buildSectionHeader(
-                      'ENTERPRISE MODULES',
+                      AppI18n.instance.tPhrase('ENTERPRISE MODULES'),
                       Icons.grid_view_rounded,
                       textSecondary,
                     ),
@@ -506,8 +506,8 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                       child: Row(
                         children: [
                           _buildModuleChip(
-                            'Multi-Branch',
-                            '${warehouses.isEmpty ? 1 : warehouses.length} Branches • Sync Enabled',
+                            AppI18n.instance.tPhrase('Multi-Branch'),
+                            '${warehouses.isEmpty ? 1 : warehouses.length} ${AppI18n.instance.tPhrase('Branches')} • ${AppI18n.instance.tPhrase('Sync Enabled')}',
                             Icons.domain_rounded,
                             const Color(0xFFA78BFA),
                             cardColor,
@@ -530,8 +530,8 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           _buildModuleChip(
-                            'Central Warehouse',
-                            '$totalProducts Items • $lowStockCount Low Stock',
+                            AppI18n.instance.tPhrase('Central Warehouse'),
+                            '$totalProducts ${AppI18n.instance.tPhrase('Items')} • $lowStockCount ${AppI18n.instance.tPhrase('Low Stock')}',
                             Icons.inventory_2_rounded,
                             const Color(0xFF3B82F6),
                             cardColor,
@@ -549,8 +549,8 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           _buildModuleChip(
-                            'Accounting',
-                            'Today\'s Collection ${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
+                            AppI18n.instance.tPhrase('Accounting'),
+                            '${AppI18n.instance.tPhrase("Today's Collection")} ${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
                             Icons.account_balance_wallet_rounded,
                             const Color(0xFF10B981),
                             cardColor,
@@ -567,8 +567,8 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           _buildModuleChip(
-                            'HR & Staff',
-                            'Active Staff: ${employees.length}',
+                            AppI18n.instance.tPhrase('HR & Staff'),
+                            '${AppI18n.instance.tPhrase('Active Staff')}: ${employees.length}',
                             Icons.people_alt_rounded,
                             const Color(0xFFF59E0B),
                             cardColor,
@@ -578,8 +578,8 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           _buildModuleChip(
-                            'AI Assistant',
-                            'Smart Insights Active',
+                            AppI18n.instance.tPhrase('AI Assistant'),
+                            AppI18n.instance.tPhrase('Smart Insights Active'),
                             Icons.smart_toy_rounded,
                             const Color(0xFFF43F5E),
                             cardColor,
@@ -599,7 +599,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
 
                     // ── 4. TODAY'S SUMMARY & SYSTEM STATUS ──────────────────────
                     _buildSectionHeader(
-                      'SUMMARY & STATUS',
+                      AppI18n.instance.tPhrase('SUMMARY & STATUS'),
                       Icons.check_circle_outline_rounded,
                       textSecondary,
                     ),
@@ -620,7 +620,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _buildSummaryStat(
-                                'Sales',
+                                AppI18n.instance.tPhrase('Sales'),
                                 '${AppStrings.currency}${salesToday.toStringAsFixed(2)}',
                                 textSecondary,
                                 textPrimary,
@@ -631,7 +631,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                                 color: borderColor,
                               ),
                               _buildSummaryStat(
-                                'Transactions',
+                                AppI18n.instance.tPhrase('Transactions'),
                                 '$txCount',
                                 textSecondary,
                                 textPrimary,
@@ -642,7 +642,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                                 color: borderColor,
                               ),
                               _buildSummaryStat(
-                                'Avg. sale',
+                                AppI18n.instance.tPhrase('Avg. sale'),
                                 '${AppStrings.currency}${avgSale.toStringAsFixed(2)}',
                                 textSecondary,
                                 textPrimary,
@@ -653,7 +653,7 @@ class RetailMobileOptionsSheet extends StatelessWidget {
                                 color: borderColor,
                               ),
                               _buildSummaryStat(
-                                'Items Sold',
+                                AppI18n.instance.tPhrase('Items Sold'),
                                 '$itemsSold',
                                 textSecondary,
                                 textPrimary,

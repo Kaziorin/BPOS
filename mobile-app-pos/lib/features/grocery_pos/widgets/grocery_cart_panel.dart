@@ -857,7 +857,7 @@ class _PaymentSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Tax (${p.taxRatePct}%)',
+                '${AppI18n.instance.tPhrase('Tax')} (${p.taxRatePct}%)',
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
               ),
               Text(
@@ -924,7 +924,7 @@ class _PaymentSummary extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Change: ${AppStrings.currency} ${p.changeAmount.toStringAsFixed(2)}',
+                '${AppI18n.instance.tPhrase('Change')}: ${AppStrings.currency} ${p.changeAmount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,

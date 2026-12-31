@@ -368,7 +368,7 @@ class RetailProductCatalog extends StatelessWidget {
                                   ],
                                 ),
                                 child: Text(
-                                  '${inCartItem.qty} in cart',
+                                  '${inCartItem.qty} ${AppI18n.instance.tPhrase('in cart')}',
                                   style: const TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.bold,

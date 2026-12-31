@@ -46,7 +46,7 @@ class PharmacyMobileBottomBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$totalCount ${totalCount == 1 ? 'ITEM' : AppI18n.instance.tPhrase('ITEMS')} IN CART',
+                    '$totalCount ${AppI18n.instance.tPhrase(totalCount == 1 ? 'ITEM' : 'ITEMS')} ${AppI18n.instance.tPhrase('IN CART')}',
                     style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,

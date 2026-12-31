@@ -936,7 +936,7 @@ class _PricingSummary extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           _SummaryRow(
-            label: 'Tax (${(w.taxRate * 100).toStringAsFixed(0)}%)',
+            label: '${AppI18n.instance.tPhrase('Tax')} (${(w.taxRate * 100).toStringAsFixed(0)}%)',
             value: '${AppStrings.currency}${fmt.format(w.taxAmount)}',
             isDark: isDark,
           ),

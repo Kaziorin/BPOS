@@ -64,7 +64,7 @@ class WholesalerFooterBar extends StatelessWidget {
                             if (w.items.isEmpty) {
                               _snack(
                                 context,
-                                'Add items first to hold an order',
+                                AppI18n.instance.tPhrase('Add items first to hold an order'),
                               );
                               return;
                             }
@@ -108,7 +108,7 @@ class WholesalerFooterBar extends StatelessWidget {
                           isDark: isDark,
                           onTap: () => _snack(
                             context,
-                            '🔄 Stock Transfer module opening...',
+                            AppI18n.instance.tPhrase('🔄 Stock Transfer module opening...'),
                           ),
                         ),
                       ),
@@ -230,7 +230,7 @@ class WholesalerFooterBar extends StatelessWidget {
                   isDark: isDark,
                   onTap: () {
                     if (w.items.isEmpty) {
-                      _snack(context, AppI18n.instance.tPhrase('Add items first to hold an order'));
+                      _snack(context, AppI18n.instance.tPhrase(AppI18n.instance.tPhrase('Add items first to hold an order')));
                       return;
                     }
                     showDialog(
@@ -266,7 +266,7 @@ class WholesalerFooterBar extends StatelessWidget {
                   label: AppI18n.instance.tPhrase('Stock Transfer'),
                   isDark: isDark,
                   onTap: () =>
-                      _snack(context, AppI18n.instance.tPhrase('🔄 Stock Transfer module opening...')),
+                      _snack(context, AppI18n.instance.tPhrase(AppI18n.instance.tPhrase('🔄 Stock Transfer module opening...'))),
                 ),
                 const SizedBox(width: 6),
                 _ActionPill(
@@ -1047,7 +1047,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             if (w.items.isEmpty) {
                               WholesalerFooterBar._snack(
                                 context,
-                                'Add items first to hold an order',
+                                AppI18n.instance.tPhrase('Add items first to hold an order'),
                               );
                               return;
                             }
@@ -1314,7 +1314,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                             iconColor: const Color(0xFF64748B),
                             bgColor: const Color(0xFFF1F5F9),
                             label: AppI18n.instance.tPhrase('Attachments'),
-                            value: '${w.attachmentsCount} Files',
+                            value: '${w.attachmentsCount} ${AppI18n.instance.tPhrase('Files')}',
                             isDark: isDark,
                             onTap: () => _pickAttachments(context, w, isDark),
                           ),
@@ -1483,7 +1483,7 @@ class _MobileOptionsSheet extends StatelessWidget {
               Navigator.pop(context);
               WholesalerFooterBar._snack(
                 context,
-                'Challan attached successfully',
+                AppI18n.instance.tPhrase('Challan attached successfully'),
               );
             },
             icon: const Icon(Icons.upload_file_rounded, size: 16),
@@ -1722,7 +1722,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                 } else {
                                   WholesalerFooterBar._snack(
                                     context,
-                                    'Failed to save quotation',
+                                    AppI18n.instance.tPhrase('Failed to save quotation'),
                                   );
                                 }
                               },
@@ -1958,7 +1958,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                           if (transfers.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             Text(
-                              'Recent Transfers (${transfers.length})',
+                              '${AppI18n.instance.tPhrase('Recent Transfers')} (${transfers.length})',
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
@@ -2326,7 +2326,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Amount (${AppStrings.currency}) *',
+                      labelText: '${AppI18n.instance.tPhrase('Amount')} (${AppStrings.currency}) *',
                       hintText: '0.00',
                       isDense: true,
                       border: const OutlineInputBorder(),
@@ -2383,7 +2383,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                                 if (title.isEmpty || amt <= 0) {
                                   WholesalerFooterBar._snack(
                                     context,
-                                    'Enter valid title and amount',
+                                    AppI18n.instance.tPhrase('Enter valid title and amount'),
                                   );
                                   return;
                                 }
@@ -2477,7 +2477,7 @@ class _MobileOptionsSheet extends StatelessWidget {
                 if (context.mounted) {
                   WholesalerFooterBar._snack(
                     context,
-                    'Catalog, stock & customers synced',
+                    AppI18n.instance.tPhrase('Catalog, stock & customers synced'),
                   );
                 }
               },

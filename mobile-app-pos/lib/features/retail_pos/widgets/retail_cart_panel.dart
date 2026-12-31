@@ -69,7 +69,7 @@ class RetailCartPanel extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '$itemCount Items',
+                        '$itemCount ${AppI18n.instance.tPhrase('Items')}',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -569,7 +569,7 @@ class RetailCartPanel extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Tax (${retailProvider.taxRatePct}%)',
+                                '${AppI18n.instance.tPhrase('Tax')} (${retailProvider.taxRatePct}%)',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
@@ -648,7 +648,7 @@ class RetailCartPanel extends StatelessWidget {
                                   const Icon(Icons.local_offer_outlined, size: 10.5, color: Color(0xFF059669)),
                                   const SizedBox(width: 3),
                                   Text(
-                                    'You Save ${AppStrings.currency}${discount.toStringAsFixed(2)}',
+                                    '${AppI18n.instance.tPhrase('You Save')} ${AppStrings.currency}${discount.toStringAsFixed(2)}',
                                     style: const TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
@@ -1124,7 +1124,7 @@ class RetailMobileBottomBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${retailProvider.totalItemCount} ${retailProvider.totalItemCount == 1 ? 'ITEM' : AppI18n.instance.tPhrase('ITEMS')} IN ORDER',
+                  '${retailProvider.totalItemCount} ${AppI18n.instance.tPhrase(retailProvider.totalItemCount == 1 ? 'ITEM' : 'ITEMS')} ${AppI18n.instance.tPhrase('IN ORDER')}',
                   style: const TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,

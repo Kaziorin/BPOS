@@ -376,9 +376,9 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                               const SizedBox(width: 8),
                               _buildMethodItem('CARD', AppI18n.instance.tPhrase('Card / POS'), Icons.credit_card_outlined, isDark, borderColor),
                               const SizedBox(width: 8),
-                              _buildMethodItem('MOBILE_PAY', 'Mobile\nBanking', Icons.phone_android_outlined, isDark, borderColor),
+                              _buildMethodItem('MOBILE_PAY', AppI18n.instance.tPhrase('Mobile Banking'), Icons.phone_android_outlined, isDark, borderColor),
                               const SizedBox(width: 8),
-                              _buildMethodItem('CUSTOMER_DUE', 'Customer\nDue', Icons.receipt_long_outlined, isDark, borderColor),
+                              _buildMethodItem('CUSTOMER_DUE', AppI18n.instance.tPhrase('Customer Due'), Icons.receipt_long_outlined, isDark, borderColor),
                             ],
                           ),
                         ],
@@ -508,7 +508,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'CASH TENDERED (${AppStrings.currency})',
+                '${AppI18n.instance.tPhrase('CASH TENDERED')} (${AppStrings.currency})',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -630,8 +630,8 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                     _tenderedAmount == 0
                         ? AppI18n.instance.tPhrase('Please enter cash amount received')
                         : (_tenderedAmount < total
-                            ? 'Remaining due: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
-                            : 'Change return: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
+                            ? '${AppI18n.instance.tPhrase('Remaining due')}: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
+                            : '${AppI18n.instance.tPhrase('Change return')}: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: _tenderedAmount >= total ? FontWeight.w700 : FontWeight.w500,
@@ -646,7 +646,7 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
                   ),
                 ),
                 Text(
-                  'Total: ${AppStrings.currency}${total.toStringAsFixed(2)}',
+                  '${AppI18n.instance.tPhrase('Total')}: ${AppStrings.currency}${total.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -894,8 +894,8 @@ class _RetailCheckoutPaymentModalState extends State<RetailCheckoutPaymentModal>
             const SizedBox(width: 8),
             Text(
               isCashZero
-                  ? 'Enter Tendered Cash (${AppStrings.currency}${total.toStringAsFixed(2)})'
-                  : 'Complete Payment (${AppStrings.currency}${total.toStringAsFixed(2)})',
+                  ? '${AppI18n.instance.tPhrase('Enter Tendered Cash')} (${AppStrings.currency}${total.toStringAsFixed(2)})'
+                  : '${AppI18n.instance.tPhrase('Complete Payment')} (${AppStrings.currency}${total.toStringAsFixed(2)})',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -1097,14 +1097,14 @@ class RetailReceiptModal extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Invoice: $invoiceDisplay',
+                          '${AppI18n.instance.tPhrase('Invoice')}: $invoiceDisplay',
                           style: TextStyle(fontSize: 10, color: textMuted, fontFamily: 'monospace'),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Date: ${_formatDate(sale.createdAt)}',
+                        '${AppI18n.instance.tPhrase('Date')}: ${_formatDate(sale.createdAt)}',
                         style: TextStyle(fontSize: 10, color: textMuted, fontFamily: 'monospace'),
                       ),
                     ],
@@ -1115,7 +1115,7 @@ class RetailReceiptModal extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Customer: $custShort',
+                          '${AppI18n.instance.tPhrase('Customer')}: $custShort',
                           style: TextStyle(fontSize: 10, color: textMuted, fontFamily: 'monospace'),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1414,7 +1414,7 @@ class RetailReceiptModal extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for your business! Please\nvisit us again.',
+                      AppI18n.instance.tPhrase('Thank you for your business! Please\nvisit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 9.5,

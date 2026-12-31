@@ -1615,7 +1615,7 @@ class RestaurantReceiptModal extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for dining with us! Please\nvisit us again.',
+                      AppI18n.instance.tPhrase('Thank you for dining with us! Please\nvisit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 9.5,

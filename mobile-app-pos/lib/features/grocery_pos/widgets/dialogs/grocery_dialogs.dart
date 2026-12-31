@@ -1339,7 +1339,7 @@ class GroceryBillPrintDialog extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for shopping with us! Please\nvisit us again.',
+                      AppI18n.instance.tPhrase('Thank you for shopping with us! Please\nvisit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 9.5,

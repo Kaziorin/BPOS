@@ -162,11 +162,11 @@ class _ProductCardState extends State<_ProductCard>
   String get _statusLabel {
     switch (widget.product.stockStatus) {
       case WStockStatus.inStock:
-        return '● In Stock';
+        return AppI18n.instance.tPhrase('● In Stock');
       case WStockStatus.lowStock:
-        return '● Low Stock';
+        return AppI18n.instance.tPhrase('● Low Stock');
       case WStockStatus.outOfStock:
-        return '● Out of Stock';
+        return AppI18n.instance.tPhrase('● Out of Stock');
     }
   }
 
@@ -550,7 +550,7 @@ class _ProductListTileState extends State<_ProductListTile>
                     Text('${AppStrings.currency}${p.price.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: WholesalerColors.primary)),
                     Text(
-                      isOutOfStock ? '● Out of Stock' : 'Stock: ${p.stock}',
+                      isOutOfStock ? AppI18n.instance.tPhrase('● Out of Stock') : '${AppI18n.instance.tPhrase('Stock')}: ${p.stock}',
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: isOutOfStock ? FontWeight.w700 : FontWeight.normal,

@@ -186,7 +186,7 @@ class _NavTabItem extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              tab.$1,
+              AppI18n.instance.tPhrase(tab.$1),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

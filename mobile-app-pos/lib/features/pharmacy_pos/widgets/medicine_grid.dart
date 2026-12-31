@@ -392,7 +392,7 @@ class _MedicineCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          '$inCartQty in cart',
+                          '$inCartQty ${AppI18n.instance.tPhrase('in cart')}',
                           style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),

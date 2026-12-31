@@ -589,7 +589,7 @@ class _PriceBreakdown extends StatelessWidget {
               if (provider.discountValue > 0) ...[
                 const SizedBox(height: 6),
                 _PriceRow(
-                  label: 'Discount (${provider.discountPercent.toInt()}%)',
+                  label: '${AppI18n.instance.tPhrase('Discount')} (${provider.discountPercent.toInt()}%)',
                   value: '−${AppStrings.currency}${_fmt(provider.discountValue)}',
                   labelColor: const Color(0xFF059669),
                   valueColor: const Color(0xFF059669),
@@ -598,7 +598,7 @@ class _PriceBreakdown extends StatelessWidget {
               const SizedBox(height: 6),
               // 2. + VAT / Tax
               _PriceRow(
-                label: '+ VAT / Tax (${provider.taxRatePct.toInt()}%)',
+                label: '+ ${AppI18n.instance.tPhrase('VAT / Tax')} (${provider.taxRatePct.toInt()}%)',
                 value: '+${AppStrings.currency}${_fmt(provider.tax)}',
                 labelColor: const Color(0xFF64748B),
                 valueColor: isDark ? Colors.white70 : const Color(0xFF334155),
@@ -617,7 +617,7 @@ class _PriceBreakdown extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '+ Service Charge (${provider.serviceChargePercent.toInt()}%)',
+                            '+ ${AppI18n.instance.tPhrase('Service Charge')} (${provider.serviceChargePercent.toInt()}%)',
                             style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(width: 4),

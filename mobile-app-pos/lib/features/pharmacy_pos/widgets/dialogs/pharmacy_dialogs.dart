@@ -2654,7 +2654,7 @@ class _PharmacyCheckoutPaymentModalState
                         const SizedBox(width: 8),
                         _buildMethodItem(
                           'MOBILE_PAY',
-                          'Mobile\nBanking',
+                          AppI18n.instance.tPhrase('Mobile Banking'),
                           Icons.phone_android_outlined,
                           isDark,
                           borderColor,
@@ -2662,7 +2662,7 @@ class _PharmacyCheckoutPaymentModalState
                         const SizedBox(width: 8),
                         _buildMethodItem(
                           'CUSTOMER_DUE',
-                          'Customer\nDue',
+                          AppI18n.instance.tPhrase('Customer Due'),
                           Icons.receipt_long_outlined,
                           isDark,
                           borderColor,
@@ -2805,7 +2805,7 @@ class _PharmacyCheckoutPaymentModalState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'CASH TENDERED (${AppStrings.currency})',
+                '${AppI18n.instance.tPhrase('CASH TENDERED')} (${AppStrings.currency})',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -2935,8 +2935,8 @@ class _PharmacyCheckoutPaymentModalState
                     _tenderedAmount == 0
                         ? AppI18n.instance.tPhrase('Please enter cash amount received')
                         : (_tenderedAmount < total
-                              ? 'Remaining due: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
-                              : 'Change return: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
+                              ? '${AppI18n.instance.tPhrase('Remaining due')}: ${AppStrings.currency}${(total - _tenderedAmount).toStringAsFixed(2)}'
+                              : '${AppI18n.instance.tPhrase('Change return')}: ${AppStrings.currency}${(_tenderedAmount - total).toStringAsFixed(2)}'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: _tenderedAmount >= total
@@ -2955,7 +2955,7 @@ class _PharmacyCheckoutPaymentModalState
                   ),
                 ),
                 Text(
-                  'Total: ${AppStrings.currency}${total.toStringAsFixed(2)}',
+                  '${AppI18n.instance.tPhrase('Total')}: ${AppStrings.currency}${total.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -3255,8 +3255,8 @@ class _PharmacyCheckoutPaymentModalState
             const SizedBox(width: 8),
             Text(
               isCashZero
-                  ? 'Enter Tendered Cash (${AppStrings.currency}${total.toStringAsFixed(2)})'
-                  : 'Complete Payment (${AppStrings.currency}${total.toStringAsFixed(2)})',
+                  ? '${AppI18n.instance.tPhrase('Enter Tendered Cash')} (${AppStrings.currency}${total.toStringAsFixed(2)})'
+                  : '${AppI18n.instance.tPhrase('Complete Payment')} (${AppStrings.currency}${total.toStringAsFixed(2)})',
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
@@ -3973,7 +3973,7 @@ class PharmacyReceiptModal extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for your visit! Wishing you good health.\nPlease visit us again.',
+                      AppI18n.instance.tPhrase('Thank you for your visit! Wishing you good health.\nPlease visit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 9.5,

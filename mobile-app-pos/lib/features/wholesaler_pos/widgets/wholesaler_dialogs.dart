@@ -385,9 +385,9 @@ class _WCustomerDialogState extends State<WCustomerDialog> {
                                         color: const Color(0xFF2563EB).withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
-                                        'SELECTED',
-                                        style: TextStyle(
+                                      child: Text(
+                                        AppI18n.instance.tPhrase('SELECTED'),
+                                        style: const TextStyle(
                                           fontSize: 10,
                                           fontWeight: FontWeight.w800,
                                           color: Color(0xFF2563EB),
@@ -943,7 +943,7 @@ class WOrderConfirmDialog extends StatelessWidget {
                 child: Column(
                   children: [
                     _ConfirmRow(AppI18n.instance.tPhrase('Customer'), w.customer.name, isDark),
-                    _ConfirmRow(AppI18n.instance.tPhrase('Items'), '${w.totalItems} items', isDark),
+                    _ConfirmRow(AppI18n.instance.tPhrase('Items'), '${w.totalItems} ${AppI18n.instance.tPhrase('items')}', isDark),
                     _ConfirmRow(AppI18n.instance.tPhrase('Subtotal'), '${AppStrings.currency}${fmt.format(w.subtotal)}', isDark),
                     _ConfirmRow(AppI18n.instance.tPhrase('Discount'), '-${AppStrings.currency}${fmt.format(w.discountFlat)}', isDark),
                     _ConfirmRow(AppI18n.instance.tPhrase('Tax'), '${AppStrings.currency}${fmt.format(w.taxAmount)}', isDark),

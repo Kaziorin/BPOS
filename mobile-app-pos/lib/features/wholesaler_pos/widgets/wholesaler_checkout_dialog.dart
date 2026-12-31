@@ -199,7 +199,7 @@ class _WholesalerCheckoutPaymentModalState
 
     String methodLabel = _selectedMethod;
     if (_selectedMethod == 'CASH') {
-      methodLabel = 'Cash';
+      methodLabel = AppI18n.instance.tPhrase('Cash');
     }
     if (_selectedMethod == 'CARD') {
       methodLabel = 'Bank Transfer ($_bankName)';
@@ -208,7 +208,7 @@ class _WholesalerCheckoutPaymentModalState
       methodLabel = '$_mobileProvider (Mobile)';
     }
     if (_selectedMethod == 'CUSTOMER_DUE') {
-      methodLabel = 'B2B Credit / Ledger';
+      methodLabel = AppI18n.instance.tPhrase('B2B Credit / Ledger');
     }
 
     if (w.items.isEmpty) {
@@ -612,7 +612,7 @@ class _WholesalerCheckoutPaymentModalState
                             children: [
                               _buildMethodItem(
                                 'CASH',
-                                'Cash',
+                                AppI18n.instance.tPhrase('Cash'),
                                 Icons.payments_outlined,
                                 isDark,
                                 borderColor,
@@ -620,7 +620,7 @@ class _WholesalerCheckoutPaymentModalState
                               const SizedBox(width: 8),
                               _buildMethodItem(
                                 'CARD',
-                                'Bank / POS',
+                                AppI18n.instance.tPhrase('Bank / POS'),
                                 Icons.account_balance_outlined,
                                 isDark,
                                 borderColor,
@@ -628,7 +628,7 @@ class _WholesalerCheckoutPaymentModalState
                               const SizedBox(width: 8),
                               _buildMethodItem(
                                 'MOBILE_PAY',
-                                'Mobile\nBanking',
+                                AppI18n.instance.tPhrase('Mobile Banking'),
                                 Icons.phone_android_outlined,
                                 isDark,
                                 borderColor,
@@ -636,7 +636,7 @@ class _WholesalerCheckoutPaymentModalState
                               const SizedBox(width: 8),
                               _buildMethodItem(
                                 'CUSTOMER_DUE',
-                                'Customer\nCredit / Due',
+                                AppI18n.instance.tPhrase('Customer Credit / Due'),
                                 Icons.receipt_long_outlined,
                                 isDark,
                                 borderColor,
@@ -1359,7 +1359,7 @@ class _WholesalerCheckoutPaymentModalState
             Text(
               !isValidCash && isCash && _tenderedAmount <= 0
                   ? AppI18n.instance.tPhrase('ENTER CASH TENDERED TO PAY')
-                  : 'CONFIRM & PRINT RECEIPT (${AppStrings.currency}${fmt.format(total)})',
+                  : '${AppI18n.instance.tPhrase('CONFIRM & PRINT RECEIPT')} (${AppStrings.currency}${fmt.format(total)})',
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
@@ -1615,7 +1615,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Order: ${sale.orderNo}',
+                          '${AppI18n.instance.tPhrase('Order')}: ${sale.orderNo}',
                           style: TextStyle(
                             fontSize: 10,
                             color: textMuted,
@@ -1626,7 +1626,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Date: ${_formatDate(sale.createdAt)}',
+                        '${AppI18n.instance.tPhrase('Date')}: ${_formatDate(sale.createdAt)}',
                         style: TextStyle(
                           fontSize: 10,
                           color: textMuted,
@@ -1641,7 +1641,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'Cust: $custShort (${sale.customer.customerId})',
+                          '${AppI18n.instance.tPhrase('Cust')}: $custShort (${sale.customer.customerId})',
                           style: TextStyle(
                             fontSize: 10,
                             color: textMuted,
@@ -1652,7 +1652,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Tier: ${sale.customer.tier.name.toUpperCase()}',
+                        '${AppI18n.instance.tPhrase('Tier')}: ${sale.customer.tier.name.toUpperCase()}',
                         style: TextStyle(
                           fontSize: 10,
                           color: textMuted,
@@ -2074,7 +2074,7 @@ class WholesalerReceiptModal extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for your business! Please\nvisit us again.',
+                      AppI18n.instance.tPhrase('Thank you for your business! Please\nvisit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 10,

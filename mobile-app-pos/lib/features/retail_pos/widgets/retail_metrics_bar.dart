@@ -134,7 +134,7 @@ class RetailMetricsBar extends StatelessWidget {
                 const Icon(Icons.warning_amber_rounded, color: Color(0xFFE11D48)),
                 const SizedBox(width: 8),
                 Text(
-                  'Low Stock Alerts (${lowStockItems.length})',
+                  '${AppI18n.instance.tPhrase('Low Stock Alerts')} (${lowStockItems.length})',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 16,
@@ -179,7 +179,7 @@ class RetailMetricsBar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                item.stock <= 0 ? 'Out of Stock' : '${item.stock} left',
+                                item.stock <= 0 ? 'Out of Stock' : '${item.stock} ${AppI18n.instance.tPhrase('left')}',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,

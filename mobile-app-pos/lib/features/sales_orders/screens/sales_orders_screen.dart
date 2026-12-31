@@ -2958,7 +2958,7 @@ class _SalesOrderReceiptModal extends StatelessWidget {
                   // 7. Footer Greetings
                   Center(
                     child: Text(
-                      'Thank you for your business! Please\nvisit us again.',
+                      AppI18n.instance.tPhrase('Thank you for your business! Please\nvisit us again.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 10,

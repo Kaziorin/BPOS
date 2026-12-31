@@ -365,7 +365,7 @@ class _MobileCartFabState extends State<_MobileCartFab>
               ),
               const SizedBox(width: 8),
               Text(
-                'View Order  •  ${AppStrings.currency}${w.grandTotal.toStringAsFixed(2)}',
+                '${AppI18n.instance.tPhrase('View Order')}  •  ${AppStrings.currency}${w.grandTotal.toStringAsFixed(2)}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
