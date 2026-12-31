@@ -488,7 +488,7 @@ export default function PromotionsPage() {
                       <div className="text-slate-500 flex items-center gap-1 text-[11px]">
                         <Calendar size={12} className="text-slate-400" />
                         <span>
-                          {p.validTo ? `Ends ${p.validTo}` : "Ongoing"}
+                          {p.validTo ? (<><span>Ends</span>{" "}<span>{String(p.validTo).slice(0, 10)}</span></>) : "Ongoing"}
                         </span>
                       </div>
 

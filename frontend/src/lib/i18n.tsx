@@ -110,9 +110,10 @@ const SUFFIX_COUNT_RE = /^(.+?)(\s*\(\d[\d,.\s]*\))$/;
 const PREFIX_COUNT_RE = /^([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)$/;
 const PAREN_PREFIX_COUNT_RE = /^\(([৳$€£¥₹]?\d[\d,.\s]*%?\s+)(.+)\)$/;
 const MIDDLE_DOT_SPLIT_RE = /(\s*[·•—]\s*)/;
-const DYNAMIC_PHRASE_TEMPLATES: ReadonlyArray<{ re: RegExp; key: string }> = [
-  { re: /^Earned on ([৳$€£¥₹]?\d[\d,.\s]*) spend$/i, key: "earned on {amount} spend" },
-  { re: /^Redeemed for ([৳$€£¥₹]?\d[\d,.\s]*) discount$/i, key: "redeemed for {amount} discount" },
+const DYNAMIC_PHRASE_TEMPLATES: ReadonlyArray<{ re: RegExp; key: string; vars: string[] }> = [
+  { re: /^Earned on ([৳$€£¥₹]?\d[\d,.\s]*) spend$/i, key: "earned on {amount} spend", vars: ["amount"] },
+  { re: /^Redeemed for ([৳$€£¥₹]?\d[\d,.\s]*) discount$/i, key: "redeemed for {amount} discount", vars: ["amount"] },
+  { re: /^Are you sure you want to mark appointment (.+?) as (.+?)\? This will update floor availability and customer records\.$/i, key: "are you sure you want to mark appointment {code} as {status}? this will update floor availability and customer records.", vars: ["code", "status"] },
 ];
 
 function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): string | null {
@@ -151,7 +152,13 @@ function lookupSinglePhrase(text: string, phraseMap: Map<string, string>): strin
     const m = text.match(tpl.re);
     if (m) {
       const tplHit = phraseMap.get(tpl.key);
-      if (tplHit) return tplHit.replace("{amount}", m[1]);
+      if (tplHit) {
+        let out = tplHit;
+        tpl.vars.forEach((v, i) => {
+          out = out.replace(`{${v}}`, m[i + 1] ?? "");
+        });
+        return out;
+      }
     }
   }
   return null;
